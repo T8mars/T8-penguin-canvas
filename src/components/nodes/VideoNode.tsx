@@ -1563,8 +1563,12 @@ const VideoNode = ({ id, data, selected }: NodeProps) => {
     }
     if(isHeygen){try{buildHeygenRequest(apiModel,finalPrompt,imageUrls,audioUrls,videoUrls,d);}catch(error:any){setError(error.message);return;}}
     if (isH3Lowprice) {
-      if (isH3CharSwap && imageUrls.length > h3Spec.maxImages) {
+      if ((isH3CharSwap || h3Spec.comfyMultiReference) && imageUrls.length > h3Spec.maxImages) {
         setError(translate('nodes:generation.newBudgetModels.tooManyImages', { count: h3Spec.maxImages }));
+        return;
+      }
+      if (h3Spec.wuxiaToggle && imageUrls.length < h3Spec.minImages) {
+        setError(translate('h3Turbo:wuxiaImageRequired'));
         return;
       }
       try { buildH3VideoRequest(apiModel,finalPrompt,imageUrls,audioUrls,videoUrls,d,duration,resolution,ratio); } catch { setError(translate('h3Turbo:invalid')); return; }
@@ -2728,6 +2732,7 @@ const VideoNode = ({ id, data, selected }: NodeProps) => {
           } : {}),
           ...(!isExternalSelected ? {
             ...(h3Spec?.video ? {h3ComfySeed:d.h3ComfySeed ?? -1,h3ComfyDurationMode:d.h3ComfyDurationMode || 'seconds',h3ComfyFrames:d.h3ComfyFrames ?? 124} : {}),
+            ...(h3Spec?.wuxiaToggle ? {h3ComfyWuxia:d.h3ComfyWuxia === true} : {}),
             ...(isSeedance25 ? {seedance25ReferenceTaskType:d.seedance25ReferenceTaskType || 'auto'} : {}),
             ...(isTopaz ? { topazQuality } : {}),
             ...(isApimartBudgetVideo && isApimartOmniLowprice ? { apimartOmniLowpriceMode, apimartOmniLowpriceNsfwCheck } : {}),

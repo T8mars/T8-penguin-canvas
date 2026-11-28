@@ -399,6 +399,9 @@ function buildRuntimeCatalog() {
   for (const family of models.VIDEO_MODELS || []) {
     const familyBudget = seedanceNzVideoKinds.has(family.kind);
     for (const option of family.apiModelOptions || []) {
+      const h3Profile = family.kind === 'h3-lowprice'
+        ? Object.values(h3Turbo).find(spec => spec.model === option.value && spec.comfyMultiReference)
+        : undefined;
       const provider = optionProvider(
         option,
         familyBudget ? 'seedance-nz' : 'zhenzhen',
@@ -427,6 +430,15 @@ function buildRuntimeCatalog() {
           description: option.description ?? family.description,
           ...(family.kind === 'h3-lowprice' ? {sharedParameterContract:'backend/src/shared/h3TurboContract.mjs',nativeSeed:['minimax-h3-comfyui-charswap','minimax-h3-comfyui-wuxi'].includes(option.value),seedField:'h3ComfySeed',...(option.value === 'minimax-h3-comfyui-charswap' ? {minimumReferenceImages:h3Turbo.charswap.minImages,exactReferenceVideos:h3Turbo.charswap.minVideos,framesField:'h3ComfyFrames',durationModeField:'h3ComfyDurationMode',framesRange:{min:22,max:362,step:17}} : {})} : {}),
           ...(option.value.endsWith('-token')&&family.kind==='h3-lowprice'?{seedField:undefined,fixedResolution:'768p',minimumReferenceImages:1,audioLimitPerFile:true,...(option.value.includes('charswap')?{framesField:'h3ComfyFrames',durationModeField:'h3ComfyDurationMode',framesRange:{min:22,max:362,step:17},exactReferenceVideos:1}:{}),...(option.value.includes('digital-human')?{exactReferenceAudios:1,audioMustFitDuration:true}:{})}:{}),
+          ...(h3Profile ? {
+            seedField: undefined,
+            endpoint: '/v1/video/generations',
+            minimumReferenceImages: h3Profile.minImages,
+            imageMaxBytesPerFile: h3Profile.imageBytes,
+            audioLimitPerFile: true,
+            audioMaxBytesPerFile: h3Profile.audioBytes,
+            ...(h3Profile.wuxiaToggle ? {wuxiaModeField:'h3ComfyWuxia',defaultWuxiaMode:false} : {}),
+          } : {}),
           ...(family.kind === 'magi' ? {
             sharedParameterContract: 'backend/src/shared/magi2Contract.mjs',
             endpoint: '/v1/video/generations', fixedResolution: magi2.resolution,

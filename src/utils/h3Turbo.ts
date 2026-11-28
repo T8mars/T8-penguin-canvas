@@ -5,7 +5,8 @@ export function buildH3VideoRequest(model: string, prompt: string, images: strin
   const spec = H3_TURBO.profile(model);
   const request = {model,prompt,images,audios,videos,resolution,ratio,
     ...(spec?.frames && data.h3ComfyDurationMode === 'frames' ? {frames:data.h3ComfyFrames ?? 124} : {seconds:String(seconds)}),
-    ...(spec?.nativeSeed ? {seed:data.h3ComfySeed ?? -1} : {})};
+    ...(spec?.nativeSeed ? {seed:data.h3ComfySeed ?? -1} : {}),
+    ...(spec?.wuxiaToggle && data.h3ComfyWuxia === true ? {wuxia:true} : {})};
   H3_TURBO.build(request);
   return request;
 }

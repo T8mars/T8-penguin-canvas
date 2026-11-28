@@ -18273,5 +18273,10 @@
         "sha256": "fbb2c87a2b8b4f5147ce9983b6f6f149ba33e8728d8bf689670f097dbd93a484"
       }
     }
+  },
+  "h3ComfyMultiRef20261129": {
+    "status": "implemented-live-verified",
+    "summary": "Minimax H3 Lowprice 追加 Fisher、TD、JY 武戏三模型；三条实网出片与工作流已验证。",
+    "details": "docs/h3-comfy-20261129.md"
   }
 }

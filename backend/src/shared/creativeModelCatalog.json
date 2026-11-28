@@ -1,6 +1,6 @@
 {
   "schema": "t8-creative-runtime-catalog-v1",
-  "sourceDigest": "1d6bc2bea079d2f2a59fd71f24dc5749f5372c7721dbe85488f3d714e7b01a1d",
+  "sourceDigest": "ce8d37181ad99d0e2d266773df1bc0c5689d126675e537d74e40dd948fb3cec8",
   "generatedFrom": [
     "backend/src/shared/grok15ImageEditContract.json",
     "backend/src/shared/magi2Contract.json",
@@ -7048,6 +7048,129 @@
       }
     },
     {
+      "id": "video:seedance-nz:minimax-h3-comfyui-ref-768p",
+      "provider": "seedance-nz",
+      "platformLabel": "贞贞的平价AI小屋",
+      "model": "minimax-h3-comfyui-ref-768p",
+      "label": "minimax-h3-comfyui-ref-768p",
+      "family": "minimax-h3-comfyui-max",
+      "available": true,
+      "parameters": {
+        "label": "minimax-h3-comfyui-ref-768p",
+        "platformLabel": "贞贞的平价AI小屋",
+        "family": "minimax-h3-comfyui-max",
+        "available": true,
+        "nodeKind": "h3-lowprice",
+        "ratios": [
+          "16:9",
+          "9:16",
+          "1:1",
+          "4:3",
+          "3:4",
+          "3:2",
+          "2:3"
+        ],
+        "defaultRatio": "16:9",
+        "durations": [
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15
+        ],
+        "defaultDuration": 5,
+        "resolutions": [
+          "480p",
+          "672p",
+          "736p",
+          "768p"
+        ],
+        "defaultResolution": "768p",
+        "supportsImages": true,
+        "supportsVideos": false,
+        "supportsAudios": true,
+        "maxReferenceImages": 9,
+        "maxReferenceVideos": 0,
+        "maxReferenceAudios": 3,
+        "sharedParameterContract": "backend/src/shared/h3TurboContract.mjs",
+        "nativeSeed": false,
+        "endpoint": "/v1/video/generations",
+        "minimumReferenceImages": 0,
+        "imageMaxBytesPerFile": 10485760,
+        "audioLimitPerFile": true,
+        "audioMaxBytesPerFile": 10485760
+      }
+    },
+    {
+      "id": "video:seedance-nz:minimax-h3-comfyui-turbo-1mp",
+      "provider": "seedance-nz",
+      "platformLabel": "贞贞的平价AI小屋",
+      "model": "minimax-h3-comfyui-turbo-1mp",
+      "label": "minimax-h3-comfyui-turbo-1mp",
+      "family": "minimax-h3-comfyui-max",
+      "available": true,
+      "parameters": {
+        "label": "minimax-h3-comfyui-turbo-1mp",
+        "platformLabel": "贞贞的平价AI小屋",
+        "family": "minimax-h3-comfyui-max",
+        "available": true,
+        "nodeKind": "h3-lowprice",
+        "ratios": [
+          "16:9",
+          "9:16",
+          "1:1",
+          "4:3",
+          "3:4",
+          "3:2",
+          "2:3"
+        ],
+        "defaultRatio": "16:9",
+        "durations": [
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15
+        ],
+        "defaultDuration": 5,
+        "resolutions": [
+          "672p",
+          "736p",
+          "768p"
+        ],
+        "defaultResolution": "768p",
+        "supportsImages": true,
+        "supportsVideos": false,
+        "supportsAudios": true,
+        "maxReferenceImages": 6,
+        "maxReferenceVideos": 0,
+        "maxReferenceAudios": 3,
+        "sharedParameterContract": "backend/src/shared/h3TurboContract.mjs",
+        "nativeSeed": false,
+        "endpoint": "/v1/video/generations",
+        "minimumReferenceImages": 0,
+        "imageMaxBytesPerFile": 10485760,
+        "audioLimitPerFile": true,
+        "audioMaxBytesPerFile": 10485760
+      }
+    },
+    {
       "id": "video:seedance-nz:minimax-h3-comfyui-wuxi",
       "provider": "seedance-nz",
       "platformLabel": "贞贞的平价AI小屋",
@@ -7103,6 +7226,70 @@
         "sharedParameterContract": "backend/src/shared/h3TurboContract.mjs",
         "nativeSeed": true,
         "seedField": "h3ComfySeed"
+      }
+    },
+    {
+      "id": "video:seedance-nz:minimax-h3-comfyui-wuxia-1440p",
+      "provider": "seedance-nz",
+      "platformLabel": "贞贞的平价AI小屋",
+      "model": "minimax-h3-comfyui-wuxia-1440p",
+      "label": "minimax-h3-comfyui-wuxia-1440p",
+      "family": "minimax-h3-comfyui-max",
+      "available": true,
+      "parameters": {
+        "label": "minimax-h3-comfyui-wuxia-1440p",
+        "platformLabel": "贞贞的平价AI小屋",
+        "family": "minimax-h3-comfyui-max",
+        "available": true,
+        "nodeKind": "h3-lowprice",
+        "ratios": [
+          "16:9",
+          "9:16",
+          "1:1",
+          "4:3",
+          "3:4",
+          "3:2",
+          "2:3"
+        ],
+        "defaultRatio": "16:9",
+        "durations": [
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15
+        ],
+        "defaultDuration": 5,
+        "resolutions": [
+          "480p",
+          "768p",
+          "1088p",
+          "1440p"
+        ],
+        "defaultResolution": "768p",
+        "supportsImages": true,
+        "supportsVideos": false,
+        "supportsAudios": true,
+        "maxReferenceImages": 9,
+        "maxReferenceVideos": 0,
+        "maxReferenceAudios": 3,
+        "sharedParameterContract": "backend/src/shared/h3TurboContract.mjs",
+        "nativeSeed": false,
+        "endpoint": "/v1/video/generations",
+        "minimumReferenceImages": 1,
+        "imageMaxBytesPerFile": 10485760,
+        "audioLimitPerFile": true,
+        "audioMaxBytesPerFile": 10485760,
+        "wuxiaModeField": "h3ComfyWuxia",
+        "defaultWuxiaMode": false
       }
     },
     {
@@ -14829,7 +15016,7 @@
   "counts": {
     "llm": 34,
     "image": 95,
-    "video": 165,
+    "video": 168,
     "audio": 25,
     "actions": 93
   }

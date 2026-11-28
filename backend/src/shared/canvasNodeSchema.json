@@ -4718,6 +4718,9 @@
             "minimum": -1,
             "maximum": 2147483647
           },
+          "h3ComfyWuxia": {
+            "type": "boolean"
+          },
           "h3ComfyDurationMode": {
             "type": "string",
             "enum": [

@@ -1,0 +1,72 @@
+{
+  "schema": "t8-workflow-fragment",
+  "version": 1,
+  "title": "minimax-h3-comfyui-ref-768p",
+  "nodes": [
+    {
+      "id": "image",
+      "type": "upload",
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "data": {
+        "uploadType": "image",
+        "lockedUploadType": "image",
+        "label": "参考图 / Picture 1"
+      }
+    },
+    {
+      "id": "generate",
+      "type": "video",
+      "position": {
+        "x": 440,
+        "y": 0
+      },
+      "data": {
+        "label": "minimax-h3-comfyui-ref-768p",
+        "mainId": "minimax-h3-comfyui-max",
+        "model": "minimax-h3-comfyui-ref-768p",
+        "apiModel": "minimax-h3-comfyui-ref-768p",
+        "providerSource": "zhenzhen",
+        "videoBuiltinSource": "seedance-nz",
+        "prompt": "The teal toy in <Picture 1> waves once. Soft light, a locked-off camera, no text.",
+        "ratio": "3:2",
+        "resolution": "768p",
+        "duration": 3,
+        "reuseResult": false
+      }
+    },
+    {
+      "id": "output",
+      "type": "output",
+      "position": {
+        "x": 970,
+        "y": 0
+      },
+      "data": {
+        "label": "视频输出"
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "image-generate",
+      "source": "image",
+      "target": "generate"
+    },
+    {
+      "id": "generate-output",
+      "source": "generate",
+      "target": "output"
+    }
+  ],
+  "nodeCount": 3,
+  "edgeCount": 2,
+  "nodeTypes": [
+    "upload",
+    "video",
+    "output"
+  ],
+  "savedAt": "2026-11-29T00:00:00+08:00"
+}

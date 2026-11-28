@@ -10,6 +10,7 @@ export function createH3TurboContract(contract) {
   const refs = value => { if (value === undefined) return []; if (!Array.isArray(value) || value.some(url => typeof url !== 'string' || !url.trim())) fail('references'); return [...value]; };
   function build(request) {
     const spec = profile(request.model); if (!spec) fail('model');
+    if (request.wuxia !== undefined && (!spec.wuxiaToggle || typeof request.wuxia !== 'boolean')) fail('wuxia');
     const video = videoModels.includes(spec.model);
     const prompt = typeof request.prompt === 'string' ? request.prompt.trim() : '';
     if (!prompt || spec.promptBytes && new TextEncoder().encode(prompt).length > spec.promptBytes) fail('prompt');
@@ -20,6 +21,7 @@ export function createH3TurboContract(contract) {
     if (!spec.resolutions.includes(resolution) || !video && resolution === '720p' && !images.length) fail('resolution');
     if (!ratios(spec, resolution).includes(ratio)) fail('ratio');
     const metadata = { ...(spec.token ? {} : {resolution}), ratio };
+    if (spec.wuxiaToggle && request.wuxia === true) metadata.wuxia = true;
     const payload = { model: spec.model, prompt, ...(images.length ? { images } : {}), metadata };
     if (video) {
       if (request.frames !== undefined) {
