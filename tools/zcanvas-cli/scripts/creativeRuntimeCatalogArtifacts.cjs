@@ -267,7 +267,8 @@ function buildRuntimeCatalog() {
     const model = String(rawModel || '').trim();
     if (!model) continue;
     if ([nov21.longImage.model,h3Turbo.minimax.model,h3Turbo.qwen.model,...newModels.imageModels,pmf.hy.model, pmf.muse.imageModel, ...pmf.flux.models].includes(model)) continue;
-    const family = model === seedanceNz.NOV19_CONTRACT.kling.model ? model : model === seedanceNz.MOSS_IMAGE_CONTRACT.model ? 'moss-image' : seedanceNz.MAI_IMAGE_MODELS?.has(model) ? 'mai-image-2-6' : model === seedanceNz.FLUX3_IMAGE_MODEL ? 'flux-3-image'
+    const mossJc = model === seedanceNz.MOSS_IMAGE_CONTRACT.jc.model;
+    const family = model === seedanceNz.NOV19_CONTRACT.kling.model ? model : mossJc || model === seedanceNz.MOSS_IMAGE_CONTRACT.model ? 'moss-image' : seedanceNz.MAI_IMAGE_MODELS?.has(model) ? 'mai-image-2-6' : model === seedanceNz.FLUX3_IMAGE_MODEL ? 'flux-3-image'
       : seedanceNz.QWEN_IMAGE_30_MODELS?.has(model)
       ? 'qwen-image-3.0'
       : model === seedanceNz.VOSR2_IMAGE_UPSCALE_MODEL
@@ -296,7 +297,7 @@ function buildRuntimeCatalog() {
           || model === seedanceNz.ZHENZHEN_IMAGE_GK_V2_REGION_EDIT_MODEL
           ? 'grok-image-tools'
         : 'seedream-v5-pro';
-    const maxReferenceImages = family === 'moss-image' ? 1 : family === 'mai-image-2-6' ? 5 : family === 'flux-3-image' ? 10 : family === 'seedream-layer-decomposition' || family === 'vosr2-image-upscale'
+    const maxReferenceImages = family === 'moss-image' ? (mossJc ? seedanceNz.MOSS_IMAGE_CONTRACT.jc.maxImages : seedanceNz.MOSS_IMAGE_CONTRACT.maxImages) : family === 'mai-image-2-6' ? 5 : family === 'flux-3-image' ? 10 : family === 'seedream-layer-decomposition' || family === 'vosr2-image-upscale'
       ? 1
       : family === 'qwen-image-3.0'
         ? (model.endsWith('-i2i') ? 3 : 0)
@@ -373,8 +374,9 @@ function buildRuntimeCatalog() {
                 : 'seedance-nz-image',
         supportsReference: maxReferenceImages !== 0,
         maxReferenceImages,
-        ...(family === 'moss-image' ? { sizes: [], aspectRatios: seedanceNz.MOSS_IMAGE_CONTRACT.ratios,
-          defaultSize: '', defaultAspectRatio: seedanceNz.MOSS_IMAGE_CONTRACT.defaultRatio, maxOutputs: 1, nativeSeed: false } : {}),
+        ...(family === 'moss-image' ? { sizes: mossJc ? seedanceNz.MOSS_IMAGE_CONTRACT.jc.resolutions : [], aspectRatios: seedanceNz.MOSS_IMAGE_CONTRACT.ratios,
+          defaultSize: mossJc ? seedanceNz.MOSS_IMAGE_CONTRACT.jc.defaultResolution : '',
+          defaultAspectRatio: mossJc ? seedanceNz.MOSS_IMAGE_CONTRACT.jc.defaultRatio : seedanceNz.MOSS_IMAGE_CONTRACT.defaultRatio, maxOutputs: 1, nativeSeed: false } : {}),
         ...(family === 'mai-image-2-6' ? { sizes: seedanceNz.MAI_IMAGE_CONTRACT.resolutions,
           aspectRatios: seedanceNz.MAI_IMAGE_CONTRACT.sizes, defaultSize: '1k', defaultAspectRatio: '1:1',
           maxOutputs: 1, referenceSizing: 'upstream-controlled', webGrounding: true, nativeSeed: false } : {}),

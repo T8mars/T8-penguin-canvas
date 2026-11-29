@@ -1,0 +1,40 @@
+{
+  "schema": "t8-workflow-fragment",
+  "version": 1,
+  "title": "Moss Image JC 文生图（2K）",
+  "nodes": [
+    {
+      "id": "generation",
+      "type": "image",
+      "position": { "x": 440, "y": 50 },
+      "data": {
+        "label": "Moss Image JC",
+        "model": "moss-image",
+        "apiModel": "moss-image-jc",
+        "imageBuiltinSource": "seedance-nz",
+        "providerSource": "zhenzhen",
+        "providerId": "",
+        "providerModel": "",
+        "aspectRatio": "3:2",
+        "sizeLevel": "2k",
+        "referenceImages": [],
+        "imageOnlyOutput": true,
+        "prompt": "A tiny origami penguin under a red umbrella, clean anime illustration",
+        "reuseResult": false
+      }
+    },
+    {
+      "id": "output",
+      "type": "output",
+      "position": { "x": 960, "y": 50 },
+      "data": { "label": "结果 / Result" }
+    }
+  ],
+  "edges": [
+    { "id": "result-edge", "source": "generation", "target": "output" }
+  ],
+  "nodeCount": 2,
+  "edgeCount": 1,
+  "nodeTypes": ["image", "output"],
+  "savedAt": "2026-11-29T05:36:06.602Z"
+}

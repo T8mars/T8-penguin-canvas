@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import fs from 'node:fs';
-import { MOSS_IMAGE_CONTRACT as contract, buildMossImageRequest } from '../src/utils/mossImage';
+import { MOSS_IMAGE_CONTRACT as contract, buildMossImageRequest, buildMossJcRequest } from '../src/utils/mossImage';
 import { IMAGE_MODELS, isZhenzhenBudgetImageModel } from '../src/providers/models';
 import { inferRunRecoveryDescriptor } from '../src/utils/runRecovery';
 import { workflowManifestToFragment } from '../src/utils/workflowResource';
@@ -23,6 +23,10 @@ test('Moss exact registry, independent tab and existing default unchanged', () =
   assert.deepEqual(definition.sizes, []); assert.equal(definition.defaultSize, '');
   assert.equal(definition.maxReferenceImages, 1); assert.ok(isZhenzhenBudgetImageModel(contract.model));
   assert.ok(provider.IMAGE_MODELS.has(contract.model));
+  assert.equal(definition.apiModel, contract.model);
+  assert.deepEqual(definition.apiModelOptions.map(option => option.value), [contract.model, contract.jc.model]);
+  assert.ok(provider.IMAGE_MODELS.has(contract.jc.model));
+  assert.ok(isZhenzhenBudgetImageModel(contract.jc.model));
 });
 
 test('all eight ratios and default map exactly to metadata.ratio; stale fields never leak', async () => {
@@ -119,4 +123,57 @@ test('history restores the exact ratio/channel and refuses incomplete or incompa
   assert.throws(() => read({}, { referenceImages: ['a', 'b'] }));
   const missing: any = { ...settings }; delete missing.aspectRatio;
   assert.throws(() => readHistoryBudgetImageInput({ historyResolvedInput: { ...input, basicSettings: missing } }));
+});
+
+test('Moss JC validates all documented ratio/resolution pairs and only sends its own fields', async () => {
+  const model = contract.jc.model;
+  for (const ratio of contract.ratios) {
+    for (const resolution of contract.jc.resolutions) {
+      const request = buildMossJcRequest(' Blue teapot ', [], ratio, resolution);
+      const result = await provider.buildImagePayload({ ...request, metadata: { seed: 123, n: 2 },
+        seed: 122, n: 4, size: '7x7', images: [], refImages: [], output_format: 'webp' }, 'fixture-only');
+      assert.deepEqual(result, { model, taskType: 't2i', payload: { model, prompt: 'Blue teapot', metadata: { ratio, resolution } } });
+    }
+  }
+  assert.deepEqual(buildMossJcRequest('Blue teapot', []), { model, prompt: 'Blue teapot', ratio: '3:4', resolution: '1k' });
+  assert.deepEqual((await provider.buildImagePayload({ model, prompt: 'Blue teapot' }, 'fixture-only')).payload.metadata,
+    { ratio: '3:4', resolution: '1k' });
+  assert.deepEqual((await provider.buildImagePayload({ model, prompt: 'Blue teapot', metadata:{ ratio: '21:9', resolution: '4k' } }, 'fixture-only')).payload.metadata,
+    { ratio: '21:9', resolution: '4k' });
+  assert.throws(() => buildMossJcRequest('X', ['ref']), /jcNoReferences/);
+  assert.throws(() => buildMossJcRequest('X', [], '3:4', '4K'), /jcInvalidResolution/);
+  let calls = 0;
+  for (const change of [{ prompt: '' }, { ratio: 'auto' }, { resolution: '4K' },
+    { images: ['ref'] }, { images: 'ref' }, { images: [], refImages: ['ref'] }, { refImages: false }]) {
+    await assert.rejects(provider.submitImageTask({ model, prompt: 'x', ...change }, 'fixture-only', {
+      fetchImpl: async () => { calls++; throw new Error('unexpected network'); },
+    }));
+  }
+  assert.equal(calls, 0);
+});
+
+test('Moss JC saved workflow imports with exact model and its recorded settings can be restored', async () => {
+  const text = fs.readFileSync(new URL('../docs/workflows/moss-image-jc-t2i.json', import.meta.url), 'utf8');
+  assert.doesNotMatch(text, /sk-|apiKey|taskId|https?:|imageUrls|signed/i);
+  const fragment = workflowManifestToFragment(JSON.parse(text))!;
+  const node = fragment.nodes.find(node => node.id === 'generation')!;
+  assert.deepEqual(authority.providerDeclarationForNode(node, fragment), { provider: 'seedance-nz', model: contract.jc.model });
+  assert.equal(fragment.nodes.length, 2);
+  assert.equal(fragment.edges.length, 1);
+  const { prompt, ...data } = node.data as any;
+  const keys = ['model', 'apiModel', 'aspectRatio', 'sizeLevel', 'imageBuiltinSource', 'providerSource', 'providerId', 'providerModel'];
+  const basicSettings = Object.fromEntries(keys.map(key => [key, data[key]]));
+  const context = { schema: historyContract.imageSettingsContextSchema, origin: 'frontend-common-context', prompt,
+    referenceImages: [], basicSettings };
+  assert.deepEqual(readHistoryBudgetImageInput({ historyResolvedInput: context }), { settings: basicSettings, prompt, media: [] });
+  assert.equal(basicSettings.sizeLevel, '2k');
+  assert.equal(basicSettings.aspectRatio, '3:2');
+  assert.throws(() => readHistoryBudgetImageInput({ historyResolvedInput: { ...context, referenceImages: ['ref'] } }));
+  assert.throws(() => readHistoryBudgetImageInput({ historyResolvedInput: { ...context, basicSettings: { ...basicSettings, sizeLevel: '' } } }));
+  const { recoveryRequest } = require('../backend/src/services/runRecovery');
+  const recovery = inferRunRecoveryDescriptor({ provider: 'seedance-nz', model: contract.jc.model, taskId: 'test-jc' })!;
+  assert.equal(recovery.kind, 'seedream-nz');
+  assert.equal(recovery.model, contract.jc.model);
+  assert.ok(recovery.maxPolls! * recovery.pollIntervalMs! >= 900000);
+  assert.equal(recoveryRequest('http://127.0.0.1', recovery).options.method, 'GET');
 });

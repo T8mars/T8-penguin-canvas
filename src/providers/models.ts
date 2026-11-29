@@ -19,6 +19,7 @@ export const QWEN_AUDIO31_MODELS=NOV19.audio.models;
 import MAI_IMAGE from '../../backend/src/shared/maiImageContract.json';
 import MOSS_IMAGE from '../../backend/src/shared/mossImageContract.json';
 export const MOSS_IMAGE_MODEL = MOSS_IMAGE.model;
+export const MOSS_JC_IMAGE_MODEL = MOSS_IMAGE.jc.model;
 import NB_DOUBAO from '../../backend/src/shared/nbLowpriceDoubaoContract.json';
 import SEED_TTS_3 from '../../backend/src/shared/seedTts3Contract.json';
 export const NB_LOWPRICE_DOUBAO_CONTRACT = NB_DOUBAO;
@@ -215,6 +216,7 @@ export const ZHENZHEN_APIMART_IMAGE_MODELS = [
   NOV21.longImage.model, ...G26_KREA_3D.g26.models, ...G26_KREA_3D.krea.models, G26_KREA_3D.zimage.model, G26_KREA_3D.anima.model,
   ...PREVIEW_IMAGE_MODELS, ...FLUX_IMAGE_VARIANTS,
   MOSS_IMAGE_MODEL,
+  MOSS_JC_IMAGE_MODEL,
   ...NB_LOWPRICE_MODELS,
   KLING_IMAGE_MODEL,
   ...MAI_IMAGE_MODELS,
@@ -472,7 +474,7 @@ export const IMAGE_MODELS: ImageModelDef[] = [
     id: MOSS_IMAGE_MODEL, apiModel: MOSS_IMAGE_MODEL,
     label: 'Moss Image', tabLabel: 'Moss Image', provider: 'zhenzhen', paramKind: 'moss-image',
     capabilities: ['t2i', 'i2i', 'edit'],
-    apiModelOptions: [{ value: MOSS_IMAGE_MODEL, label: MOSS_IMAGE_MODEL }],
+    apiModelOptions: [MOSS_IMAGE_MODEL, MOSS_JC_IMAGE_MODEL].map(value => ({ value, label: value })),
     aspectRatios: MOSS_IMAGE.ratios, defaultAspectRatio: MOSS_IMAGE.defaultRatio,
     sizes: [], defaultSize: '', supportsReference: true, maxReferenceImages: MOSS_IMAGE.maxImages,
   },

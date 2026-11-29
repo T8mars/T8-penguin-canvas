@@ -68,7 +68,7 @@ const IMAGE_RUNTIME_MODELS = Object.freeze({
   [newModels.contract.zimage.tab]:{defaultModel:newModels.contract.zimage.model,models:[newModels.contract.zimage.model]},
   [newModels.contract.anima.tab]:{defaultModel:newModels.contract.anima.model,models:[newModels.contract.anima.model]},
   ...Object.fromEntries([pmf.hy.model, pmf.muse.imageModel].map(model => [model, {defaultModel:model, models:[model]}])),
-  [mossImageContract.model]: { defaultModel: mossImageContract.model, models: [mossImageContract.model] },
+  [mossImageContract.model]: { defaultModel: mossImageContract.model, models: [mossImageContract.model, mossImageContract.jc.model] },
   [nov19.kling.model]:{defaultModel:nov19.kling.model,models:[nov19.kling.model,nov21.longImage.model]},
   'mai-image-2-6': { defaultModel: maiImageContract.models[0], models: [...maiImageContract.models,...nov19.mai.models] },
   'gpt-image-2': {
@@ -185,6 +185,7 @@ const SEEDANCE_NZ_IMAGE_RUNTIME_MODELS = new Set([
   ...newModels.imageModels,
   pmf.hy.model, pmf.muse.imageModel, ...pmf.flux.models,
   mossImageContract.model,
+  mossImageContract.jc.model,
   ...nbDoubaoContract.banana.models,
   nov21.longImage.model, nov19.kling.model,...nov19.mai.models,
   ...maiImageContract.models,

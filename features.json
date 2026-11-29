@@ -18278,5 +18278,10 @@
     "status": "implemented-live-verified",
     "summary": "Minimax H3 Lowprice 追加 Fisher、TD、JY 武戏三模型；三条实网出片与工作流已验证。",
     "details": "docs/h3-comfy-20261129.md"
+  },
+  "mossJcImage20261129": {
+    "status": "implemented-live-verified",
+    "summary": "Moss Image 追加 JC 文生图；2K 实网出图与可导入工作流已验证，旧模型不变。",
+    "details": "docs/moss-image.md"
   }
 }

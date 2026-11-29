@@ -23,7 +23,7 @@
 | Strata本地LLM | v3.3.5已发；315回归及隔离画布16项通过，冷启503未通过，用户要求服务先不动。其余证据/边界见[专题](strata-llm.md)。 |
 | ArtCraft体验增强 | v3.3.4双平台已发；完整App实链、28主题和142项验证通过，功能与搁置项见[专题](artcraft-canvas-ux.md)。 |
 | 节点清晰度 / 平价香蕉低价 / 豆包 | v3.3.4已发布；实网8/8解码、14主题672组样式/控件及相关回归通过。安装版/用户GPU未验，模型与工作流见[专题](nb-lowprice-doubao.md)。 |
-| Moss / Mai / Topaz | Moss随v3.4.2发布；实网文生/编辑解码通过，另有805失败保留；见[Moss](moss-image.md)。已发布[Mai](mai-image.md)/[Topaz](topaz-video-upscale.md)实网解码通过，完整UI/安装版未验。 |
+| Moss / Mai / Topaz | [Moss JC](moss-image.md) 2K 实网出图、工作流已保存；旧 Moss 不变。[Mai](mai-image.md)/[Topaz](topaz-video-upscale.md)已发布。 |
 | 平价香蕉2.1 / Flux / Vidu Q4 | v3.3.1已发布；八条实网解码、159回归，见[专题](nb21-flux-viduq4.md)，安装/UI边界保留。 |
 | 自动更新退出 | 停探测/新请求补修随v3.4.1双平台发布；51回归/发布门、两项原生组合与正式包随机端口三场通过。用户现场自动升级后补；旧手动恢复及隔离缺口见[专题](auto-update-close-hold-20261021.md)。 |
 | 启动诊断/修复 | v3.2.8/3.2.9已发布；同次校验、候选线程、旧名补回通过限定回归，现场未验。细项见[修复](startup-history-fix-20261008.md)及[诊断](startup-diagnostics.md)。 |

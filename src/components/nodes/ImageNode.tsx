@@ -22,7 +22,7 @@ import MaterialPreviewSection from './MaterialPreviewSection';
 import ReuseResultToggle from './ReuseResultToggle';
 import MaiImageControls from './MaiImageControls';
 import MossImageControls from './MossImageControls';
-import { buildMossImageRequest, MOSS_IMAGE_CONTRACT } from '../../utils/mossImage';
+import { buildMossImageRequest, buildMossJcRequest, MOSS_IMAGE_CONTRACT } from '../../utils/mossImage';
 import { buildMaiImageRequest, maiImageSettings } from '../../utils/maiImage';
 import MentionPromptInput from './MentionPromptInput';
 import SmartImage from '../SmartImage';
@@ -535,6 +535,7 @@ const ImageNode = ({ id, data, selected }: NodeProps) => {
   const apiModel = builtinApiModelOptions.some((opt) => opt.value === savedApiModel)
     ? savedApiModel
     : (isZhenzhenBudgetImageSelected ? budgetDefaultApiModel : modelDef.apiModel);
+  const isMossJc = isMossImage && apiModel === MOSS_IMAGE_CONTRACT.jc.model;
   const isZhenzhenImageG2 = isZhenzhenBudgetImageSelected && isZhenzhenImageG2Model(apiModel);
   const isZhenzhenImageG2I2I = apiModel === ZHENZHEN_IMAGE_G2_I2I_MODEL;
   const isZhenzhenApimartImage = isZhenzhenBudgetImageSelected && isZhenzhenApimartImageModel(apiModel);
@@ -586,7 +587,7 @@ const ImageNode = ({ id, data, selected }: NodeProps) => {
         : modelDef.aspectRatios;
   const effectiveAspectRatio = isAnima ? newImageSettings(apiModel, d || {}).animaRatio : effectiveAspectRatios.includes(aspectRatio)
     ? aspectRatio
-    : (isMossImage ? MOSS_IMAGE_CONTRACT.defaultRatio : isZhenzhenImageG2 ? 'adaptive' : isZhenzhenGrokImageV2Edit ? 'auto' : isQwenImage21Tab ? '3:4' : '1:1');
+    : (isMossJc ? MOSS_IMAGE_CONTRACT.jc.defaultRatio : isMossImage ? MOSS_IMAGE_CONTRACT.defaultRatio : isZhenzhenImageG2 ? 'adaptive' : isZhenzhenGrokImageV2Edit ? 'auto' : isQwenImage21Tab ? '3:4' : '1:1');
   const effectiveSizes = isZhenzhenImageG2
     ? ['1K']
     : isZhenzhenLowpriceImage
@@ -600,7 +601,9 @@ const ImageNode = ({ id, data, selected }: NodeProps) => {
       : (isZhenzhenGrokImageV2 || isZhenzhenGrokImageV2Edit || isZhenzhenGrokImage || isZhenzhenGrokImageEdit)
         ? []
         : modelDef.sizes;
-  const effectiveSizeLevel = isAnima || isMossImage ? '' : isZhenzhenImageG2
+  const effectiveSizeLevel = isMossJc
+    ? (MOSS_IMAGE_CONTRACT.jc.resolutions.includes(sizeLevel) ? sizeLevel : MOSS_IMAGE_CONTRACT.jc.defaultResolution)
+    : isAnima || isMossImage ? '' : isZhenzhenImageG2
     ? '1K'
     : isZhenzhenNb2Lite
       ? '1K'
@@ -762,6 +765,7 @@ const ImageNode = ({ id, data, selected }: NodeProps) => {
     ? isJimengCliImageSelected
       ? 10
       : Math.max(8, modelDef.maxReferenceImages || 0)
+    : isMossJc ? MOSS_IMAGE_CONTRACT.jc.maxImages
     : NOV21.isImage(apiModel) ? d?.longImageSkill==='webpage'?2:3
     : isNewImageTab
       ? apiModel === NEW_IMAGE_CONTRACT.g26.models[0] ? (newImageSettings(apiModel,d || {}).g26Mode === 'image' ? NEW_IMAGE_CONTRACT.g26.lowpriceMaxReferences : 0)
@@ -1026,6 +1030,11 @@ const ImageNode = ({ id, data, selected }: NodeProps) => {
       return;
     }
     if (nextApiModel === NOV19.contract.kling.model) {update({model:nextApiModel,apiModel:nextApiModel,imageBuiltinSource:'seedance-nz',aspectRatio:'',sizeLevel:''});return;}
+    if (nextApiModel === MOSS_IMAGE_CONTRACT.jc.model) {
+      update({ model: MOSS_IMAGE_MODEL, apiModel: nextApiModel, imageBuiltinSource: 'seedance-nz',
+        aspectRatio: MOSS_IMAGE_CONTRACT.jc.defaultRatio, sizeLevel: MOSS_IMAGE_CONTRACT.jc.defaultResolution });
+      return;
+    }
     if (nextApiModel === MOSS_IMAGE_MODEL) {
       update({ model: MOSS_IMAGE_MODEL, apiModel: nextApiModel, imageBuiltinSource: 'seedance-nz',
         aspectRatio: MOSS_IMAGE_CONTRACT.ratios.includes(aspectRatio) ? aspectRatio : MOSS_IMAGE_CONTRACT.defaultRatio, sizeLevel: '' });
@@ -1257,7 +1266,8 @@ const ImageNode = ({ id, data, selected }: NodeProps) => {
     const { upstreamImages, basePrompt, compiledPrompt, finalPrompt } = resolveGenerationInput();
     const src = `image:${id.slice(0, 6)}`;
     if (rejectExcessReferences && upstreamImages.length > maxRefs) {
-      setError(translate('nodes:generation.newBudgetModels.tooManyImages', { count: maxRefs }));
+      setError(isMossJc ? translate('nodes:generation.moss.jcNoReferences')
+        : translate('nodes:generation.newBudgetModels.tooManyImages', { count: maxRefs }));
       return;
     }
     if (isNbLowprice && ([...finalPrompt].length < 1 || [...finalPrompt].length > 5000)) {
@@ -1288,7 +1298,10 @@ const ImageNode = ({ id, data, selected }: NodeProps) => {
       catch (error: any) { setError(translate(error.message)); return; }
     }
     if (isMossImage) {
-      try { buildMossImageRequest(finalPrompt, upstreamImages, effectiveAspectRatio); }
+      try {
+        if (isMossJc) buildMossJcRequest(finalPrompt, upstreamImages, effectiveAspectRatio, effectiveSizeLevel);
+        else buildMossImageRequest(finalPrompt, upstreamImages, effectiveAspectRatio);
+      }
       catch (error: any) { setError(translate(error.message)); return; }
     }
     if (!basePrompt && promptRequired && (!isComfyExternal || comfyHasPromptField)) {
@@ -2151,7 +2164,7 @@ const ImageNode = ({ id, data, selected }: NodeProps) => {
           : isZhenzhenApimartImage
             ? 'APIMart Image'
             : 'Seedream';
-        const sizeLabel = isAnima ? effectiveAspectRatio : isH3TurboImage ? `${effectiveSizeLevel} · ${effectiveAspectRatio}` : isMossImage ? effectiveAspectRatio : isMaiImage
+        const sizeLabel = isAnima ? effectiveAspectRatio : isH3TurboImage || isMossJc ? `${effectiveSizeLevel} · ${effectiveAspectRatio}` : isMossImage ? effectiveAspectRatio : isMaiImage
           ? providerRefs.length ? '参考图决定尺寸 · 单张 PNG'
             : maiSettings.maiAutoAspectRatio ? `auto · ${maiSettings.maiResolution}`
             : maiSettings.maiSize === 'custom_pixels' ? `${maiSettings.maiWidth}x${maiSettings.maiHeight}`
@@ -2189,7 +2202,7 @@ const ImageNode = ({ id, data, selected }: NodeProps) => {
           `${seedanceNzProviderLabel} ${imageFamilyLabel} 提交: model=${expectedModel} 参考图=${providerRefs.length} 尺寸=${sizeLabel}`,
           src,
         );
-        const submit = await submitSeedreamNz(isKlingImage ? (NOV21.isImage(apiModel)?buildLongImageRequest:buildKlingImageRequest)(finalPrompt,providerRefs,d || {}) : isH3TurboImage ? buildH3ImageRequest(apiModel,finalPrompt,providerRefs,d || {}) : isNewImageTab ? buildNewImageRequest(apiModel,finalPrompt,providerRefs,d || {}) : isPreviewImageTab || isFluxImage && isFluxVariant(apiModel) ? buildPreviewImageRequest(apiModel, finalPrompt, providerRefs, effectiveAspectRatio, effectiveSizeLevel, d || {}) : isMaiImage ? buildMaiImageRequest(apiModel, finalPrompt, providerRefs, maiSettings) : isMossImage ? buildMossImageRequest(finalPrompt, providerRefs, effectiveAspectRatio) : isSeedream55 ? buildSeedream55Request(isSeedreamLayerTab ? apiModel : seedreamNzUiModel, finalPrompt, providerRefs, d, isSeedreamLayerTab, translate) : isVosr2ImageTab ? {
+        const submit = await submitSeedreamNz(isKlingImage ? (NOV21.isImage(apiModel)?buildLongImageRequest:buildKlingImageRequest)(finalPrompt,providerRefs,d || {}) : isH3TurboImage ? buildH3ImageRequest(apiModel,finalPrompt,providerRefs,d || {}) : isNewImageTab ? buildNewImageRequest(apiModel,finalPrompt,providerRefs,d || {}) : isPreviewImageTab || isFluxImage && isFluxVariant(apiModel) ? buildPreviewImageRequest(apiModel, finalPrompt, providerRefs, effectiveAspectRatio, effectiveSizeLevel, d || {}) : isMaiImage ? buildMaiImageRequest(apiModel, finalPrompt, providerRefs, maiSettings) : isMossImage ? (apiModel === MOSS_IMAGE_CONTRACT.jc.model ? buildMossJcRequest(finalPrompt, providerRefs, effectiveAspectRatio, effectiveSizeLevel) : buildMossImageRequest(finalPrompt, providerRefs, effectiveAspectRatio)) : isSeedream55 ? buildSeedream55Request(isSeedreamLayerTab ? apiModel : seedreamNzUiModel, finalPrompt, providerRefs, d, isSeedreamLayerTab, translate) : isVosr2ImageTab ? {
           model: VOSR2_IMAGE_UPSCALE_MODEL,
           images: providerRefs,
         } : {
@@ -3365,7 +3378,7 @@ const ImageNode = ({ id, data, selected }: NodeProps) => {
           <div className="rounded border border-cyan-400/25 bg-cyan-500/5 px-2 py-1.5 text-[10px] leading-4 text-cyan-100/80">
             <div>{`贞贞的平价AI小屋 · ${apiModel}`}</div>
             <div>
-              {isKlingImage ? translate(NOV21.isImage(apiModel)?'nov21:longHint':'nov19:klingHint') : isH3TurboImage ? translate('h3Turbo:imageHint', { count: maxRefs }) : isAnima ? null : isNewImageTab ? translate('g26Krea3d:newImageDescription') : isPreviewImageTab ? translate(apiModel === PREVIEW_MUSE_FLUX.hy.model ? 'previewMuseFlux:hyDescription' : 'previewMuseFlux:museImageDescription') : isMossImage ? translate('nodes:generation.moss.description')
+              {isKlingImage ? translate(NOV21.isImage(apiModel)?'nov21:longHint':'nov19:klingHint') : isH3TurboImage ? translate('h3Turbo:imageHint', { count: maxRefs }) : isAnima ? null : isNewImageTab ? translate('g26Krea3d:newImageDescription') : isPreviewImageTab ? translate(apiModel === PREVIEW_MUSE_FLUX.hy.model ? 'previewMuseFlux:hyDescription' : 'previewMuseFlux:museImageDescription') : isMossImage ? translate(isMossJc ? 'nodes:generation.moss.jcDescription' : 'nodes:generation.moss.description')
                 : isMaiImage ? translate(NOV19.isMai(apiModel)?'nov19:maiHint':'nodes:generation.mai.description')
                 : isFluxImage ? translate(isFluxVariant(apiModel) ? 'previewMuseFlux:fluxDescription' : 'nodes:generation.newBudgetModels.fluxDescription')
                 : isNbLowprice ? translate('nodes:generation.newBudgetModels.nbLowpriceDescription')
@@ -3403,7 +3416,7 @@ const ImageNode = ({ id, data, selected }: NodeProps) => {
         {(isPreviewImageTab || isFluxImage && isFluxVariant(apiModel)) && <PreviewImageControls model={apiModel} ratio={effectiveAspectRatio} data={d || {}} update={update} />}
         {isKlingImage && (NOV21.isImage(apiModel)?<LongImageControls data={d || {}} update={update}/>:<KlingImageControls data={d || {}} update={update} />)}
         {isMaiImage && <MaiImageControls model={apiModel} data={maiSettings} referenceCount={orderedImages.length} update={update} />}
-        {isMossImage && <MossImageControls ratio={effectiveAspectRatio} update={update} />}
+        {isMossImage && <MossImageControls ratio={effectiveAspectRatio} resolution={isMossJc ? effectiveSizeLevel : undefined} update={update} />}
         {isFluxImage && (
           <div className="nodrag nowheel rounded border border-cyan-400/25 p-2 space-y-2">
             {!apiModel.includes('-klein-') && <label className="flex items-center gap-2 text-xs">

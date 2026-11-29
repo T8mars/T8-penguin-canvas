@@ -1,6 +1,6 @@
 {
   "schema": "t8-creative-runtime-catalog-v1",
-  "sourceDigest": "ce8d37181ad99d0e2d266773df1bc0c5689d126675e537d74e40dd948fb3cec8",
+  "sourceDigest": "b8a82bd6f0915fed6b4469c6249b8f70af9827d8c829bf344960ce0f27ab1331",
   "generatedFrom": [
     "backend/src/shared/grok15ImageEditContract.json",
     "backend/src/shared/magi2Contract.json",
@@ -1736,6 +1736,48 @@
         ],
         "defaultSize": "",
         "defaultAspectRatio": "9:16",
+        "maxOutputs": 1,
+        "nativeSeed": false,
+        "description": "贞贞的平价AI小屋图像模型"
+      }
+    },
+    {
+      "id": "image:seedance-nz:moss-image-jc",
+      "provider": "seedance-nz",
+      "platformLabel": "贞贞的平价AI小屋",
+      "model": "moss-image-jc",
+      "label": "moss-image-jc",
+      "family": "moss-image",
+      "available": true,
+      "parameters": {
+        "label": "moss-image-jc",
+        "platformLabel": "贞贞的平价AI小屋",
+        "family": "moss-image",
+        "available": true,
+        "tabLabel": "Moss Image",
+        "capabilities": [
+          "t2i"
+        ],
+        "parameterKind": "moss-image",
+        "supportsReference": false,
+        "maxReferenceImages": 0,
+        "sizes": [
+          "1k",
+          "2k",
+          "4k"
+        ],
+        "aspectRatios": [
+          "1:1",
+          "2:3",
+          "3:2",
+          "3:4",
+          "4:3",
+          "9:16",
+          "16:9",
+          "21:9"
+        ],
+        "defaultSize": "1k",
+        "defaultAspectRatio": "3:4",
         "maxOutputs": 1,
         "nativeSeed": false,
         "description": "贞贞的平价AI小屋图像模型"
@@ -15015,7 +15057,7 @@
   ],
   "counts": {
     "llm": 34,
-    "image": 95,
+    "image": 96,
     "video": 168,
     "audio": 25,
     "actions": 93

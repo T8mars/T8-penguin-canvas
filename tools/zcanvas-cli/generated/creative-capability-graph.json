@@ -47,16 +47,16 @@
     "canvasNodeSchema": "7bf9924055ea698cace0d73f94f9c01313515be213806e60c041d4dadab27397",
     "canvasNodeSchemaFile": "6ba5c7554cca8d1202ad9bd9dac8d34749b31eee18de1de5e85d40b4b452f0e9",
     "i18nNodeCatalog": "fec04dd618a75492ca3a2d6e0d76b0a2a2b7e9f10cc5d008bdeedbf2a870c3d9",
-    "i18nRendererResources": "e54b7727fdc7ec28f2a3132c69ca4f03b67da1bcfc7be8f50a0628f507ecd375",
+    "i18nRendererResources": "e51aafbf5c4fdb168955375a6e4940d204287fba9670c55eda9b69548760083c",
     "i18nElectronCatalog": "bab981c4f10262117b0912e8be73c22b9a938b7fb232ba0f5b14b7efea0767ad",
-    "runtimeCatalogSources": "ce8d37181ad99d0e2d266773df1bc0c5689d126675e537d74e40dd948fb3cec8",
-    "runtimeCatalogArtifact": "8365c92fdba03e97bc147f4fd6b1f92217b173a2e8a372728708a5617ac61d86",
+    "runtimeCatalogSources": "b8a82bd6f0915fed6b4469c6249b8f70af9827d8c829bf344960ce0f27ab1331",
+    "runtimeCatalogArtifact": "c027524a027adec98f3e36afdb524df5af7a2501d09a5c990c554940938f999b",
     "handlerBindings": "3cd8cde3c05d1642d72ce8cbfae2874d1bdf986592ae431ef7d66b043da257b5",
     "capabilityGraphCompiler": "a3716d239b91e1c4775f5996b3865ba3ab8fd652263138feef0a56de40851c24",
     "coverageReceiptCompiler": "68c02167cb5317107edd346223a5e5999168e447bacbb977ff8e9678e6753fe7",
     "canonicalTextDigestCompiler": "b0afcf28a257fbbd8f391edc117348f8f2ede1b4a039ae91bce25a8d563ac0cf"
   },
-  "aggregateDigest": "367afef58519bdb4d6f1d99e54f2994070aefbf59f3a61b1c7268cbd94197605",
+  "aggregateDigest": "c96b8c317a72e3a832655fd0007eefdb78c579ebb2cfb83d2d24482e76fe1dfd",
   "principles": {
     "oneSentenceStart": true,
     "directCanvasMutation": false,
@@ -80,17 +80,17 @@
     "accountedNodes": 85,
     "unexplainedNodes": 0,
     "fullyOperableNodes": 21,
-    "runtimeEntries": 415,
+    "runtimeEntries": 416,
     "runtimeByKind": {
       "llm": 34,
-      "image": 95,
+      "image": 96,
       "video": 168,
       "audio": 25,
       "actions": 93
     },
     "runtimeByProvider": {
       "grok-oauth": 2,
-      "seedance-nz": 342,
+      "seedance-nz": 343,
       "zhenzhen": 64,
       "fal": 7
     },
@@ -7527,7 +7527,7 @@
   ],
   "runtime": {
     "schema": "t8-creative-runtime-catalog-v1",
-    "sourceDigest": "ce8d37181ad99d0e2d266773df1bc0c5689d126675e537d74e40dd948fb3cec8",
+    "sourceDigest": "b8a82bd6f0915fed6b4469c6249b8f70af9827d8c829bf344960ce0f27ab1331",
     "platforms": [
       {
         "id": "zhenzhen",
@@ -9753,6 +9753,26 @@
         "platformLabel": "贞贞的平价AI小屋",
         "model": "moss-image",
         "label": "moss-image",
+        "family": "moss-image",
+        "available": true,
+        "catalogSection": "image",
+        "compatibility": {
+          "known": true,
+          "installed": true,
+          "credentialReady": null,
+          "regionReady": true,
+          "executable": false,
+          "available": true,
+          "requiresRuntimeCheck": true
+        }
+      },
+      {
+        "id": "image:seedance-nz:moss-image-jc",
+        "kind": "image",
+        "provider": "seedance-nz",
+        "platformLabel": "贞贞的平价AI小屋",
+        "model": "moss-image-jc",
+        "label": "moss-image-jc",
         "family": "moss-image",
         "available": true,
         "catalogSection": "image",
@@ -16264,6 +16284,7 @@
       "image:seedance-nz:midjourney-zoom",
       "image:seedance-nz:minimax-h3-image",
       "image:seedance-nz:moss-image",
+      "image:seedance-nz:moss-image-jc",
       "image:seedance-nz:qwen-image-2.1-turbo",
       "image:seedance-nz:qwen-image-3.0-global-i2i",
       "image:seedance-nz:qwen-image-3.0-global-pro-i2i",
@@ -16578,7 +16599,7 @@
     "sourceDigests": {
       "capabilityManifest": "35bb3f4a925c60886c9e10e739c340218c9b1abceb4c40a738cc73cec33c5948",
       "nodeSchema": "7bf9924055ea698cace0d73f94f9c01313515be213806e60c041d4dadab27397",
-      "runtimeCatalog": "ce8d37181ad99d0e2d266773df1bc0c5689d126675e537d74e40dd948fb3cec8",
+      "runtimeCatalog": "b8a82bd6f0915fed6b4469c6249b8f70af9827d8c829bf344960ce0f27ab1331",
       "handlerBindings": "3cd8cde3c05d1642d72ce8cbfae2874d1bdf986592ae431ef7d66b043da257b5",
       "receiptCompiler": "68c02167cb5317107edd346223a5e5999168e447bacbb977ff8e9678e6753fe7"
     },
@@ -16590,7 +16611,7 @@
       },
       "runtime": {
         "llm": 34,
-        "image": 95,
+        "image": 96,
         "video": 168,
         "audio": 25,
         "actions": 93
@@ -16607,6 +16628,6 @@
       "missingCompatibilityEdges": []
     },
     "complete": true,
-    "digest": "048a50ffdb1354d609b9230e3fb7a3c97153e54f76ea2885f291e4e9362ac780"
+    "digest": "42f1be0b3c4c5d31979e22ef4cc697fc7ec241edd14b2d2a2212ac405bd5af62"
   }
 }

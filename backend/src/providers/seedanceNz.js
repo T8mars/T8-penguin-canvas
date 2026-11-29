@@ -161,6 +161,7 @@ const ZHENZHEN_APIMART_IMAGE_MODELS = new Set([
   ...g26Krea3d.imageModels,
   ...previewMuseFlux.imageModels,
   MOSS_IMAGE_CONTRACT.model,
+  MOSS_IMAGE_CONTRACT.jc.model,
   NOV19_CONTRACT.kling.model,
   NOV21_CONTRACT.longImage.model,
   ...MAI_IMAGE_MODELS,
@@ -2914,6 +2915,21 @@ async function buildApimartImagePayload(request, apiKey, options = {}) {
     };
   }
   const prompt = normalizeApimartPrompt(request.prompt, model);
+  if (model === MOSS_IMAGE_CONTRACT.jc.model) {
+    const jc = MOSS_IMAGE_CONTRACT.jc;
+    if ([request.images, request.refImages].some(value => value != null && (!Array.isArray(value) || value.length > jc.maxImages))) {
+      throw Object.assign(new Error('Moss Image JC does not accept reference images'), { status: 400 });
+    }
+    const ratio = request.ratio ?? request.metadata?.ratio ?? jc.defaultRatio;
+    const resolution = request.resolution ?? request.metadata?.resolution ?? jc.defaultResolution;
+    if (!MOSS_IMAGE_CONTRACT.ratios.includes(ratio)) {
+      throw Object.assign(new Error('Moss Image JC does not support this ratio'), { status: 400 });
+    }
+    if (!jc.resolutions.includes(resolution)) {
+      throw Object.assign(new Error('Moss Image JC resolution must be 1k, 2k or 4k'), { status: 400 });
+    }
+    return { payload: { model, prompt, metadata: { ratio, resolution } }, model, taskType: 't2i' };
+  }
   if (model === MOSS_IMAGE_CONTRACT.model) {
     const sources = request.images ?? request.refImages ?? [];
     if (!Array.isArray(sources) || sources.some(source => typeof source !== 'string' || !source.trim())) {

@@ -381,8 +381,8 @@ test('audio node exposes Seed Audio without replacing Suno and supports image/au
     executable: true,
   });
   assert.match(apiSettings, /descKey: 'keys\.zhenzhenBudget\.description'/);
-  assert.match(i18n, /Seedream\/Qwen\/Wan\/Grok 图像，以及 Seed Audio、Qwen3-TTS、MiniMax、Mureka 音频/);
-  assert.match(i18n, /Seedream\/Qwen\/Wan\/Grok images, and Seed Audio\/Qwen3-TTS\/MiniMax\/Mureka audio/);
+  assert.match(i18n, /Seedream\/Qwen\/Wan\/Grok 图像，以及 Seed Audio、Qwen-TTS、MiniMax、Mureka 音频/);
+  assert.match(i18n, /Seedream\/Qwen\/Wan\/Grok images, and Seed Audio\/Qwen-TTS\/MiniMax\/Mureka audio/);
 });
 
 test('APIMart image, video and Whisper models are wired to the budget provider without replacing existing tabs', () => {

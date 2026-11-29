@@ -210,6 +210,10 @@ export const zhCN = {
       },
       moss: {
         description: 'Moss Image：必填提示词，最多 1 张参考图，8 种比例（默认 9:16）；无分辨率、Seed 或批量参数。',
+        jcDescription: 'Moss Image JC：仅文生图，支持 1K / 2K / 4K 与 8 种比例；单张输出，不接收参考图。',
+        jcResolution: '分辨率',
+        jcNoReferences: 'Moss Image JC 仅支持文生图，请排除或断开参考图后再生成',
+        jcInvalidResolution: 'Moss Image JC 分辨率请选择 1K、2K 或 4K',
         promptRequired: 'Moss Image 提示词不能为空',
         tooManyImages: 'Moss Image 最多支持 1 张参考图，请移除多余图片',
         invalidRatio: 'Moss Image 不支持该比例，请选择完整选项',
@@ -887,6 +891,10 @@ export const enUS = {
       },
       moss: {
         description: 'Moss Image: required prompt, up to 1 reference and 8 ratios (default 9:16); no resolution, seed or batch parameters.',
+        jcDescription: 'Moss Image JC: text-to-image only, with 1K / 2K / 4K and 8 aspect ratios. Produces one image; no reference input.',
+        jcResolution: 'Resolution',
+        jcNoReferences: 'Moss Image JC is text-to-image only. Exclude or disconnect reference images before generating.',
+        jcInvalidResolution: 'Select 1K, 2K or 4K for Moss Image JC.',
         promptRequired: 'Moss Image requires a prompt',
         tooManyImages: 'Moss Image supports at most 1 reference. Remove the extras.',
         invalidRatio: 'Unsupported Moss Image ratio. Select one of the listed options.',
