@@ -1,6 +1,6 @@
 # 混元 3D v3.6、Seed Audio 1.5、Anima Base 与首次安装主题
 
-2026-12-02 开发验证；未打包发布。模型均接入贞贞的平价AI小屋。依据[官方 API 合集](https://api.seedance.nz/docs/llms.txt)，并只读核对 ComfyUI_Seedance 的媒体上传、异步查询和下载代码；该参考工作树没有这八个精确型号。
+2026-12-02 开发验证；已随 [v3.6.0](release-v3.6.0.md) 发布。模型均接入贞贞的平价AI小屋。依据[官方 API 合集](https://api.seedance.nz/docs/llms.txt)，并只读核对 ComfyUI_Seedance 的媒体上传、异步查询和下载代码；该参考工作树没有这八个精确型号。
 
 | 入口 | 模型与可导入工作流 | 输入和结果 |
 | --- | --- | --- |

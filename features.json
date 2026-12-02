@@ -3489,15 +3489,54 @@
     ]
   },
   "release": {
-    "status": "authorized-v3.6.0-pending-build",
+    "status": "released-v3.6.0-dual-platform-verified",
     "version": "3.6.0",
     "tag": "v3.6.0",
-    "latest": false,
+    "latest": true,
     "date": "2026-12-02",
     "details": "docs/release-v3.6.0.md",
     "evidence": "docs/release-v3.6.0.md",
     "postReleaseEvidence": "owner-approved-post-release-v3.6.0",
-    "macBoundary": "same-tag ad-hoc preview; defer only for verified GitHub Actions quota"
+    "macBoundary": "same-tag ad-hoc preview",
+    "sourceCommit": "8d9b8cf3c7f7d24caa6aaee44129d6836a0a51dc",
+    "publishedAt": "2026-12-02T01:54:21Z",
+    "draft": false,
+    "prerelease": false,
+    "assets": {
+      "windowsInstaller": {
+        "name": "T8-PenguinCanvas-Setup-3.6.0.exe",
+        "bytes": 1380216682,
+        "sha256": "b3c17f903e65c4368f94172e52509841b00867b69232f3bcc54ad10c52337171"
+      },
+      "windowsBlockmap": {
+        "name": "T8-PenguinCanvas-Setup-3.6.0.exe.blockmap",
+        "bytes": 1439496,
+        "sha256": "6652e05079b781487ffe558d4334d9a806ef876126e402d9b92b9a6b2c988a29"
+      },
+      "windowsUpdater": {
+        "name": "latest.yml",
+        "bytes": 362,
+        "sha256": "a87e42f07faf75788170907992852867f2308f7f3d506cca0a9db6ebff2abd80"
+      },
+      "macDmg": {
+        "name": "T8-PenguinCanvas-3.6.0-mac-arm64.dmg",
+        "bytes": 519880027,
+        "sha256": "61f6836a97ae10febd1074d4d7010b53fffebee00fd52d354c8294dff415bdb5"
+      },
+      "macZip": {
+        "name": "T8-PenguinCanvas-3.6.0-mac-arm64.zip",
+        "bytes": 511732713,
+        "sha256": "744494aedba18774d04ffe68f933ec444702537be98a2d1ba228cf47a13bc344"
+      },
+      "macUpdater": {
+        "name": "latest-mac.yml",
+        "bytes": 536,
+        "sha256": "a0ea1cc3833d11fe722432115bb1f86414befef96e7064d98621aa9be3df7d62"
+      }
+    },
+    "macWorkflow": "https://github.com/T8mars/T8-penguin-canvas/actions/runs/46791046758",
+    "macAttempt": 1,
+    "macWorkflowConclusion": "success"
   },
   "minimaxMusic3PromptEnhancer": {
     "status": "released-v2.9.3",
@@ -10846,8 +10885,8 @@
     "version": "3.6.0",
     "semverVersion": "3.6.0",
     "versionNumberPolicy": "T8 版本号仍采用 x.y.z 三段，但每一段只允许 0-9；任一段到 9 后下一次发布必须向左进位，禁止任一段出现两位数字。例：1.9.9 的下一版必须是 2.0.0。",
-    "versionNote": "v3.6.0 发布准备，见 docs/release-v3.6.0.md。",
-    "installer": "T8-PenguinCanvas-Setup-3.6.0.exe，待验证。",
+    "versionNote": "v3.6.0 双平台已发，见 docs/release-v3.6.0.md。",
+    "installer": "T8-PenguinCanvas-Setup-3.6.0.exe，远端完整回下载已校验。",
     "updaterInstallMode": "自动更新下载完成后不得静默安装：main.cjs 必须设置 autoInstallOnAppQuit=false，显式安装调用 quitAndInstall(false,true)；electron/build-resources/installer.nsh 通过 SetSilent normal 让新版 NSIS 安装器即使收到旧客户端传入的 /S 也尽量切回前台安装向导。",
     "installerShortcutPolicy": "安装完成后必须创建桌面和开始菜单快捷方式：package.json build.nsis.createDesktopShortcut 必须为 \"always\"，createStartMenuShortcut 必须为 true；electron/build-resources/installer.nsh 必须保留 customInstall 兜底 CreateShortCut \"$newStartMenuLink\" 与 \"$DESKTOP\\${SHORTCUT_NAME}.lnk\"，防止更新安装/keepShortcuts 路径遗漏入口。",
     "updaterEntryPolicy": "顶栏桌面更新入口不得只因 window.t8pc.updater 缺失就静默消失；Electron UA 或 t8pc.getInfo/openExternal 可用时必须显示诊断入口，提示重新安装完整桌面包，Web/纯浏览器环境才隐藏。状态为 not-available 时按钮仍保留“更新”字样，避免用户误以为自动更新入口被删除。",
@@ -18302,20 +18341,61 @@
     "macWorkflowConclusion": "success"
   },
   "dec02MediaAndFirstInstallTheme": {
-    "status": "implemented-live-verified",
+    "status": "released-v3.6.0",
     "summary": "混元3D 3.6、Seed Audio 1.5、Anima Base 八模型和导入工作流；老站文案与首装科技黑夜。",
     "details": "docs/dec02-media-and-first-install-theme.md",
-    "releaseVersion": "3.6.0"
+    "releaseVersion": "3.6.0",
+    "releaseIncluded": true,
+    "published": true
   },
   "electronReleaseV360": {
-    "status": "authorized-v3.6.0-pending-build",
+    "status": "released-v3.6.0-dual-platform-verified",
     "version": "3.6.0",
     "tag": "v3.6.0",
-    "latest": false,
+    "latest": true,
     "date": "2026-12-02",
     "details": "docs/release-v3.6.0.md",
     "evidence": "docs/release-v3.6.0.md",
     "postReleaseEvidence": "owner-approved-post-release-v3.6.0",
-    "macBoundary": "same-tag ad-hoc preview; defer only for verified GitHub Actions quota"
+    "macBoundary": "same-tag ad-hoc preview",
+    "sourceCommit": "8d9b8cf3c7f7d24caa6aaee44129d6836a0a51dc",
+    "publishedAt": "2026-12-02T01:54:21Z",
+    "draft": false,
+    "prerelease": false,
+    "assets": {
+      "windowsInstaller": {
+        "name": "T8-PenguinCanvas-Setup-3.6.0.exe",
+        "bytes": 1380216682,
+        "sha256": "b3c17f903e65c4368f94172e52509841b00867b69232f3bcc54ad10c52337171"
+      },
+      "windowsBlockmap": {
+        "name": "T8-PenguinCanvas-Setup-3.6.0.exe.blockmap",
+        "bytes": 1439496,
+        "sha256": "6652e05079b781487ffe558d4334d9a806ef876126e402d9b92b9a6b2c988a29"
+      },
+      "windowsUpdater": {
+        "name": "latest.yml",
+        "bytes": 362,
+        "sha256": "a87e42f07faf75788170907992852867f2308f7f3d506cca0a9db6ebff2abd80"
+      },
+      "macDmg": {
+        "name": "T8-PenguinCanvas-3.6.0-mac-arm64.dmg",
+        "bytes": 519880027,
+        "sha256": "61f6836a97ae10febd1074d4d7010b53fffebee00fd52d354c8294dff415bdb5"
+      },
+      "macZip": {
+        "name": "T8-PenguinCanvas-3.6.0-mac-arm64.zip",
+        "bytes": 511732713,
+        "sha256": "744494aedba18774d04ffe68f933ec444702537be98a2d1ba228cf47a13bc344"
+      },
+      "macUpdater": {
+        "name": "latest-mac.yml",
+        "bytes": 536,
+        "sha256": "a0ea1cc3833d11fe722432115bb1f86414befef96e7064d98621aa9be3df7d62"
+      }
+    },
+    "macWorkflow": "https://github.com/T8mars/T8-penguin-canvas/actions/runs/46791046758",
+    "macAttempt": 1,
+    "macWorkflowConclusion": "success"
   }
 }
