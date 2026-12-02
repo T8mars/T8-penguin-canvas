@@ -23,7 +23,7 @@ const listen = (app: any) => new Promise<any>(resolve => {
 const prompt = '请朗读这句话。';
 
 test('Seed-TTS 3.0 forwards only documented fields and keeps the existing Seed Audio model order', async () => {
-  assert.deepEqual(SEED_AUDIO_MODELS, ['doubao-seed-audio-1.0', 'doubao-voice-clone', 'doubao-seed-icl-2.0', spec.model]);
+  assert.deepEqual(SEED_AUDIO_MODELS.slice(0, 4), ['doubao-seed-audio-1.0', 'doubao-voice-clone', 'doubao-seed-icl-2.0', spec.model]);
   const build = async (overrides: Record<string, unknown> = {}) => (
     await provider.buildAudioPayload({ model: spec.model, prompt, ...overrides }, 'fixture-only')
   ).payload;

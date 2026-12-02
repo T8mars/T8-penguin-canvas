@@ -1,4 +1,5 @@
 import nbDoubao from '../../backend/src/shared/nbLowpriceDoubaoContract.json';
+import dec02 from '../../backend/src/shared/dec02MediaContract.json';
 export type SourceHandleData = Record<string, unknown>;
 
 const OUTPUT_KIND_FIELDS: Record<string, string[]> = {
@@ -47,6 +48,16 @@ export function selectSourceHandleData(
   handles: ReadonlySet<string | null | undefined>,
 ): SourceHandleData[] {
   const source = data && typeof data === 'object' ? data : {};
+  if (source.apiModel === dec02.audio.dub || source.apiModel === dec02.audio.split) {
+    const all = !handles.size || handles.has(null) || handles.has(undefined);
+    const audio = Array.isArray(source.audioUrls) ? source.audioUrls : [source.audioUrl, source.audioUrl_1].filter(Boolean);
+    const wantAllAudio = all || handles.has('audio-0') || handles.has('audio');
+    const urls = wantAllAudio ? audio : handles.has('audio-1') ? audio.slice(1,2) : [];
+    const tracks = Array.isArray(source.tracks) ? wantAllAudio ? source.tracks : handles.has('audio-1') ? source.tracks.slice(1,2) : [] : [];
+    return [{ seedAudio15Output: true, audioUrl: urls[0], audioUrls: urls, tracks,
+      ...(source.apiModel === dec02.audio.dub && (all || handles.has('video')) ? { videoUrl: source.videoUrl } : {}),
+    }];
+  }
   // A training text port is an actual returned speaker, never its preview prompt
   // or a requested custom ID. Keep the existing aggregate/audio paths unchanged.
   if (handles.size === 1 && handles.has('text') &&

@@ -333,6 +333,7 @@ interface T8AgentToolsStatus {
 
 interface Window {
   t8pc?: {
+    freshInstallTechDark?: boolean;
     agentTools?: {
       status: () => Promise<T8AgentControlIpcResult<T8AgentToolsStatus>>;
       repair: () => Promise<T8AgentControlIpcResult<T8AgentToolsStatus>>;

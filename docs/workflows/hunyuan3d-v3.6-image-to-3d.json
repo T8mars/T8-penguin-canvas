@@ -1,0 +1,69 @@
+{
+  "schema": "t8-workflow-fragment",
+  "version": 1,
+  "title": "hunyuan3d-v3.6-image-to-3d",
+  "nodes": [
+    {
+      "id": "input",
+      "type": "upload",
+      "position": {
+        "x": 0,
+        "y": 60
+      },
+      "data": {
+        "label": "正视图 / Front view",
+        "uploadType": "image",
+        "lockedUploadType": "image"
+      }
+    },
+    {
+      "id": "generation",
+      "type": "model-3d",
+      "position": {
+        "x": 420,
+        "y": 60
+      },
+      "data": {
+        "label": "hunyuan3d-v3.6-image-to-3d",
+        "reuseResult": false,
+        "model": "hunyuan3d-v3.6-image-to-3d",
+        "threeDTab": "hunyuan-3d",
+        "hunyuan36Params": {
+          "generate_type": "Geometry",
+          "face_count": 10000
+        }
+      }
+    },
+    {
+      "id": "output",
+      "type": "model-3d-preview",
+      "position": {
+        "x": 920,
+        "y": 60
+      },
+      "data": {
+        "label": "结果 / Result"
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "input-edge",
+      "source": "input",
+      "target": "generation"
+    },
+    {
+      "id": "output-edge",
+      "source": "generation",
+      "target": "output"
+    }
+  ],
+  "nodeCount": 3,
+  "edgeCount": 2,
+  "nodeTypes": [
+    "upload",
+    "model-3d",
+    "model-3d-preview"
+  ],
+  "savedAt": "2026-12-02T00:00:00+08:00"
+}

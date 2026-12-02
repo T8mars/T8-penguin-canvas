@@ -1,0 +1,70 @@
+{
+  "schema": "t8-workflow-fragment",
+  "version": 1,
+  "title": "dola-seed-audio-1.5-separation",
+  "nodes": [
+    {
+      "id": "input",
+      "type": "upload",
+      "position": {
+        "x": 0,
+        "y": 60
+      },
+      "data": {
+        "label": "混合音频 / Mixed audio",
+        "uploadType": "audio",
+        "lockedUploadType": "audio"
+      }
+    },
+    {
+      "id": "generation",
+      "type": "audio",
+      "position": {
+        "x": 420,
+        "y": 60
+      },
+      "data": {
+        "label": "dola-seed-audio-1.5-separation",
+        "reuseResult": false,
+        "audioProviderMode": "seed-audio",
+        "seedAudioModel": "dola-seed-audio-1.5-separation",
+        "prompt": "Separate the speaking voice and the background sound into distinct tracks.",
+        "seedAudio15Params": {
+          "format": "wav"
+        }
+      }
+    },
+    {
+      "id": "output",
+      "type": "output",
+      "position": {
+        "x": 920,
+        "y": 60
+      },
+      "data": {
+        "label": "全部分轨 / All stems"
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "input-edge",
+      "source": "input",
+      "target": "generation"
+    },
+    {
+      "id": "output-edge",
+      "source": "generation",
+      "target": "output",
+      "sourceHandle": "audio-0"
+    }
+  ],
+  "nodeCount": 3,
+  "edgeCount": 2,
+  "nodeTypes": [
+    "upload",
+    "audio",
+    "output"
+  ],
+  "savedAt": "2026-12-02T00:00:00+08:00"
+}

@@ -5,6 +5,7 @@ const { minimumProviderMediaPollCount } = require('../providers/providerTimeoutP
 const viduQ4Models = new Set(require('../shared/nb21FluxViduQ4Contract.json').viduQ4.models);
 const nbDoubao = require('../shared/nbLowpriceDoubaoContract.json');
 const seedTts3 = require('../shared/seedTts3Contract.json');
+const dec02 = require('../providers/dec02Media');
 const motionVideo = require('../shared/motionVideoContract.json');
 const klingV4 = require('../shared/klingV4Contract.json');
 
@@ -147,7 +148,7 @@ function recoveryRequest(baseUrl, descriptor) {
   if (descriptor.kind === 'runninghub') return get(`/api/proxy/runninghub/query?taskId=${taskId}&site=${encodeURIComponent(descriptor.site || 'cn')}`);
   if (descriptor.kind === 'seedance') return get(`/api/proxy/seedance/query?taskId=${taskId}&taskProvider=${encodeURIComponent(descriptor.taskProvider || 'seedance-nz')}`);
   if (descriptor.kind === 'seedream-nz') return get(`/api/proxy/image/seedance-nz/status/${taskId}`);
-  if (descriptor.kind === 'model3d') return get(`/api/proxy/3d/seedance-nz/status/${taskId}${(descriptor.model==='miora-3d'||require('../providers/tripo3d').MODELS.includes(descriptor.model)) ? `?model=${encodeURIComponent(descriptor.model)}` : ''}`);
+  if (descriptor.kind === 'model3d') return get(`/api/proxy/3d/seedance-nz/status/${taskId}${(descriptor.model==='miora-3d'||require('../providers/tripo3d').MODELS.includes(descriptor.model)||dec02.model3d.includes(descriptor.model)) ? `?model=${encodeURIComponent(descriptor.model)}` : ''}`);
   if (descriptor.kind === 'wan') return get(`/api/proxy/video/wan/status/${taskId}`);
   if (descriptor.kind === 'happyhorse') return get(`/api/proxy/video/happyhorse/status/${taskId}`);
   if (descriptor.kind === 'hailuo') return get(`/api/proxy/video/hailuo/status/${taskId}${descriptor.model ? `?model=${encodeURIComponent(descriptor.model)}` : ''}`);
@@ -166,9 +167,10 @@ function recoveryRequest(baseUrl, descriptor) {
   if (descriptor.kind === 'vidu') return get(`/api/proxy/video/vidu/status/${taskId}${viduQ4Models.has(descriptor.model) ? `?model=${encodeURIComponent(descriptor.model)}` : ''}`);
   if (descriptor.kind === 'seed-audio') {
     const query = new URLSearchParams();
-    if ([...nov19.audio.models,seedTts3.model,nbDoubao.audio.cloneModel, nbDoubao.audio.iclModel].includes(descriptor.model)) query.set('model', descriptor.model);
-    if ((nov19.audio.models.includes(descriptor.model) || descriptor.model === nbDoubao.audio.iclModel) && descriptor.outputFormat === 'pcm') {
-      query.set('outputFormat', 'pcm'); query.set('sampleRate', descriptor.sampleRate || '24000');if(descriptor.channels)query.set('channels',descriptor.channels);
+    const seed15 = dec02.audioModels.includes(descriptor.model);
+    if (seed15 || [...nov19.audio.models,seedTts3.model,nbDoubao.audio.cloneModel, nbDoubao.audio.iclModel].includes(descriptor.model)) query.set('model', descriptor.model);
+    if ((seed15 || nov19.audio.models.includes(descriptor.model) || descriptor.model === nbDoubao.audio.iclModel) && descriptor.outputFormat === 'pcm') {
+      query.set('outputFormat', 'pcm'); query.set('sampleRate', descriptor.sampleRate || (seed15 ? '44100' : '24000'));if(descriptor.channels)query.set('channels',descriptor.channels);
     }
     return get(`/api/proxy/audio/seed-audio/status/${taskId}${query.size ? `?${query}` : ''}`);
   }
@@ -233,6 +235,18 @@ function normalizeRecoveryPayload(payload, descriptor) {
     data?.audioUrl,
     ...(Array.isArray(data?.tracks) ? data.tracks.map((track) => track?.audioUrl) : []),
   ].map((item) => boundedText(item, 16384)).filter(Boolean);
+  if (descriptor.kind === 'seed-audio' && dec02.audioModels.includes(descriptor.model)) {
+    const video = descriptor.model === dec02.contract.audio.dub ? boundedText(data?.videoUrl, 16384) : '';
+    const audioUrls = (Array.isArray(data?.audioUrls) && data.audioUrls.length ? data.audioUrls : [data?.audioUrl])
+      .map(url => boundedText(url, 16384)).filter(Boolean);
+    if (state === 'succeeded' && (descriptor.model === dec02.contract.audio.dub ? !video : !audioUrls.length)) state = 'pending';
+    return { state, outputs: state === 'succeeded' ? [
+      ...(video ? [{ kind: 'video', sourceUrl: video, filename: 'recovered-dubbing.mp4' }] : []),
+      ...audioUrls.map((sourceUrl,index) => ({ kind: 'audio', sourceUrl, filename: `recovered-seed-audio-${index + 1}`,
+        metadata: { title: boundedText(data?.tracks?.[index]?.title, 100) } })),
+    ] : [], error: boundedText(data?.failReason || data?.error, 4000) || null,
+    providerStatus: boundedText(data?.status, 160) || null, usage: data?.usage || {} };
+  }
   const kind = outputKindForDescriptor(descriptor);
   const doubao = descriptor.kind === 'seed-audio' && ['doubao-voice-clone', 'doubao-seed-icl-2.0'].includes(descriptor.model);
   const orderedAudioUrls = doubao ? (Array.isArray(data?.audioUrls) && data.audioUrls.length ? data.audioUrls

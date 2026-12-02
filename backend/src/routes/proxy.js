@@ -5143,7 +5143,7 @@ router.post('/audio/seed-audio/submit', async (req, res) => {
     return res.status(400).json({ success: false, error: '请先在 API 设置中填写“贞贞的平价AI小屋 API Key”' });
   }
   try {
-    const result = await seedanceNz.submitAudioTask(req.body || {}, apiKey);
+    const result = await seedanceNz.submitAudioTask(req.body || {}, apiKey, { signal: req.t8AbortSignal });
     rememberTaskKey(result.taskId, apiKey, {
       provider: 'seed-audio-nz',
       model: result.model,
@@ -5174,7 +5174,7 @@ async function materializeSeedanceNzAudioResults(result, taskId) {
     .map((value) => String(value || '').trim())
     .filter(Boolean);
   if (remoteUrls.length === 0) {
-    if (String(result?.resultText || '').trim()) return { audioUrls: [], failures: [] };
+    if (String(result?.resultText || '').trim() || result?.videoUrl) return { audioUrls: [], failures: [] };
     return { audioUrls: [], failures: [completedRemoteOutputError({ itemCount: 0 }, 'audio')] };
   }
   const audioUrls = [];
@@ -5199,25 +5199,31 @@ router.get('/audio/seed-audio/status/:tid', async (req, res) => {
   const apiKey = String(remembered?.apiKey || settings?.zhenzhenSd2ApiKey || '').trim();
   if (!apiKey) return res.status(400).json({ success: false, error: '缺少贞贞的平价AI小屋 API Key' });
   try {
-    const recoveredModel = [...nov19.audio.models, seedTts3.model, 'doubao-voice-clone', 'doubao-seed-icl-2.0'].includes(String(req.query.model)) ? String(req.query.model) : '';
+    const dec02 = require('../providers/dec02Media');
+    const recoveredModel = [...dec02.audioModels, ...nov19.audio.models, seedTts3.model, 'doubao-voice-clone', 'doubao-seed-icl-2.0'].includes(String(req.query.model)) ? String(req.query.model) : '';
     const model = remembered?.model || recoveredModel;
-    const result = await seedanceNz.queryAudioTask(req.params.tid, apiKey, { model,
-      outputFormat: remembered?.outputFormat || ((model === nbDoubao.audio.iclModel || nov19.audio.models.includes(model)) && req.query.outputFormat === 'pcm' ? 'pcm' : ''),
+    const seed15 = dec02.audioModels.includes(model);
+    const result = await seedanceNz.queryAudioTask(req.params.tid, apiKey, { model, signal: req.t8AbortSignal,
+      outputFormat: remembered?.outputFormat || ((seed15 || model === nbDoubao.audio.iclModel || nov19.audio.models.includes(model)) && req.query.outputFormat === 'pcm' ? 'pcm' : ''),
       channels: remembered?.channels || (nov19.audio.models.includes(model) ? req.query.channels : undefined),
-      sampleRate: remembered?.sampleRate || (nov19.audio.models.includes(model)?req.query.sampleRate:undefined) || (model === nbDoubao.audio.iclModel && nbDoubao.audio.iclFields.sample_rate.options.includes(String(req.query.sampleRate)) ? String(req.query.sampleRate) : undefined),
+      sampleRate: remembered?.sampleRate || ((seed15 || nov19.audio.models.includes(model)) ? req.query.sampleRate : undefined) || (model === nbDoubao.audio.iclModel && nbDoubao.audio.iclFields.sample_rate.options.includes(String(req.query.sampleRate)) ? String(req.query.sampleRate) : undefined),
     });
     const materialized = await materializeSeedanceNzAudioResults(result, req.params.tid);
+    const video = model === dec02.contract.audio.dub && result.status === 'succeeded'
+      ? await materializeRemoteTaskOutput({ status: result.status, remoteUrl: result.videoUrl, kind: 'video', materializationKey: `seed-audio-15-dub:${req.params.tid}` })
+      : {};
     const responseData = {
       status: result.status,
       progress: safeDiagnosticText(result.progress || '', 80, [apiKey]),
       audioUrl: materialized.audioUrls[0] || '',
       audioUrls: materialized.audioUrls,
+      ...(video.url ? { videoUrl: video.url } : {}),
       resultText: safeDiagnosticText(result.resultText || '', 100_000, [apiKey]),
       tracks: materialized.audioUrls.map((audioUrl, index) => ({
         id: `${req.params.tid}:${index}`,
         clipId: req.params.tid,
         audioUrl,
-        title: `${remembered?.model || (model === seedTts3.model ? model : '音频')} #${index + 1}`,
+        title: safeDiagnosticText(result.audioTitles?.[index] || `${remembered?.model || (model === seedTts3.model || seed15 ? model : '音频')} #${index + 1}`, 100, [apiKey]),
       })),
       failReason: result.status === 'failed'
         ? safeDiagnosticText(result.failReason || '音频任务失败', 240, [apiKey])
@@ -5225,8 +5231,8 @@ router.get('/audio/seed-audio/status/:tid', async (req, res) => {
       model,
       ...seedanceNzTrace(result),
     };
-    if (materialized.failures.length) {
-      return sendCompletedRemoteOutputFailure(res, materialized.failures[0], responseData, {
+    if (video.failure || materialized.failures.length) {
+      return sendCompletedRemoteOutputFailure(res, video.failure || materialized.failures[0], responseData, {
         defaultCode: 'seed_audio_output_unusable',
         defaultMessage: '音频结果无法完整保存。',
       });

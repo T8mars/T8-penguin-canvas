@@ -7,8 +7,9 @@ import { minimumProviderMediaPollCount } from './providerTimeoutPolicy';
 import nbDoubao from '../../backend/src/shared/nbLowpriceDoubaoContract.json';
 import seedTts3 from '../../backend/src/shared/seedTts3Contract.json';
 import mossImage from '../../backend/src/shared/mossImageContract.json';
+import dec02 from '../../backend/src/shared/dec02MediaContract.json';
 import motionVideo from '../../backend/src/shared/motionVideoContract.json';
-import {isNewImageModel,NEW_IMAGE_CONTRACT} from './g26Krea';
+import {isNewImageModel,isAnimaModel,NEW_IMAGE_CONTRACT} from './g26Krea';
 import {flashVideoProfile} from './flashVideo';
 import { TRIPO } from './tripo3d';
 
@@ -119,7 +120,7 @@ export function inferRunRecoveryDescriptor(payload: Record<string, unknown>): Ru
   const maxPolls = Math.min(7200, minimumProviderMediaPollCount(pollIntervalMs, Number(payload.pollLimit) || 1200));
   if (provider === 'suno' && taskIds.length) return { version: 1, kind: 'suno', taskIds, model, pollIntervalMs, maxPolls };
   if (!taskId) return null;
-  if(provider==='seedance-nz-3d'&&[nov21.miora.model,...TRIPO.models,...NEW_IMAGE_CONTRACT.hitem.models,...NEW_IMAGE_CONTRACT.meshy.models,'hunyuan3d-v3.1-text-to-3d','hunyuan3d-v3.1-image-to-3d'].includes(model))return {version:1,kind:'model3d',taskId,model,pollIntervalMs,maxPolls:Math.max(maxPolls,1350)};
+  if(provider==='seedance-nz-3d'&&[nov21.miora.model,...TRIPO.models,...NEW_IMAGE_CONTRACT.hitem.models,...NEW_IMAGE_CONTRACT.meshy.models,'hunyuan3d-v3.1-text-to-3d','hunyuan3d-v3.1-image-to-3d',dec02.hunyuan.text,dec02.hunyuan.image].includes(model))return {version:1,kind:'model3d',taskId,model,pollIntervalMs,maxPolls:Math.max(maxPolls,1350)};
   if (provider === 'runninghub') {
     const site = text(payload.site, 20).toLowerCase() === 'intl' ? 'intl' : 'cn';
     return { version: 1, kind: 'runninghub', taskId, model, site, pollIntervalMs, maxPolls };
@@ -134,7 +135,7 @@ export function inferRunRecoveryDescriptor(payload: Record<string, unknown>): Ru
         outputFormat: 'pcm', sampleRate: nbDoubao.audio.iclFields.sample_rate.options.includes(String(payload.sampleRate)) ? String(payload.sampleRate) : '24000',
       } : {}),
     };
-    if ([nov21.longImage.model,nov19.kling.model,...nov19.mai.models,h3Turbo.minimax.model,h3Turbo.qwen.model].includes(lowerModel) || model === NEW_IMAGE_CONTRACT.anima.model || isNewImageModel(lowerModel) || isPreviewImage(lowerModel) || isFluxVariant(lowerModel) || lowerModel === mossImage.model || lowerModel === mossImage.jc.model || lowerModel.includes('seedream') || nbDoubao.banana.models.includes(lowerModel) || lowerModel === 'mai-image-2-6' || lowerModel === 'mai-image-2-6-flash' || lowerModel === 'vosr2-image-upscale' || lowerModel === 'flux-3-image' || lowerModel === 'zhenzhen-image-nb-2.1') {
+    if ([nov21.longImage.model,nov19.kling.model,...nov19.mai.models,h3Turbo.minimax.model,h3Turbo.qwen.model].includes(lowerModel) || isAnimaModel(model) || isNewImageModel(lowerModel) || isPreviewImage(lowerModel) || isFluxVariant(lowerModel) || lowerModel === mossImage.model || lowerModel === mossImage.jc.model || lowerModel.includes('seedream') || nbDoubao.banana.models.includes(lowerModel) || lowerModel === 'mai-image-2-6' || lowerModel === 'mai-image-2-6-flash' || lowerModel === 'vosr2-image-upscale' || lowerModel === 'flux-3-image' || lowerModel === 'zhenzhen-image-nb-2.1') {
       return { version: 1, kind: 'seedream-nz', taskId, model, pollIntervalMs, maxPolls };
     }
     if (magi2.models.includes(model)) return { version: 1, kind: 'magi', taskId, model, pollIntervalMs, maxPolls };

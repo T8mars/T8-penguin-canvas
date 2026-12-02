@@ -46,6 +46,7 @@ interface ThemeState {
 function legacyTemplateId(style?: ThemeStyle) {
   return style === 'tech' ? TECH_TEMPLATE_ID : PIXEL_TEMPLATE_ID;
 }
+const freshInstall = typeof window !== 'undefined' && window.t8pc?.freshInstallTechDark === true;
 
 /**
  * 主题状态管理。
@@ -56,9 +57,9 @@ function legacyTemplateId(style?: ThemeStyle) {
 export const useThemeStore = create<ThemeState>()(
   persist(
     (set, get) => ({
-      theme: 'light',
-      style: 'pixel',
-      templateId: DEFAULT_THEME_TEMPLATE_ID,
+      theme: freshInstall ? 'dark' : 'light',
+      style: freshInstall ? 'tech' : 'pixel',
+      templateId: freshInstall ? TECH_TEMPLATE_ID : DEFAULT_THEME_TEMPLATE_ID,
       customTemplates: [],
       templatesLoaded: false,
       templatesPath: '',
@@ -152,6 +153,7 @@ export const useThemeStore = create<ThemeState>()(
         customUiFont: state.customUiFont,
       }),
       merge: (persisted, current) => {
+        if (persisted == null) return current;
         const p = (persisted || {}) as Partial<ThemeState>;
         const templateId = p.templateId || legacyTemplateId(p.style);
         const tpl = BUILT_IN_THEME_TEMPLATES.find((item) => item.id === templateId);

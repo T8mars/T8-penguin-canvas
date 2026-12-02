@@ -1,0 +1,87 @@
+{
+  "schema": "t8-workflow-fragment",
+  "version": 1,
+  "title": "dola-seed-audio-1.5-video-dubbing",
+  "nodes": [
+    {
+      "id": "input",
+      "type": "upload",
+      "position": {
+        "x": 0,
+        "y": 60
+      },
+      "data": {
+        "label": "源视频 / Source video",
+        "uploadType": "video",
+        "lockedUploadType": "video"
+      }
+    },
+    {
+      "id": "generation",
+      "type": "audio",
+      "position": {
+        "x": 420,
+        "y": 60
+      },
+      "data": {
+        "label": "dola-seed-audio-1.5-video-dubbing",
+        "reuseResult": false,
+        "audioProviderMode": "seed-audio",
+        "seedAudioModel": "dola-seed-audio-1.5-video-dubbing",
+        "seedAudio15Params": {
+          "target_language": "zh",
+          "dialogue_enhancement": "off"
+        }
+      }
+    },
+    {
+      "id": "output",
+      "type": "output",
+      "position": {
+        "x": 920,
+        "y": 60
+      },
+      "data": {
+        "label": "翻配视频 / Dubbed video"
+      }
+    },
+    {
+      "id": "audio-output",
+      "type": "output",
+      "position": {
+        "x": 920,
+        "y": 450
+      },
+      "data": {
+        "label": "翻配音轨 / Dubbed tracks"
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "input-edge",
+      "source": "input",
+      "target": "generation"
+    },
+    {
+      "id": "output-edge",
+      "source": "generation",
+      "target": "output",
+      "sourceHandle": "video"
+    },
+    {
+      "id": "audio-edge",
+      "source": "generation",
+      "target": "audio-output",
+      "sourceHandle": "audio-0"
+    }
+  ],
+  "nodeCount": 4,
+  "edgeCount": 3,
+  "nodeTypes": [
+    "upload",
+    "audio",
+    "output"
+  ],
+  "savedAt": "2026-12-02T00:00:00+08:00"
+}

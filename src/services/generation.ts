@@ -7,6 +7,7 @@ import type { ImageParamKind, SunoNzOperation, SunoNzResultFamily } from '../pro
 import { normalizeProviderErrorMessage } from '../utils/providerErrorMessage.ts';
 import nov19Models from '../../backend/src/shared/nov19ModelsContract.json';
 import seedTts3 from '../../backend/src/shared/seedTts3Contract.json';
+import dec02 from '../../backend/src/shared/dec02MediaContract.json';
 
 export interface ProviderTransportTrace {
   /** 上游或本地代理显式返回的请求 ID；绝不从通用 id 字段猜测。 */
@@ -333,7 +334,7 @@ export interface SeedreamNzSubmitRequest {
     | 'zhenzhen-image-g-v2.5-flare'
     | 'zhenzhen-image-g-v2.5-sunburst'
     | 'zhenzhen-image-g-v2.6-lowprice' | 'zhenzhen-image-g-v2.6-flare' | 'zhenzhen-image-g-v2.6-sunburst'
-    | 'krea-v3-t2i' | 'krea-v3-i2i' | 'z-image-t2i' | 'Anima-v1-t2i'
+    | 'krea-v3-t2i' | 'krea-v3-i2i' | 'z-image-t2i' | 'Anima-v1-t2i' | 'Anima-base-t2i'
     | 'zhenzhen-image-gk-v2'
     | 'zhenzhen-image-gk-v2-edit'
     | 'zhenzhen-image-gk-v2-segment'
@@ -1858,6 +1859,7 @@ export async function queryAnimateMotionTransfer(
 }
 
 export type Hunyuan3DModel = 'miora-3d' | 'hunyuan3d-v3.1-text-to-3d' | 'hunyuan3d-v3.1-image-to-3d'
+  | 'hunyuan3d-v3.6-text-to-3d' | 'hunyuan3d-v3.6-image-to-3d'
   | 'hitem3d-v2-image-to-3d' | 'hitem3d-v2-multi-image-to-3d' | 'hitem3d-portrait-v2.1-image-to-3d' | 'hitem3d-portrait-v2.1-multi-image-to-3d'
   | 'meshy-6-global-image-to-3d' | 'meshy-6-global-text-to-3d' | `tripo-${string}`;
 export interface Hunyuan3DSubmitRequest {
@@ -1906,7 +1908,8 @@ export async function submitHunyuan3D(req: Hunyuan3DSubmitRequest, transport: Pr
 }
 
 export async function queryHunyuan3D(taskId: string, transport: ProviderSubmissionTransport & { model?: string } = {}): Promise<Hunyuan3DQueryResult> {
-  const r = await fetch(`/api/proxy/3d/seedance-nz/status/${encodeURIComponent(taskId)}${(transport.model?.startsWith('tripo-') || transport.model === 'miora-3d') ? `?model=${encodeURIComponent(transport.model)}` : ''}`, { signal: transport.signal });
+  const includeModel = transport.model && (transport.model.startsWith('tripo-') || transport.model === 'miora-3d' || [dec02.hunyuan.text, dec02.hunyuan.image].includes(transport.model));
+  const r = await fetch(`/api/proxy/3d/seedance-nz/status/${encodeURIComponent(taskId)}${includeModel ? `?model=${encodeURIComponent(transport.model!)}` : ''}`, { signal: transport.signal });
   const data = await safeJsonResponse(r, 'Hunyuan 3D 查询');
   if (!r.ok && !data?.data?.recoverable) throw providerResponseError(r, data);
   return withProviderTransportTrace(data.data || { status: 'failed', error: data?.error }, r);
@@ -2374,6 +2377,8 @@ export interface SeedAudioSubmitRequest {
 
 export type SeedanceNzAudioModel =
   | 'bytedance-seed/seed-tts-3-0'
+  | 'dola-seed-audio-1.5' | 'dola-seed-audio-1.5-video-dubbing' | 'dola-seed-audio-1.5-separation'
+  | 'dola-seed-audio-1.5-video-voice-over' | 'doubao-seed-audio-1.5-video-voice-over'
   | 'doubao-voice-clone'
   | 'doubao-seed-icl-2.0'
   | 'doubao-seed-audio-1.0'
@@ -2389,6 +2394,8 @@ export type SeedanceNzAudioModel =
   | 'mureka-v9-bgm';
 
 export interface SeedanceNzAudioSubmitRequest {
+  seedAudio15?: Record<string, unknown>;
+  videoUrls?: string[];
   geminiTts?: Record<string,any>;
   model: SeedanceNzAudioModel;
   qwenAudio31?: Record<string, string | number | boolean>;
@@ -2433,6 +2440,7 @@ export interface SeedanceNzAudioTrack {
 }
 
 export interface SeedanceNzAudioQueryResult extends ProviderTransportTrace {
+  videoUrl?: string;
   status: 'pending' | 'running' | 'materializing' | 'succeeded' | 'failed' | string;
   progress?: string | number;
   audioUrl?: string | null;
@@ -2469,9 +2477,10 @@ export async function querySeedanceNzAudio(
 ): Promise<SeedanceNzAudioQueryResult> {
   const query = new URLSearchParams();
   const qwen31 = nov19Models.audio.models.includes(recipe.model || '');
-  if (qwen31 || recipe.model === seedTts3.model || recipe.model === 'doubao-voice-clone' || recipe.model === 'doubao-seed-icl-2.0') query.set('model', recipe.model!);
-  if ((recipe.model === 'doubao-seed-icl-2.0' || qwen31) && recipe.outputFormat === 'pcm') {
-    query.set('outputFormat', 'pcm'); query.set('sampleRate', recipe.sampleRate || (qwen31 ? recipe.model?.endsWith('-next') ? '48000' : '22050' : '24000'));if(recipe.channels)query.set('channels',recipe.channels);
+  const seed15 = [dec02.audio.generate, dec02.audio.dub, dec02.audio.split, ...dec02.audio.voiceOver].includes(recipe.model || '');
+  if (seed15 || qwen31 || recipe.model === seedTts3.model || recipe.model === 'doubao-voice-clone' || recipe.model === 'doubao-seed-icl-2.0') query.set('model', recipe.model!);
+  if ((seed15 || recipe.model === 'doubao-seed-icl-2.0' || qwen31) && recipe.outputFormat === 'pcm') {
+    query.set('outputFormat', 'pcm'); query.set('sampleRate', recipe.sampleRate || (seed15 ? '44100' : qwen31 ? recipe.model?.endsWith('-next') ? '48000' : '22050' : '24000'));if(recipe.channels)query.set('channels',recipe.channels);
   }
   const r = await fetch(`/api/proxy/audio/seed-audio/status/${encodeURIComponent(taskId)}${query.size ? `?${query}` : ''}`, { signal: transport.signal });
   const data = await safeJsonResponse(r, '贞贞的平价AI小屋音频任务查询');

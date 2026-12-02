@@ -1,0 +1,51 @@
+{
+  "schema": "t8-workflow-fragment",
+  "version": 1,
+  "title": "dola-seed-audio-1.5",
+  "nodes": [
+    {
+      "id": "generation",
+      "type": "audio",
+      "position": {
+        "x": 420,
+        "y": 60
+      },
+      "data": {
+        "label": "dola-seed-audio-1.5",
+        "reuseResult": false,
+        "audioProviderMode": "seed-audio",
+        "seedAudioModel": "dola-seed-audio-1.5",
+        "prompt": "Speak clearly: The blue teacup is on the table. Use a warm voice, with a soft bell at the end.",
+        "seedAudio15Params": {
+          "format": "wav"
+        }
+      }
+    },
+    {
+      "id": "output",
+      "type": "output",
+      "position": {
+        "x": 920,
+        "y": 60
+      },
+      "data": {
+        "label": "结果 / Result"
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "output-edge",
+      "source": "generation",
+      "target": "output",
+      "sourceHandle": "audio-0"
+    }
+  ],
+  "nodeCount": 2,
+  "edgeCount": 1,
+  "nodeTypes": [
+    "audio",
+    "output"
+  ],
+  "savedAt": "2026-12-02T00:00:00+08:00"
+}

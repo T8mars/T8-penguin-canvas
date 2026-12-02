@@ -30,7 +30,7 @@ test('New image tabs and all available models retain budget-house identity and G
 });
 test('Frontend models agree with production payload builder; history restores exact mode and options',()=>{
  for(const model of NEW_IMAGE_MODELS){
-  const family=c.g26.models.includes(model)?c.g26.tab:c.krea.models.includes(model)?c.krea.tab:model===c.anima.model?c.anima.tab:c.zimage.tab,images=model.endsWith('-i2i')?['/files/input/view.png']:[];
+  const family=c.g26.models.includes(model)?c.g26.tab:c.krea.models.includes(model)?c.krea.tab:[c.anima.model,'Anima-base-t2i'].includes(model)?c.anima.tab:c.zimage.tab,images=model.endsWith('-i2i')?['/files/input/view.png']:[];
   const values=newImageSettings(model,{g26Mode:model===c.g26.models[0]?'gif':'svg',kreaVariant:'jam',kreaSeed:0,zImageSeed:Number.MAX_SAFE_INTEGER});
   const settings={model:family,apiModel:model,imageBuiltinSource:'seedance-nz',providerSource:'zhenzhen',providerId:'',providerModel:'',aspectRatio:'',sizeLevel:'',...values};
   const request=buildNewImageRequest(model,'Blue robot',images,settings),built=pure.buildImage(request);assert.equal(built.model,model);assert.deepEqual(built.sources,images);

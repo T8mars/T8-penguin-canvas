@@ -405,6 +405,10 @@ export function collectUpstreamMaterials(
         const audioUrl = typeof value === 'string' ? value.trim() : '';
         pushUrl(sid, 'audio', value, audios, undefined, undefined, audioClipIds.get(audioUrl) || fallbackClipId);
       };
+      if (ud.seedAudio15Output === true && Array.isArray(ud.audioUrls)) {
+        ud.audioUrls.forEach((url: unknown, index: number) => pushUrl(sid, 'audio', url, audios, `seed15:${sid}:${index}`, ud.tracks?.[index]?.title));
+        continue;
+      }
 
       // === v1.2.9.14: Suno 双端口语义 (与 FramePair 同模式) ===
       // AudioNode (Suno) 同时具备 audioUrl(主轨, sourceHandle='audio-0') + audioUrl_1(副轨, sourceHandle='audio-1') 字段时按 handle 过滤,

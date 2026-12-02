@@ -2,6 +2,7 @@ const grok15Edit = require('../../../backend/src/shared/grok15ImageEditContract.
 const magi2 = require('../../../backend/src/shared/magi2Contract.json');
 const nov21=require('../../../backend/src/shared/nov21ModelsContract.json');
 const seedTts3=require('../../../backend/src/shared/seedTts3Contract.json');
+const dec02=require('../../../backend/src/providers/dec02Media');
 const pmf = require('../../../backend/src/shared/previewMuseFluxContract.json');
 const newModels=require('../../../backend/src/providers/g26Krea3d');
 const tripo3d = require('../../../backend/src/providers/tripo3d');
@@ -42,6 +43,8 @@ const SOURCE_PATHS = [
   path.join(ROOT, 'backend', 'src', 'shared', 'mossImageContract.json'),
   path.join(ROOT, 'backend', 'src', 'shared', 'previewMuseFluxContract.json'),
   path.join(ROOT,'backend','src','shared','g26Krea3dContract.json'),
+  path.join(ROOT,'backend','src','shared','dec02MediaContract.json'),
+  path.join(ROOT,'backend','src','providers','dec02Media.js'),
   path.join(ROOT,'backend','src','shared','tripo3dContract.json'),
   path.join(ROOT,'backend','src','shared','seedream55DraftContract.json'),
   path.join(ROOT,'backend','src','shared','seedream55DraftContract.mjs'),
@@ -255,7 +258,7 @@ function buildRuntimeCatalog() {
           supportsReference: !newTextOnly&&family.supportsReference === true,
           maxReferenceImages: option.maxReferenceImages ?? family.maxReferenceImages,
           description: family.description,
-          ...(option.value === newModels.contract.anima.model ? { ratioField: 'animaRatio', maxOutputs: 1, nativeSeed: false } : {}),
+          ...([newModels.contract.anima.model,newModels.contract.anima.baseModel].includes(option.value) ? { ratioField: 'animaRatio', maxOutputs: 1, nativeSeed: false } : {}),
           ...(family.paramKind==='h3-turbo-image'?{seedField:'h3TurboSeed',seedRange:[-1,2147483647],originalOutput:true,outputFormats:family.id===h3Turbo.minimax.model?h3Turbo.minimax.formats:undefined,promptMaxUtf8Bytes:family.id===h3Turbo.qwen.model?8192:undefined,resolution720pRequiresReferences:family.id===h3Turbo.qwen.model,sharedParameterContract:'backend/src/shared/h3TurboContract.mjs'}:{}),
           ...(option.value===nov21.longImage.model?{parameterKind:'kling-long-image',sharedParameterContract:'backend/src/shared/nov21ModelsContract.mjs',skills:nov21.longImage.skills,ecommerceReferences:{min:1,max:3},webpageRoles:['style','subject'],resolutions:nov21.longImage.resolutions,unsupportedFields:['n','size','width','height'],outputFormat:'png'}:{}),
         },
@@ -515,6 +518,19 @@ function buildRuntimeCatalog() {
     format: seedTts3.format, sampleRate: seedTts3.sampleRate, channels: seedTts3.channels,
     maxOutputs: 1, supportsReference: false,
   }));
+  for (const model of dec02.audioModels) {
+    const a = dec02.contract.audio, dub = model === a.dub, split = model === a.split, vo = a.voiceOver.includes(model);
+    audio.push(modelEntry('audio','seedance-nz',model,model,'seed-audio',{
+      tabLabel:'Seed Audio',endpoint:dub?'/v1/video/generations':'/v1/audio/generations',
+      sharedParameterContract:'backend/src/shared/dec02MediaContract.json',
+      outputs:dub?['video','audio']:['audio'],orderedMultiOutput:dub||split,
+      requiredVideoInputs:dub||vo?1:0,
+      ...(dub?{languages:a.languages,dialogueEnhancement:a.enhancement}:{
+        promptCharacters:{min:1,max:5000}, formats:split?['wav','mp3']:a.formats,
+        ...(split?{exactAudioReferences:1,maxOutputs:6}:{sampleRates:a.sampleRates,maxAudioReferences:6,maxImageReferences:vo?0:1}),
+      }),
+    }));
+  }
   for (const model of seedanceNz.MUREKA_BGM_MODELS || []) {
     audio.push(modelEntry('audio', 'seedance-nz', model, model, 'mureka', {
       orderedMultiOutput: true,
@@ -540,12 +556,17 @@ function buildRuntimeCatalog() {
     ...(model.startsWith('hitem')?{requestTypes:newModels.contract.hitem.requestTypes,resolutions:model.includes('portrait')?['1536pro']:newModels.contract.hitem.resolutions,face:{minimum:100000,maximum:2000000}}:{optionalControls:['topology','target_polycount','symmetry_mode',...newModels.contract.meshy.booleans.filter(field=>model!==newModels.contract.meshy.textModel||field!=='should_texture'),...(model===newModels.contract.meshy.textModel?['art_style','enable_prompt_expansion']:[])],...(model===newModels.contract.meshy.textModel?{prompt:{minLength:1,maxLength:newModels.contract.meshy.maxPromptCharacters},artStyles:newModels.contract.meshy.artStyles.filter(v=>v!=='api_default')}:{})})
   }));
   for (const model of seedanceNz.HUNYUAN3D_MODELS || []) {
+    const h = dec02.contract.hunyuan, v36=dec02.model3d.includes(model);
     actions.push(actionEntry('model3d', 'seedance-nz', model, model, 'hunyuan-3d', 'model3d', {
       tab: 'Hunyuan 3D',
       endpoint: '/v1/3d/generations',
-      orderedImageViews: model === seedanceNz.HUNYUAN3D_IMAGE_MODEL ? 8 : 0,
-      faceCount: { minimum: 10000, maximum: 1500000, default: 500000 },
-      generateTypes: [...(seedanceNz.HUNYUAN3D_GENERATE_TYPES || [])],
+      orderedImageViews: model === seedanceNz.HUNYUAN3D_IMAGE_MODEL || model === h.image ? 8 : 0,
+      faceCount: v36 ? { minimum: 1000, maximum: 2000000, default: h.defaultFaces } : { minimum: 10000, maximum: 1500000, default: 500000 },
+      generateTypes: v36 ? h.generateTypes : [...(seedanceNz.HUNYUAN3D_GENERATE_TYPES || [])],
+      ...(v36 ? { sharedParameterContract:'backend/src/shared/dec02MediaContract.json',
+        ...(model === h.image ? { viewOrder:['front',...h.views] } : {promptCharacters:{min:1,max:1024},styles:h.styles}),
+        textureFormats:h.textureFormats,textureResolutions:h.textureResolutions,preserveAllFiles:true,
+      } : {}),
       enablePbrDefault: false,
     }));
   }

@@ -2,6 +2,7 @@ import SD25_FLASH from '../../backend/src/shared/seedance25FlashContract.json';
 import H3_TURBO_CONTRACT from '../../backend/src/shared/h3TurboContract.json';
 import PREVIEW_MUSE_FLUX from '../../backend/src/shared/previewMuseFluxContract.json';
 import G26_KREA_3D from '../../backend/src/shared/g26Krea3dContract.json';
+import DEC02_MEDIA from '../../backend/src/shared/dec02MediaContract.json';
 import FLASH_VIDEO from '../../backend/src/shared/flashVideoContract.json';
 /**
  * 模型注册表 - 集中定义可扩展模型清单
@@ -25,7 +26,8 @@ import SEED_TTS_3 from '../../backend/src/shared/seedTts3Contract.json';
 export const NB_LOWPRICE_DOUBAO_CONTRACT = NB_DOUBAO;
 export const NB_LOWPRICE_MODELS = NB_DOUBAO.banana.models;
 export const isNbLowpriceModel = (model: string) => NB_LOWPRICE_MODELS.includes(model);
-export const SEED_AUDIO_MODELS = [NB_DOUBAO.audio.legacyModel, NB_DOUBAO.audio.cloneModel, NB_DOUBAO.audio.iclModel, SEED_TTS_3.model];
+export const SEED_AUDIO_15_MODELS = [DEC02_MEDIA.audio.generate, DEC02_MEDIA.audio.dub, DEC02_MEDIA.audio.split, ...DEC02_MEDIA.audio.voiceOver];
+export const SEED_AUDIO_MODELS = [NB_DOUBAO.audio.legacyModel, NB_DOUBAO.audio.cloneModel, NB_DOUBAO.audio.iclModel, SEED_TTS_3.model, ...SEED_AUDIO_15_MODELS];
 export const MAI_IMAGE_MODELS = [...MAI_IMAGE.models,...NOV19.mai.models];
 export const MAI_IMAGE_TAB = MAI_IMAGE.models[0];
 export const isMaiImageModel = (model: string) => MAI_IMAGE_MODELS.includes(model);
@@ -213,7 +215,7 @@ export const ZHENZHEN_BUDGET_BANANA_PRO_MODEL_OPTIONS = [
 ] as const;
 export const ZHENZHEN_IMAGE_G2_MODEL_OPTIONS = ZHENZHEN_BUDGET_GPT2_MODEL_OPTIONS.slice(0, 2);
 export const ZHENZHEN_APIMART_IMAGE_MODELS = [
-  NOV21.longImage.model, ...G26_KREA_3D.g26.models, ...G26_KREA_3D.krea.models, G26_KREA_3D.zimage.model, G26_KREA_3D.anima.model,
+  NOV21.longImage.model, ...G26_KREA_3D.g26.models, ...G26_KREA_3D.krea.models, G26_KREA_3D.zimage.model, G26_KREA_3D.anima.model, G26_KREA_3D.anima.baseModel,
   ...PREVIEW_IMAGE_MODELS, ...FLUX_IMAGE_VARIANTS,
   MOSS_IMAGE_MODEL,
   MOSS_JC_IMAGE_MODEL,
@@ -451,7 +453,7 @@ export const IMAGE_MODELS: ImageModelDef[] = [
     id: G26_KREA_3D.anima.tab, apiModel: G26_KREA_3D.anima.model,
     label: G26_KREA_3D.anima.label, tabLabel: G26_KREA_3D.anima.label,
     provider: 'zhenzhen', paramKind: 'g26-krea', capabilities: ['t2i'],
-    apiModelOptions: [{ value: G26_KREA_3D.anima.model, label: G26_KREA_3D.anima.model, maxReferenceImages: 0 }],
+    apiModelOptions: [G26_KREA_3D.anima.model, G26_KREA_3D.anima.baseModel].map(value => ({ value, label: value, maxReferenceImages: 0 })),
     aspectRatios: G26_KREA_3D.anima.ratios, defaultAspectRatio: G26_KREA_3D.anima.defaultRatio,
     sizes: [], defaultSize: '', supportsReference: false, maxReferenceImages: 0,
   },

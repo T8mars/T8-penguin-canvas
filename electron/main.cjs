@@ -56,8 +56,40 @@ const ELECTRON_MAIN_WINDOW_ERROR_PAGE_LOAD_DEADLINE_MS = 1_000;
 const MAIN_WINDOW_STARTUP_RETRY_URL = 'https://t8pc.startup.local/retry';
 const MAIN_WINDOW_STARTUP_BACKEND_URL = 'https://t8pc.startup.local/backend';
 const electronStartupStartedAt = Date.now();
+const themeProfileDirectory = app.getPath('userData');
+// Chromium can create a lockfile while acquiring the single-instance lock.
+// Take the snapshot before that call; only the owner can write the marker.
+function isEmptyThemeProfile(directory, packaged) {
+  if (!packaged) return false;
+  try {
+    return fs.readdirSync(directory).length === 0;
+  } catch (error) {
+    return error?.code === 'ENOENT';
+  }
+}
+const emptyThemeProfileAtStartup = isEmptyThemeProfile(themeProfileDirectory, app.isPackaged);
 const ELECTRON_SINGLE_INSTANCE_OWNER = app.requestSingleInstanceLock();
 if (!ELECTRON_SINGLE_INSTANCE_OWNER) app.quit();
+// Old profiles without a theme key must also keep the legacy fallback.
+function firstInstallThemeFlag(directory, packaged, owner, wasEmpty) {
+  if (!packaged || !owner) return false;
+  const marker = path.join(directory, 't8-first-install-theme');
+  try {
+    if (fs.readFileSync(marker, 'utf8') === 'tech-dark\n') return true;
+    return false;
+  } catch (error) {
+    if (error?.code !== 'ENOENT') return false;
+  }
+  if (!wasEmpty) return false;
+  try {
+    fs.mkdirSync(directory, { recursive: true });
+    fs.writeFileSync(marker, 'tech-dark\n', { flag: 'wx' });
+    return true;
+  } catch {
+    return false;
+  }
+}
+const freshInstallTechDark = firstInstallThemeFlag(themeProfileDirectory, app.isPackaged, ELECTRON_SINGLE_INSTANCE_OWNER, emptyThemeProfileAtStartup);
 let startupDiagnostics;
 try {
   startupDiagnostics = createStartupDiagnostics({
@@ -2404,6 +2436,7 @@ function createMainWindow() {
     title: electronT('app.mainTitle', { version: APP_VERSION }),
     webPreferences: {
       preload: path.join(__dirname, 'preload.cjs'),
+      additionalArguments: freshInstallTechDark ? ['--t8-first-install-theme=tech-dark'] : [],
       contextIsolation: true,
       nodeIntegration: false,
       sandbox: false,

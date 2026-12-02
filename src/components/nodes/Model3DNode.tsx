@@ -18,11 +18,15 @@ import {collectRunOutputAssets} from '../../utils/runProviderTrace';
 import { TRIPO, buildTripoRequest } from '../../utils/tripo3d';
 import Tripo3dControls from './Tripo3dControls';
 import { useUpstreamModels3d } from './useUpstreamModels3d';
+import dec02 from '../../../backend/src/shared/dec02MediaContract.json';
+import { Hunyuan36Controls } from './Dec02MediaControls';
 
 export const MODEL_3D_TABS = [{ id: 'hunyuan-3d', label: 'Hunyuan 3D' },{id:'hitem3d',label:'hitem3d'},{id:'meshy',label:'meshy'},{id:'tripo-3d',label:'Tripo 3D'},{id:'miora-3d',label:'Miora 3D'}] as const;
 const MODELS: Array<{ value: Hunyuan3DModel; labelKey: string }> = [
   { value: 'hunyuan3d-v3.1-text-to-3d', labelKey: 'model3d.textModel' },
   { value: 'hunyuan3d-v3.1-image-to-3d', labelKey: 'model3d.imageModel' },
+  { value: 'hunyuan3d-v3.6-text-to-3d', labelKey: 'model3d.hunyuan36.text' },
+  { value: 'hunyuan3d-v3.6-image-to-3d', labelKey: 'model3d.hunyuan36.image' },
 ];
 const VIEW_KEYS = ['front', 'left', 'right', 'back', 'top', 'bottom', 'frontLeft', 'frontRight'];
 const delay = (ms: number, signal?: AbortSignal, stoppedMessage = 'Stopped') => new Promise<void>((resolve, reject) => {
@@ -44,7 +48,8 @@ function Model3DNode({ id, data, selected }: NodeProps) {
   const isTripo = TRIPO.isModel(d?.model);
   const activeTab = isMiora?'miora-3d':isTripo ? 'tripo-3d' : NEW_3D_CONTRACT.hitem.models.includes(d?.model)?'hitem3d':NEW_3D_CONTRACT.meshy.models.includes(d?.model)?'meshy':'hunyuan-3d';
   const isNewModel=NEW_3D_MODELS.includes(d?.model);
-  const model: Hunyuan3DModel = isMiora || isTripo || isNewModel || d?.model === 'hunyuan3d-v3.1-image-to-3d' ? d.model : 'hunyuan3d-v3.1-text-to-3d';
+  const isHunyuan36 = [dec02.hunyuan.image, dec02.hunyuan.text].includes(d?.model);
+  const model: Hunyuan3DModel = isMiora || isTripo || isNewModel || MODELS.some(option => option.value === d?.model) ? d.model : 'hunyuan3d-v3.1-text-to-3d';
   const tabModels=isMiora?[NOV21.contract.miora.model]:isTripo?TRIPO.models:activeTab==='hitem3d'?NEW_3D_CONTRACT.hitem.models:activeTab==='meshy'?NEW_3D_CONTRACT.meshy.models:MODELS.map(m=>m.value);
   const prompt = String(d?.prompt || '');
   const faceCount = Math.max(10000, Math.min(1500000, Number(d?.faceCount) || 500000));
@@ -56,12 +61,15 @@ function Model3DNode({ id, data, selected }: NodeProps) {
 
   const run = async (reporter?: RunNodeLifecycleReporter) => {
     setLocalError('');
-    if (!isMiora && !isTripo && !isNewModel && !prompt.trim()) throw new Error(t('model3d.promptRequired'));
+    if (!isMiora && !isTripo && !isNewModel && !isHunyuan36 && !prompt.trim()) throw new Error(t('model3d.promptRequired'));
     if (!isTripo && !isNewModel && model.endsWith('text-to-3d') && images.length) throw new Error(t('model3d.textRejectsImages'));
     if (!isTripo && !isNewModel && model.endsWith('image-to-3d') && (images.length < 1 || images.length > 8)) throw new Error(t('model3d.imageCount'));
     const inputTexts = upstream.texts.filter(item => !upstreamModels.modelSourceIds.includes(item.sourceNodeId));
-    const resolvedPrompt = (isTripo || isMiora) && inputTexts.length ? inputTexts.map(item => item.url).join('\n') : prompt;
-    const request=isMiora?buildMioraRequest(images,{...d,prompt:resolvedPrompt}):isTripo?buildTripoRequest(model,images,{...d,prompt:resolvedPrompt},upstreamModels,t) as import('../../services/generation').Hunyuan3DSubmitRequest:isNewModel?buildNew3dRequest(model,images,d,t):{model,prompt:prompt.trim(),face_count:faceCount,enable_pbr:enablePbr,generate_type:generateType,images:images.length?images:undefined};
+    const resolvedPrompt = (isTripo || isMiora || isHunyuan36) && inputTexts.length ? inputTexts.map(item => item.url).join('\n') : prompt;
+    const request=isMiora?buildMioraRequest(images,{...d,prompt:resolvedPrompt}):isTripo?buildTripoRequest(model,images,{...d,prompt:resolvedPrompt},upstreamModels,t) as import('../../services/generation').Hunyuan3DSubmitRequest:isNewModel?buildNew3dRequest(model,images,d,t):isHunyuan36?{
+      ...d.hunyuan36Params, model, prompt: resolvedPrompt.trim(), images,
+    }:{model,prompt:prompt.trim(),face_count:faceCount,enable_pbr:enablePbr,generate_type:generateType,images:images.length?images:undefined};
+    if (model === dec02.hunyuan.text && (!resolvedPrompt.trim() || [...resolvedPrompt.trim()].length > 1024)) throw new Error(t('model3d.hunyuan36.prompt'));
     update({ status: 'submitting', error: '', progress: '0%', ...(!isTripo ? { modelUrl: '', modelUrls: [] } : {}) });
     try {
       await reporter?.providerRequest({ provider: 'seedance-nz-3d', model });
@@ -104,7 +112,7 @@ function Model3DNode({ id, data, selected }: NodeProps) {
     <div className="p-3 space-y-3 nodrag">
       <div className="flex flex-wrap gap-1 rounded-lg bg-white/5 p-1">{MODEL_3D_TABS.map((tab) => <button key={tab.id} type="button" onClick={() => update({ threeDTab: tab.id,model:tab.id==='miora-3d'?NOV21.contract.miora.model:tab.id==='tripo-3d'?TRIPO.models[0]:tab.id==='hitem3d'?NEW_3D_CONTRACT.hitem.models[0]:tab.id==='meshy'?NEW_3D_CONTRACT.meshy.models[0]:MODELS[0].value })} className={`flex-1 rounded px-2 py-1.5 text-xs ${activeTab === tab.id ? 'bg-violet-500/25 text-violet-100' : 'text-white/45'}`}>{tab.label}</button>)}</div>
       <select aria-label="3D model" value={model} onChange={(e) => {const value=e.currentTarget.value;update({ model:value });}} className="w-full rounded-lg border border-white/10 bg-zinc-900 px-2 py-2 text-xs">{tabModels.map(value=><option key={value} value={value}>{MODELS.find(m=>m.value===value)?t(MODELS.find(m=>m.value===value)!.labelKey):value}</option>)}</select>
-      {isMiora?<MioraControls data={d} update={update}/>:isTripo?<Tripo3dControls model={model} data={d} update={update} imageCount={images.length}/>:isNewModel?<New3dControls model={model} data={d} update={update}/>:<>
+      {isMiora?<MioraControls data={d} update={update}/>:isTripo?<Tripo3dControls model={model} data={d} update={update} imageCount={images.length}/>:isNewModel?<New3dControls model={model} data={d} update={update}/>:isHunyuan36?<Hunyuan36Controls model={model} data={d} update={update} imageCount={images.length}/>:<>
       <textarea value={prompt} onChange={(e) => update({ prompt: e.target.value })} placeholder={t('model3d.promptPlaceholder')} className="h-24 w-full resize-none rounded-lg border border-white/10 bg-white/5 p-2 text-xs outline-none focus:border-violet-300/60" />
       <div className="grid grid-cols-2 gap-2"><label className="text-[10px] text-white/50">{t('model3d.faceCount')}<input type="number" min={10000} max={1500000} step={10000} value={faceCount} onChange={(e) => update({ faceCount: Number(e.target.value) })} className="mt-1 w-full rounded border border-white/10 bg-zinc-900 px-2 py-1.5 text-xs text-white" /></label><label className="text-[10px] text-white/50">{t('model3d.generationType')}<select value={generateType} onChange={(e) => update({ generateType: e.target.value })} className="mt-1 w-full rounded border border-white/10 bg-zinc-900 px-2 py-1.5 text-xs text-white">{['Normal','Geometry','Sketch'].map((v) => <option key={v}>{v}</option>)}</select></label></div>
       <label className="flex items-center gap-2 text-xs text-white/60"><input type="checkbox" checked={enablePbr} onChange={(e) => update({ enablePbr: e.target.checked })} className="accent-violet-400" />{t('model3d.pbr')}</label>
@@ -115,6 +123,7 @@ function Model3DNode({ id, data, selected }: NodeProps) {
       {isTripo && d.tripoPartNames?.length > 0 && <div className="break-all text-[10px] text-white/50">{t('tripo:parts')}: {d.tripoPartNames.join(', ')}</div>}
       {(localError || d?.error) && <div className="rounded border border-red-400/30 bg-red-500/10 p-2 text-[10px] text-red-200">{localError || d.error}</div>}
       {d?.modelUrl && <a href={d.modelUrl} download className="flex items-center justify-center gap-1 rounded border border-white/10 px-2 py-1.5 text-xs text-white/70"><Download size={13}/>{t('model3d.download')}</a>}
+      {isHunyuan36 && Array.isArray(d.modelUrls) && d.modelUrls.slice(1).map((url: string, index: number) => <a key={url} href={url} download className="block text-[11px] text-violet-200 underline">{t('model3d.hunyuan36.extraFile', { number: index + 1 })}</a>)}
       <button type="button" disabled={busy} onClick={(event) => { event.stopPropagation(); if (!requestCanvasNodeRun(id)) setLocalError(t('model3d.runFailed')); }} className="flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-lime-300 to-emerald-300 py-2.5 font-semibold text-zinc-950 disabled:opacity-40">{busy ? <><Loader2 size={16} className="animate-spin"/>{t('model3d.generating', { progress: d?.progress || '' })}</> : <><Play size={16}/>{t(isMiora||isTripo||isNewModel?'g26Krea3d:generate3d':'model3d.generate')}</>}</button>
       {busy && <div className="flex items-center gap-1 text-[10px] text-white/35"><Square size={10}/>{t('model3d.successGate')}</div>}
     </div>

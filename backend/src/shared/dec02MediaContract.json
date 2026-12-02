@@ -1,0 +1,22 @@
+{
+  "hunyuan": {
+    "text": "hunyuan3d-v3.6-text-to-3d",
+    "image": "hunyuan3d-v3.6-image-to-3d",
+    "views": ["left", "right", "back", "top", "bottom", "left_front", "right_front"],
+    "styles": ["qinghuaci", "china_style", "sculpture", "cartoon", "cyberpunk"],
+    "textureResolutions": ["2k", "4k", "8k"],
+    "textureFormats": ["jpeg", "png", "webp"],
+    "generateTypes": ["Normal", "Geometry"],
+    "defaultFaces": 2000000
+  },
+  "audio": {
+    "generate": "dola-seed-audio-1.5",
+    "dub": "dola-seed-audio-1.5-video-dubbing",
+    "split": "dola-seed-audio-1.5-separation",
+    "voiceOver": ["dola-seed-audio-1.5-video-voice-over", "doubao-seed-audio-1.5-video-voice-over"],
+    "formats": ["wav", "mp3", "pcm", "ogg_opus"],
+    "sampleRates": [8000, 16000, 24000, 32000, 44100, 48000],
+    "languages": ["zh", "en", "ja", "ko", "de", "fr", "pt-BR", "th", "id", "vi", "ms", "fil", "it", "ru", "nl", "pl", "tr", "sv", "es-ES", "es-MX", "ar", "pt-PT", "fi", "da", "no", "cs", "hu", "el", "ro", "hi"],
+    "enhancement": ["off", "low", "medium", "high"]
+  }
+}

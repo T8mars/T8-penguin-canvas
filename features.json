@@ -18339,5 +18339,10 @@
     "macWorkflow": "https://github.com/T8mars/T8-penguin-canvas/actions/runs/46238959035",
     "macAttempt": 1,
     "macWorkflowConclusion": "success"
+  },
+  "dec02MediaAndFirstInstallTheme": {
+    "status": "implemented-live-verified",
+    "summary": "混元3D 3.6、Seed Audio 1.5、Anima Base 八模型和导入工作流；老站文案与首装科技黑夜。",
+    "details": "docs/dec02-media-and-first-install-theme.md"
   }
 }

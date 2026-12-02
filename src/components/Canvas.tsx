@@ -13310,8 +13310,13 @@ function CanvasInner({ onAddNodeRef, onInsertWorkflowRef, onReadinessChange, onR
       if (t === 'audio') {
         const a0 = typeof d.audioUrl === 'string' ? d.audioUrl : '';
         const a1 = typeof d.audioUrl_1 === 'string' ? d.audioUrl_1 : '';
-        if (!a0 && !a1) continue;
-        const sig = `suno:${a0}|${a1}`;
+        const dub15 = d.apiModel === 'dola-seed-audio-1.5-video-dubbing';
+        const aggregate15 = dub15 || d.apiModel === 'dola-seed-audio-1.5-separation';
+        const video15 = dub15 && typeof d.videoUrl === 'string' ? d.videoUrl : '';
+        const stems15: string[] = aggregate15 && Array.isArray(d.audioUrls)
+          ? d.audioUrls.filter((value: unknown) => typeof value === 'string' && value.length > 0) : [];
+        if (!a0 && !a1 && !video15) continue;
+        const sig = aggregate15 ? `seed15:${video15}|${stems15.join('|')}` : `suno:${a0}|${a1}`;
         if (autoOutputProcessedRef.current.get(n.id) === sig) continue;
         const usedHandles = new Set<string | null>();
         for (const e of edges) {
@@ -13320,10 +13325,11 @@ function CanvasInner({ onAddNodeRef, onInsertWorkflowRef, onReadinessChange, onR
         }
         const _srcRectSU = rectOf(n);
         const baseX = (n.position?.x ?? 0) + _srcRectSU.w + 80;
-        const need: Array<'audio-0' | 'audio-1'> = [];
+        const need: Array<'audio-0' | 'audio-1' | 'video'> = [];
         // null 默认占位则 audio-0 不重复创建（老连接兼容）
         if (a0 && !usedHandles.has('audio-0') && !usedHandles.has(null)) need.push('audio-0');
-        if (a1 && !usedHandles.has('audio-1')) need.push('audio-1');
+        if (!aggregate15 && a1 && !usedHandles.has('audio-1')) need.push('audio-1');
+        if (video15 && !usedHandles.has('video') && !usedHandles.has(null)) need.push('video');
         if (need.length === 0) { newSigPatches.push([n.id, sig]); continue; }
         newSigPatches.push([n.id, sig]);
         // v1.2.10.5: 整组防重叠
@@ -13343,7 +13349,9 @@ function CanvasInner({ onAddNodeRef, onInsertWorkflowRef, onReadinessChange, onR
             type: 'output',
             position: { x: baseX + _offSU.dx, y: baseY + i * 360 + _offSU.dy },
             data: outputMaterialPersistenceEnabled
-              ? buildPersistentOutputSnapshotData({ kind: 'audio', url: h === 'audio-0' ? a0 : a1 })
+              ? h === 'video' ? buildPersistentOutputSnapshotData({ kind: 'video', url: video15 })
+              : { ...buildPersistentOutputSnapshotData({ kind: 'audio', url: h === 'audio-0' ? a0 : a1 }),
+                ...(aggregate15 ? { audioUrls: stems15, directAudioUrls: stems15 } : {}) }
               : {}, // 不带 pickKind/pickIndex。由 useUpstreamMaterials/OutputNode collected 按 sourceHandle 滤
             selected: false,
           } as Node;

@@ -414,6 +414,11 @@ const OutputNode = ({ id, data, selected }: NodeProps) => {
         if (animationSlots.length) out.videos.push(...animationSlots.map(slot => slot.url));
         else pushUnique(out.videos, ud.videoUrl);
 
+        if (ud.seedAudio15Output === true && Array.isArray(ud.audioUrls)) {
+          ud.audioUrls.forEach((url: unknown) => pushUnique(out.audios, url));
+          continue;
+        }
+
       // === v1.2.9.14: Suno 双端口语义 (与 FramePair 同模式) ===
       // AudioNode (Suno) 同时具备 audioUrl + audioUrl_1 字段时按 sourceHandle 过滤,
       //   - 'audio-0' → 主轨、 'audio-1' → 副轨、 null/默认 → 两轨

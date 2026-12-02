@@ -1,6 +1,6 @@
 {
   "schema": "t8-creative-runtime-catalog-v1",
-  "sourceDigest": "b8a82bd6f0915fed6b4469c6249b8f70af9827d8c829bf344960ce0f27ab1331",
+  "sourceDigest": "f9b7c93dce82b4d42bb901d63ba96739f88a5aeb5a8a71d2310e734e9ba84741",
   "generatedFrom": [
     "backend/src/shared/grok15ImageEditContract.json",
     "backend/src/shared/magi2Contract.json",
@@ -22,6 +22,8 @@
     "backend/src/shared/mossImageContract.json",
     "backend/src/shared/previewMuseFluxContract.json",
     "backend/src/shared/g26Krea3dContract.json",
+    "backend/src/shared/dec02MediaContract.json",
+    "backend/src/providers/dec02Media.js",
     "backend/src/shared/tripo3dContract.json",
     "backend/src/shared/seedream55DraftContract.json",
     "backend/src/shared/seedream55DraftContract.mjs",
@@ -764,6 +766,44 @@
         "supportsReference": true,
         "maxReferenceImages": 5,
         "description": "高品质 Pro 版本"
+      }
+    },
+    {
+      "id": "image:seedance-nz:Anima-base-t2i",
+      "provider": "seedance-nz",
+      "platformLabel": "贞贞的平价AI小屋",
+      "model": "Anima-base-t2i",
+      "label": "Anima-base-t2i",
+      "family": "anima",
+      "available": true,
+      "parameters": {
+        "label": "Anima-base-t2i",
+        "platformLabel": "贞贞的平价AI小屋",
+        "family": "anima",
+        "available": true,
+        "tabLabel": "Anima",
+        "capabilities": [
+          "t2i"
+        ],
+        "parameterKind": "g26-krea",
+        "aspectRatios": [
+          "1:1",
+          "2:3",
+          "3:2",
+          "3:4",
+          "4:3",
+          "9:16",
+          "16:9",
+          "21:9"
+        ],
+        "defaultAspectRatio": "1:1",
+        "sizes": [],
+        "defaultSize": "",
+        "supportsReference": false,
+        "maxReferenceImages": 0,
+        "ratioField": "animaRatio",
+        "maxOutputs": 1,
+        "nativeSeed": false
       }
     },
     {
@@ -12102,6 +12142,187 @@
       }
     },
     {
+      "id": "audio:seedance-nz:dola-seed-audio-1.5",
+      "provider": "seedance-nz",
+      "platformLabel": "贞贞的平价AI小屋",
+      "model": "dola-seed-audio-1.5",
+      "label": "dola-seed-audio-1.5",
+      "family": "seed-audio",
+      "available": true,
+      "parameters": {
+        "label": "dola-seed-audio-1.5",
+        "platformLabel": "贞贞的平价AI小屋",
+        "family": "seed-audio",
+        "available": true,
+        "tabLabel": "Seed Audio",
+        "endpoint": "/v1/audio/generations",
+        "sharedParameterContract": "backend/src/shared/dec02MediaContract.json",
+        "outputs": [
+          "audio"
+        ],
+        "orderedMultiOutput": false,
+        "requiredVideoInputs": 0,
+        "promptCharacters": {
+          "min": 1,
+          "max": 5000
+        },
+        "formats": [
+          "wav",
+          "mp3",
+          "pcm",
+          "ogg_opus"
+        ],
+        "sampleRates": [
+          8000,
+          16000,
+          24000,
+          32000,
+          44100,
+          48000
+        ],
+        "maxAudioReferences": 6,
+        "maxImageReferences": 1
+      }
+    },
+    {
+      "id": "audio:seedance-nz:dola-seed-audio-1.5-separation",
+      "provider": "seedance-nz",
+      "platformLabel": "贞贞的平价AI小屋",
+      "model": "dola-seed-audio-1.5-separation",
+      "label": "dola-seed-audio-1.5-separation",
+      "family": "seed-audio",
+      "available": true,
+      "parameters": {
+        "label": "dola-seed-audio-1.5-separation",
+        "platformLabel": "贞贞的平价AI小屋",
+        "family": "seed-audio",
+        "available": true,
+        "tabLabel": "Seed Audio",
+        "endpoint": "/v1/audio/generations",
+        "sharedParameterContract": "backend/src/shared/dec02MediaContract.json",
+        "outputs": [
+          "audio"
+        ],
+        "orderedMultiOutput": true,
+        "requiredVideoInputs": 0,
+        "promptCharacters": {
+          "min": 1,
+          "max": 5000
+        },
+        "formats": [
+          "wav",
+          "mp3"
+        ],
+        "exactAudioReferences": 1,
+        "maxOutputs": 6
+      }
+    },
+    {
+      "id": "audio:seedance-nz:dola-seed-audio-1.5-video-dubbing",
+      "provider": "seedance-nz",
+      "platformLabel": "贞贞的平价AI小屋",
+      "model": "dola-seed-audio-1.5-video-dubbing",
+      "label": "dola-seed-audio-1.5-video-dubbing",
+      "family": "seed-audio",
+      "available": true,
+      "parameters": {
+        "label": "dola-seed-audio-1.5-video-dubbing",
+        "platformLabel": "贞贞的平价AI小屋",
+        "family": "seed-audio",
+        "available": true,
+        "tabLabel": "Seed Audio",
+        "endpoint": "/v1/video/generations",
+        "sharedParameterContract": "backend/src/shared/dec02MediaContract.json",
+        "outputs": [
+          "video",
+          "audio"
+        ],
+        "orderedMultiOutput": true,
+        "requiredVideoInputs": 1,
+        "languages": [
+          "zh",
+          "en",
+          "ja",
+          "ko",
+          "de",
+          "fr",
+          "pt-BR",
+          "th",
+          "id",
+          "vi",
+          "ms",
+          "fil",
+          "it",
+          "ru",
+          "nl",
+          "pl",
+          "tr",
+          "sv",
+          "es-ES",
+          "es-MX",
+          "ar",
+          "pt-PT",
+          "fi",
+          "da",
+          "no",
+          "cs",
+          "hu",
+          "el",
+          "ro",
+          "hi"
+        ],
+        "dialogueEnhancement": [
+          "off",
+          "low",
+          "medium",
+          "high"
+        ]
+      }
+    },
+    {
+      "id": "audio:seedance-nz:dola-seed-audio-1.5-video-voice-over",
+      "provider": "seedance-nz",
+      "platformLabel": "贞贞的平价AI小屋",
+      "model": "dola-seed-audio-1.5-video-voice-over",
+      "label": "dola-seed-audio-1.5-video-voice-over",
+      "family": "seed-audio",
+      "available": true,
+      "parameters": {
+        "label": "dola-seed-audio-1.5-video-voice-over",
+        "platformLabel": "贞贞的平价AI小屋",
+        "family": "seed-audio",
+        "available": true,
+        "tabLabel": "Seed Audio",
+        "endpoint": "/v1/audio/generations",
+        "sharedParameterContract": "backend/src/shared/dec02MediaContract.json",
+        "outputs": [
+          "audio"
+        ],
+        "orderedMultiOutput": false,
+        "requiredVideoInputs": 1,
+        "promptCharacters": {
+          "min": 1,
+          "max": 5000
+        },
+        "formats": [
+          "wav",
+          "mp3",
+          "pcm",
+          "ogg_opus"
+        ],
+        "sampleRates": [
+          8000,
+          16000,
+          24000,
+          32000,
+          44100,
+          48000
+        ],
+        "maxAudioReferences": 6,
+        "maxImageReferences": 0
+      }
+    },
+    {
       "id": "audio:seedance-nz:doubao-seed-audio-1.0",
       "provider": "seedance-nz",
       "platformLabel": "贞贞的平价AI小屋",
@@ -12114,6 +12335,49 @@
         "platformLabel": "贞贞的平价AI小屋",
         "family": "seed-audio",
         "available": true
+      }
+    },
+    {
+      "id": "audio:seedance-nz:doubao-seed-audio-1.5-video-voice-over",
+      "provider": "seedance-nz",
+      "platformLabel": "贞贞的平价AI小屋",
+      "model": "doubao-seed-audio-1.5-video-voice-over",
+      "label": "doubao-seed-audio-1.5-video-voice-over",
+      "family": "seed-audio",
+      "available": true,
+      "parameters": {
+        "label": "doubao-seed-audio-1.5-video-voice-over",
+        "platformLabel": "贞贞的平价AI小屋",
+        "family": "seed-audio",
+        "available": true,
+        "tabLabel": "Seed Audio",
+        "endpoint": "/v1/audio/generations",
+        "sharedParameterContract": "backend/src/shared/dec02MediaContract.json",
+        "outputs": [
+          "audio"
+        ],
+        "orderedMultiOutput": false,
+        "requiredVideoInputs": 1,
+        "promptCharacters": {
+          "min": 1,
+          "max": 5000
+        },
+        "formats": [
+          "wav",
+          "mp3",
+          "pcm",
+          "ogg_opus"
+        ],
+        "sampleRates": [
+          8000,
+          16000,
+          24000,
+          32000,
+          44100,
+          48000
+        ],
+        "maxAudioReferences": 6,
+        "maxImageReferences": 0
       }
     },
     {
@@ -13945,6 +14209,101 @@
       }
     },
     {
+      "id": "model3d:seedance-nz:hunyuan3d-v3.6-image-to-3d",
+      "kind": "model3d",
+      "provider": "seedance-nz",
+      "platformLabel": "贞贞的平价AI小屋",
+      "action": "hunyuan3d-v3.6-image-to-3d",
+      "label": "hunyuan3d-v3.6-image-to-3d",
+      "family": "hunyuan-3d",
+      "resultKind": "model3d",
+      "parameters": {
+        "tab": "Hunyuan 3D",
+        "endpoint": "/v1/3d/generations",
+        "orderedImageViews": 8,
+        "faceCount": {
+          "minimum": 1000,
+          "maximum": 2000000,
+          "default": 2000000
+        },
+        "generateTypes": [
+          "Normal",
+          "Geometry"
+        ],
+        "sharedParameterContract": "backend/src/shared/dec02MediaContract.json",
+        "viewOrder": [
+          "front",
+          "left",
+          "right",
+          "back",
+          "top",
+          "bottom",
+          "left_front",
+          "right_front"
+        ],
+        "textureFormats": [
+          "jpeg",
+          "png",
+          "webp"
+        ],
+        "textureResolutions": [
+          "2k",
+          "4k",
+          "8k"
+        ],
+        "preserveAllFiles": true,
+        "enablePbrDefault": false
+      }
+    },
+    {
+      "id": "model3d:seedance-nz:hunyuan3d-v3.6-text-to-3d",
+      "kind": "model3d",
+      "provider": "seedance-nz",
+      "platformLabel": "贞贞的平价AI小屋",
+      "action": "hunyuan3d-v3.6-text-to-3d",
+      "label": "hunyuan3d-v3.6-text-to-3d",
+      "family": "hunyuan-3d",
+      "resultKind": "model3d",
+      "parameters": {
+        "tab": "Hunyuan 3D",
+        "endpoint": "/v1/3d/generations",
+        "orderedImageViews": 0,
+        "faceCount": {
+          "minimum": 1000,
+          "maximum": 2000000,
+          "default": 2000000
+        },
+        "generateTypes": [
+          "Normal",
+          "Geometry"
+        ],
+        "sharedParameterContract": "backend/src/shared/dec02MediaContract.json",
+        "promptCharacters": {
+          "min": 1,
+          "max": 1024
+        },
+        "styles": [
+          "qinghuaci",
+          "china_style",
+          "sculpture",
+          "cartoon",
+          "cyberpunk"
+        ],
+        "textureFormats": [
+          "jpeg",
+          "png",
+          "webp"
+        ],
+        "textureResolutions": [
+          "2k",
+          "4k",
+          "8k"
+        ],
+        "preserveAllFiles": true,
+        "enablePbrDefault": false
+      }
+    },
+    {
       "id": "model3d:seedance-nz:meshy-6-global-image-to-3d",
       "kind": "model3d",
       "provider": "seedance-nz",
@@ -15057,9 +15416,9 @@
   ],
   "counts": {
     "llm": 34,
-    "image": 96,
+    "image": 97,
     "video": 168,
-    "audio": 25,
-    "actions": 93
+    "audio": 30,
+    "actions": 95
   }
 }

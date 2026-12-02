@@ -1,0 +1,70 @@
+{
+  "schema": "t8-workflow-fragment",
+  "version": 1,
+  "title": "dola-seed-audio-1.5-video-voice-over",
+  "nodes": [
+    {
+      "id": "input",
+      "type": "upload",
+      "position": {
+        "x": 0,
+        "y": 60
+      },
+      "data": {
+        "label": "源视频 / Source video",
+        "uploadType": "video",
+        "lockedUploadType": "video"
+      }
+    },
+    {
+      "id": "generation",
+      "type": "audio",
+      "position": {
+        "x": 420,
+        "y": 60
+      },
+      "data": {
+        "label": "dola-seed-audio-1.5-video-voice-over",
+        "reuseResult": false,
+        "audioProviderMode": "seed-audio",
+        "seedAudioModel": "dola-seed-audio-1.5-video-voice-over",
+        "prompt": "Hello! The blue cup is on the table. Please put it by the window. Thank you.",
+        "seedAudio15Params": {
+          "format": "wav"
+        }
+      }
+    },
+    {
+      "id": "output",
+      "type": "output",
+      "position": {
+        "x": 920,
+        "y": 60
+      },
+      "data": {
+        "label": "结果 / Result"
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "input-edge",
+      "source": "input",
+      "target": "generation"
+    },
+    {
+      "id": "output-edge",
+      "source": "generation",
+      "target": "output",
+      "sourceHandle": "audio-0"
+    }
+  ],
+  "nodeCount": 3,
+  "edgeCount": 2,
+  "nodeTypes": [
+    "upload",
+    "audio",
+    "output"
+  ],
+  "savedAt": "2026-12-02T00:00:00+08:00"
+}

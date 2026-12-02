@@ -44,6 +44,7 @@ const h3TurboApi = () => h3TurboPromise ||= import('../shared/h3TurboContract.mj
 const MOSS_IMAGE_CONTRACT = require('../shared/mossImageContract.json');
 const previewMuseFlux = require('./previewMuseFlux');
 const g26Krea3d = require('./g26Krea3d');
+const dec02 = require('./dec02Media');
 const { buildMotionVideoPayload, normalizeMotionVideoResponse, motionError } = require('./motionVideoContract');
 const NB_DOUBAO = require('../shared/nbLowpriceDoubaoContract.json');
 const SEED_TTS_3 = require('../shared/seedTts3Contract.json');
@@ -264,7 +265,7 @@ const ZHENZHEN_APIMART_VEO_RATIOS = new Set(['16:9', '9:16']);
 const ZHENZHEN_APIMART_VEO_RESOLUTIONS = new Set(['720p', '1080p', '4k']);
 const HUNYUAN3D_TEXT_MODEL = 'hunyuan3d-v3.1-text-to-3d';
 const HUNYUAN3D_IMAGE_MODEL = 'hunyuan3d-v3.1-image-to-3d';
-const HUNYUAN3D_MODELS = new Set([HUNYUAN3D_TEXT_MODEL, HUNYUAN3D_IMAGE_MODEL]);
+const HUNYUAN3D_MODELS = new Set([HUNYUAN3D_TEXT_MODEL, HUNYUAN3D_IMAGE_MODEL, ...dec02.model3d]);
 const HUNYUAN3D_GENERATE_TYPES = new Set(['Normal', 'Geometry', 'Sketch']);
 const WHISPER_MODEL = 'whisper-1';
 const WHISPER_RESPONSE_FORMATS = new Set(['json', 'verbose_json', 'srt', 'text', 'vtt']);
@@ -635,6 +636,7 @@ const SEEDANCE_NZ_AUDIO_MODELS = new Set([
   NB_DOUBAO.audio.cloneModel,
   NB_DOUBAO.audio.iclModel,
   SEED_TTS_3.model,
+  ...dec02.audioModels,
   ...QWEN3_TTS_MODELS,
   ...NOV19_AUDIO_MODELS,
   ...NOV21_CONTRACT.gemini.models,
@@ -5806,6 +5808,39 @@ async function buildAudioPayload(request, apiKey, options = {}) {
   const model = String(request.model || SEED_AUDIO_MODEL).trim().toLowerCase();
   if (!SEEDANCE_NZ_AUDIO_MODELS.has(model)) throw new Error(`未知 seedance.nz 音频模型：${model}`);
 
+  if (dec02.audioModels.includes(model)) {
+    const built = dec02.buildAudio({ ...request, model }), { payload } = built;
+    const spec = dec02.contract.audio;
+    const video = built.videos[0];
+    const videoOptions = { ...options, maxBytes: 200 * 1024 * 1024,
+      allowedMimes: ['video/mp4', 'video/quicktime'], cacheVariant: 'seed-audio-15-video',
+      validateBuffer: async (buffer, file) => {
+        if (buffer.toString('ascii', 4, 8) !== 'ftyp') throw boundaryError('Seed Audio 1.5 requires MP4/MOV', 'SEED_AUDIO15_VIDEO', 400);
+        if (spec.voiceOver.includes(model)) {
+          const { width, height, duration } = await probeFashVsrInput(buffer, file, options);
+          if (duration < 4 || duration > 360 || Math.min(width, height) < 480 || Math.min(width, height) > 1080) {
+            throw boundaryError('Seed Audio 1.5 voice-over requires 4–360 s and 480p–1080p', 'SEED_AUDIO15_VIDEO_RANGE', 400);
+          }
+        }
+      } };
+    if (built.audios.length) {
+      const split = model === spec.split;
+      const audioOptions = split ? { ...options, maxBytes: 90 * 1024 * 1024,
+        allowedMimes: SEEDANCE25_AUDIO_MIMES, cacheVariant: 'seed-audio-15-separation',
+        validateBuffer: async (buffer, file) => {
+          const duration = await probeSeedance25ReferenceDuration(buffer, file, 'audio', options);
+          if (duration < 2 || duration > 360) throw boundaryError('Seed Audio 1.5 separation requires audio of 2–360 s', 'SEED_AUDIO15_AUDIO_RANGE', 400);
+        } } : options;
+      payload.metadata.audio_urls = [];
+      for (const source of built.audios) payload.metadata.audio_urls.push(await uploadMedia(source, 'audio', apiKey, audioOptions));
+    }
+    if (video) payload.metadata.video_url = await uploadMedia(video, 'video', apiKey, videoOptions);
+    if (built.images.length) payload.images = [await uploadMedia(built.images[0], 'image', apiKey, {
+      ...options, allowedMimes: ['image/jpeg', 'image/png', 'image/webp'],
+    })];
+    return { payload, model, endpoint: built.endpoint };
+  }
+
   if (model === SEED_TTS_3.model) {
     const invalid = (message) => Object.assign(new Error(message), { status: 400 });
     const readText = (value, name) => {
@@ -6021,7 +6056,7 @@ async function submitAudioTask(request, apiKey, options = {}) {
   const fetchImpl = getFetchImpl(options);
   const baseUrl = cleanBaseUrl(options.baseUrl);
   const built = await buildAudioPayload(request, apiKey, options);
-  const response = await fetchProviderResponse(fetchImpl, `${baseUrl}/v1/audio/generations`, {
+  const response = await fetchProviderResponse(fetchImpl, `${baseUrl}/v1/${built.endpoint || 'audio'}/generations`, {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
@@ -6031,12 +6066,12 @@ async function submitAudioTask(request, apiKey, options = {}) {
   }, options, 'seedance.nz Seed Audio 任务提交');
   const data = await responseJson(response, 'seedance.nz Seed Audio 任务提交');
   if (!response.ok) throw createUpstreamError(data, response);
-  const taskId = requiredTaskId(data?.task_id || data?.id || data?.data?.task_id, 'seedance.nz Seed Audio 任务提交', response);
+  const taskId = requiredTaskId(data?.task_id || data?.id || data?.data?.task_id || data?.data?.id, 'seedance.nz Seed Audio 任务提交', response);
   return { taskId, model: built.model,
-    ...((built.model === NB_DOUBAO.audio.iclModel || NOV19_AUDIO_MODELS.has(built.model)) ? {
+    ...((built.model === NB_DOUBAO.audio.iclModel || NOV19_AUDIO_MODELS.has(built.model) || dec02.audioModels.includes(built.model)) ? {
       channels: built.payload.metadata.channels || '1',
       outputFormat: built.payload.metadata.format,
-      sampleRate: built.payload.metadata.sample_rate,
+      sampleRate: dec02.audioModels.includes(built.model) ? String(built.payload.metadata.sample_rate ?? 44100) : built.payload.metadata.sample_rate,
     } : {}), ...safeProviderTrace(response, data, { pollCount: 0 }) };
 }
 
@@ -6044,7 +6079,8 @@ async function queryAudioTask(taskId, apiKey, options = {}) {
   if (!String(apiKey || '').trim()) throw new Error('缺少贞贞的平价AI小屋 API Key');
   const fetchImpl = getFetchImpl(options);
   const baseUrl = cleanBaseUrl(options.baseUrl);
-  const response = await fetchProviderResponse(fetchImpl, `${baseUrl}/v1/audio/generations/${encodeURIComponent(taskId)}`, {
+  const isDub = options.model === dec02.contract.audio.dub;
+  const response = await fetchProviderResponse(fetchImpl, `${baseUrl}/v1/${isDub ? 'video' : 'audio'}/generations/${encodeURIComponent(taskId)}`, {
     headers: { Authorization: `Bearer ${apiKey}` },
   }, options, 'seedance.nz Seed Audio 任务查询');
   const data = await responseJson(response, 'seedance.nz Seed Audio 任务查询');
@@ -6052,7 +6088,10 @@ async function queryAudioTask(taskId, apiKey, options = {}) {
   const record = data?.data && typeof data.data === 'object' ? data.data : data;
   const status = normalizeImageTaskStatus(record?.status || data?.status);
   const nested = record?.data && typeof record.data === 'object' ? record.data : {};
-  const content = nested?.content && typeof nested.content === 'object' ? nested.content : {};
+  const content = nested?.content && typeof nested.content === 'object' ? nested.content : record.content || {};
+  const isSplit = options.model === dec02.contract.audio.split;
+  const stems = status === 'succeeded' && isSplit && Array.isArray(content.stems)
+    ? content.stems.filter(stem => typeof stem?.audio_url === 'string' && stem.audio_url.trim()) : [];
   const audioUrls = [];
   if (status === 'succeeded' && Array.isArray(content?.audio_urls)) {
     for (const value of content.audio_urls) {
@@ -6060,7 +6099,8 @@ async function queryAudioTask(taskId, apiKey, options = {}) {
       if (url) audioUrls.push(url);
     }
   }
-  if (status === 'succeeded' && audioUrls.length === 0) {
+  for (const stem of stems) if (!audioUrls.includes(stem.audio_url.trim())) audioUrls.push(stem.audio_url.trim());
+  if (status === 'succeeded' && audioUrls.length === 0 && !isDub) {
     const primary = String(
       record?.result_url
       || record?.resultUrl
@@ -6104,6 +6144,15 @@ async function queryAudioTask(taskId, apiKey, options = {}) {
     progress: safeProgress(record?.progress ?? data?.progress),
     audioUrl: audioUrls[0] || null,
     audioUrls,
+    ...(isDub ? { videoUrl: status === 'succeeded' ? String(record.result_url || record.resultUrl || content.video_url || '').trim() : '' } : {}),
+    ...(isSplit ? { audioTitles: audioUrls.map(url => {
+      const stem = stems.find(entry => entry.audio_url.trim() === url);
+      return String(stem?.label || stem?.role || '').slice(0, 100);
+    }) } : {}),
+    ...(dec02.audioModels.includes(options.model) && options.outputFormat === 'pcm' ? {
+      pcmSampleRate: dec02.contract.audio.sampleRates.includes(Number(options.sampleRate)) ? Number(options.sampleRate) : 44100,
+      pcmChannels: 1,
+    } : {}),
     resultText,
     ...(NOV19_AUDIO_MODELS.has(audioModel) && options.outputFormat === 'pcm' ? {
       pcmSampleRate: (await nov19Api()).audioProfile(audioModel).rates.includes(String(options.sampleRate)) ? Number(options.sampleRate) : audioModel.endsWith('-next') ? 48000 : 22050,
@@ -6555,6 +6604,27 @@ async function queryImageTask(taskId, apiKey, options = {}) {
 }
 
 async function buildHunyuan3dPayload(request, apiKey, options = {}) {
+  if (dec02.model3d.includes(request.model)) {
+    const { model, payload, images, taskType } = dec02.build3d(request);
+    const validated = [];
+    for (let index = 0; index < images.length; index += 1) {
+      const file = await mediaBuffer(images[index], 'image', 10 * 1024 * 1024, options);
+      const image = sharp(file.buffer, { failOn: 'error' });
+      const { format, width, height } = await image.metadata();
+      if (!(index === 0 ? ['jpeg', 'png', 'webp'] : ['jpeg', 'png']).includes(format) || Math.min(width, height) < 128 || Math.max(width, height) > 5000) {
+        throw boundaryError('Hunyuan 3D 3.6 views require 128–5000 px JPEG/PNG (WebP allowed for front view only)', 'HUNYUAN36_IMAGE', 400);
+      }
+      await image.stats();
+      validated.push(`data:image/${format};base64,${file.buffer.toString('base64')}`);
+    }
+    if (validated.length) {
+      payload.images = [];
+      for (const source of validated) payload.images.push(await uploadMedia(source, 'image', apiKey, {
+        ...options, maxBytes: 10 * 1024 * 1024, cacheVariant: 'hunyuan3d-v36-original',
+      }));
+    }
+    return { model, payload, taskType };
+  }
   if(request.model===NOV21_CONTRACT.miora.model){
     const payload=(await nov21Api()).model3d(request),prepared=[];
     for(const source of payload.images||[]){const file=await mediaBuffer(source,'image',NOV21_CONTRACT.miora.maxBytes,options),info=await sharp(file.buffer).metadata();if(!['jpeg','png','webp'].includes(info.format))throw Object.assign(new Error('Miora requires JPEG/PNG/WebP views'),{status:400});await sharp(file.buffer).stats();prepared.push({buffer:file.buffer,mime:'image/'+(info.format==='jpeg'?'jpeg':info.format)});}
@@ -6671,8 +6741,11 @@ async function queryHunyuan3dTask(taskId, apiKey, options = {}) {
   const model = String(record.model || record.data?.model || options.model || '');
   if(options.model && model!==options.model)throw new Error('3D result model mismatch');
   const tripoResult = status === 'succeeded' ? model===NOV21_CONTRACT.miora.model ? require('./miora3d').parseFiles(record) : tripo3d.MODELS.includes(model) ? tripo3d.parseFiles(record) : null : null;
-  const rankedModelUrls = status === 'succeeded' ? tripoResult ? tripoResult.modelUrls : model3dResultUrls(record) : [];
-  const modelUrls = rankedModelUrls.length ? [rankedModelUrls[0]] : [];
+  const isHunyuan36 = dec02.model3d.includes(model);
+  const content = record.data?.content || record.content || {};
+  const rankedModelUrls = status === 'succeeded' ? tripoResult ? tripoResult.modelUrls : isHunyuan36
+    ? model3dResultUrls([record.result_url, content.file_url, content.file_urls]) : model3dResultUrls(record) : [];
+  const modelUrls = isHunyuan36 ? rankedModelUrls : rankedModelUrls.slice(0, 1);
   return {
     status,
     progress: safeProgress(record?.progress ?? data?.progress),

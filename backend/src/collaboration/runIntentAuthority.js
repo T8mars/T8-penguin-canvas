@@ -1,6 +1,7 @@
 const h3Turbo = require('../shared/h3TurboContract.json');
 const pmf = require('../shared/previewMuseFluxContract.json');
 const newModels=require('../providers/g26Krea3d');
+const dec02=require('../providers/dec02Media');
 const canvasNodeSchema = require('../shared/canvasNodeSchema.json');
 const seedanceNzLlmModels = require('../shared/seedanceNzLlmModels.json');
 const seedreamNzContract = require('../shared/seedreamNzContract.json');
@@ -66,7 +67,7 @@ const IMAGE_RUNTIME_MODELS = Object.freeze({
   [newModels.contract.g26.tab]:{defaultModel:newModels.contract.g26.models[0],models:newModels.contract.g26.models},
   [newModels.contract.krea.tab]:{defaultModel:newModels.contract.krea.models[0],models:newModels.contract.krea.models},
   [newModels.contract.zimage.tab]:{defaultModel:newModels.contract.zimage.model,models:[newModels.contract.zimage.model]},
-  [newModels.contract.anima.tab]:{defaultModel:newModels.contract.anima.model,models:[newModels.contract.anima.model]},
+  [newModels.contract.anima.tab]:{defaultModel:newModels.contract.anima.model,models:[newModels.contract.anima.model,newModels.contract.anima.baseModel]},
   ...Object.fromEntries([pmf.hy.model, pmf.muse.imageModel].map(model => [model, {defaultModel:model, models:[model]}])),
   [mossImageContract.model]: { defaultModel: mossImageContract.model, models: [mossImageContract.model, mossImageContract.jc.model] },
   [nov19.kling.model]:{defaultModel:nov19.kling.model,models:[nov19.kling.model,nov21.longImage.model]},
@@ -454,7 +455,7 @@ function providerDeclarationForNode(node, context = {}) {
 
   if (type === 'model-3d') {
     const requested = boundedString(data.model);
-    const model = requested===nov21.miora.model || newModels.models3d.includes(requested) || requested === 'hunyuan3d-v3.1-image-to-3d'
+    const model = requested===nov21.miora.model || newModels.models3d.includes(requested) || dec02.model3d.includes(requested) || requested === 'hunyuan3d-v3.1-image-to-3d'
       ? requested : 'hunyuan3d-v3.1-text-to-3d';
     return { provider: 'seedance-nz-3d', model };
   }

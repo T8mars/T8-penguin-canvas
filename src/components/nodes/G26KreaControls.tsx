@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next';
 import { NEW_IMAGE_CONTRACT as c,newImageSettings } from '../../utils/g26Krea';
 export default function G26KreaControls({model,data,update}:{model:string;data:Record<string,any>;update:(patch:Record<string,any>)=>void}) {
   const {t}=useTranslation('g26Krea3d'),s=newImageSettings(model,data),g=c.g26.models.includes(model),low=model===c.g26.models[0],k=c.krea.models.includes(model);
-  const anima = model === c.anima.model;
+  const anima = model === c.anima.model || model === c.anima.baseModel;
   const style={background:'var(--t8-bg-panel)',color:'var(--t8-text-main)',borderColor:'var(--t8-border)'};
   const select=(key:string,label:string,values:readonly string[]) => <label className="block text-xs">{t(label)}<select style={style} aria-label={t(label)} className="mt-1 w-full rounded border border-white/15 bg-zinc-900 p-1.5 text-white" value={String(s[key])} onChange={e=>{const value=e.currentTarget.value;update({[key]:value});}}>{values.map(v=><option key={v} value={v}>{v==='api_default'?t('apiDefault'):v==='custom'?t('custom'):v}</option>)}</select></label>;
   const number=(key:string,label:string,min:number,max:number,step=1) => <label className="block text-xs">{t(label)}<input style={style} aria-label={t(label)} type="number" min={min} max={max} step={step} className="mt-1 w-full rounded border border-white/15 bg-zinc-900 p-1.5 text-white" value={Number(s[key])} onChange={e=>{const value=e.currentTarget.valueAsNumber;update({[key]:Number.isFinite(value)?value:min});}}/></label>;

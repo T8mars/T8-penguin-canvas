@@ -40,6 +40,7 @@ ipcRenderer.on('t8pc:canvas-close-request', async (_event, requestId) => {
 });
 
 contextBridge.exposeInMainWorld('t8pc', {
+  freshInstallTechDark: process.argv.includes('--t8-first-install-theme=tech-dark'),
   onCanvasCloseRequest: (callback) => {
     if (typeof callback !== 'function') return () => {};
     canvasCloseEverRegistered = true;
