@@ -3,7 +3,7 @@
 更新：2026-12-03。仅维护当前事实；规则见根 `SKILL.md` 和 `AGENTS.md`。预算80行/8 KiB，历史见专题。
 
 - 默认目录 `E:\PenguinPravite\T8-penguin-canvas`；branch `codex/release-v3.0.8-volcengine-assets-ux`，common dir `.git`。开工以git/worktree门为准；正式源码/Tag固定后记录在发布专题，不移动。
-- package `3.6.1` 发布准备，见[专题](release-v3.6.1.md)。v3.6.0 Tag与资产冻结。
+- package `3.6.1` 双平台已发，见[专题](release-v3.6.1.md)。v3.6.0 Tag与资产冻结。
 - 本版现场/安装升级/F8–F10按 `owner-approved-post-release-v3.6.1` 后补；Mac同Tag未公证预览。
 
 ## 当前检查点
@@ -13,7 +13,7 @@
 | 事项 | 当前事实与下一步 |
 | --- | --- |
 | H3 / GK | [H3 三模型与工作流](h3-comfy-20261129.md)；H3 换角 3 图、GK 编辑 5 图。 |
-| 新模型/首装 | [混元等八模型、首装主题](dec02-media-and-first-install-theme.md) 随 v3.6.0 发布。[Niji 8](midjourney-niji8.md) 已开发并实网出图。 |
+| 新模型/首装 | [混元等八模型、首装主题](dec02-media-and-first-install-theme.md) 随 v3.6.0 发布。[Niji 8](midjourney-niji8.md) 随 v3.6.1 发布，已实网出图。 |
 | G2.6/Krea/Z-image/3D | Meshy文生v3.4.8已发；LowPrice十图实测通过、v3.4.9已发，见[专题](g26-krea-hitem-meshy.md)。 |
 | HY/Muse/Flux | 七模型、十一工作流及Motion复验，v3.4.6已发；验证见[专题](preview-muse-flux.md)。 |
 | Kling4 | 既有视频Kling新增五模型，v3.4.5已发；六条实网、133回归及临时完整画布通过，见[专题](kling-v4.md)。 |

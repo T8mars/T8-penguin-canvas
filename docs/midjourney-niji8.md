@@ -1,6 +1,6 @@
 # 平价小屋 Midjourney · Niji 8
 
-开发验证：2026-12-03；未打包发布。入口：图像 → 贞贞的平价AI小屋 → MJ → Imagine / Edits → 高级参数。根据[平价小屋 API 文档](https://api.seedance.nz/docs/llms.txt)核对协议；ComfyUI_Seedance 的 `MidjourneyMultiAction` 与 `submit_midjourney_action` 仍沿用同一套提交和原任务查询接口，其本地副本不含 Niji 8 枚举，仅作路由参考。
+开发验证：2026-12-03；已随 [v3.6.1](release-v3.6.1.md) 发布。入口：图像 → 贞贞的平价AI小屋 → MJ → Imagine / Edits → 高级参数。根据[平价小屋 API 文档](https://api.seedance.nz/docs/llms.txt)核对协议；ComfyUI_Seedance 的 `MidjourneyMultiAction` 与 `submit_midjourney_action` 仍沿用同一套提交和原任务查询接口，其本地副本不含 Niji 8 枚举，仅作路由参考。
 
 - 可选 `Niji 8`，也可仅打开 Niji 并保持版本「自动」；画布请求会显式补 `version: "niji 8"`，不会依赖上游的 Niji 7 默认。显式旧版本不被替换；支持 `niji: true` 配 `version: "8"` 和提示词 `--niji 8`。不打开 Niji 时普通 MJ 的自动默认、老站渠道不变。
 - Niji 8 不发送不兼容请求：Quality、Cref/CW、Dref/DW 和 Stop 在上传前报错，IW 限 0–2，HD 与 Draft 不可同开；Niji 8 Edits 不使用 Draft。错误不会把参数静默改成别的值。
