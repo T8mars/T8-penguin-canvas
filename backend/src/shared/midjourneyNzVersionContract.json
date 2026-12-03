@@ -1,0 +1,9 @@
+{
+  "mainVersions": ["5", "5.1", "5.2", "6", "6.1", "7", "8.1", "8.2"],
+  "nijiVersions": ["niji 6", "niji 7", "niji 8"],
+  "nijiDefault": "niji 8",
+  "versionedActions": ["midjourney-imagine", "midjourney-edits"],
+  "actions": ["midjourney-imagine", "midjourney-blend", "midjourney-describe", "midjourney-edits", "midjourney-upscale", "midjourney-variation", "midjourney-high-variation", "midjourney-low-variation", "midjourney-reroll", "midjourney-zoom", "midjourney-pan", "midjourney-inpaint", "midjourney-modal", "midjourney-video", "midjourney-remix-strong", "midjourney-remix-subtle"],
+  "niji8Unsupported": ["quality", "cref", "cw", "dref", "dw", "stop"],
+  "niji8ImageWeightMax": 2
+}

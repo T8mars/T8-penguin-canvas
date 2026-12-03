@@ -8,6 +8,7 @@ import nbDoubao from '../../backend/src/shared/nbLowpriceDoubaoContract.json';
 import seedTts3 from '../../backend/src/shared/seedTts3Contract.json';
 import mossImage from '../../backend/src/shared/mossImageContract.json';
 import dec02 from '../../backend/src/shared/dec02MediaContract.json';
+import midjourneyNz from '../../backend/src/shared/midjourneyNzVersionContract.json';
 import motionVideo from '../../backend/src/shared/motionVideoContract.json';
 import {isNewImageModel,isAnimaModel,NEW_IMAGE_CONTRACT} from './g26Krea';
 import {flashVideoProfile} from './flashVideo';
@@ -36,6 +37,7 @@ export type RunRecoveryKind =
   | 'suno'
   | 'image'
   | 'mj'
+  | 'midjourney-nz'
   | 'video'
   | 'image-fal'
   | 'video-fal';
@@ -60,7 +62,7 @@ export interface RunRecoveryDescriptor {
 }
 const RECOVERY_KINDS = new Set<RunRecoveryKind>([
   'runninghub', 'seedance', 'seedream-nz', 'wan', 'happyhorse', 'hailuo', 'flux3', 'kling', 'upscaler', 'fashvsr', 'vosr2', 'animate', 'vidu', 'seed-audio', 'suno',
-  'model3d', 'h3-lowprice', 'heygen', 'magi', 'muse', 'topaz', 'motion', 'image', 'mj', 'video', 'image-fal', 'video-fal',
+  'model3d', 'h3-lowprice', 'heygen', 'magi', 'muse', 'topaz', 'motion', 'image', 'mj', 'midjourney-nz', 'video', 'image-fal', 'video-fal',
 ]);
 
 function text(value: unknown, maxLength: number): string {
@@ -97,6 +99,7 @@ function normalizeExplicitRecovery(value: unknown): RunRecoveryDescriptor | null
     maxPolls: Math.min(7200, minimumProviderMediaPollCount(pollIntervalMs, Number(raw.maxPolls) || 1200)),
   };
   if (kind === 'motion' && (!descriptor.connectionRef || !motionVideo.models.includes(descriptor.model || ''))) return null;
+  if (kind === 'midjourney-nz' && !midjourneyNz.versionedActions.includes(descriptor.model || '')) return null;
   if (kind === 'suno') return descriptor.taskIds?.length ? descriptor : null;
   if (kind === 'image-fal' || kind === 'video-fal') {
     return descriptor.requestId && descriptor.endpoint ? descriptor : null;
@@ -127,6 +130,7 @@ export function inferRunRecoveryDescriptor(payload: Record<string, unknown>): Ru
   }
   if (provider === 'seedance-nz') {
     const lowerModel = model.toLowerCase();
+    if (midjourneyNz.versionedActions.includes(lowerModel)) return { version: 1, kind: 'midjourney-nz', taskId, model: lowerModel, pollIntervalMs, maxPolls };
     if (flashVideoProfile(model)) return {version:1,kind:'seedance',taskId,model,taskProvider:'seedance-nz',pollIntervalMs,maxPolls};
     if (motionVideo.models.includes(model)) return normalizeExplicitRecovery({ kind: 'motion', taskId, model, connectionRef: payload.connectionRef, pollIntervalMs, maxPolls });
     if (nov21.gemini.models.includes(lowerModel) || nov19.audio.models.includes(lowerModel) || lowerModel.includes('seed-audio') || [seedTts3.model, nbDoubao.audio.cloneModel, nbDoubao.audio.iclModel].includes(lowerModel)) return { version: 1, kind: 'seed-audio', taskId, model, pollIntervalMs, maxPolls,

@@ -369,6 +369,10 @@ function builtInCredentialNotice(node: Node, settings: ApiSettings): RunPrefligh
 
   if (node.type === 'image') {
     const { definition, apiModel } = imageModelSelection(data);
+    if (definition?.paramKind === 'mj' && data.imageBuiltinSource === 'seedance-nz') {
+      return configuredSecret(settings.zhenzhenSd2ApiKey) ? null
+        : capabilityNotice(node, 'provider.seedance-nz-credential-missing', missingDomesticCredentialMessage());
+    }
     if (definition?.id === NEW_IMAGE_CONTRACT.anima.tab || definition?.paramKind === 'kling-image' || definition?.paramKind === 'h3-turbo-image' || isPreviewImage(apiModel) || isFluxVariant(apiModel) || definition?.id === MOSS_IMAGE_MODEL || apiModel === MOSS_IMAGE_MODEL || apiModel === MOSS_JC_IMAGE_MODEL || definition?.id === MAI_IMAGE_TAB || isMaiImageModel(apiModel) || definition?.id === FLUX3_IMAGE_MODEL || data.apiModel === ZHENZHEN_IMAGE_NB_21_MODEL) {
       return configuredSecret(settings.zhenzhenSd2ApiKey)
         ? null

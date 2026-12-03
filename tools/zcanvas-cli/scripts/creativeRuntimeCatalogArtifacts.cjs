@@ -35,6 +35,7 @@ const SOURCE_PATHS = [
   MODEL_SOURCE,
   SEEDANCE_SOURCE,
   MIDJOURNEY_SOURCE,
+  path.join(ROOT, 'backend', 'src', 'shared', 'midjourneyNzVersionContract.json'),
   SEEDANCE_NZ_LLM_SOURCE,
   SEEDANCE_NZ_PROVIDER_SOURCE,
   SEEDREAM_NZ_CONTRACT_SOURCE,
@@ -612,7 +613,14 @@ function buildRuntimeCatalog() {
       item.label,
       'midjourney',
       item.result,
-      { summary: item.summary },
+      {
+        summary: item.summary,
+        ...(['midjourney-imagine', 'midjourney-edits'].includes(item.value) ? {
+          versions: [...midjourney.MIDJOURNEY_NZ_VERSION_CONTRACT.mainVersions, ...midjourney.MIDJOURNEY_NZ_VERSION_CONTRACT.nijiVersions],
+          nijiDefault: midjourney.MIDJOURNEY_NZ_VERSION_CONTRACT.nijiDefault,
+          niji8Unsupported: midjourney.MIDJOURNEY_NZ_VERSION_CONTRACT.niji8Unsupported,
+        } : {}),
+      },
     ));
   }
 

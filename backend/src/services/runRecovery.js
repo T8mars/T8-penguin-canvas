@@ -8,6 +8,7 @@ const seedTts3 = require('../shared/seedTts3Contract.json');
 const dec02 = require('../providers/dec02Media');
 const motionVideo = require('../shared/motionVideoContract.json');
 const klingV4 = require('../shared/klingV4Contract.json');
+const midjourneyNz = require('../shared/midjourneyNzVersionContract.json');
 
 const ACTIVE_STATUSES = new Set(['queued', 'running', 'polling']);
 const RECOVERY_KINDS = new Set([
@@ -31,6 +32,7 @@ const RECOVERY_KINDS = new Set([
   'suno',
   'image',
   'mj',
+  'midjourney-nz',
   'video',
   'image-fal',
   'video-fal',
@@ -105,6 +107,7 @@ function normalizeRunRecoveryDescriptor(value) {
     maxPolls: Math.min(7200, minimumProviderMediaPollCount(pollIntervalMs, value.maxPolls || 1200)),
   };
   if (kind === 'motion' && (!descriptor.connectionRef || !motionVideo.models.includes(descriptor.model))) return null;
+  if (kind === 'midjourney-nz' && !midjourneyNz.versionedActions.includes(descriptor.model)) return null;
   if (kind === 'suno') return descriptor.taskIds.length ? descriptor : null;
   if (kind === 'image-fal' || kind === 'video-fal') {
     return descriptor.requestId && (descriptor.responseUrl || descriptor.endpoint) ? descriptor : null;
@@ -177,6 +180,7 @@ function recoveryRequest(baseUrl, descriptor) {
   if (descriptor.kind === 'suno') return get(`/api/proxy/audio/query?clipIds=${encodeURIComponent(descriptor.taskIds.join(','))}&saveLocal=true`);
   if (descriptor.kind === 'image') return get(`/api/proxy/image/status/${taskId}${descriptor.model ? `?model=${encodeURIComponent(descriptor.model)}` : ''}`);
   if (descriptor.kind === 'mj') return get(`/api/proxy/mj/task/${taskId}?speed=${encodeURIComponent(descriptor.speed || 'fast')}`);
+  if (descriptor.kind === 'midjourney-nz') return get(`/api/proxy/image/seedance-nz/midjourney/status/${taskId}`);
   if (descriptor.kind === 'video') return get(`/api/proxy/video/query?taskId=${taskId}${descriptor.model ? `&model=${encodeURIComponent(descriptor.model)}` : ''}`);
   if (descriptor.kind === 'image-fal') return post('/api/proxy/image/fal/query', descriptor);
   if (descriptor.kind === 'video-fal') return post('/api/proxy/video/fal/query', descriptor);

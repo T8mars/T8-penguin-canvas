@@ -1,0 +1,57 @@
+{
+  "schema": "t8-workflow-fragment",
+  "version": 1,
+  "title": "Midjourney · Niji 8 指定版本 / Explicit",
+  "nodes": [
+    {
+      "id": "generation",
+      "type": "image",
+      "position": {
+        "x": 420,
+        "y": 60
+      },
+      "data": {
+        "label": "Midjourney · Niji 8 指定版本 / Explicit",
+        "providerSource": "zhenzhen",
+        "imageBuiltinSource": "seedance-nz",
+        "providerId": "",
+        "providerModel": "",
+        "model": "midjourney",
+        "apiModel": "midjourney",
+        "mjNzOperation": "midjourney-imagine",
+        "mjNzSpeed": "fast",
+        "mjNzAdvancedOpen": true,
+        "mjNzVersion": "niji 8",
+        "prompt": "A tiny orange fox holding a white paper lantern on a bridge, soft spring colors, anime storyboard, no text",
+        "referenceImages": [],
+        "reuseResult": false,
+        "imageOnlyOutput": true
+      }
+    },
+    {
+      "id": "output",
+      "type": "output",
+      "position": {
+        "x": 920,
+        "y": 60
+      },
+      "data": {
+        "label": "结果 / Result"
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "output-edge",
+      "source": "generation",
+      "target": "output"
+    }
+  ],
+  "nodeCount": 2,
+  "edgeCount": 1,
+  "nodeTypes": [
+    "image",
+    "output"
+  ],
+  "savedAt": "2026-12-03T00:00:00+08:00"
+}

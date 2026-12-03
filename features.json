@@ -18397,5 +18397,10 @@
     "macWorkflow": "https://github.com/T8mars/T8-penguin-canvas/actions/runs/46791046758",
     "macAttempt": 1,
     "macWorkflowConclusion": "success"
+  },
+  "midjourneyNzNiji8": {
+    "status": "implemented-live-verified",
+    "summary": "平价小屋 MJ 新增 Niji 8；仅开启 Niji 时默认 8，保留显式旧版本；两份工作流。",
+    "details": "docs/midjourney-niji8.md"
   }
 }

@@ -482,7 +482,7 @@ export interface MidjourneyNzSubmitRequest {
   end_url?: string;
   quality?: '0.25' | '0.5' | '1' | '2';
   style?: string;
-  version?: '5' | '5.1' | '5.2' | '6' | '6.1' | '7' | '8.1' | '8.2';
+  version?: '5' | '5.1' | '5.2' | '6' | '6.1' | '7' | '8' | '8.1' | '8.2' | 'niji 6' | 'niji 7' | 'niji 8';
   seed?: number;
   negative_prompt?: string;
   stylize?: number;
@@ -494,7 +494,7 @@ export interface MidjourneyNzSubmitRequest {
   cw?: number;
   sw?: number;
   cref?: string;
-  sref?: string;
+  sref?: string | string[];
   dref?: string;
   dw?: number;
   repeat?: number;

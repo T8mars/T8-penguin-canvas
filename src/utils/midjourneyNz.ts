@@ -2,6 +2,9 @@ import type {
   MidjourneyNzOperation,
   MidjourneyNzSubmitRequest,
 } from '../services/generation';
+import versionContract from '../../backend/src/shared/midjourneyNzVersionContract.json';
+
+export const MIDJOURNEY_NZ_VERSION_CONTRACT = versionContract;
 
 export const MIDJOURNEY_NZ_ACTIONS: Array<{
   value: MidjourneyNzOperation;

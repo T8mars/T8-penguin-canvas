@@ -1,10 +1,12 @@
 import type { MidjourneyNzOperation } from '../../services/generation';
+import { useTranslation } from 'react-i18next';
 import {
   MIDJOURNEY_NZ_ACTIONS,
   MIDJOURNEY_NZ_CUSTOM_ID_ACTIONS,
   MIDJOURNEY_NZ_ONE_BASED_INDEX_ACTIONS,
   MIDJOURNEY_NZ_OPTIONAL_INDEX_ACTIONS,
   MIDJOURNEY_NZ_TASK_ACTIONS,
+  MIDJOURNEY_NZ_VERSION_CONTRACT,
 } from '../../utils/midjourneyNz';
 
 interface MidjourneyNzPanelProps {
@@ -22,6 +24,7 @@ export default function MidjourneyNzPanel({
   imageCount,
   hasApiKey,
 }: MidjourneyNzPanelProps) {
+  const { t } = useTranslation('nodes');
   const operation = (MIDJOURNEY_NZ_ACTIONS.some((item) => item.value === data?.mjNzOperation)
     ? data.mjNzOperation
     : 'midjourney-imagine') as MidjourneyNzOperation;
@@ -294,20 +297,26 @@ export default function MidjourneyNzPanel({
                 <div>
                   <label className={labelClass}>Version</label>
                   <select
-                    value={data?.mjNzVersion || '8.1'}
+                    aria-label="Version"
+                    value={data?.mjNzVersion || 'unset'}
                     onChange={(event) => update({ mjNzVersion: event.currentTarget.value })}
                     className={fieldClass}
                   >
-                    {['5', '5.1', '5.2', '6', '6.1', '7', '8.1', '8.2'].map((value) => <option key={value} value={value}>{value}</option>)}
+                    <option value="unset">{t('generation.mjNiji.auto')}</option>
+                    {MIDJOURNEY_NZ_VERSION_CONTRACT.mainVersions.map((value) => <option key={value} value={value}>{value}</option>)}
+                    {MIDJOURNEY_NZ_VERSION_CONTRACT.nijiVersions.map((value) => <option key={value} value={value}>{value.replace('niji', 'Niji')}</option>)}
+                    {data?.mjNzVersion === '8' && <option value="8">8 (Niji)</option>}
                   </select>
                 </div>
                 <div>
                   <label className={labelClass}>Quality</label>
                   <select
-                    value={data?.mjNzQuality || '1'}
+                    aria-label="Quality"
+                    value={data?.mjNzQuality || 'unset'}
                     onChange={(event) => update({ mjNzQuality: event.currentTarget.value })}
                     className={fieldClass}
                   >
+                    <option value="unset">{t('generation.mjNiji.auto')}</option>
                     {['0.25', '0.5', '1', '2'].map((value) => <option key={value} value={value}>{value}</option>)}
                   </select>
                 </div>
@@ -321,6 +330,9 @@ export default function MidjourneyNzPanel({
                     className={fieldClass}
                   />
                 </div>
+              </div>
+              <div className="text-[10px] leading-4 text-cyan-50/70">
+                {t('generation.mjNiji.defaultHint')}{' '}{t('generation.mjNiji.compatibility')}
               </div>
               <div className="grid grid-cols-3 gap-2">
                 {[

@@ -3785,7 +3785,8 @@
               "seedream-layer-decomposition",
               "minimax-h3-image",
               "qwen-image-2.1-turbo",
-              "kling-v4-image"
+              "kling-v4-image",
+              "midjourney"
             ]
           },
           "providerSource": {
@@ -3844,8 +3845,23 @@
               "qwen-image-2.1-turbo",
               "kling-v4-image",
               "mai-image-2-7",
-              "mai-image-2-7-flash"
+              "mai-image-2-7-flash",
+              "midjourney"
             ]
+          },
+          "mjNzVersion": {
+            "type": "string",
+            "enum": ["unset", "5", "5.1", "5.2", "6", "6.1", "7", "8", "8.1", "8.2", "niji 6", "niji 7", "niji 8"]
+          },
+          "mjNzNiji": { "type": "boolean" },
+          "mjNzAdvancedOpen": { "type": "boolean" },
+          "mjNzOperation": {
+            "type": "string",
+            "enum": ["midjourney-imagine", "midjourney-edits"]
+          },
+          "mjNzSpeed": {
+            "type": "string",
+            "enum": ["relax", "fast", "turbo"]
           },
           "aspectRatio": {
             "type": "string",

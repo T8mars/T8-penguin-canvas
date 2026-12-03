@@ -186,6 +186,7 @@ export const zhCN = {
   },
   nodes: {
     generation: {
+      mjNiji: { auto: '自动（不指定）', defaultHint: '仅勾选 Niji、未指定版本时使用 Niji 8。', compatibility: 'Niji 8 不支持 Quality、Cref/CW、Dref/DW、Stop；IW 范围 0–2，HD 和 Draft 只能选一项。' },
       advancedSource: '高级来源', platform: '平台', workshop: '贞贞的AI工坊', defaultWorkshop: '贞贞工坊', workshopDefault: '贞贞的AI工坊', budgetHouse: '贞贞的平价AI小屋', externalModel: '外部模型', model: '模型', modelType: '模型类型', flashVideoHint: '3–{{max}}秒；最多{{images}}张图片或{{videos}}个视频，不能混传。参考视频模式仍发送所选时长；不支持主体/音色ID或原始音频。', flashVideoReferences: '请选择最多{{images}}张图片或{{videos}}个视频，不能混传，也不支持主体/音色ID和原始音频。', apiSource: 'API 来源', modelRegion: '模型地区', specificModel: '具体模型', unselectedModel: '未选模型',
       seedreamNz: {
         domestic: '国内模型', overseas: '海外模型', actualModel: '实际模型：{{model}}',
@@ -878,6 +879,7 @@ export const enUS = {
   },
   nodes: {
     generation: {
+      mjNiji: { auto: 'Auto (unspecified)', defaultHint: 'Enabling Niji without specifying a version uses Niji 8.', compatibility: 'Niji 8 does not support Quality, Cref/CW, Dref/DW, or Stop. IW is 0–2, and HD and Draft are mutually exclusive.' },
       advancedSource: 'Advanced source', platform: 'Platform', workshop: 'Zhenzhen AI Workshop', defaultWorkshop: 'Zhenzhen Workshop', workshopDefault: 'Zhenzhen AI Workshop', budgetHouse: 'Zhenzhen Budget AI House', externalModel: 'External model', model: 'Model', modelType: 'Model type', flashVideoHint: '3–{{max}} seconds; up to {{images}} images OR {{videos}} videos. Video references retain the selected duration. No element/voice IDs or raw audio.', flashVideoReferences: 'Use up to {{images}} images OR {{videos}} videos, without mixing. Element/voice IDs and raw audio are unsupported.', apiSource: 'API source', modelRegion: 'Model region', specificModel: 'Specific model', unselectedModel: 'No model selected',
       seedreamNz: {
         domestic: 'Domestic model', overseas: 'Overseas model', actualModel: 'Actual model: {{model}}',

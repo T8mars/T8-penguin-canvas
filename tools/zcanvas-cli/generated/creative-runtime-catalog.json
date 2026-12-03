@@ -1,6 +1,6 @@
 {
   "schema": "t8-creative-runtime-catalog-v1",
-  "sourceDigest": "f9b7c93dce82b4d42bb901d63ba96739f88a5aeb5a8a71d2310e734e9ba84741",
+  "sourceDigest": "98755829b912fca2a8b25d74265cdd0989f6f949731b9aaa7e441d3fe31957ca",
   "generatedFrom": [
     "backend/src/shared/grok15ImageEditContract.json",
     "backend/src/shared/magi2Contract.json",
@@ -14,6 +14,7 @@
     "src/providers/models.ts",
     "src/config/seedance.ts",
     "src/utils/midjourneyNz.ts",
+    "backend/src/shared/midjourneyNzVersionContract.json",
     "backend/src/shared/seedanceNzLlmModels.json",
     "backend/src/providers/seedanceNz.js",
     "backend/src/shared/seedreamNzContract.json",
@@ -13869,7 +13870,29 @@
       "family": "midjourney",
       "resultKind": "image",
       "parameters": {
-        "summary": "Prompt 必填，必须提供 1–4 张参考图。"
+        "summary": "Prompt 必填，必须提供 1–4 张参考图。",
+        "versions": [
+          "5",
+          "5.1",
+          "5.2",
+          "6",
+          "6.1",
+          "7",
+          "8.1",
+          "8.2",
+          "niji 6",
+          "niji 7",
+          "niji 8"
+        ],
+        "nijiDefault": "niji 8",
+        "niji8Unsupported": [
+          "quality",
+          "cref",
+          "cw",
+          "dref",
+          "dw",
+          "stop"
+        ]
       }
     },
     {
@@ -13895,7 +13918,29 @@
       "family": "midjourney",
       "resultKind": "image",
       "parameters": {
-        "summary": "Prompt 必填，可选 0–4 张参考图。"
+        "summary": "Prompt 必填，可选 0–4 张参考图。",
+        "versions": [
+          "5",
+          "5.1",
+          "5.2",
+          "6",
+          "6.1",
+          "7",
+          "8.1",
+          "8.2",
+          "niji 6",
+          "niji 7",
+          "niji 8"
+        ],
+        "nijiDefault": "niji 8",
+        "niji8Unsupported": [
+          "quality",
+          "cref",
+          "cw",
+          "dref",
+          "dw",
+          "stop"
+        ]
       }
     },
     {

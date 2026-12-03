@@ -13,6 +13,7 @@ const nov21=require('../shared/nov21ModelsContract.json');
 const nov19=require('../shared/nov19ModelsContract.json');
 const maiImageContract = require('../shared/maiImageContract.json');
 const mossImageContract = require('../shared/mossImageContract.json');
+const midjourneyNz = require('../shared/midjourneyNzVersionContract.json');
 
 const RUN_INTENT_AUTHORITY_SCHEMA = 't8-run-intent-authority-v1';
 const MAX_CANVAS_NODES = 20_000;
@@ -439,6 +440,11 @@ function providerDeclarationForNode(node, context = {}) {
       };
     }
     if (resolved.familyId === 'midjourney') {
+      if (data.imageBuiltinSource === 'seedance-nz') {
+        const action = boundedString(data.mjNzOperation) || midjourneyNz.versionedActions[0];
+        if (!midjourneyNz.actions.includes(action)) throw authorityError('intent_execution_model_unresolved', '未知平价小屋 Midjourney 动作', [node.id]);
+        return { provider: 'seedance-nz', model: action };
+      }
       return {
         provider: 'zhenzhen-mj',
         model: boundedString(data.mjVersion) || DEFAULT_MIDJOURNEY_VERSION,

@@ -19,6 +19,7 @@
       "src/providers/models.ts",
       "src/config/seedance.ts",
       "src/utils/midjourneyNz.ts",
+      "backend/src/shared/midjourneyNzVersionContract.json",
       "backend/src/shared/seedanceNzLlmModels.json",
       "backend/src/providers/seedanceNz.js",
       "backend/src/shared/seedreamNzContract.json",
@@ -46,19 +47,19 @@
   },
   "sourceDigests": {
     "creativeCapabilityManifest": "35bb3f4a925c60886c9e10e739c340218c9b1abceb4c40a738cc73cec33c5948",
-    "canvasNodeSchema": "b3ab8c30f148a14a703a7b92d71577508856a4233257c2467f02578414289446",
-    "canvasNodeSchemaFile": "7b70081a45bcb3fe81dd936a91d5de0a9ce57d98092bfdd13e207a48cf2ef565",
+    "canvasNodeSchema": "386717adcb515c433d268c248be231bf27eb9977feb1c8f39fc67c4caafd346f",
+    "canvasNodeSchemaFile": "20e823d84bd74cac45c0d091919991e9b436b6ee7e427baeedce1aa2cccee02a",
     "i18nNodeCatalog": "fec04dd618a75492ca3a2d6e0d76b0a2a2b7e9f10cc5d008bdeedbf2a870c3d9",
-    "i18nRendererResources": "43ddc25da31ecc099c8e76369d03c8b646a96f6b294e975761338ee06c4981a3",
+    "i18nRendererResources": "2c665efdbadd88c930a8892064bec7740186c5dca5920b82ff5aa02555975762",
     "i18nElectronCatalog": "bab981c4f10262117b0912e8be73c22b9a938b7fb232ba0f5b14b7efea0767ad",
-    "runtimeCatalogSources": "f9b7c93dce82b4d42bb901d63ba96739f88a5aeb5a8a71d2310e734e9ba84741",
-    "runtimeCatalogArtifact": "951132616913458095b41aac7928d1f5df6e74516f7dcf42d832f8768a5d9372",
+    "runtimeCatalogSources": "98755829b912fca2a8b25d74265cdd0989f6f949731b9aaa7e441d3fe31957ca",
+    "runtimeCatalogArtifact": "a06111a92433603b3bf36bd01d438e8dc742def204ce983d9ecb7be837e6e8ba",
     "handlerBindings": "3cd8cde3c05d1642d72ce8cbfae2874d1bdf986592ae431ef7d66b043da257b5",
     "capabilityGraphCompiler": "a3716d239b91e1c4775f5996b3865ba3ab8fd652263138feef0a56de40851c24",
     "coverageReceiptCompiler": "68c02167cb5317107edd346223a5e5999168e447bacbb977ff8e9678e6753fe7",
     "canonicalTextDigestCompiler": "b0afcf28a257fbbd8f391edc117348f8f2ede1b4a039ae91bce25a8d563ac0cf"
   },
-  "aggregateDigest": "159d518a663a17aa15d55215d199a4e73dfdd2b01f040ad52fa9dace3f926af8",
+  "aggregateDigest": "1ff2a49395980b72dfb087e26b8ec6e4064c9db8a5b90c8de830a3c92a3b4658",
   "principles": {
     "oneSentenceStart": true,
     "directCanvasMutation": false,
@@ -7529,7 +7530,7 @@
   ],
   "runtime": {
     "schema": "t8-creative-runtime-catalog-v1",
-    "sourceDigest": "f9b7c93dce82b4d42bb901d63ba96739f88a5aeb5a8a71d2310e734e9ba84741",
+    "sourceDigest": "98755829b912fca2a8b25d74265cdd0989f6f949731b9aaa7e441d3fe31957ca",
     "platforms": [
       {
         "id": "zhenzhen",
@@ -16770,8 +16771,8 @@
     "schema": "t8-creative-capability-coverage-receipt-v1",
     "sourceDigests": {
       "capabilityManifest": "35bb3f4a925c60886c9e10e739c340218c9b1abceb4c40a738cc73cec33c5948",
-      "nodeSchema": "b3ab8c30f148a14a703a7b92d71577508856a4233257c2467f02578414289446",
-      "runtimeCatalog": "f9b7c93dce82b4d42bb901d63ba96739f88a5aeb5a8a71d2310e734e9ba84741",
+      "nodeSchema": "386717adcb515c433d268c248be231bf27eb9977feb1c8f39fc67c4caafd346f",
+      "runtimeCatalog": "98755829b912fca2a8b25d74265cdd0989f6f949731b9aaa7e441d3fe31957ca",
       "handlerBindings": "3cd8cde3c05d1642d72ce8cbfae2874d1bdf986592ae431ef7d66b043da257b5",
       "receiptCompiler": "68c02167cb5317107edd346223a5e5999168e447bacbb977ff8e9678e6753fe7"
     },
@@ -16800,6 +16801,6 @@
       "missingCompatibilityEdges": []
     },
     "complete": true,
-    "digest": "f4ee8be73d04508e30d6d1032f4f096bcd0015f4bd2dc533b9332a72046ca65f"
+    "digest": "51ca3e579b2e6ffc721a20ab028fb440cf08dfcf4b7c7972783555ef81ba924d"
   }
 }

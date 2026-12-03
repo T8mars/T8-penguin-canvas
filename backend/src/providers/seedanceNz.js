@@ -652,7 +652,8 @@ const SUNO_V5_VERSIONS = Object.freeze(['v5', 'v5.5']);
 const SUNO_MAX_REFERENCE_AUDIOS = 4;
 const SUNO_MAX_MODEL_REFERENCE_AUDIOS = 24;
 const MIDJOURNEY_SPEEDS = new Set(['relax', 'fast', 'turbo']);
-const MIDJOURNEY_VERSIONS = new Set(['5', '5.1', '5.2', '6', '6.1', '7', '8.1', '8.2']);
+const MIDJOURNEY_VERSION_CONTRACT = require('../shared/midjourneyNzVersionContract.json');
+const MIDJOURNEY_VERSIONS = new Set([...MIDJOURNEY_VERSION_CONTRACT.mainVersions, ...MIDJOURNEY_VERSION_CONTRACT.nijiVersions]);
 const MIDJOURNEY_DIMENSIONS = new Set(['SQUARE', 'PORTRAIT', 'LANDSCAPE']);
 const MIDJOURNEY_QUALITIES = new Set(['0.25', '0.5', '1', '2']);
 const MIDJOURNEY_DIRECTIONS = new Set(['left', 'right', 'up', 'down']);
@@ -1988,19 +1989,61 @@ function midjourneyMetadata(value) {
   return parsed;
 }
 
-function validateMidjourneyStructuredCompatibility(payload) {
-  const version = midjourneyText(payload.version);
+function resolveMidjourneyVersion(payload) {
+  const flags = `${payload.prompt || ''} ${payload.extra || ''}`;
+  const flagsWithValue = [...flags.matchAll(/(?:^|\s)--(niji|v|version)\s+(\d+(?:\.\d+)?)(?=\s|$)/gi)];
+  const selector = flagsWithValue.at(-1);
+  const version = payload.version || '';
   const niji = payload.niji === true;
-  if (niji && version && !new Set(['5', '6', '7']).has(version)) {
-    throw new Error('启用 niji 时，Midjourney version 只能为 5、6 或 7');
+  const numericNiji = ['5', '6', '7', '8'];
+  if (version) {
+    if (version.startsWith('niji ')) return version;
+    if (niji && !numericNiji.includes(version)) throw new Error('启用 niji 时，Midjourney version 只能为 5、6、7 或 8');
+    return niji ? `niji ${version}` : version;
+  }
+  if (selector) {
+    if (selector[1].toLowerCase() !== 'niji') return selector[2];
+    const explicit = `niji ${selector[2]}`;
+    if (niji && MIDJOURNEY_VERSION_CONTRACT.nijiVersions.includes(explicit)) payload.version = explicit;
+    return explicit;
+  }
+  if (niji || /(?:^|\s)--niji(?=\s|$)/i.test(flags)) {
+    return payload.version = MIDJOURNEY_VERSION_CONTRACT.nijiDefault;
+  }
+  return '';
+}
+
+function validateMidjourneyStructuredCompatibility(payload, request, operation) {
+  const effective = resolveMidjourneyVersion(payload);
+  const niji = effective.startsWith('niji ');
+  const version = niji ? effective.slice(5) : effective;
+  const niji8 = effective === MIDJOURNEY_VERSION_CONTRACT.nijiDefault;
+  const flags = `${payload.prompt || ''} ${payload.extra || ''}`;
+  const hasFlag = (key) => new RegExp(`(?:^|\\s)--${key}(?=\\s|$)`, 'i').test(flags);
+  if (niji8) {
+    for (const field of MIDJOURNEY_VERSION_CONTRACT.niji8Unsupported) {
+      if (payload[field] !== undefined || hasFlag(field === 'quality' ? '(?:q|quality)' : field)) {
+        throw new Error(`Midjourney ${field} is not supported on Niji 8`);
+      }
+    }
+    const inlineWeights = [...flags.matchAll(/(?:^|\s)--iw\s+([^\s]+)/gi)].map(match => Number(match[1]));
+    const bodyWeight = request.iw;
+    const weights = bodyWeight == null || bodyWeight === '' || Number(bodyWeight) === -1 ? inlineWeights : [Number(bodyWeight)];
+    if (weights.some(weight => !Number.isFinite(weight) || weight < 0 || weight > MIDJOURNEY_VERSION_CONTRACT.niji8ImageWeightMax)) {
+      throw new Error('Midjourney Niji 8 iw must be between 0 and 2');
+    }
+    const hd = payload.hd || hasFlag('hd');
+    const draft = payload.draft || hasFlag('draft');
+    if (hd && draft) throw new Error('Midjourney hd and draft cannot be used together');
+    if (operation === 'midjourney-edits' && draft) throw new Error('Midjourney draft is not supported for Niji 8 Edits');
   }
   if (payload.raw && version === '5') {
     throw new Error('Midjourney raw 需要 version 5.1 或更高');
   }
-  if (payload.draft && version && !new Set(['7', '8.1', '8.2']).has(version)) {
+  if (payload.draft && version && !niji8 && (niji || !new Set(['7', '8.1', '8.2']).has(version))) {
     throw new Error('Midjourney draft 只支持 version 7、8.1 或 8.2');
   }
-  if (payload.hd && version && !new Set(['8.1', '8.2']).has(version)) {
+  if (payload.hd && version && !niji8 && (niji || !new Set(['8.1', '8.2']).has(version))) {
     throw new Error('Midjourney hd 只支持 version 8.1 或 8.2');
   }
   if (payload.stop !== undefined && version) {
@@ -2011,6 +2054,7 @@ function validateMidjourneyStructuredCompatibility(payload) {
       throw new Error(`Midjourney ${niji ? 'Niji' : '主模型'} version ${version} 不支持 stop`);
     }
   }
+  return niji8;
 }
 
 async function buildMidjourneyPayload(request, apiKey, options = {}) {
@@ -2039,13 +2083,6 @@ async function buildMidjourneyPayload(request, apiKey, options = {}) {
   if (operation === 'midjourney-video' && imageSources.length > 1) {
     throw new Error('midjourney-video 直接图片模式必须且只能提供 1 张首帧');
   }
-  if (allowed.has('image_urls') && imageSources.length) {
-    payload.image_urls = [];
-    for (const source of imageSources) {
-      payload.image_urls.push(await uploadMedia(source, 'image', apiKey, options));
-    }
-  }
-
   const taskId = midjourneyText(request.task_id || request.taskId);
   if (allowed.has('task_id') && taskId) payload.task_id = taskId;
   const customId = midjourneyText(request.custom_id || request.customId);
@@ -2121,9 +2158,9 @@ async function buildMidjourneyPayload(request, apiKey, options = {}) {
     if (!MIDJOURNEY_QUALITIES.has(quality)) throw new Error('Midjourney quality 只支持 0.25、0.5、1 或 2');
     payload.quality = quality;
   }
-  const version = midjourneyText(request.version);
+  const version = midjourneyText(request.version).toLowerCase();
   if (allowed.has('version') && version && version !== 'unset') {
-    if (!MIDJOURNEY_VERSIONS.has(version)) throw new Error('Midjourney version 不受支持');
+    if (!MIDJOURNEY_VERSIONS.has(version) && !(version === '8' && request.niji === true)) throw new Error('Midjourney version 不受支持');
     payload.version = version;
   }
 
@@ -2131,9 +2168,9 @@ async function buildMidjourneyPayload(request, apiKey, options = {}) {
     const value = midjourneyText(request[field]);
     if (allowed.has(field) && value) payload[field] = value;
   }
-  for (const field of ['cref', 'sref', 'dref']) {
+  for (const field of ['cref', 'dref']) {
     const value = midjourneyText(request[field]);
-    if (allowed.has(field) && value) payload[field] = await uploadMedia(value, 'image', apiKey, options);
+    if (allowed.has(field) && value) payload[field] = value;
   }
 
   const sentinelIntegers = {
@@ -2166,7 +2203,23 @@ async function buildMidjourneyPayload(request, apiKey, options = {}) {
   for (const field of ['tile', 'niji', 'raw', 'draft', 'hd']) {
     if (allowed.has(field) && request[field] === true) payload[field] = true;
   }
-  validateMidjourneyStructuredCompatibility(payload);
+  const niji8 = allowed.has('version') && validateMidjourneyStructuredCompatibility(payload, request, operation);
+  if (allowed.has('image_urls') && imageSources.length) {
+    payload.image_urls = [];
+    for (const source of imageSources) payload.image_urls.push(await uploadMedia(source, 'image', apiKey, options));
+  }
+  for (const field of ['cref', 'dref']) {
+    if (payload[field]) payload[field] = await uploadMedia(payload[field], 'image', apiKey, options);
+  }
+  if (allowed.has('sref')) {
+    const value = midjourneyText(request.sref);
+    const refs = niji8 ? (Array.isArray(request.sref) ? request.sref : value.split(/\s+/)) : [value];
+    const styles = [];
+    for (const ref of refs.map(midjourneyText).filter(Boolean)) {
+      styles.push(niji8 && /^(?:\d+|random)$/i.test(ref) ? ref : await uploadMedia(ref, 'image', apiKey, options));
+    }
+    if (styles.length) payload.sref = niji8 && (styles.length > 1 || Array.isArray(request.sref)) ? styles : styles[0];
+  }
 
   if (allowed.has('metadata')) {
     const metadata = midjourneyMetadata(request.metadata ?? request.metadata_json);

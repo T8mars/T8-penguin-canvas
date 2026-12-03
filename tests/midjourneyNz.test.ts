@@ -2,6 +2,13 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import { readFileSync } from 'node:fs';
+import { workflowManifestToFragment } from '../src/utils/workflowResource';
+import { inferRunRecoveryDescriptor } from '../src/utils/runRecovery';
+import { buildRunPreflightDiagnostics } from '../src/utils/runPreflightContext';
+import React from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
+import i18n from '../src/i18n';
+import MidjourneyNzPanel from '../src/components/nodes/MidjourneyNzPanel';
 import {
   MIDJOURNEY_NZ_ACTIONS,
   buildMidjourneyNzRequest,
@@ -42,6 +49,80 @@ test('seedance.nz Midjourney catalog is the exact documented 16-action whitelist
   ]);
   assert.equal(MIDJOURNEY_NZ_ACTIONS.length, 16);
   assert.equal(new Set(MIDJOURNEY_NZ_ACTIONS.map((item) => item.value)).size, 16);
+});
+
+test('budget-house Niji defaults explicitly to Niji 8 and honors explicit older or standard versions', async () => {
+  const build = async (extra: any) => (await seedanceNz.buildMidjourneyPayload({operation:'midjourney-imagine',prompt:'fox lantern',...extra}, 'fixture')).payload;
+  assert.equal((await build({niji:true})).version,'niji 8');
+  assert.equal((await build({niji:true,version:'unset'})).version,'niji 8');
+  assert.equal((await build({prompt:'fox lantern --niji'})).version,'niji 8');
+  assert.equal((await build({version:'niji 8'})).version,'niji 8');
+  assert.equal((await build({niji:true,version:'8'})).version,'8');
+  assert.equal((await build({version:'niji 6'})).version,'niji 6');
+  assert.equal((await build({niji:true,version:'7'})).version,'7');
+  assert.equal((await build({niji:true,prompt:'fox lantern --niji 7'})).version,'niji 7');
+  assert.deepEqual(await build({prompt:'fox lantern --niji 8'}),{prompt:'fox lantern --niji 8'});
+  assert.deepEqual(await build({}),{prompt:'fox lantern'});
+  assert.equal((await build({prompt:'fox lantern --niji 8',version:'8.2',quality:'1'})).version,'8.2');
+  await assert.rejects(build({version:'8'}),/version/);
+});
+
+test('actual Midjourney version dropdown shows Auto, Niji 8 and saved Niji 7 in both locales', async () => {
+  const previous=i18n.language;
+  try{
+    for(const [lang,description] of [['zh-CN',/未指定版本时使用 Niji 8/],['en-US',/without specifying a version uses Niji 8/]] as const){
+      await i18n.changeLanguage(lang);
+      const render=(mjNzVersion?:string)=>renderToStaticMarkup(React.createElement(MidjourneyNzPanel,{data:{mjNzVersion,mjNzNiji:true,mjNzAdvancedOpen:true},update(){},imageCount:0,hasApiKey:true}));
+      const fresh=render();assert.match(fresh,description);assert.match(fresh,/<option value="unset" selected="">/);
+      assert.match(fresh,/<option value="niji 8">Niji 8<\/option>/);
+      assert.match(render('niji 7'),/<option value="niji 7" selected="">Niji 7<\/option>/);
+    }
+  }finally{await i18n.changeLanguage(previous);}
+});
+
+test('Niji 8 checks incompatibilities before any upload and retains valid HD, drafts and style references', async () => {
+  let uploadCalls=0;
+  const build = async (extra: any) => (await seedanceNz.buildMidjourneyPayload({operation:'midjourney-imagine',prompt:'fox lantern',niji:true,...extra}, 'fixture',{fetchImpl:async()=>{ uploadCalls++; throw Error('unexpected upload'); }})).payload;
+  for(const [key,value] of Object.entries({quality:'1',cref:'fake.png',cw:0,dref:'fake.png',dw:0,stop:50,iw:2.1})){
+    await assert.rejects(build({images:[TINY_PNG_A],[key]:value}),new RegExp(key));
+  }
+  assert.equal(uploadCalls,0);
+  await assert.rejects(build({iw:-0.5}),/iw/);
+  await assert.rejects(build({prompt:'fox --niji 8 --q 1'}),/quality/);
+  await assert.rejects(build({hd:true,extra:'--draft'}),/hd and draft/);
+  await assert.rejects(build({operation:'midjourney-edits',images:[TINY_PNG_A],draft:true}),/draft/);
+  assert.equal((await build({draft:true})).draft,true);
+  const hd=await build({hd:true,raw:true,iw:2,sref:['1234','random']});
+  assert.equal(hd.hd,true);assert.equal(hd.iw,2);assert.deepEqual(hd.sref,['1234','random']);
+  assert.equal(uploadCalls,0);
+});
+
+test('both actual workflows import with the budget key, exact action and original-task GET recovery', async () => {
+  const {cases,workflow}=require('../scripts/generate-midjourney-niji8-workflows.cjs');
+  const authority=require('../backend/src/collaboration/runIntentAuthority');
+  const recovery=require('../backend/src/services/runRecovery');
+  for(const item of cases){
+    const text=readFileSync(new URL('../docs/workflows/'+item.id+'.json',import.meta.url),'utf8');
+    assert.doesNotMatch(text,/sk-|apiKey|taskId|https?:\/\//i);
+    const manifest=JSON.parse(text);assert.deepEqual(manifest,workflow(item));
+    const graph=workflowManifestToFragment(manifest)!;assert.ok(graph);
+    const node=graph.nodes.find(n=>n.id==='generation')!;
+    assert.deepEqual(authority.providerDeclarationForNode(node,graph),{provider:'seedance-nz',model:'midjourney-imagine'});
+    const input=buildMidjourneyNzRequest(node.data,String(node.data.prompt),[]);
+    assert.equal((await seedanceNz.buildMidjourneyPayload(input,'fixture')).payload.version,'niji 8');
+    const check=(houseKey:string)=>buildRunPreflightDiagnostics({nodes:[node],edges:[],executionNodeIds:[node.id],projectId:'fixture',settings:{zhenzhenApiKey:'old-only',zhenzhenSd2ApiKey:houseKey,advancedProviders:[]} as any,assets:[],providersComplete:true,policy:null});
+    assert.ok(check('').capability.some(x=>x.ruleId==='provider.seedance-nz-credential-missing'));
+    assert.ok(!check('house-key').capability.some(x=>x.ruleId==='provider.seedance-nz-credential-missing'));
+  }
+  for(const model of ['midjourney-imagine','midjourney-edits']){
+    const record=inferRunRecoveryDescriptor({provider:'seedance-nz',model,upstreamTaskId:'original/task'})!;
+    const {url,options}=recovery.recoveryRequest('http://127.0.0.1',recovery.normalizeRunRecoveryDescriptor(record));
+    assert.equal(new URL(url).pathname,'/api/proxy/image/seedance-nz/midjourney/status/original%2Ftask');
+    assert.equal(options.method,'GET');
+    assert.equal(recovery.normalizeRecoveryPayload({data:{status:'completed',imageUrls:['/files/output/niji8.png']}},record).outputs[0].kind,'image');
+  }
+  assert.equal(recovery.normalizeRunRecoveryDescriptor({kind:'midjourney-nz',model:'foreign',taskId:'wrong'}),null);
+  assert.deepEqual(authority.providerDeclarationForNode({type:'image',data:{model:'midjourney',imageBuiltinSource:'zhenzhen',mjVersion:'niji 7'}}),{provider:'zhenzhen-mj',model:'niji 7'});
 });
 
 test('seedance.nz builds every Midjourney action with only the documented fields', async () => {
