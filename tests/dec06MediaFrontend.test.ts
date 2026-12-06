@@ -21,7 +21,7 @@ test('registries keep Flux and non-plus FlashVSR defaults while confining new mo
   assert.equal(flux.apiModel, 'flux-3-image');
   assert.equal(flux.apiModelOptions.at(-1)?.value, I.flux);
   assert.ok(dec06ImageModels.every(isZhenzhenBudgetImageModel));
-  assert.deepEqual(IMAGE_MODELS.filter(m => m.paramKind === 'dec06-image').map(m => m.tabLabel), ['RMBG', 'Kandinsky', 'Recraft']);
+  assert.deepEqual(IMAGE_MODELS.filter(m => m.paramKind === 'dec06-image').map(m => m.tabLabel), ['RMBG', 'Kandinsky', 'Recraft', 'BEN']);
   const flash = VIDEO_MODELS.find(m => m.id === 'fashvsr-video-upscale')!;
   assert.deepEqual(flash.apiModelOptions.map(m => m.value), [FASHVSR_VIDEO_UPSCALE_MODEL, V.flash]);
   for (const model of dec06VideoModels) {

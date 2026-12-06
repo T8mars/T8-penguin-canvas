@@ -8,7 +8,7 @@ const seedreamNzContract = require('../shared/seedreamNzContract.json');
 const nb21FluxViduContract = require('../shared/nb21FluxViduQ4Contract.json');
 const nbDoubaoContract = require('../shared/nbLowpriceDoubaoContract.json');
 const topazVideoContract = require('../shared/topazVideoContract.json');
-const { contract: dec06, imageModels: dec06Images, videoModels: dec06Videos } = require('../providers/dec06Media');
+const { contract: dec06, imageModels: dec06Images, videoModels: dec06Videos, relay } = require('../providers/dec06Media');
 const magi2 = require('../shared/magi2Contract.json');
 const nov21=require('../shared/nov21ModelsContract.json');
 const nov19=require('../shared/nov19ModelsContract.json');
@@ -171,6 +171,7 @@ const VIDEO_RUNTIME_MODELS = Object.freeze({
   'vosr2-video-upscale': ['vosr2-video-upscale'],
   [h3Turbo.video.model]: Object.values(h3Turbo).filter(spec => spec === h3Turbo.video || spec.video).map(spec => spec.model),
   'magi-2': magi2.models,
+  [relay.family]: [relay.model],
   vivix: dec06.video.vivix,
   pixverse: [dec06.video.pixverse[1], dec06.video.pixverse[0], ...dec06.video.pixverse.slice(2)],
   'fashvsr-video-upscale': ['FlashVSR_video_upscale', 'FashVSR_video_upscale', dec06.video.flash],

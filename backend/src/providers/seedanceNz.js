@@ -3516,13 +3516,16 @@ async function buildImagePayload(request, apiKey, options = {}) {
     const prepared = [];
     for (const source of images) {
       const file = await mediaBuffer(source, 'image', 50 * 1024 * 1024, options);
-      const info = await sharp(file.buffer, { limitInputPixels: 50_000_000, failOn: 'error' }).metadata();
+      const isBen = built.model === dec06.ben.model;
+      const decodeOptions = { limitInputPixels: isBen ? dec06.ben.pixelLimit : 50_000_000, failOn: 'error' };
+      const info = await sharp(file.buffer, { failOn: 'error' }).metadata();
       const { rmbg, kandinsky } = dec06.contract.image;
-      if (built.model === rmbg || built.model === kandinsky) {
+      if (isBen || built.model === rmbg || built.model === kandinsky) {
         if (!['png', 'jpeg', 'webp'].includes(info.format)) throw boundaryError('Expected a PNG, JPEG or WebP source image', 'DEC06_IMAGE_FORMAT', 400);
+        if (isBen && (Math.min(info.width, info.height) < dec06.ben.minEdge || info.width * info.height > dec06.ben.pixelLimit)) throw boundaryError('BEN3 requires both sides ≥256 pixels with at most 64 megapixels', 'BEN3_IMAGE_SIZE', 400);
         if (built.model === rmbg && (Math.min(info.width, info.height) < 256 || info.width * info.height > 50_000_000)) throw boundaryError('RMBG 3.0 requires both sides ≥256 pixels with at most 50 megapixels', 'RMBG_IMAGE_SIZE', 400);
         if (built.model === kandinsky && Math.max(info.width, info.height) >= (built.payload.metadata.resolution === '4k' ? 4096 : 2048)) throw boundaryError('Select an output size larger than the input', 'KANDINSKY_IMAGE_SIZE', 400);
-        await sharp(file.buffer, { limitInputPixels: 50_000_000, failOn: 'error' }).stats();
+        await sharp(file.buffer, decodeOptions).stats();
         prepared.push({ buffer: file.buffer, mime: `image/${info.format}` });
       } else {
         prepared.push({ buffer: await sharp(file.buffer, { limitInputPixels: 50_000_000, failOn: 'error' }).png().toBuffer(), mime: 'image/png' });
@@ -4673,6 +4676,7 @@ async function probeFashVsrInput(buffer, file, options = {}) {
       width: Number(injected?.width),
       height: Number(injected?.height),
       duration: Number(injected?.duration),
+      ...(options.readFrameRate ? { fps: Number(injected?.fps) } : {}),
     };
   }
   const tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), 't8-fashvsr-probe-'));
@@ -4687,7 +4691,7 @@ async function probeFashVsrInput(buffer, file, options = {}) {
       const child = spawn(ffprobe, [
         '-v', 'error',
         '-select_streams', 'v:0',
-        '-show_entries', 'stream=width,height:format=duration',
+        '-show_entries', options.readFrameRate ? 'stream=width,height,avg_frame_rate,r_frame_rate:format=duration' : 'stream=width,height:format=duration',
         '-of', 'json',
         inputPath,
       ], { windowsHide: true, stdio: ['ignore', 'pipe', 'ignore'] });
@@ -4724,6 +4728,13 @@ async function probeFashVsrInput(buffer, file, options = {}) {
             height: Number(stream?.height),
             duration: Number(parsed?.format?.duration),
           };
+          if (options.readFrameRate) {
+            const toFps = value => {
+              const [numerator, denominator] = String(value || '').split('/').map(Number);
+              return denominator > 0 && numerator > 0 ? numerator / denominator : 0;
+            };
+            result.fps = Math.max(toFps(stream?.avg_frame_rate), toFps(stream?.r_frame_rate));
+          }
           if (!Number.isFinite(result.width) || !Number.isFinite(result.height) || !Number.isFinite(result.duration)) {
             throw new Error('invalid probe');
           }
@@ -6550,12 +6561,15 @@ async function queryMagi2VideoTask(taskId, apiKey, options = {}) {
 async function buildDec06VideoPayload(request, apiKey, options = {}) {
   const { images, videos, audios, ...built } = dec06.buildVideo(request);
   const { payload } = built;
-  if (built.model === dec06.contract.video.flash) {
+  const isRelay = built.model === dec06.relay.model;
+  if (isRelay || built.model === dec06.contract.video.flash) {
     const file = await mediaBuffer(videos[0], 'video', undefined, options);
     const mime = String(file.mime || '').split(';')[0];
-    if (!['video/mp4', 'video/quicktime'].includes(mime) || file.buffer.subarray(4, 8).toString() !== 'ftyp') throw boundaryError('FlashVSR+ requires an MP4 or MOV file', 'FLASHVSR_PLUS_FORMAT', 400);
-    const { width, height, duration } = await probeFashVsrInput(file.buffer, file, options);
-    if (!(duration > 0 && duration <= 60) || !(Math.max(width, height) < 2560 && Math.min(width, height) > 0)) throw boundaryError('FlashVSR+ requires a video ≤60 seconds with long edge under 2560 pixels', 'FLASHVSR_PLUS_LIMIT', 400);
+    if (!['video/mp4', 'video/quicktime'].includes(mime) || file.buffer.subarray(4, 8).toString() !== 'ftyp') throw boundaryError(isRelay ? 'RelayVSR requires an MP4 or MOV file' : 'FlashVSR+ requires an MP4 or MOV file', isRelay ? 'RELAYVSR_FORMAT' : 'FLASHVSR_PLUS_FORMAT', 400);
+    const probe = await probeFashVsrInput(file.buffer, file, isRelay ? { ...options, readFrameRate: true } : options);
+    const { width, height, duration } = probe;
+    if (isRelay) dec06.validateRelayProbe(probe);
+    else if (!(duration > 0 && duration <= 60) || !(Math.max(width, height) < 2560 && Math.min(width, height) > 0)) throw boundaryError('FlashVSR+ requires a video ≤60 seconds with long edge under 2560 pixels', 'FLASHVSR_PLUS_LIMIT', 400);
     payload.metadata.video_url = [await uploadMedia(`data:${mime};base64,${file.buffer.toString('base64')}`, 'video', apiKey, options)];
     return built;
   }
@@ -6583,7 +6597,7 @@ async function submitDec06VideoTask(request, apiKey, options = {}) {
 
 async function queryDec06VideoTask(taskId, apiKey, options = {}) {
   if (!dec06.videoModels.includes(options.model)) throw boundaryError('Unknown video model for this task', 'DEC06_VIDEO_MODEL', 400);
-  const result = await queryLegacyVideoTask(taskId, apiKey, { ...options, preserveVideoUrls: true, expectedModel: options.model }, 'Vivix / PixVerse / FlashVSR+');
+  const result = await queryLegacyVideoTask(taskId, apiKey, { ...options, preserveVideoUrls: true, expectedModel: options.model }, options.model === dec06.relay.model ? 'RelayVSR' : 'Vivix / PixVerse / FlashVSR+');
   return { ...result, taskId, model: options.model };
 }
 
@@ -6715,6 +6729,9 @@ async function queryImageTask(taskId, apiKey, options = {}) {
   const record = data?.data && typeof data.data === 'object' ? data.data : data;
   const status = normalizeImageTaskStatus(record?.status || data?.status);
   const nested = record?.data && typeof record.data === 'object' ? record.data : {};
+  if (options.model === dec06.ben.model && [record?.model, nested?.model].filter(Boolean).some(model => model !== options.model)) {
+    throw boundaryError('Provider returned a different image model', 'BEN3_MODEL_MISMATCH', 502);
+  }
   const imageUrls = status === 'succeeded' ? imageTaskResultUrls(record, nested) : [];
   const rawLayers = nested?.content?.layers;
   let layers;

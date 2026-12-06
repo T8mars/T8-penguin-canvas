@@ -13,6 +13,7 @@ import NB_FLUX_VIDU from '../../backend/src/shared/nb21FluxViduQ4Contract.json';
 import TOPAZ_VIDEO from '../../backend/src/shared/topazVideoContract.json';
 import NOV21 from '../../backend/src/shared/nov21ModelsContract.json';
 import GK_V15_EDIT from '../../backend/src/shared/grok15ImageEditContract.json';
+import relayBen from '../../backend/src/shared/relayBenContract.json';
 import DEC06 from '../../backend/src/shared/dec06MediaContract.json';
 import MAGI2 from '../../backend/src/shared/magi2Contract.json';
 import NOV19 from '../../backend/src/shared/nov19ModelsContract.json';
@@ -216,7 +217,7 @@ export const ZHENZHEN_BUDGET_BANANA_PRO_MODEL_OPTIONS = [
 ] as const;
 export const ZHENZHEN_IMAGE_G2_MODEL_OPTIONS = ZHENZHEN_BUDGET_GPT2_MODEL_OPTIONS.slice(0, 2);
 export const ZHENZHEN_APIMART_IMAGE_MODELS = [
-  DEC06.image.rmbg, DEC06.image.kandinsky, DEC06.image.flux, DEC06.image.recraft,
+  DEC06.image.rmbg, DEC06.image.kandinsky, DEC06.image.flux, DEC06.image.recraft, relayBen.ben.model,
   NOV21.longImage.model, ...G26_KREA_3D.g26.models, ...G26_KREA_3D.krea.models, G26_KREA_3D.zimage.model, G26_KREA_3D.anima.model, G26_KREA_3D.anima.baseModel,
   ...PREVIEW_IMAGE_MODELS, ...FLUX_IMAGE_VARIANTS,
   MOSS_IMAGE_MODEL,
@@ -441,6 +442,13 @@ export const IMAGE_MODELS: ImageModelDef[] = [
     aspectRatios: [], defaultAspectRatio: '', sizes: [], defaultSize: '',
     supportsReference, maxReferenceImages: supportsReference ? 1 : 0,
   })),
+  {
+    id: relayBen.ben.model, apiModel: relayBen.ben.model, label: 'BEN', tabLabel: 'BEN',
+    provider: 'zhenzhen', paramKind: 'dec06-image', capabilities: ['i2i'],
+    apiModelOptions: [{ value: relayBen.ben.model, label: relayBen.ben.model }],
+    aspectRatios: [], defaultAspectRatio: '', sizes: [], defaultSize: '',
+    supportsReference: true, maxReferenceImages: 1,
+  },
   {
     id: KLING_IMAGE_MODEL,apiModel:KLING_IMAGE_MODEL,label:'Kling Image',tabLabel:'Kling Image',provider:'zhenzhen',paramKind:'kling-image',capabilities:['t2i','i2i','edit'],apiModelOptions:[{value:KLING_IMAGE_MODEL,label:KLING_IMAGE_MODEL},{value:NOV21.longImage.model,label:NOV21.longImage.model,maxReferenceImages:3}],aspectRatios:[],defaultAspectRatio:'',sizes:[],defaultSize:'',supportsReference:true,maxReferenceImages:10,
   },
@@ -1650,6 +1658,11 @@ export const VIDEO_MODELS: VideoModelDef[] = [
     durations: Array.from({ length: 15 }, (_, i) => i + 1), defaultDuration: 5,
     resolutions: DEC06.video.pixverseResolutions, defaultResolution: '720p',
     supportImages: true, maxRefImages: 1,
+  },
+  {
+    id: relayBen.relay.family, label: 'RelayVSR', kind: 'upscaler', provider: 'zhenzhen', builtinSource: 'seedance-nz',
+    apiModelOptions: [{ value: relayBen.relay.model, label: relayBen.relay.model }],
+    ratios: [], defaultRatio: '', supportImages: false, supportVideos: true, maxRefImages: 0,
   },
   {
     id: 'fashvsr-video-upscale',

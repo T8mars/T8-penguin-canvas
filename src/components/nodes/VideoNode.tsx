@@ -1,3 +1,4 @@
+import { relay } from '../../../backend/src/shared/relayBenContract.json';
 import dec06 from '../../../backend/src/shared/dec06MediaContract.json';
 import { buildDec06VideoRequest } from '../../utils/dec06Media';
 import { Dec06VideoControls } from './Dec06Controls';
@@ -323,7 +324,9 @@ const VideoNode = ({ id, data, selected }: NodeProps) => {
   const isPixverse = !isExternalSelected && modelDef.kind === 'pixverse';
   const pixverseI2V = isPixverse && apiModel.endsWith('-i2v');
   const isFlashPlus = !isExternalSelected && apiModel === dec06.video.flash;
-  const isDec06Video = isVivix || isPixverse || isFlashPlus;
+  const isRelayVsr = !isExternalSelected && apiModel === relay.model;
+  const isDec06Video = isVivix || isPixverse || isFlashPlus || isRelayVsr;
+  const relayVsrDetail = typeof d.relayVsrDetail === 'number' ? d.relayVsrDetail : relay.detail.default;
   const isMagi2 = !isExternalSelected && modelDef.kind === 'magi';
   const isHeygen=!isExternalSelected && modelDef.kind==='heygen';
   const isMuse = !isExternalSelected && modelDef.kind === 'muse';
@@ -834,7 +837,7 @@ const VideoNode = ({ id, data, selected }: NodeProps) => {
     return {
       prompt: prompts.join('\n').trim(),
       imageUrls: isVivix || isPixverse || isMagi2 || isSeedance25Flash || isH3Lowprice || isFlashVideo || isMuse || isKlingV4 || isViduQ4 || isAgnesExternalSelected ? [...upImageUrls, ...localRefImages] : dedupe([...upImageUrls, ...localRefImages]),
-      videoUrls: isVivix || isPixverse || isMagi2 || isSeedance25Flash || isH3Lowprice || isFlashVideo || isKlingV4 || isAgnesExternalSelected ? [...upVideoUrls, ...localRefVideos] : isTopaz ? [...upVideoUrls, ...localRefVideos, ...(topazVideoUrl ? [topazVideoUrl] : [])] : dedupe([...upVideoUrls, ...localRefVideos]),
+      videoUrls: isRelayVsr || isVivix || isPixverse || isMagi2 || isSeedance25Flash || isH3Lowprice || isFlashVideo || isKlingV4 || isAgnesExternalSelected ? [...upVideoUrls, ...localRefVideos] : isTopaz ? [...upVideoUrls, ...localRefVideos, ...(topazVideoUrl ? [topazVideoUrl] : [])] : dedupe([...upVideoUrls, ...localRefVideos]),
       audioUrls: isVivix || isPixverse || isMagi2 || isSeedance25Flash || isH3Lowprice || isKlingV4 || isViduQ4 || isAgnesExternalSelected ? [...upAudioUrls, ...localRefAudios] : dedupe([...upAudioUrls, ...localRefAudios]),
     };
   };
@@ -1292,6 +1295,10 @@ const VideoNode = ({ id, data, selected }: NodeProps) => {
     }
     setError(null);
     const { prompt: upstreamPrompt, imageUrls, videoUrls, audioUrls } = collectUpstream();
+    if (isRelayVsr && (videoUrls.length !== 1 || imageUrls.length || audioUrls.length || orderedTexts.length)) {
+      setError(translate('nodes:generation.relayBen.relayInput'));
+      return;
+    }
     if (isFlashVideo && (!validFlashVideoReferences(apiModel, imageUrls, videoUrls, audioUrls) || orderedTexts.some(material => klingV4Reference(material.url)))) {
       setError(translate('nodes:generation.flashVideoReferences', {images:flashProfile!.maxImages,videos:flashProfile!.maxVideos}));
       return;
@@ -2737,6 +2744,7 @@ const VideoNode = ({ id, data, selected }: NodeProps) => {
           providerSource: isExternalSelected ? providerSelection.providerSource : 'zhenzhen',
           providerId: isExternalSelected ? providerSelection.providerId : '',
           providerModel: isExternalSelected ? externalProviderModel : '',
+          ...(isRelayVsr ? { relayVsrDetail } : {}),
           ...(isVivix ? { vivixMode: d.vivixMode || 'auto', vivixPeMode: d.vivixPeMode || 'auto', vivixSeed: d.vivixSeed ?? undefined } : {}),
           ...(isPixverse ? { pixverseGenerateAudio: d.pixverseGenerateAudio !== false } : {}),
           ...(isMagi2 ? {
@@ -3051,7 +3059,7 @@ const VideoNode = ({ id, data, selected }: NodeProps) => {
         <div>
           <label className="text-[10px] text-white/50 block mb-1">{translate('nodes:generation.modelType')}</label>
           <select
-            disabled={Boolean(d.klingV4Pending)}
+            disabled={Boolean(d.klingV4Pending) || (isRelayVsr && isBusy)}
             value={modelDef.id}
             onChange={(e) => switchMainModel(e.target.value)}
             className="w-full rounded bg-white/5 border border-white/10 px-2 py-1 text-xs text-white outline-none focus:border-white/30"
@@ -3590,7 +3598,16 @@ const VideoNode = ({ id, data, selected }: NodeProps) => {
         )}
 
         {isFlashPlus && <div className="text-[10px] text-white/60">{translate('nodes:generation.dec06.flash')}</div>}
-        {isUpscaler && !isFlashPlus && (
+        {isRelayVsr && <div className="space-y-1 text-[10px] text-white/60">
+          <p>{translate('nodes:generation.relayBen.relayHint')}</p>
+          <label className="block">
+            {translate('nodes:generation.relayBen.detail')} · {relayVsrDetail.toFixed(2)}
+            <input className="nodrag nopan nowheel w-full" type="range" min={relay.detail.min}
+              max={relay.detail.max} step={0.01} value={relayVsrDetail}
+              onChange={event => update({ relayVsrDetail: event.currentTarget.valueAsNumber })} />
+          </label>
+        </div>}
+        {isUpscaler && !isFlashPlus && !isRelayVsr && (
           <div className="rounded border border-emerald-300/20 bg-emerald-400/[0.06] px-2 py-1.5 text-[10px] leading-relaxed text-white/55">
             {isTopaz ? translate('nodes:generation.topaz.description') : isVosr2
               ? translate('nodes:generation.vosr2.videoDescription')
@@ -4553,6 +4570,8 @@ const VideoNode = ({ id, data, selected }: NodeProps) => {
         )}
       </div>
 
+      {isRelayVsr && videoUrl && <a download href={videoUrl}
+        className="nodrag nopan block px-2 py-1 text-[10px] text-cyan-200 underline">{translate('nodes:generation.relayBen.downloadRelay')}</a>}
       {videoUrl && !hasAutoOutput && (
         <div className="border-t border-white/10 p-2">
           <LoopingVideo

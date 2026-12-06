@@ -232,6 +232,15 @@ export const zhCN = {
         invalidResolution: 'Mai 分辨率只支持 1K 或 2K', invalidRatio: 'Mai 比例必须为 1:4 至 4:1 的正整数宽高比',
       },
       nbLowpricePromptLimit: 'NB Lowprice 提示词必须为 1–5000 字符',
+      relayBen: {
+        benHint: 'BEN3 只接受一张图片，输出原尺寸透明 PNG，无需提示词。',
+        benInput: '请连接或拖入一张源图，不要连接其他素材。',
+        benOutput: 'BEN3 任务没有返回一张可用的图片。',
+        benTask: 'BEN3 返回的任务 ID 或模型不匹配，未重新提交。',
+        relayHint: '输入一个 MP4/MOV，宽高各放大两倍。最长 60 秒、长边不超过 1920、最高 30 fps；大尺寸另有时长上限。',
+        relayInput: '请连接或拖入一段 MP4/MOV 视频，不要连接其他素材。',
+        detail: '细节强度', downloadRelay: '下载原始 HEVC 10 位视频',
+      },
       dec06: {
         quality: '质量', seed: '随机种子（可选）', mode: '生成模式', enhancement: '提示词增强', audio: '生成原生音轨',
         rmbg: '提供一张原图；输出保留原尺寸的透明 PNG，可填写要保留的主体。',
@@ -938,6 +947,15 @@ export const enUS = {
         invalidResolution: 'Mai supports only 1K or 2K', invalidRatio: 'Mai requires a positive integer ratio between 1:4 and 4:1',
       },
       nbLowpricePromptLimit: 'NB Lowprice requires a prompt of 1–5,000 characters',
+      relayBen: {
+        benHint: 'BEN3 takes one image and returns a transparent PNG at the original size. No prompt needed.',
+        benInput: 'Connect or drop one source image and remove other media.',
+        benOutput: 'BEN3 did not return one usable image.',
+        benTask: 'The BEN3 task ID or model did not match. The request was not resubmitted.',
+        relayHint: 'One MP4/MOV, doubled on both axes. Up to 60 seconds, 1920 px on the long edge and 30 fps; larger clips have tighter duration limits.',
+        relayInput: 'Connect or drop one MP4/MOV and remove other media.',
+        detail: 'Detail strength', downloadRelay: 'Download original 10-bit HEVC video',
+      },
       dec06: {
         quality: 'Quality', seed: 'Seed (optional)', mode: 'Generation mode', enhancement: 'Prompt enhancement', audio: 'Generate native audio',
         rmbg: 'Provide one source image. The transparent PNG keeps its original dimensions. A subject is optional.',

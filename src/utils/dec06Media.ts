@@ -1,8 +1,9 @@
+import { relay, ben } from '../../backend/src/shared/relayBenContract.json';
 import contract from '../../backend/src/shared/dec06MediaContract.json';
 import type { SeedreamNzSubmitRequest } from '../services/generation';
 
-export const dec06ImageModels = [contract.image.rmbg, contract.image.kandinsky, contract.image.flux, contract.image.recraft];
-export const dec06VideoModels = [contract.video.flash, ...contract.video.vivix, ...contract.video.pixverse];
+export const dec06ImageModels = [contract.image.rmbg, contract.image.kandinsky, contract.image.flux, contract.image.recraft, ben.model];
+export const dec06VideoModels = [contract.video.flash, ...contract.video.vivix, ...contract.video.pixverse, relay.model];
 export const dec06ImageMaxRefs = (model: string) => model === contract.image.flux ? 10 : model === contract.image.recraft ? 0 : 1;
 
 const selected = <T extends string>(options: readonly T[], value: unknown, fallback: T) =>
@@ -21,6 +22,7 @@ export function buildDec06ImageRequest(model: string, prompt: string, images: st
   const { image: I } = contract;
   if (!dec06ImageModels.includes(model)) throw new Error('Unknown budget image model');
   const apiModel = model as NonNullable<SeedreamNzSubmitRequest['model']>;
+  if (model === ben.model) return { model: apiModel, images };
   const settings = dec06ImageSettings(model, data);
   if (model === I.kandinsky) return { model: apiModel, images, resolution: settings.resolution };
   if (model === I.rmbg) return { model: apiModel, prompt, images };
@@ -30,7 +32,7 @@ export function buildDec06ImageRequest(model: string, prompt: string, images: st
 
 export interface Dec06VideoRequest {
   model: string; prompt?: string; images: string[]; videos: string[]; audios: string[];
-  seconds?: number; resolution?: string; ratio?: string;
+  detail?: number; seconds?: number; resolution?: string; ratio?: string;
   generation_type?: 'text' | 'frame' | 'reference'; peMode?: 'standard' | 'enhanced';
   seed?: number; generate_audio?: boolean;
 }
@@ -41,6 +43,7 @@ export function buildDec06VideoRequest(
 ): Dec06VideoRequest {
   const { video: V } = contract;
   const request = { model, ...media };
+  if (model === relay.model) return { ...request, detail: typeof data.relayVsrDetail === 'number' && data.relayVsrDetail !== relay.detail.default ? data.relayVsrDetail : undefined };
   if (model === V.flash) return request;
   if (V.vivix.includes(model)) {
     const mode = selected(['auto', 'text', 'frame', 'reference'] as const, data.vivixMode, 'auto');

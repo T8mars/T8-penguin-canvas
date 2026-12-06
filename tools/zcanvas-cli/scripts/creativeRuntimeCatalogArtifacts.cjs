@@ -1,5 +1,5 @@
 const grok15Edit = require('../../../backend/src/shared/grok15ImageEditContract.json');
-const { contract: dec06, imageModels: dec06Images, videoModels: dec06Videos } = require('../../../backend/src/providers/dec06Media');
+const { contract: dec06, imageModels: dec06Images, videoModels: dec06Videos, relay, ben } = require('../../../backend/src/providers/dec06Media');
 const magi2 = require('../../../backend/src/shared/magi2Contract.json');
 const nov21=require('../../../backend/src/shared/nov21ModelsContract.json');
 const seedTts3=require('../../../backend/src/shared/seedTts3Contract.json');
@@ -30,7 +30,7 @@ const CLI_TARGET = path.join(ROOT, 'tools', 'zcanvas-cli', 'generated', 'creativ
 
 const SOURCE_PATHS = [
   path.join(ROOT,'backend/src/shared/grok15ImageEditContract.json'),
-  path.join(ROOT, 'backend/src/shared/dec06MediaContract.json'), path.join(ROOT, 'backend/src/providers/dec06Media.js'),
+  path.join(ROOT, 'backend/src/shared/relayBenContract.json'), path.join(ROOT, 'backend/src/shared/dec06MediaContract.json'), path.join(ROOT, 'backend/src/providers/dec06Media.js'),
   path.join(ROOT,'backend/src/shared/magi2Contract.json'), path.join(ROOT,'backend/src/shared/magi2Contract.mjs'),
   path.join(ROOT,'backend/src/shared/nov21ModelsContract.json'),path.join(ROOT,'backend/src/shared/nov21ModelsContract.mjs'),path.join(ROOT,'backend/src/providers/miora3d.js'),
   path.join(ROOT,'backend/src/shared/nov19ModelsContract.json'),path.join(ROOT,'backend/src/shared/nov19ModelsContract.mjs'),path.join(ROOT,'backend/src/shared/qwenAudio31Voices.json'),
@@ -264,7 +264,11 @@ function buildRuntimeCatalog() {
           description: family.description,
           ...([newModels.contract.anima.model,newModels.contract.anima.baseModel].includes(option.value) ? { ratioField: 'animaRatio', maxOutputs: 1, nativeSeed: false } : {}),
           ...(family.paramKind==='h3-turbo-image'?{seedField:'h3TurboSeed',seedRange:[-1,2147483647],originalOutput:true,outputFormats:family.id===h3Turbo.minimax.model?h3Turbo.minimax.formats:undefined,promptMaxUtf8Bytes:family.id===h3Turbo.qwen.model?8192:undefined,resolution720pRequiresReferences:family.id===h3Turbo.qwen.model,sharedParameterContract:'backend/src/shared/h3TurboContract.mjs'}:{}),
-          ...(dec06Images.includes(option.value) ? {
+          ...(option.value === ben.model ? {
+            sharedParameterContract: 'backend/src/shared/relayBenContract.json',
+            endpoint: '/v1/image/generations', inputKinds: ['image'], outputKinds: ['image'],
+            exactReferenceImages: 1, inputMinEdge: ben.minEdge, inputPixelLimit: ben.pixelLimit, outputFormat: 'png', transparentBackground: true,
+          } : dec06Images.includes(option.value) ? {
             sharedParameterContract: 'backend/src/shared/dec06MediaContract.json', endpoint: '/v1/image/generations',
             aspectRatios: option.value === dec06.image.flux ? dec06.image.fluxRatios : option.value === dec06.image.recraft ? dec06.image.recraftRatios : [],
             resolutions: option.value === dec06.image.flux ? dec06.image.fluxResolutions : option.value === dec06.image.kandinsky ? dec06.image.kandinskyResolutions : [],
@@ -455,7 +459,12 @@ function buildRuntimeCatalog() {
             audioMaxBytesPerFile: h3Profile.audioBytes,
             ...(h3Profile.wuxiaToggle ? {wuxiaModeField:'h3ComfyWuxia',defaultWuxiaMode:false} : {}),
           } : {}),
-          ...(dec06Videos.includes(option.value) ? {
+          ...(option.value === relay.model ? {
+            endpoint: '/v1/video/generations', inputKinds: ['video'], outputKinds: ['video'],
+            maximumInputSeconds: relay.maxSeconds, maximumInputFps: relay.maxFps, maximumInputLongEdge: relay.longEdgeLimit,
+            scaleFactor: 2, exactReferenceVideos: 1, inputFormats: ['mp4', 'mov'], detailField: 'relayVsrDetail', detail: relay.detail,
+          } : {}),
+          ...(dec06Videos.includes(option.value) && option.value !== relay.model ? {
             sharedParameterContract: 'backend/src/shared/dec06MediaContract.json', endpoint: '/v1/video/generations',
             ...(option.value === dec06.video.flash ? {
               exactReferenceVideos: 1, inputFormats: ['mp4', 'mov'], maximumInputSeconds: 60, inputLongEdgeExclusiveMax: 2560, outputLongEdge: 2560,

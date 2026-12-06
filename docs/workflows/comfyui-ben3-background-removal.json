@@ -1,0 +1,67 @@
+{
+  "schema": "t8-workflow-fragment",
+  "version": 1,
+  "title": "BEN3 · 背景移除",
+  "nodes": [
+    {
+      "id": "input",
+      "type": "upload",
+      "position": {
+        "x": 0,
+        "y": 80
+      },
+      "data": {
+        "label": "源素材",
+        "uploadType": "image",
+        "lockedUploadType": "image"
+      }
+    },
+    {
+      "id": "generation",
+      "type": "image",
+      "position": {
+        "x": 400,
+        "y": 80
+      },
+      "data": {
+        "model": "comfyui-ben3-background-removal",
+        "providerSource": "zhenzhen",
+        "reuseResult": false,
+        "imageBuiltinSource": "seedance-nz",
+        "apiModel": "comfyui-ben3-background-removal",
+        "imageOnlyOutput": true
+      }
+    },
+    {
+      "id": "output",
+      "type": "output",
+      "position": {
+        "x": 850,
+        "y": 80
+      },
+      "data": {
+        "label": "结果"
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "in",
+      "source": "input",
+      "target": "generation"
+    },
+    {
+      "id": "out",
+      "source": "generation",
+      "target": "output"
+    }
+  ],
+  "nodeCount": 3,
+  "edgeCount": 2,
+  "nodeTypes": [
+    "upload",
+    "image",
+    "output"
+  ],
+  "savedAt": "2026-12-07T00:00:00+08:00"
+}

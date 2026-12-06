@@ -1,8 +1,9 @@
 {
   "schema": "t8-creative-runtime-catalog-v1",
-  "sourceDigest": "bacca62a577b1b9d50834d95b51e0b559b266dedcb0e2e7a9bdce1657e56a8d4",
+  "sourceDigest": "ec461b7100501bfe73407229c90c30bfb091cdd17302c4117e6f8db75621db0a",
   "generatedFrom": [
     "backend/src/shared/grok15ImageEditContract.json",
+    "backend/src/shared/relayBenContract.json",
     "backend/src/shared/dec06MediaContract.json",
     "backend/src/providers/dec06Media.js",
     "backend/src/shared/magi2Contract.json",
@@ -845,6 +846,45 @@
         "ratioField": "animaRatio",
         "maxOutputs": 1,
         "nativeSeed": false
+      }
+    },
+    {
+      "id": "image:seedance-nz:comfyui-ben3-background-removal",
+      "provider": "seedance-nz",
+      "platformLabel": "贞贞的平价AI小屋",
+      "model": "comfyui-ben3-background-removal",
+      "label": "comfyui-ben3-background-removal",
+      "family": "comfyui-ben3-background-removal",
+      "available": true,
+      "parameters": {
+        "label": "comfyui-ben3-background-removal",
+        "platformLabel": "贞贞的平价AI小屋",
+        "family": "comfyui-ben3-background-removal",
+        "available": true,
+        "tabLabel": "BEN",
+        "capabilities": [
+          "i2i"
+        ],
+        "parameterKind": "dec06-image",
+        "aspectRatios": [],
+        "defaultAspectRatio": "",
+        "sizes": [],
+        "defaultSize": "",
+        "supportsReference": true,
+        "maxReferenceImages": 1,
+        "sharedParameterContract": "backend/src/shared/relayBenContract.json",
+        "endpoint": "/v1/image/generations",
+        "inputKinds": [
+          "image"
+        ],
+        "outputKinds": [
+          "image"
+        ],
+        "exactReferenceImages": 1,
+        "inputMinEdge": 256,
+        "inputPixelLimit": 64000000,
+        "outputFormat": "png",
+        "transparentBackground": true
       }
     },
     {
@@ -4464,6 +4504,52 @@
         "maximumInputSeconds": 60,
         "inputLongEdgeExclusiveMax": 2560,
         "outputLongEdge": 2560
+      }
+    },
+    {
+      "id": "video:seedance-nz:comfyui-relayvsr-x2",
+      "provider": "seedance-nz",
+      "platformLabel": "贞贞的平价AI小屋",
+      "model": "comfyui-relayvsr-x2",
+      "label": "comfyui-relayvsr-x2",
+      "family": "relayvsr",
+      "available": true,
+      "parameters": {
+        "label": "comfyui-relayvsr-x2",
+        "platformLabel": "贞贞的平价AI小屋",
+        "family": "relayvsr",
+        "available": true,
+        "nodeKind": "upscaler",
+        "ratios": [],
+        "defaultRatio": "",
+        "supportsImages": false,
+        "supportsVideos": true,
+        "supportsAudios": false,
+        "maxReferenceImages": 0,
+        "maxReferenceVideos": 1,
+        "maxReferenceAudios": 0,
+        "endpoint": "/v1/video/generations",
+        "inputKinds": [
+          "video"
+        ],
+        "outputKinds": [
+          "video"
+        ],
+        "maximumInputSeconds": 60,
+        "maximumInputFps": 30,
+        "maximumInputLongEdge": 1920,
+        "scaleFactor": 2,
+        "exactReferenceVideos": 1,
+        "inputFormats": [
+          "mp4",
+          "mov"
+        ],
+        "detailField": "relayVsrDetail",
+        "detail": {
+          "min": 0.5,
+          "max": 1,
+          "default": 0.75
+        }
       }
     },
     {
@@ -16166,8 +16252,8 @@
   ],
   "counts": {
     "llm": 34,
-    "image": 101,
-    "video": 177,
+    "image": 102,
+    "video": 178,
     "audio": 31,
     "actions": 95
   }

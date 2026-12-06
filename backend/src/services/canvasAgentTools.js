@@ -926,9 +926,19 @@ function exactConnectionPortsForNode(node, options = {}) {
   const descriptor = connectionPortDescriptor(type);
   const resolver = String(descriptor.resolver);
   const data = node?.data && typeof node.data === 'object' && !Array.isArray(node.data) ? node.data : {};
+  const { relay, ben } = require('../shared/relayBenContract.json');
+  const isBuiltIn = !data.providerId && (!data.providerSource || ['zhenzhen', 'seedance-nz'].includes(String(data.providerSource)));
+  if (type === 'image' && isBuiltIn && data.model === ben.model) {
+    return { inputs: proposalConnectionPorts(descriptor.inputs.map(port => ({ ...narrowedDescriptorPort(port, ['image']), maxConnections: 1 })), 'image input port'),
+      outputs: proposalConnectionPorts(descriptor.outputs, 'image output port') };
+  }
   if (resolver === 'static') return descriptorConnectionPorts(type, descriptor);
   if (resolver === 'video') {
     const model = String(data.klingV4Pending?.model || data.model || '');
+    if (isBuiltIn && model === relay.model) {
+      return { inputs: proposalConnectionPorts(descriptor.inputs.map(port => ({ ...narrowedDescriptorPort(port, ['video']), maxConnections: 1 })), 'video input port'),
+        outputs: proposalConnectionPorts(descriptor.outputs.map(port => narrowedDescriptorPort(port, ['video'])), 'video output port') };
+    }
     const auxiliary = require('../shared/klingV4Contract.json').auxiliaryModels.includes(model) && (!data.providerSource || data.providerSource === 'zhenzhen');
     const kinds = auxiliary ? model.endsWith('voice') ? ['text', 'audio', 'metadata'] : ['text', 'metadata'] : ['video'];
     return { inputs: proposalConnectionPorts(descriptor.inputs, `${type} input port`),

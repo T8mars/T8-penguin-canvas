@@ -3793,6 +3793,7 @@
               "kling-v4-image",
               "midjourney",
               "comfyui-rmbg3-background-removal",
+              "comfyui-ben3-background-removal",
               "comfyui-kandinsky-imagesr-2",
               "recraft-v2"
             ]
@@ -3856,6 +3857,7 @@
               "mai-image-2-7-flash",
               "midjourney",
               "comfyui-rmbg3-background-removal",
+              "comfyui-ben3-background-removal",
               "comfyui-kandinsky-imagesr-2",
               "flux-3.1-image",
               "recraft-v2"
@@ -4553,6 +4555,7 @@
       "generatable": true,
       "generation": {
         "allowedDataFields": {
+          "relayVsrDetail": { "type": "number", "minimum": 0.5, "maximum": 1 },
           "vivixMode": {"type": "string", "enum": ["auto", "text", "frame", "reference"]},
           "vivixPeMode": {"type": "string", "enum": ["auto", "standard", "enhanced"]},
           "vivixSeed": {"type": "integer", "minimum": 0, "maximum": 2147483647},
@@ -4608,6 +4611,7 @@
               "seedance-2.5-global-standard-multi",
               "minimax-h3-comfyui-max",
               "comfyui-flashvsr-plus-2k",
+              "comfyui-relayvsr-x2",
               "vivix-w1.2-global",
               "vivix-w1.2-global-auto",
               "vivix-w1.2-global-fast",

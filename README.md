@@ -10,7 +10,9 @@ https://www.runninghub.cn/?inviteCode=rh-v1121
 My favorite girl Go YounJung
 # 🐧 贞贞的无限画布（企鹅共创版） · T8-penguin-canvas
 
-> AI 节点画布工作流工具 · Web + Electron 桌面端｜v3.6.2
+> AI 节点画布工作流工具 · Web + Electron 桌面端｜v3.6.3
+>
+> 2026-12-07：v3.6.3 平价小屋新增 RelayVSR 视频 2× 超分与 BEN 图片去背。详见[发布专题](docs/release-v3.6.3.md)。
 >
 > 2026-12-06：v3.6.2 平价小屋新增 14 个图像、视频及转写模型；原 FlashVSR 和 Flux 默认保持不变。详见[发布专题](docs/release-v3.6.2.md)。
 >
@@ -82,7 +84,7 @@ My favorite girl Go YounJung
 
 一个面向 AI 创作的 **节点式画布**：拖拽节点、连线编排、生成图像 / 视频 / 音频、调用 LLM、串接 RunningHub 工作流，叠加批量执行、智能对齐、打组、主题模板与终端日志。Web 浏览器和桌面端均可使用。
 
-![status](https://img.shields.io/badge/version-v3.6.2-brightgreen) ![node](https://img.shields.io/badge/node-85-blue) ![react](https://img.shields.io/badge/react-19-61dafb) ![electron](https://img.shields.io/badge/electron-33-47848f) ![license](https://img.shields.io/badge/license-MIT-yellow)
+![status](https://img.shields.io/badge/version-v3.6.3-brightgreen) ![node](https://img.shields.io/badge/node-85-blue) ![react](https://img.shields.io/badge/react-19-61dafb) ![electron](https://img.shields.io/badge/electron-33-47848f) ![license](https://img.shields.io/badge/license-MIT-yellow)
 
 ## 💻 桌面版下载
 

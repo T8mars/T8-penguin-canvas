@@ -346,7 +346,7 @@ export interface SeedreamNzSubmitRequest {
     | 'zhenzhen-image-nb-2.1'
     | 'zhenzhen-image-hy-v3.5-preview' | 'zhenzhen-image-muse'
     | 'flux-3-image-t2i' | 'flux-3-image-i2i' | 'flux-3-image-klein-t2i' | 'flux-3-image-klein-i2i'
-    | 'flux-3-image' | 'flux-3.1-image' | 'comfyui-rmbg3-background-removal' | 'comfyui-kandinsky-imagesr-2' | 'recraft-v2'
+    | 'flux-3-image' | 'flux-3.1-image' | 'comfyui-rmbg3-background-removal' | 'comfyui-kandinsky-imagesr-2' | 'recraft-v2' | 'comfyui-ben3-background-removal'
     | 'mai-image-2-6'
     | 'mai-image-2-6-flash' | 'mai-image-2-7' | 'mai-image-2-7-flash' | 'kling-v4-image' | 'kling-v4-long-image'
     | 'minimax-h3-image' | 'qwen-image-2.1-turbo'
@@ -417,7 +417,7 @@ export interface SeedreamNzSubmitRequest {
 export async function submitSeedreamNz(
   req: SeedreamNzSubmitRequest,
   transport: ProviderSubmissionTransport = {},
-): Promise<ImageSubmitResult> {
+): Promise<ImageSubmitResult & { model?: string }> {
   const r = await fetch('/api/proxy/image/seedance-nz/submit', {
     method: 'POST',
     headers: providerSubmissionHeaders(transport),
@@ -429,8 +429,9 @@ export async function submitSeedreamNz(
   return withProviderTransportTrace(data.data, r);
 }
 
-export async function querySeedreamNz(taskId: string, transport: ProviderSubmissionTransport = {}): Promise<ImageQueryResult> {
-  const r = await fetch(`/api/proxy/image/seedance-nz/status/${encodeURIComponent(taskId)}`, { signal: transport.signal });
+export async function querySeedreamNz(taskId: string, transport: ProviderSubmissionTransport = {}, model?: 'comfyui-ben3-background-removal'): Promise<ImageQueryResult> {
+  const query = model ? '?model=' + encodeURIComponent(model) : '';
+  const r = await fetch(`/api/proxy/image/seedance-nz/status/${encodeURIComponent(taskId)}${query}`, { signal: transport.signal });
   const data = await safeJsonResponse(r, '贞贞的平价AI小屋图像任务查询');
   if (!r.ok) throw providerResponseError(r, data);
   return withProviderTransportTrace(

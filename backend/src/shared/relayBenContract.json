@@ -1,0 +1,22 @@
+{
+  "relay": {
+    "model": "comfyui-relayvsr-x2",
+    "family": "relayvsr",
+    "longEdgeLimit": 1920,
+    "maxSeconds": 60,
+    "maxFps": 30,
+    "detail": { "min": 0.5, "max": 1, "default": 0.75 },
+    "documentedLimits": [
+      { "width": 1920, "height": 1080, "fps": 24, "seconds": 26 },
+      { "width": 1920, "height": 1080, "fps": 30, "seconds": 21 },
+      { "width": 1280, "height": 720, "fps": 24, "seconds": 60 },
+      { "width": 1280, "height": 720, "fps": 30, "seconds": 48 }
+    ]
+  },
+  "ben": {
+    "model": "comfyui-ben3-background-removal",
+    "family": "ben",
+    "minEdge": 256,
+    "pixelLimit": 64000000
+  }
+}

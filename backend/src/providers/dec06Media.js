@@ -1,10 +1,11 @@
 'use strict';
 
 const contract = require('../shared/dec06MediaContract.json');
+const { relay, ben } = require('../shared/relayBenContract.json');
 const I = contract.image;
 const V = contract.video;
-const imageModels = [I.rmbg, I.kandinsky, I.flux, I.recraft];
-const videoModels = [V.flash, ...V.vivix, ...V.pixverse];
+const imageModels = [I.rmbg, I.kandinsky, I.flux, I.recraft, ben.model];
+const videoModels = [V.flash, ...V.vivix, ...V.pixverse, relay.model];
 const fail = message => { throw Object.assign(new Error(message), { status: 400 }); };
 const list = (value, label) => {
   if (value == null) return [];
@@ -35,7 +36,10 @@ function buildImage(r) {
   const images = list(r.images, 'images');
   if (r.n != null && r.n !== 1) fail('Only one image is returned');
   const payload = { model };
-  if (model === I.rmbg || model === I.kandinsky) {
+  if (model === ben.model) {
+    if (images.length !== 1) fail('BEN3 requires exactly one source image');
+    if (Object.keys(r).some(key => !['model', 'images'].includes(key) && r[key] != null)) fail('BEN3 only accepts a source image');
+  } else if (model === I.rmbg || model === I.kandinsky) {
     if (images.length !== 1) fail('Exactly one source image is required');
     if (model === I.rmbg) {
       const subject = prompt(r.prompt, 0, 300);
@@ -68,6 +72,17 @@ function buildVideo(r) {
   const videos = list(r.videos ?? r.metadata?.video_url, 'video_url');
   const audios = list(r.audios ?? r.metadata?.audio_urls, 'audio_urls');
   const payload = { model, metadata: {} };
+  if (model === relay.model) {
+    if (videos.length !== 1 || images.length || audios.length) fail('RelayVSR requires exactly one MP4 or MOV');
+    if (Object.keys(r).some(key => !['model', 'videos', 'images', 'audios', 'detail', 'metadata'].includes(key) && r[key] != null)
+       || Object.keys(r.metadata ?? {}).some(key => !['video_url', 'detail'].includes(key))) fail('RelayVSR only accepts a source video and detail strength');
+    const detail = setting(r, 'detail');
+    if (detail != null) {
+      if (typeof detail !== 'number' || !Number.isFinite(detail) || detail < relay.detail.min || detail > relay.detail.max) fail('RelayVSR detail must be a number from 0.5 to 1');
+      payload.metadata.detail = detail;
+    }
+    return { payload, model, images, videos, audios, taskType: 'upscale' };
+  }
   if (model === V.flash) {
     if (videos.length !== 1 || images.length || audios.length) fail('FlashVSR+ requires exactly one MP4 or MOV');
     return { payload, model, images, videos, audios, taskType: 'upscale' };
@@ -100,6 +115,15 @@ function buildVideo(r) {
   return { payload, model, images, videos, audios, taskType: i2v ? 'i2v' : 't2v' };
 }
 
+function validateRelayProbe({ width, height, duration, fps }) {
+  const long = Math.max(width, height), short = Math.min(width, height);
+  if (!(short > 0 && long <= relay.longEdgeLimit && duration > 0 && duration <= relay.maxSeconds && fps > 0 && fps <= relay.maxFps)) {
+    fail('RelayVSR requires positive dimensions, long edge ≤1920 pixels, duration ≤60 seconds and frame rate ≤30 fps');
+  }
+  const limit = relay.documentedLimits.find(row => row.width === long && row.height === short && row.fps === Math.round(fps));
+  if (limit && duration > limit.seconds) fail(`RelayVSR limit for ${width}×${height} at ${limit.fps} fps is ${limit.seconds} seconds`);
+}
+
 function transcriptionOptions(r, format) {
   const language = r.language ?? '';
   if (typeof language !== 'string' || language && !/^[a-z]{2}$/.test(language)) fail('Unsupported language code');
@@ -110,4 +134,4 @@ function transcriptionOptions(r, format) {
   return { language, timestamps: [...new Set(timestamps)], diarize: r.diarize === true };
 }
 
-module.exports = { contract, imageModels, videoModels, buildImage, buildVideo, transcriptionOptions };
+module.exports = { contract, relay, ben, imageModels, videoModels, buildImage, buildVideo, validateRelayProbe, transcriptionOptions };

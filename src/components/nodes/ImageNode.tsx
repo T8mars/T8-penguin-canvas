@@ -1,3 +1,4 @@
+import { ben } from '../../../backend/src/shared/relayBenContract.json';
 import dec06 from '../../../backend/src/shared/dec06MediaContract.json';
 import { buildDec06ImageRequest, dec06ImageMaxRefs, dec06ImageSettings } from '../../utils/dec06Media';
 import { Dec06ImageControls } from './Dec06Controls';
@@ -540,6 +541,7 @@ const ImageNode = ({ id, data, selected }: NodeProps) => {
     ? savedApiModel
     : (isZhenzhenBudgetImageSelected ? budgetDefaultApiModel : modelDef.apiModel);
   const isDec06Image = isDec06Tab || (isFluxImage && apiModel === dec06.image.flux);
+  const isBen = isDec06Tab && apiModel === ben.model;
   const needsDec06Source = isDec06Tab && apiModel !== dec06.image.recraft;
   const isMossJc = isMossImage && apiModel === MOSS_IMAGE_CONTRACT.jc.model;
   const isZhenzhenImageG2 = isZhenzhenBudgetImageSelected && isZhenzhenImageG2Model(apiModel);
@@ -1294,7 +1296,7 @@ const ImageNode = ({ id, data, selected }: NodeProps) => {
       return;
     }
     if (needsDec06Source && upstreamImages.length !== 1) {
-      setError(translate('nodes:generation.dec06.oneImage'));
+      setError(translate(isBen ? 'nodes:generation.relayBen.benInput' : 'nodes:generation.dec06.oneImage'));
       return;
     }
     const promptRequired = !needsDec06Source && !isSeedreamLayerTab && !isVosr2ImageTab && (
@@ -2342,6 +2344,7 @@ const ImageNode = ({ id, data, selected }: NodeProps) => {
         }, { submissionKey: reporter?.providerSubmissionKey });
         if (!generationActive()) return;
         const taskId = submit.taskId;
+        if (isBen && (!taskId || submit.model !== ben.model)) throw new Error(translate('nodes:generation.relayBen.benTask'));
         if (!taskId) throw new Error(`${seedanceNzProviderLabel}${imageFamilyLabel} 未返回任务 ID`);
         await reporter?.providerSubmitted({
           provider: traceProvider,
@@ -2361,7 +2364,7 @@ const ImageNode = ({ id, data, selected }: NodeProps) => {
         for (let i = 0; i < maxPoll; i++) {
           await new Promise((resolve) => setTimeout(resolve, interval));
           if (!generationActive()) return;
-          const query = await querySeedreamNz(taskId);
+          const query = isBen ? await querySeedreamNz(taskId, { signal: reporter?.signal }, 'comfyui-ben3-background-removal') : await querySeedreamNz(taskId);
           if (!generationActive()) return;
           await reporter?.polling({
             provider: traceProvider,
@@ -2395,6 +2398,7 @@ const ImageNode = ({ id, data, selected }: NodeProps) => {
             continue;
           }
           if (queryStatus === 'completed' || queryStatus === 'success' || queryStatus === 'done') {
+            if (isBen && query.urls?.length !== 1) throw new Error(translate('nodes:generation.relayBen.benOutput'));
             const url = query.urls?.[0];
             if (!url) throw new Error(`${seedanceNzProviderLabel}${imageFamilyLabel} 任务完成但未返回图片`);
             logBus.success(`${seedanceNzProviderLabel}${imageFamilyLabel} 完成 → ${url}`, src);
@@ -2664,7 +2668,7 @@ const ImageNode = ({ id, data, selected }: NodeProps) => {
             ...(isFluxImage && !isDec06Image ? fluxVariantSettings(d || {}) : {}),
             ...(isDec06Image ? (() => {
               const settings = dec06ImageSettings(apiModel, d || {});
-              if (apiModel === dec06.image.rmbg) return {};
+              if (isBen || apiModel === dec06.image.rmbg) return {};
               if (apiModel === dec06.image.kandinsky) return { dec06Resolution: settings.resolution };
               if (apiModel === dec06.image.recraft) return { dec06AspectRatio: settings.aspect_ratio };
               return { dec06AspectRatio: settings.aspect_ratio, dec06Resolution: settings.resolution,
@@ -3407,7 +3411,7 @@ const ImageNode = ({ id, data, selected }: NodeProps) => {
           <div className="rounded border border-cyan-400/25 bg-cyan-500/5 px-2 py-1.5 text-[10px] leading-4 text-cyan-100/80">
             <div>{`贞贞的平价AI小屋 · ${apiModel}`}</div>
             <div>
-              {isDec06Image ? translate(apiModel === dec06.image.rmbg ? 'nodes:generation.dec06.rmbg'
+              {isBen ? translate('nodes:generation.relayBen.benHint') : isDec06Image ? translate(apiModel === dec06.image.rmbg ? 'nodes:generation.dec06.rmbg'
                 : apiModel === dec06.image.kandinsky ? 'nodes:generation.dec06.kandinsky'
                 : apiModel === dec06.image.recraft ? 'nodes:generation.dec06.recraft' : 'nodes:generation.dec06.flux') : isKlingImage ? translate(NOV21.isImage(apiModel)?'nov21:longHint':'nov19:klingHint') : isH3TurboImage ? translate('h3Turbo:imageHint', { count: maxRefs }) : isAnima ? null : isNewImageTab ? translate('g26Krea3d:newImageDescription') : isPreviewImageTab ? translate(apiModel === PREVIEW_MUSE_FLUX.hy.model ? 'previewMuseFlux:hyDescription' : 'previewMuseFlux:museImageDescription') : isMossImage ? translate(isMossJc ? 'nodes:generation.moss.jcDescription' : 'nodes:generation.moss.description')
                 : isMaiImage ? translate(NOV19.isMai(apiModel)?'nov19:maiHint':'nodes:generation.mai.description')
@@ -3448,7 +3452,7 @@ const ImageNode = ({ id, data, selected }: NodeProps) => {
         {isKlingImage && (NOV21.isImage(apiModel)?<LongImageControls data={d || {}} update={update}/>:<KlingImageControls data={d || {}} update={update} />)}
         {isMaiImage && <MaiImageControls model={apiModel} data={maiSettings} referenceCount={orderedImages.length} update={update} />}
         {isMossImage && <MossImageControls ratio={effectiveAspectRatio} resolution={isMossJc ? effectiveSizeLevel : undefined} update={update} />}
-        {isDec06Image && <Dec06ImageControls model={apiModel} data={d || {}} update={update} />}
+        {isDec06Image && !isBen && <Dec06ImageControls model={apiModel} data={d || {}} update={update} />}
         {isFluxImage && !isDec06Image && (
           <div className="nodrag nowheel rounded border border-cyan-400/25 p-2 space-y-2">
             {!apiModel.includes('-klein-') && <label className="flex items-center gap-2 text-xs">
@@ -4720,7 +4724,7 @@ const ImageNode = ({ id, data, selected }: NodeProps) => {
         />
 
         {/* 本地 prompt(优先取上游) */}
-        {!isComfyExternal && !isVosr2ImageTab && !(isDec06Tab && apiModel === dec06.image.kandinsky) && <div>
+        {!isBen && !isComfyExternal && !isVosr2ImageTab && !(isDec06Tab && apiModel === dec06.image.kandinsky) && <div>
           <label className="text-[10px] text-white/50 block mb-1">{translate('nodes:generation.localPrompt')}</label>
           <MentionPromptInput
             title={translate('nodes:image.promptTitle')}

@@ -8,6 +8,7 @@
     "i18nElectronCatalog": "electron/i18n-catalog.json",
     "runtimeCatalog": [
       "backend/src/shared/grok15ImageEditContract.json",
+      "backend/src/shared/relayBenContract.json",
       "backend/src/shared/dec06MediaContract.json",
       "backend/src/providers/dec06Media.js",
       "backend/src/shared/magi2Contract.json",
@@ -49,19 +50,19 @@
   },
   "sourceDigests": {
     "creativeCapabilityManifest": "35bb3f4a925c60886c9e10e739c340218c9b1abceb4c40a738cc73cec33c5948",
-    "canvasNodeSchema": "838718190b6e39ac576abd267231806e14dfa0edcfffe03fbeb6ba0315b0130c",
-    "canvasNodeSchemaFile": "d41bfd534b4932ce23c08ee6b76973eb310e99d1d8e5b0bff288d27e5103e0a2",
+    "canvasNodeSchema": "a83f8bbb4c067cf1667b02c84c4e5bd33f32a873509d24a00a0825c2f463c299",
+    "canvasNodeSchemaFile": "0db22955693386f971e64d79554de8975586e1f24cf37dc66fd92734b669ed53",
     "i18nNodeCatalog": "fec04dd618a75492ca3a2d6e0d76b0a2a2b7e9f10cc5d008bdeedbf2a870c3d9",
-    "i18nRendererResources": "8fc39ec6cc656f776a10d4f426eeb9c7dbbd125123ab1f96a10a5b1eb3c3a486",
+    "i18nRendererResources": "4c1af94bf4f7fd7cd22d3997d4989b796d2b06e6854e7ad67c1fbd88e3ff5201",
     "i18nElectronCatalog": "bab981c4f10262117b0912e8be73c22b9a938b7fb232ba0f5b14b7efea0767ad",
-    "runtimeCatalogSources": "bacca62a577b1b9d50834d95b51e0b559b266dedcb0e2e7a9bdce1657e56a8d4",
-    "runtimeCatalogArtifact": "1473623fa2a479e7558f65affa3d1e8566f1cb67a7c2b6ca88d0a79db65b6703",
+    "runtimeCatalogSources": "ec461b7100501bfe73407229c90c30bfb091cdd17302c4117e6f8db75621db0a",
+    "runtimeCatalogArtifact": "99255c0942b05510429449f8f4fd09baf8124c896f1ae9f3eeccd49d37deb98b",
     "handlerBindings": "3cd8cde3c05d1642d72ce8cbfae2874d1bdf986592ae431ef7d66b043da257b5",
     "capabilityGraphCompiler": "a3716d239b91e1c4775f5996b3865ba3ab8fd652263138feef0a56de40851c24",
     "coverageReceiptCompiler": "68c02167cb5317107edd346223a5e5999168e447bacbb977ff8e9678e6753fe7",
     "canonicalTextDigestCompiler": "b0afcf28a257fbbd8f391edc117348f8f2ede1b4a039ae91bce25a8d563ac0cf"
   },
-  "aggregateDigest": "84b1f950299fd04799d173633eab55cc834a7c0b56961a55099787a6d924f4d9",
+  "aggregateDigest": "8ecea1a71eee62b682cee82283a6657fe2c2b5d6998b22b650bdf2808314293e",
   "principles": {
     "oneSentenceStart": true,
     "directCanvasMutation": false,
@@ -85,17 +86,17 @@
     "accountedNodes": 85,
     "unexplainedNodes": 0,
     "fullyOperableNodes": 21,
-    "runtimeEntries": 438,
+    "runtimeEntries": 440,
     "runtimeByKind": {
       "llm": 34,
-      "image": 101,
-      "video": 177,
+      "image": 102,
+      "video": 178,
       "audio": 31,
       "actions": 95
     },
     "runtimeByProvider": {
       "grok-oauth": 2,
-      "seedance-nz": 365,
+      "seedance-nz": 367,
       "zhenzhen": 64,
       "fal": 7
     },
@@ -7532,7 +7533,7 @@
   ],
   "runtime": {
     "schema": "t8-creative-runtime-catalog-v1",
-    "sourceDigest": "bacca62a577b1b9d50834d95b51e0b559b266dedcb0e2e7a9bdce1657e56a8d4",
+    "sourceDigest": "ec461b7100501bfe73407229c90c30bfb091cdd17302c4117e6f8db75621db0a",
     "platforms": [
       {
         "id": "zhenzhen",
@@ -9125,6 +9126,26 @@
         "model": "Anima-v1-t2i",
         "label": "Anima-v1-t2i",
         "family": "anima",
+        "available": true,
+        "catalogSection": "image",
+        "compatibility": {
+          "known": true,
+          "installed": true,
+          "credentialReady": null,
+          "regionReady": true,
+          "executable": false,
+          "available": true,
+          "requiresRuntimeCheck": true
+        }
+      },
+      {
+        "id": "image:seedance-nz:comfyui-ben3-background-removal",
+        "kind": "image",
+        "provider": "seedance-nz",
+        "platformLabel": "贞贞的平价AI小屋",
+        "model": "comfyui-ben3-background-removal",
+        "label": "comfyui-ben3-background-removal",
+        "family": "comfyui-ben3-background-removal",
         "available": true,
         "catalogSection": "image",
         "compatibility": {
@@ -12930,6 +12951,26 @@
         }
       },
       {
+        "id": "video:seedance-nz:comfyui-relayvsr-x2",
+        "kind": "video",
+        "provider": "seedance-nz",
+        "platformLabel": "贞贞的平价AI小屋",
+        "model": "comfyui-relayvsr-x2",
+        "label": "comfyui-relayvsr-x2",
+        "family": "relayvsr",
+        "available": true,
+        "catalogSection": "video",
+        "compatibility": {
+          "known": true,
+          "installed": true,
+          "credentialReady": null,
+          "regionReady": true,
+          "executable": false,
+          "available": true,
+          "requiresRuntimeCheck": true
+        }
+      },
+      {
         "id": "video:seedance-nz:fast",
         "kind": "video",
         "provider": "seedance-nz",
@@ -16700,6 +16741,7 @@
       "image:fal:nano-banana-pro-fal",
       "image:seedance-nz:Anima-base-t2i",
       "image:seedance-nz:Anima-v1-t2i",
+      "image:seedance-nz:comfyui-ben3-background-removal",
       "image:seedance-nz:comfyui-kandinsky-imagesr-2",
       "image:seedance-nz:comfyui-rmbg3-background-removal",
       "image:seedance-nz:dola-seedream-5.0-flash-i2i",
@@ -16887,6 +16929,7 @@
       "video:fal:sora-2",
       "video:fal:veo3.1-fal",
       "video:seedance-nz:comfyui-flashvsr-plus-2k",
+      "video:seedance-nz:comfyui-relayvsr-x2",
       "video:seedance-nz:fast",
       "video:seedance-nz:FlashVSR_video_upscale",
       "video:seedance-nz:flowmusic-video-clip",
@@ -17067,8 +17110,8 @@
     "schema": "t8-creative-capability-coverage-receipt-v1",
     "sourceDigests": {
       "capabilityManifest": "35bb3f4a925c60886c9e10e739c340218c9b1abceb4c40a738cc73cec33c5948",
-      "nodeSchema": "838718190b6e39ac576abd267231806e14dfa0edcfffe03fbeb6ba0315b0130c",
-      "runtimeCatalog": "bacca62a577b1b9d50834d95b51e0b559b266dedcb0e2e7a9bdce1657e56a8d4",
+      "nodeSchema": "a83f8bbb4c067cf1667b02c84c4e5bd33f32a873509d24a00a0825c2f463c299",
+      "runtimeCatalog": "ec461b7100501bfe73407229c90c30bfb091cdd17302c4117e6f8db75621db0a",
       "handlerBindings": "3cd8cde3c05d1642d72ce8cbfae2874d1bdf986592ae431ef7d66b043da257b5",
       "receiptCompiler": "68c02167cb5317107edd346223a5e5999168e447bacbb977ff8e9678e6753fe7"
     },
@@ -17080,8 +17123,8 @@
       },
       "runtime": {
         "llm": 34,
-        "image": 101,
-        "video": 177,
+        "image": 102,
+        "video": 178,
         "audio": 31,
         "actions": 95
       },
@@ -17097,6 +17140,6 @@
       "missingCompatibilityEdges": []
     },
     "complete": true,
-    "digest": "bf0bf6537c35b28f4508ab5880131267773a3dad21b72d15d39c380bbfc39585"
+    "digest": "53016645a3a10d3696ac5791a1cf016e3425c732ac889e073ba42788d01f3bc8"
   }
 }

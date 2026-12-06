@@ -3413,12 +3413,17 @@ router.post('/image/seedance-nz/submit', async (req, res) => {
 router.get('/image/seedance-nz/status/:tid', async (req, res) => {
   const settings = loadRawSettings();
   const remembered = recallTaskMeta(req.params.tid, 'seedance-nz-image');
+  const benModel = require('../shared/relayBenContract.json').ben.model;
+  const isBen = remembered?.model === benModel || req.query.model === benModel;
+  if (isBen && remembered?.model && remembered.model !== benModel) {
+    return res.status(400).json({ success: false, error: 'BEN3 任务模型不匹配' });
+  }
   const apiKey = String(remembered?.apiKey || settings?.zhenzhenSd2ApiKey || '').trim();
   if (!apiKey) {
     return res.status(400).json({ success: false, error: '缺少贞贞的平价AI小屋 API Key' });
   }
   try {
-    const result = await seedanceNz.queryImageTask(req.params.tid, apiKey, { signal: req.t8AbortSignal, model: remembered?.model });
+    const result = await seedanceNz.queryImageTask(req.params.tid, apiKey, { signal: req.t8AbortSignal, model: isBen ? benModel : remembered?.model });
     if (result.status === 'succeeded') {
       if (result.operationResult && typeof result.operationResult === 'object' && result.operationResult.image_id) {
         return res.json({
