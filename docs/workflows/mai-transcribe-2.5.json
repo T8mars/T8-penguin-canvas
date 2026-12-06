@@ -1,0 +1,69 @@
+{
+  "schema": "t8-workflow-fragment",
+  "version": 1,
+  "title": "mai-transcribe-2.5",
+  "nodes": [
+    {
+      "id": "input",
+      "type": "upload",
+      "position": {
+        "x": 0,
+        "y": 60
+      },
+      "data": {
+        "label": "源素材 / Source media",
+        "uploadType": "audio",
+        "lockedUploadType": "audio"
+      }
+    },
+    {
+      "id": "generation",
+      "type": "audio",
+      "position": {
+        "x": 420,
+        "y": 60
+      },
+      "data": {
+        "label": "mai-transcribe-2.5",
+        "reuseResult": false,
+        "audioProviderMode": "mai-transcribe",
+        "maiTranscribeFormat": "verbose_json",
+        "maiSegments": true,
+        "maiWords": true,
+        "maiDiarize": true
+      }
+    },
+    {
+      "id": "output",
+      "type": "output",
+      "position": {
+        "x": 920,
+        "y": 60
+      },
+      "data": {
+        "label": "结果 / Result"
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "input-edge",
+      "source": "input",
+      "target": "generation"
+    },
+    {
+      "id": "output-edge",
+      "source": "generation",
+      "target": "output",
+      "sourceHandle": "text"
+    }
+  ],
+  "nodeCount": 3,
+  "edgeCount": 2,
+  "nodeTypes": [
+    "upload",
+    "audio",
+    "output"
+  ],
+  "savedAt": "2026-12-06T00:00:00+08:00"
+}

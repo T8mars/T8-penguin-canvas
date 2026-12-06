@@ -3770,6 +3770,11 @@
       "generatable": true,
       "generation": {
         "allowedDataFields": {
+          "dec06AspectRatio": {"type": "string", "enum": ["21:9", "2:1", "16:9", "3:2", "7:5", "4:3", "5:4", "1:1", "4:5", "3:4", "5:7", "2:3", "9:16", "1:2", "9:21"]},
+          "dec06Resolution": {"type": "string", "enum": ["2k", "4k", "1K", "1.5K", "2K", "2.5K", "3.5K", "4K"]},
+          "dec06Quality": {"type": "string", "enum": ["low", "high"]},
+          "dec06Format": {"type": "string", "enum": ["jpeg", "png"]},
+          "dec06Seed": {"type": "integer"},
           "model": {
             "type": "string",
             "enum": [
@@ -3786,7 +3791,10 @@
               "minimax-h3-image",
               "qwen-image-2.1-turbo",
               "kling-v4-image",
-              "midjourney"
+              "midjourney",
+              "comfyui-rmbg3-background-removal",
+              "comfyui-kandinsky-imagesr-2",
+              "recraft-v2"
             ]
           },
           "providerSource": {
@@ -3846,7 +3854,11 @@
               "kling-v4-image",
               "mai-image-2-7",
               "mai-image-2-7-flash",
-              "midjourney"
+              "midjourney",
+              "comfyui-rmbg3-background-removal",
+              "comfyui-kandinsky-imagesr-2",
+              "flux-3.1-image",
+              "recraft-v2"
             ]
           },
           "mjNzVersion": {
@@ -4541,6 +4553,10 @@
       "generatable": true,
       "generation": {
         "allowedDataFields": {
+          "vivixMode": {"type": "string", "enum": ["auto", "text", "frame", "reference"]},
+          "vivixPeMode": {"type": "string", "enum": ["auto", "standard", "enhanced"]},
+          "vivixSeed": {"type": "integer", "minimum": 0, "maximum": 2147483647},
+          "pixverseGenerateAudio": {"type": "boolean"},
           "providerSource": {
             "type": "string",
             "enum": [
@@ -4590,7 +4606,16 @@
               "seedance-2.5-global-standard-t2v",
               "seedance-2.5-global-standard-i2v",
               "seedance-2.5-global-standard-multi",
-              "minimax-h3-comfyui-max"
+              "minimax-h3-comfyui-max",
+              "comfyui-flashvsr-plus-2k",
+              "vivix-w1.2-global",
+              "vivix-w1.2-global-auto",
+              "vivix-w1.2-global-fast",
+              "vivix-w1.2-global-ultrafast",
+              "pixverse-v6-max-global-i2v",
+              "pixverse-v6-max-global-t2v",
+              "pixverse-v6-max-i2v",
+              "pixverse-v6-max-t2v"
             ]
           },
           "ratio": {
@@ -4610,7 +4635,7 @@
           },
           "duration": {
             "type": "integer",
-            "minimum": 3,
+            "minimum": 1,
             "maximum": 30
           },
           "resolution": {
@@ -4625,7 +4650,9 @@
               "896p",
               "1088p",
               "1280p",
-              "1440p"
+              "1440p",
+              "360p",
+              "540p"
             ]
           },
           "reuseResult": {
@@ -5160,6 +5187,11 @@
       "generatable": true,
       "generation": {
         "allowedDataFields": {
+          "maiTranscribeFormat": {"type": "string", "enum": ["json", "verbose_json"]},
+          "maiLanguage": {"type": "string", "maxLength": 2},
+          "maiWords": {"type": "boolean"},
+          "maiSegments": {"type": "boolean"},
+          "maiDiarize": {"type": "boolean"},
           "audioProviderMode": {
             "type": "string",
             "enum": [
@@ -5169,7 +5201,8 @@
               "qwen3-tts",
               "minimax",
               "mureka",
-              "gemini-tts"
+              "gemini-tts",
+              "mai-transcribe"
             ]
           },
           "sunoPlatform": {

@@ -1,0 +1,69 @@
+{
+  "schema": "t8-workflow-fragment",
+  "version": 1,
+  "title": "comfyui-kandinsky-imagesr-2",
+  "nodes": [
+    {
+      "id": "input",
+      "type": "upload",
+      "position": {
+        "x": 0,
+        "y": 60
+      },
+      "data": {
+        "label": "源素材 / Source media",
+        "uploadType": "image",
+        "lockedUploadType": "image"
+      }
+    },
+    {
+      "id": "generation",
+      "type": "image",
+      "position": {
+        "x": 420,
+        "y": 60
+      },
+      "data": {
+        "label": "comfyui-kandinsky-imagesr-2",
+        "reuseResult": false,
+        "model": "comfyui-kandinsky-imagesr-2",
+        "apiModel": "comfyui-kandinsky-imagesr-2",
+        "providerSource": "zhenzhen",
+        "imageBuiltinSource": "seedance-nz",
+        "imageOnlyOutput": true,
+        "dec06Resolution": "2k"
+      }
+    },
+    {
+      "id": "output",
+      "type": "output",
+      "position": {
+        "x": 920,
+        "y": 60
+      },
+      "data": {
+        "label": "结果 / Result"
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "input-edge",
+      "source": "input",
+      "target": "generation"
+    },
+    {
+      "id": "output-edge",
+      "source": "generation",
+      "target": "output"
+    }
+  ],
+  "nodeCount": 3,
+  "edgeCount": 2,
+  "nodeTypes": [
+    "upload",
+    "image",
+    "output"
+  ],
+  "savedAt": "2026-12-06T00:00:00+08:00"
+}

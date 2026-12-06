@@ -346,7 +346,7 @@ export interface SeedreamNzSubmitRequest {
     | 'zhenzhen-image-nb-2.1'
     | 'zhenzhen-image-hy-v3.5-preview' | 'zhenzhen-image-muse'
     | 'flux-3-image-t2i' | 'flux-3-image-i2i' | 'flux-3-image-klein-t2i' | 'flux-3-image-klein-i2i'
-    | 'flux-3-image'
+    | 'flux-3-image' | 'flux-3.1-image' | 'comfyui-rmbg3-background-removal' | 'comfyui-kandinsky-imagesr-2' | 'recraft-v2'
     | 'mai-image-2-6'
     | 'mai-image-2-6-flash' | 'mai-image-2-7' | 'mai-image-2-7-flash' | 'kling-v4-image' | 'kling-v4-long-image'
     | 'minimax-h3-image' | 'qwen-image-2.1-turbo'
@@ -373,7 +373,7 @@ export interface SeedreamNzSubmitRequest {
   sequential_image_generation?: 'disabled' | 'auto';
   sequential_image_generation_options?: {max_images:number};
   modelFamily?: 'domestic' | 'overseas' | 'domestic-flash' | 'overseas-flash' | 'domestic-55' | 'overseas-55';
-  resolution?: '720p' | 'auto' | '0.5k' | '768sq' | '1k' | '1.5k' | '2k' | '4k' | '1K' | '2K' | '4K';
+  resolution?: '720p' | 'auto' | '0.5k' | '768sq' | '1k' | '1.5k' | '2k' | '4k' | '1K' | '1.5K' | '2K' | '2.5K' | '3.5K' | '4K';
   ratio?: '1:3' | '3:1' | 'adaptive' | '16:9' | '4:3' | '1:1' | '3:4' | '9:16' | '21:9' | '2:3' | '3:2' | '4:5' | '5:4';
   size?: string;
   n?: number;
@@ -1735,6 +1735,31 @@ export async function queryMagi2Video(
   return withProviderTransportTrace(data.data, response);
 }
 
+export async function submitDec06Video(
+  request: import('../utils/dec06Media').Dec06VideoRequest,
+  transport: ProviderSubmissionTransport = {},
+): Promise<{ taskId: string; model: string; taskType: string } & ProviderTransportTrace> {
+  const response = await fetch('/api/proxy/video/media-dec06/submit', {
+    method: 'POST', headers: providerSubmissionHeaders(transport),
+    body: JSON.stringify(request), signal: transport.signal,
+  });
+  const data = await safeJsonResponse(response, 'Budget media submit');
+  if (!response.ok || !data.success) throw providerResponseError(response, data);
+  return withProviderTransportTrace(data.data, response);
+}
+
+export async function queryDec06Video(
+  taskId: string, model: string, transport: ProviderSubmissionTransport = {},
+): Promise<HappyHorseQueryResult> {
+  const response = await fetch(
+    '/api/proxy/video/media-dec06/status/' + encodeURIComponent(taskId) + '?model=' + encodeURIComponent(model),
+    { signal: transport.signal },
+  );
+  const data = await safeJsonResponse(response, 'Budget media query');
+  if (!response.ok || !data.success) throw providerResponseError(response, data);
+  return withProviderTransportTrace(data.data, response);
+}
+
 export async function submitHeygenVideo(req: ReturnType<typeof import('../utils/nov21Models').buildHeygenRequest>, transport:ProviderSubmissionTransport={}){const r=await fetch('/api/proxy/video/heygen/submit',{method:'POST',headers:providerSubmissionHeaders(transport),body:JSON.stringify(req),signal:transport.signal});const data=await safeJsonResponse(r,'HeyGen submit');if(!r.ok||!data.success)throw providerResponseError(r,data);return withProviderTransportTrace(data.data,r);}
 export async function queryHeygenVideo(taskId:string,model:string,transport:ProviderSubmissionTransport={}):Promise<HappyHorseQueryResult>{const r=await fetch('/api/proxy/video/heygen/status/'+encodeURIComponent(taskId)+'?model='+encodeURIComponent(model),{signal:transport.signal});const data=await safeJsonResponse(r,'HeyGen query');if(!r.ok||!data.success)throw providerResponseError(r,data);return withProviderTransportTrace(data.data,r);}
 export async function submitH3TurboVideo(req: { model: string; prompt: string; images: string[]; audios: string[]; videos?: string[]; seconds?: string; frames?: number; seed?: number; resolution: string; ratio: string }, transport: ProviderSubmissionTransport = {}) {
@@ -1992,13 +2017,16 @@ export async function queryMinimaxH3ContextIr(
 // 完全对齐主项目 gpt-image-2-web 的 runSuno / runSunoCover / runSunoExtend
 // ========================================================================
 export type AudioMode = 'generate' | 'cover' | 'extend';
-export type AudioProviderMode = 'suno' | 'seed-audio' | 'whisper' | 'qwen3-tts' | 'gemini-tts' | 'minimax' | 'mureka' | 'lyria';
+export type AudioProviderMode = 'suno' | 'seed-audio' | 'whisper' | 'qwen3-tts' | 'gemini-tts' | 'minimax' | 'mureka' | 'lyria' | 'mai-transcribe';
 export type SunoPlatform = 'zhenzhen' | 'seedance-nz';
 export type WhisperResponseFormat = 'json' | 'verbose_json' | 'srt' | 'text' | 'vtt';
 
 export interface WhisperTranscribeRequest {
   audioUrl: string;
-  model?: 'whisper-1';
+  model?: 'whisper-1' | 'mai-transcribe-2.5';
+  language?: string;
+  timestampGranularities?: ('word' | 'segment')[];
+  diarize?: boolean;
   responseFormat?: WhisperResponseFormat;
 }
 
@@ -2006,13 +2034,17 @@ export interface WhisperTranscriptSegment {
   start: number;
   end: number;
   text: string;
+  speaker?: string;
 }
 
 export type WhisperTranscriptAttribution = 'provider-segments' | 'untimed';
 
 export interface WhisperTranscribeResult extends ProviderTransportTrace {
   text: string;
-  model: 'whisper-1';
+  model: 'whisper-1' | 'mai-transcribe-2.5';
+  words?: Array<{ start: number; end: number; word: string; speaker?: string }>;
+  language?: string;
+  duration?: number;
   responseFormat: WhisperResponseFormat;
   segments?: WhisperTranscriptSegment[];
 }
@@ -2044,7 +2076,8 @@ export function buildWhisperTranscriptEvidence(result: WhisperTranscribeResult):
     const remaining = 1_000_000 - totalTextLength;
     if (remaining <= 0) break;
     const text = rawText.slice(0, Math.min(4000, remaining));
-    segments.push({ start, end, text });
+    const speaker = typeof segment.speaker === 'string' ? segment.speaker.slice(0, 80) : '';
+    segments.push({ start, end, text, ...(speaker ? { speaker } : {}) });
     totalTextLength += text.length;
   }
   if (!segments.length) {
@@ -2056,9 +2089,9 @@ export function buildWhisperTranscriptEvidence(result: WhisperTranscribeResult):
   }
   return {
     text: [
-      '以下为 Whisper 返回的语音分段时间窗（非逐词时间戳）：',
+      result.model === 'mai-transcribe-2.5' ? 'MAI · transcript segments:' : '以下为 Whisper 返回的语音分段时间窗（非逐词时间戳）：',
       ...segments.map((segment) => (
-        `[${formatWhisperTimecode(segment.start)} - ${formatWhisperTimecode(segment.end)}] ${segment.text}`
+        `[${formatWhisperTimecode(segment.start)} - ${formatWhisperTimecode(segment.end)}] ${segment.speaker ? segment.speaker + ' · ' : ''}${segment.text}`
       )),
     ].join('\n'),
     segments,
@@ -2066,15 +2099,12 @@ export function buildWhisperTranscriptEvidence(result: WhisperTranscribeResult):
   };
 }
 
-export function buildWhisperTranscribeRequestBody(req: WhisperTranscribeRequest): {
-  audioUrl: string;
-  model: 'whisper-1';
-  response_format: WhisperResponseFormat;
-} {
+export function buildWhisperTranscribeRequestBody(req: WhisperTranscribeRequest) {
   return {
     audioUrl: req.audioUrl,
     model: req.model || 'whisper-1',
     response_format: req.responseFormat || 'json',
+    ...(req.model === 'mai-transcribe-2.5' ? { language: req.language, timestampGranularities: req.timestampGranularities, diarize: req.diarize } : {}),
   };
 }
 

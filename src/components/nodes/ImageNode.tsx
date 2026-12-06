@@ -1,3 +1,6 @@
+import dec06 from '../../../backend/src/shared/dec06MediaContract.json';
+import { buildDec06ImageRequest, dec06ImageMaxRefs, dec06ImageSettings } from '../../utils/dec06Media';
+import { Dec06ImageControls } from './Dec06Controls';
 import {LongImageControls} from './Nov21Controls';
 import {NOV21,buildLongImageRequest,longImageSettings} from '../../utils/nov21Models';
 import KlingImageControls from './KlingImageControls';
@@ -484,7 +487,8 @@ const ImageNode = ({ id, data, selected }: NodeProps) => {
   // 旧画布没有 imageBuiltinSource；保存过平价小屋模型时自动恢复对应平台。
   const isH3TurboImage = !isExternalSelected && modelDef.paramKind === 'h3-turbo-image';
   const isKlingImage = !isExternalSelected && modelDef.paramKind === 'kling-image';
-  const isBudgetImageTab = isKlingImage || isH3TurboImage || modelDef.id === 'gpt-image-2'
+  const isDec06Tab = !isExternalSelected && modelDef.paramKind === 'dec06-image';
+  const isBudgetImageTab = isDec06Tab || isKlingImage || isH3TurboImage || modelDef.id === 'gpt-image-2'
     || modelDef.id === 'nano-banana-2'
     || modelDef.id === 'nano-banana-pro'
     || modelDef.id === 'grok-image'
@@ -505,7 +509,7 @@ const ImageNode = ({ id, data, selected }: NodeProps) => {
   const isVosr2ImageTab = modelDef.paramKind === 'vosr2-upscale';
   const isZhenzhenBudgetImageSelected = !isExternalSelected
     && isBudgetImageTab
-    && (isH3TurboImage || isNewImageTab || isPreviewImageTab || isFluxImage || isMaiImage || isKlingImage || isMossImage || d?.imageBuiltinSource === 'seedance-nz' || isZhenzhenBudgetImageModel(savedApiModel));
+    && (isDec06Tab || isH3TurboImage || isNewImageTab || isPreviewImageTab || isFluxImage || isMaiImage || isKlingImage || isMossImage || d?.imageBuiltinSource === 'seedance-nz' || isZhenzhenBudgetImageModel(savedApiModel));
   const isZhenzhenBudgetMjSelected = !isExternalSelected
     && modelDef.paramKind === 'mj'
     && d?.imageBuiltinSource === 'seedance-nz';
@@ -516,7 +520,7 @@ const ImageNode = ({ id, data, selected }: NodeProps) => {
     || isSeedreamLayerTab
     || isWanImageTab
     || isVosr2ImageTab;
-  const budgetDefaultApiModel = isKlingImage || isH3TurboImage || isNewImageTab || isPreviewImageTab ? modelDef.apiModel : isMossImage ? MOSS_IMAGE_MODEL : isMaiImage ? MAI_IMAGE_TAB : isFluxImage ? FLUX3_IMAGE_MODEL : modelDef.id === 'grok-image'
+  const budgetDefaultApiModel = isDec06Tab || isKlingImage || isH3TurboImage || isNewImageTab || isPreviewImageTab ? modelDef.apiModel : isMossImage ? MOSS_IMAGE_MODEL : isMaiImage ? MAI_IMAGE_TAB : isFluxImage ? FLUX3_IMAGE_MODEL : modelDef.id === 'grok-image'
     ? ZHENZHEN_IMAGE_GK_V15_MODEL
     : modelDef.id === 'nano-banana-2'
       ? ZHENZHEN_IMAGE_NB_2_MODEL
@@ -524,7 +528,7 @@ const ImageNode = ({ id, data, selected }: NodeProps) => {
         ? ZHENZHEN_IMAGE_NB_PRO_MODEL
         : ZHENZHEN_IMAGE_G2_T2I_MODEL;
   const builtinApiModelOptions = isZhenzhenBudgetImageSelected
-    ? isH3TurboImage || isNewImageTab || isPreviewImageTab || isFluxImage || isMaiImage || isKlingImage || isMossImage ? modelDef.apiModelOptions : modelDef.id === 'grok-image'
+    ? isDec06Tab || isH3TurboImage || isNewImageTab || isPreviewImageTab || isFluxImage || isMaiImage || isKlingImage || isMossImage ? modelDef.apiModelOptions : modelDef.id === 'grok-image'
       ? ZHENZHEN_BUDGET_GROK_MODEL_OPTIONS
       : modelDef.id === 'nano-banana-2'
         ? ZHENZHEN_BUDGET_BANANA_2_MODEL_OPTIONS
@@ -535,6 +539,8 @@ const ImageNode = ({ id, data, selected }: NodeProps) => {
   const apiModel = builtinApiModelOptions.some((opt) => opt.value === savedApiModel)
     ? savedApiModel
     : (isZhenzhenBudgetImageSelected ? budgetDefaultApiModel : modelDef.apiModel);
+  const isDec06Image = isDec06Tab || (isFluxImage && apiModel === dec06.image.flux);
+  const needsDec06Source = isDec06Tab && apiModel !== dec06.image.recraft;
   const isMossJc = isMossImage && apiModel === MOSS_IMAGE_CONTRACT.jc.model;
   const isZhenzhenImageG2 = isZhenzhenBudgetImageSelected && isZhenzhenImageG2Model(apiModel);
   const isZhenzhenImageG2I2I = apiModel === ZHENZHEN_IMAGE_G2_I2I_MODEL;
@@ -765,6 +771,7 @@ const ImageNode = ({ id, data, selected }: NodeProps) => {
     ? isJimengCliImageSelected
       ? 10
       : Math.max(8, modelDef.maxReferenceImages || 0)
+    : isDec06Image ? dec06ImageMaxRefs(apiModel)
     : isMossJc ? MOSS_IMAGE_CONTRACT.jc.maxImages
     : NOV21.isImage(apiModel) ? d?.longImageSkill==='webpage'?2:3
     : isNewImageTab
@@ -796,7 +803,7 @@ const ImageNode = ({ id, data, selected }: NodeProps) => {
           : (isZhenzhenImageG2 || isZhenzhenGrokImageV2 || isZhenzhenGrokImage)
             ? 0
       : (falDef?.maxRefs ?? modelDef.maxReferenceImages);
-  const rejectExcessReferences = isH3TurboImage || isNewImageTab || isPreviewImageTab || isFluxImage
+  const rejectExcessReferences = isDec06Image || isH3TurboImage || isNewImageTab || isPreviewImageTab || isFluxImage
     || isZhenzhenNb21 || isMaiImage || isKlingImage || isMossImage || isNbLowprice || isZhenzhenGrokImageEdit;
   const status: 'idle' | 'generating' | 'success' | 'error' = d?.status || 'idle';
   const imageUrl = d?.imageUrl as string | undefined;
@@ -875,6 +882,10 @@ const ImageNode = ({ id, data, selected }: NodeProps) => {
   // 切换模型时,如果当前比例/尺寸不在新模型选项里则重置
   const switchModel = (mId: string) => {
     const newDef = IMAGE_MODELS.find((m) => m.id === mId) || IMAGE_MODELS[0];
+    if (newDef.paramKind === 'dec06-image') {
+      update({ model: newDef.id, apiModel: newDef.apiModel, imageBuiltinSource: 'seedance-nz' });
+      return;
+    }
     if (NEW_IMAGE_TABS.includes(newDef.id)) {
       update({model:newDef.id,apiModel:newDef.apiModel,imageBuiltinSource:'seedance-nz',aspectRatio:'',sizeLevel:'',...newImageSettings(newDef.apiModel,d || {})});return;
     }
@@ -1017,6 +1028,10 @@ const ImageNode = ({ id, data, selected }: NodeProps) => {
   };
 
   const switchApiModel = (nextApiModel: string) => {
+    if (nextApiModel === dec06.image.flux) {
+      update({ model: FLUX3_IMAGE_MODEL, apiModel: nextApiModel, imageBuiltinSource: 'seedance-nz' });
+      return;
+    }
     if (isNewImageModel(nextApiModel)) {
       const def=IMAGE_MODELS.find(m=>m.apiModelOptions.some(o=>o.value===nextApiModel))!;
       update({model:def.id,apiModel:nextApiModel,imageBuiltinSource:'seedance-nz',aspectRatio:'',sizeLevel:'',
@@ -1278,7 +1293,11 @@ const ImageNode = ({ id, data, selected }: NodeProps) => {
       setError(translate('nodes:generation.newBudgetModels.bananaPrompt'));
       return;
     }
-    const promptRequired = !isSeedreamLayerTab && !isVosr2ImageTab && (
+    if (needsDec06Source && upstreamImages.length !== 1) {
+      setError(translate('nodes:generation.dec06.oneImage'));
+      return;
+    }
+    const promptRequired = !needsDec06Source && !isSeedreamLayerTab && !isVosr2ImageTab && (
       !isZhenzhenBudgetMjSelected
       || midjourneyNzRequiresPrompt(mjNzOperation, mjNzVideoSource)
     );
@@ -2202,7 +2221,7 @@ const ImageNode = ({ id, data, selected }: NodeProps) => {
           `${seedanceNzProviderLabel} ${imageFamilyLabel} 提交: model=${expectedModel} 参考图=${providerRefs.length} 尺寸=${sizeLabel}`,
           src,
         );
-        const submit = await submitSeedreamNz(isKlingImage ? (NOV21.isImage(apiModel)?buildLongImageRequest:buildKlingImageRequest)(finalPrompt,providerRefs,d || {}) : isH3TurboImage ? buildH3ImageRequest(apiModel,finalPrompt,providerRefs,d || {}) : isNewImageTab ? buildNewImageRequest(apiModel,finalPrompt,providerRefs,d || {}) : isPreviewImageTab || isFluxImage && isFluxVariant(apiModel) ? buildPreviewImageRequest(apiModel, finalPrompt, providerRefs, effectiveAspectRatio, effectiveSizeLevel, d || {}) : isMaiImage ? buildMaiImageRequest(apiModel, finalPrompt, providerRefs, maiSettings) : isMossImage ? (apiModel === MOSS_IMAGE_CONTRACT.jc.model ? buildMossJcRequest(finalPrompt, providerRefs, effectiveAspectRatio, effectiveSizeLevel) : buildMossImageRequest(finalPrompt, providerRefs, effectiveAspectRatio)) : isSeedream55 ? buildSeedream55Request(isSeedreamLayerTab ? apiModel : seedreamNzUiModel, finalPrompt, providerRefs, d, isSeedreamLayerTab, translate) : isVosr2ImageTab ? {
+        const submit = await submitSeedreamNz(isDec06Image ? buildDec06ImageRequest(apiModel, finalPrompt, providerRefs, d || {}) : isKlingImage ? (NOV21.isImage(apiModel)?buildLongImageRequest:buildKlingImageRequest)(finalPrompt,providerRefs,d || {}) : isH3TurboImage ? buildH3ImageRequest(apiModel,finalPrompt,providerRefs,d || {}) : isNewImageTab ? buildNewImageRequest(apiModel,finalPrompt,providerRefs,d || {}) : isPreviewImageTab || isFluxImage && isFluxVariant(apiModel) ? buildPreviewImageRequest(apiModel, finalPrompt, providerRefs, effectiveAspectRatio, effectiveSizeLevel, d || {}) : isMaiImage ? buildMaiImageRequest(apiModel, finalPrompt, providerRefs, maiSettings) : isMossImage ? (apiModel === MOSS_IMAGE_CONTRACT.jc.model ? buildMossJcRequest(finalPrompt, providerRefs, effectiveAspectRatio, effectiveSizeLevel) : buildMossImageRequest(finalPrompt, providerRefs, effectiveAspectRatio)) : isSeedream55 ? buildSeedream55Request(isSeedreamLayerTab ? apiModel : seedreamNzUiModel, finalPrompt, providerRefs, d, isSeedreamLayerTab, translate) : isVosr2ImageTab ? {
           model: VOSR2_IMAGE_UPSCALE_MODEL,
           images: providerRefs,
         } : {
@@ -2642,7 +2661,15 @@ const ImageNode = ({ id, data, selected }: NodeProps) => {
             ...(isZhenzhenGrokImageV2 || isZhenzhenGrokImageV2Edit ? { grokV2ImageCount } : {}),
             ...(isZhenzhenGrokImageV2Edit ? { grokV2EditResolution, grokV2EditNsfwCheck } : {}),
             ...(isZhenzhenNb ? { apimartImageCount: zhenzhenNbImageCount } : {}),
-            ...(isFluxImage ? fluxVariantSettings(d || {}) : {}),
+            ...(isFluxImage && !isDec06Image ? fluxVariantSettings(d || {}) : {}),
+            ...(isDec06Image ? (() => {
+              const settings = dec06ImageSettings(apiModel, d || {});
+              if (apiModel === dec06.image.rmbg) return {};
+              if (apiModel === dec06.image.kandinsky) return { dec06Resolution: settings.resolution };
+              if (apiModel === dec06.image.recraft) return { dec06AspectRatio: settings.aspect_ratio };
+              return { dec06AspectRatio: settings.aspect_ratio, dec06Resolution: settings.resolution,
+                dec06Quality: settings.quality, dec06Format: settings.output_format, dec06Seed: settings.seed };
+            })() : {}),
             ...(isPreviewImageTab ? previewImageSettings(d || {}) : {}),
             ...(isH3TurboImage ? { h3TurboSeed: d.h3TurboSeed ?? -1, ...(apiModel === H3_TURBO.contract.minimax.model ? { h3TurboFormat: d.h3TurboFormat ?? 'jpeg' } : {}) } : {}),
             ...(isNewImageTab ? newImageSettings(apiModel,d || {}) : {}),
@@ -2780,7 +2807,7 @@ const ImageNode = ({ id, data, selected }: NodeProps) => {
                           || isSeedreamLayerTab
                           || isWanImageTab
                           || isVosr2ImageTab;
-                        const leavingDedicatedBudgetTab = isH3TurboImage || isNewImageTab || isPreviewImageTab || isFluxImage || isQwenImageTab || isQwenImage21Tab || isSeedreamLayerTab || isWanImageTab || isVosr2ImageTab;
+                        const leavingDedicatedBudgetTab = isDec06Tab || isH3TurboImage || isNewImageTab || isPreviewImageTab || isFluxImage || isQwenImageTab || isQwenImage21Tab || isSeedreamLayerTab || isWanImageTab || isVosr2ImageTab;
                         const fallbackModel = IMAGE_MODELS[0];
                         update({
                           providerSource: 'zhenzhen',
@@ -3292,6 +3319,7 @@ const ImageNode = ({ id, data, selected }: NodeProps) => {
             className="nodrag nopan nowheel w-full rounded bg-white/5 border border-white/10 px-2 py-1 text-xs text-white outline-none focus:border-white/30"
           >
             {IMAGE_MODELS
+              .filter((m) => m.paramKind !== 'dec06-image' || isZhenzhenBudgetPlatformSelected)
               .filter((m) => m.paramKind !== 'h3-turbo-image' || isZhenzhenBudgetPlatformSelected)
               .filter((m) => m.id !== FLUX3_IMAGE_MODEL || isZhenzhenBudgetPlatformSelected)
               .filter((m) => m.id !== MAI_IMAGE_TAB || isZhenzhenBudgetPlatformSelected)
@@ -3302,6 +3330,7 @@ const ImageNode = ({ id, data, selected }: NodeProps) => {
                 || m.id === 'nano-banana-pro'
                 || m.id === FLUX3_IMAGE_MODEL
                 || m.id === MAI_IMAGE_TAB
+                || m.paramKind === 'dec06-image'
                 || m.paramKind === 'h3-turbo-image'
                 || NEW_IMAGE_TABS.includes(m.id) || isPreviewImage(m.id) || m.id === NOV19.contract.kling.model || m.id === MOSS_IMAGE_MODEL
                 || m.id === 'grok-image'
@@ -3378,7 +3407,9 @@ const ImageNode = ({ id, data, selected }: NodeProps) => {
           <div className="rounded border border-cyan-400/25 bg-cyan-500/5 px-2 py-1.5 text-[10px] leading-4 text-cyan-100/80">
             <div>{`贞贞的平价AI小屋 · ${apiModel}`}</div>
             <div>
-              {isKlingImage ? translate(NOV21.isImage(apiModel)?'nov21:longHint':'nov19:klingHint') : isH3TurboImage ? translate('h3Turbo:imageHint', { count: maxRefs }) : isAnima ? null : isNewImageTab ? translate('g26Krea3d:newImageDescription') : isPreviewImageTab ? translate(apiModel === PREVIEW_MUSE_FLUX.hy.model ? 'previewMuseFlux:hyDescription' : 'previewMuseFlux:museImageDescription') : isMossImage ? translate(isMossJc ? 'nodes:generation.moss.jcDescription' : 'nodes:generation.moss.description')
+              {isDec06Image ? translate(apiModel === dec06.image.rmbg ? 'nodes:generation.dec06.rmbg'
+                : apiModel === dec06.image.kandinsky ? 'nodes:generation.dec06.kandinsky'
+                : apiModel === dec06.image.recraft ? 'nodes:generation.dec06.recraft' : 'nodes:generation.dec06.flux') : isKlingImage ? translate(NOV21.isImage(apiModel)?'nov21:longHint':'nov19:klingHint') : isH3TurboImage ? translate('h3Turbo:imageHint', { count: maxRefs }) : isAnima ? null : isNewImageTab ? translate('g26Krea3d:newImageDescription') : isPreviewImageTab ? translate(apiModel === PREVIEW_MUSE_FLUX.hy.model ? 'previewMuseFlux:hyDescription' : 'previewMuseFlux:museImageDescription') : isMossImage ? translate(isMossJc ? 'nodes:generation.moss.jcDescription' : 'nodes:generation.moss.description')
                 : isMaiImage ? translate(NOV19.isMai(apiModel)?'nov19:maiHint':'nodes:generation.mai.description')
                 : isFluxImage ? translate(isFluxVariant(apiModel) ? 'previewMuseFlux:fluxDescription' : 'nodes:generation.newBudgetModels.fluxDescription')
                 : isNbLowprice ? translate('nodes:generation.newBudgetModels.nbLowpriceDescription')
@@ -3417,7 +3448,8 @@ const ImageNode = ({ id, data, selected }: NodeProps) => {
         {isKlingImage && (NOV21.isImage(apiModel)?<LongImageControls data={d || {}} update={update}/>:<KlingImageControls data={d || {}} update={update} />)}
         {isMaiImage && <MaiImageControls model={apiModel} data={maiSettings} referenceCount={orderedImages.length} update={update} />}
         {isMossImage && <MossImageControls ratio={effectiveAspectRatio} resolution={isMossJc ? effectiveSizeLevel : undefined} update={update} />}
-        {isFluxImage && (
+        {isDec06Image && <Dec06ImageControls model={apiModel} data={d || {}} update={update} />}
+        {isFluxImage && !isDec06Image && (
           <div className="nodrag nowheel rounded border border-cyan-400/25 p-2 space-y-2">
             {!apiModel.includes('-klein-') && <label className="flex items-center gap-2 text-xs">
               <input type="checkbox" checked={fluxImageGrounding} onChange={(e) => { const value = e.currentTarget.checked; update({ fluxImageGrounding: value }); }} />
@@ -3835,7 +3867,7 @@ const ImageNode = ({ id, data, selected }: NodeProps) => {
         )}
 
         {/* 比例 + 尺寸;Seedream 使用像素尺寸 + 输出格式,Grok Image 只需要比例 */}
-        {(!isFal && !isMj && !isComfyExternal && !isH3TurboImage && !isNewImageTab && !isMaiImage && !isKlingImage && !isMossImage && !isQwenImageTab && !isQwenImage21Tab && !isSeedreamLayerTab && !isWanImageTab && !isGptImage25 && !isZhenzhenImageG25) && (
+        {(!isDec06Image && !isFal && !isMj && !isComfyExternal && !isH3TurboImage && !isNewImageTab && !isMaiImage && !isKlingImage && !isMossImage && !isQwenImageTab && !isQwenImage21Tab && !isSeedreamLayerTab && !isWanImageTab && !isGptImage25 && !isZhenzhenImageG25) && (
           <div className={`grid gap-2 ${isSeedream || (!isGrokImage && effectiveSizes.length) ? 'grid-cols-2' : 'grid-cols-1'}`}>
             {effectiveAspectRatios.length > 0 && <div>
               <label className="text-[10px] text-white/50 block mb-1">{translate('nodes:generation.aspectRatio')}</label>
@@ -4688,7 +4720,7 @@ const ImageNode = ({ id, data, selected }: NodeProps) => {
         />
 
         {/* 本地 prompt(优先取上游) */}
-        {!isComfyExternal && !isVosr2ImageTab && <div>
+        {!isComfyExternal && !isVosr2ImageTab && !(isDec06Tab && apiModel === dec06.image.kandinsky) && <div>
           <label className="text-[10px] text-white/50 block mb-1">{translate('nodes:generation.localPrompt')}</label>
           <MentionPromptInput
             title={translate('nodes:image.promptTitle')}

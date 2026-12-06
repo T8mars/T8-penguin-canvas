@@ -373,7 +373,7 @@ function builtInCredentialNotice(node: Node, settings: ApiSettings): RunPrefligh
       return configuredSecret(settings.zhenzhenSd2ApiKey) ? null
         : capabilityNotice(node, 'provider.seedance-nz-credential-missing', missingDomesticCredentialMessage());
     }
-    if (definition?.id === NEW_IMAGE_CONTRACT.anima.tab || definition?.paramKind === 'kling-image' || definition?.paramKind === 'h3-turbo-image' || isPreviewImage(apiModel) || isFluxVariant(apiModel) || definition?.id === MOSS_IMAGE_MODEL || apiModel === MOSS_IMAGE_MODEL || apiModel === MOSS_JC_IMAGE_MODEL || definition?.id === MAI_IMAGE_TAB || isMaiImageModel(apiModel) || definition?.id === FLUX3_IMAGE_MODEL || data.apiModel === ZHENZHEN_IMAGE_NB_21_MODEL) {
+    if (definition?.paramKind === 'dec06-image' || definition?.id === NEW_IMAGE_CONTRACT.anima.tab || definition?.paramKind === 'kling-image' || definition?.paramKind === 'h3-turbo-image' || isPreviewImage(apiModel) || isFluxVariant(apiModel) || definition?.id === MOSS_IMAGE_MODEL || apiModel === MOSS_IMAGE_MODEL || apiModel === MOSS_JC_IMAGE_MODEL || definition?.id === MAI_IMAGE_TAB || isMaiImageModel(apiModel) || definition?.id === FLUX3_IMAGE_MODEL || data.apiModel === ZHENZHEN_IMAGE_NB_21_MODEL) {
       return configuredSecret(settings.zhenzhenSd2ApiKey)
         ? null
         : capabilityNotice(node, 'provider.seedance-nz-credential-missing', missingDomesticCredentialMessage());
@@ -397,7 +397,7 @@ function builtInCredentialNotice(node: Node, settings: ApiSettings): RunPrefligh
 
   if (node.type === 'video') {
     const { definition, apiModel } = videoModelSelection(data);
-    if (definition?.kind === 'magi' || definition?.kind === 'heygen' || definition?.kind === 'h3-lowprice' || definition?.kind === 'muse' || definition?.kind === 'happyhorse' || definition?.kind === 'hailuo' || definition?.kind === 'kling' || definition?.kind === 'upscaler' || definition?.kind === 'vidu' || definition?.kind === 'wan') {
+    if (definition?.kind === 'vivix' || definition?.kind === 'pixverse' || definition?.kind === 'magi' || definition?.kind === 'heygen' || definition?.kind === 'h3-lowprice' || definition?.kind === 'muse' || definition?.kind === 'happyhorse' || definition?.kind === 'hailuo' || definition?.kind === 'kling' || definition?.kind === 'upscaler' || definition?.kind === 'vidu' || definition?.kind === 'wan') {
       return configuredSecret(settings.zhenzhenSd2ApiKey)
         ? null
         : capabilityNotice(node, 'provider.seedance-nz-credential-missing', missingDomesticCredentialMessage());
@@ -430,7 +430,7 @@ function builtInCredentialNotice(node: Node, settings: ApiSettings): RunPrefligh
 
   if (node.type === 'audio') {
     if (
-      ['seed-audio', 'whisper', 'qwen3-tts', 'gemini-tts', 'minimax', 'mureka'].includes(String(data.audioProviderMode || ''))
+      ['seed-audio', 'whisper', 'mai-transcribe', 'qwen3-tts', 'gemini-tts', 'minimax', 'mureka'].includes(String(data.audioProviderMode || ''))
       || (data.audioProviderMode === 'suno' && data.sunoPlatform === 'seedance-nz')
     ) {
       return configuredSecret(settings.zhenzhenSd2ApiKey)

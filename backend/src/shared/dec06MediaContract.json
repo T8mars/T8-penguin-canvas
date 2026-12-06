@@ -1,0 +1,22 @@
+{
+  "image": {
+    "rmbg": "comfyui-rmbg3-background-removal",
+    "kandinsky": "comfyui-kandinsky-imagesr-2",
+    "flux": "flux-3.1-image",
+    "recraft": "recraft-v2",
+    "kandinskyResolutions": ["2k", "4k"],
+    "fluxResolutions": ["1K", "1.5K", "2K", "2.5K", "3.5K", "4K"],
+    "fluxRatios": ["21:9", "2:1", "16:9", "3:2", "7:5", "4:3", "5:4", "1:1", "4:5", "3:4", "5:7", "2:3", "9:16", "1:2", "9:21"],
+    "recraftRatios": ["1:1", "2:1", "1:2", "3:2", "2:3", "4:3", "3:4", "5:4", "4:5", "16:9", "9:16"]
+  },
+  "video": {
+    "flash": "comfyui-flashvsr-plus-2k",
+    "vivix": ["vivix-w1.2-global", "vivix-w1.2-global-auto", "vivix-w1.2-global-fast", "vivix-w1.2-global-ultrafast"],
+    "pixverse": ["pixverse-v6-max-global-i2v", "pixverse-v6-max-global-t2v", "pixverse-v6-max-i2v", "pixverse-v6-max-t2v"],
+    "vivixRatios": ["16:9", "9:16", "1:1", "4:3", "3:4"],
+    "pixverseRatios": ["16:9", "4:3", "1:1", "3:4", "9:16", "2:3", "3:2", "21:9"],
+    "vivixResolutions": ["720p", "1080p", "1440p"],
+    "pixverseResolutions": ["360p", "540p", "720p", "1080p"]
+  },
+  "transcribe": "mai-transcribe-2.5"
+}

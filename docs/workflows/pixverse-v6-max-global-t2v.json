@@ -1,0 +1,53 @@
+{
+  "schema": "t8-workflow-fragment",
+  "version": 1,
+  "title": "pixverse-v6-max-global-t2v",
+  "nodes": [
+    {
+      "id": "generation",
+      "type": "video",
+      "position": {
+        "x": 420,
+        "y": 60
+      },
+      "data": {
+        "label": "pixverse-v6-max-global-t2v",
+        "reuseResult": false,
+        "model": "pixverse-v6-max-global-t2v",
+        "providerSource": "zhenzhen",
+        "videoBuiltinSource": "seedance-nz",
+        "mainId": "pixverse",
+        "prompt": "A small blue ceramic cup on a wooden table in soft morning light.",
+        "resolution": "360p",
+        "duration": 1,
+        "ratio": "16:9",
+        "pixverseGenerateAudio": false
+      }
+    },
+    {
+      "id": "output",
+      "type": "output",
+      "position": {
+        "x": 920,
+        "y": 60
+      },
+      "data": {
+        "label": "结果 / Result"
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "output-edge",
+      "source": "generation",
+      "target": "output"
+    }
+  ],
+  "nodeCount": 2,
+  "edgeCount": 1,
+  "nodeTypes": [
+    "video",
+    "output"
+  ],
+  "savedAt": "2026-12-06T00:00:00+08:00"
+}

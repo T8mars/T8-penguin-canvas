@@ -1,3 +1,7 @@
+import dec06 from '../../../backend/src/shared/dec06MediaContract.json';
+import { buildDec06VideoRequest } from '../../utils/dec06Media';
+import { Dec06VideoControls } from './Dec06Controls';
+import { submitDec06Video, queryDec06Video } from '../../services/generation';
 import {NOV21,buildHeygenRequest} from '../../utils/nov21Models';
 import {HeygenControls} from './Nov21Controls';
 import {submitHeygenVideo,queryHeygenVideo,submitMagi2Video,queryMagi2Video} from '../../services/generation';
@@ -315,6 +319,11 @@ const VideoNode = ({ id, data, selected }: NodeProps) => {
   const isH3Lowprice = !isExternalSelected && modelDef.kind === 'h3-lowprice';
   const h3Spec = isH3Lowprice ? H3_TURBO.profile(apiModel) : undefined;
   const isH3CharSwap = isH3Lowprice && (apiModel === H3_TURBO.contract.charswap.model || apiModel === H3_TURBO.contract.charswapToken.model);
+  const isVivix = !isExternalSelected && modelDef.kind === 'vivix';
+  const isPixverse = !isExternalSelected && modelDef.kind === 'pixverse';
+  const pixverseI2V = isPixverse && apiModel.endsWith('-i2v');
+  const isFlashPlus = !isExternalSelected && apiModel === dec06.video.flash;
+  const isDec06Video = isVivix || isPixverse || isFlashPlus;
   const isMagi2 = !isExternalSelected && modelDef.kind === 'magi';
   const isHeygen=!isExternalSelected && modelDef.kind==='heygen';
   const isMuse = !isExternalSelected && modelDef.kind === 'muse';
@@ -679,7 +688,7 @@ const VideoNode = ({ id, data, selected }: NodeProps) => {
     [localRefImages, localRefVideos, localRefAudios, id],
   );
   const maxMentionRefs =
-    isMagi2 ? MAGI2.reference.images : isHeygen ? 0 : isH3Lowprice ? h3Spec.maxImages : flashProfile ? flashProfile.maxImages : isMuse ? 9 : isAgnesExternalSelected ? isAgnesFlash ? AGNES_VIDEO.limits.flashImages : AGNES_VIDEO.limits.images : isUpscaler
+    isVivix ? 8 : isPixverse ? pixverseI2V ? 1 : 0 : isMagi2 ? MAGI2.reference.images : isHeygen ? 0 : isH3Lowprice ? h3Spec.maxImages : flashProfile ? flashProfile.maxImages : isMuse ? 9 : isAgnesExternalSelected ? isAgnesFlash ? AGNES_VIDEO.limits.flashImages : AGNES_VIDEO.limits.images : isUpscaler
       ? 0
       : isWan
       ? isWan30 ? wan30Mode === 'i2v' ? 2 : 10 : 1
@@ -725,7 +734,7 @@ const VideoNode = ({ id, data, selected }: NodeProps) => {
         ? 1
         : falReg.maxRefImages
       : modelDef.maxRefImages;
-  const maxMentionVideos = isMagi2 ? MAGI2.reference.videos : isHeygen ? 0 : h3Spec ? h3Spec.maxVideos || 0 : flashProfile ? flashProfile.maxVideos : isKlingV4 ? klingV4Model === 'kling-v4-omni' ? 5 : klingV4Model === 'kling-v4-custom-element' && d.klingV4ReferenceType === 'video_refer' ? 1 : 0 : isAgnesExternalSelected ? isAgnesFlash ? 0 : 1 : isUpscaler
+  const maxMentionVideos = isVivix ? 4 : isMagi2 ? MAGI2.reference.videos : isHeygen ? 0 : h3Spec ? h3Spec.maxVideos || 0 : flashProfile ? flashProfile.maxVideos : isKlingV4 ? klingV4Model === 'kling-v4-omni' ? 5 : klingV4Model === 'kling-v4-custom-element' && d.klingV4ReferenceType === 'video_refer' ? 1 : 0 : isAgnesExternalSelected ? isAgnesFlash ? 0 : 1 : isUpscaler
     ? 1
     : isAnimate
     ? 1
@@ -746,7 +755,7 @@ const VideoNode = ({ id, data, selected }: NodeProps) => {
     : isApimartOmniLowprice && apimartOmniLowpriceMode === 'reference_video'
     ? 1
     : isJimengSeedanceSelected ? jimengSeedanceLimits.videos : 0;
-  const maxMentionAudios = isMagi2 ? MAGI2.reference.audios : isHeygen ? 1 : isH3Lowprice ? h3Spec.maxAudios : isKlingV4 ? klingV4Model === 'kling-v4-custom-voice' && d.klingV4VoiceSource !== 'video_id' ? 1 : 0 : isAgnesExternalSelected ? 3 : isViduQ4 && viduMode === 'r2v' ? 3 : isMinimaxH3V2
+  const maxMentionAudios = isVivix ? 4 : isMagi2 ? MAGI2.reference.audios : isHeygen ? 1 : isH3Lowprice ? h3Spec.maxAudios : isKlingV4 ? klingV4Model === 'kling-v4-custom-voice' && d.klingV4VoiceSource !== 'video_id' ? 1 : 0 : isAgnesExternalSelected ? 3 : isViduQ4 && viduMode === 'r2v' ? 3 : isMinimaxH3V2
     ? 4
     : isSeedance25 && seedance25Mode === 'multi'
     ? sd25Limits.audios
@@ -765,7 +774,7 @@ const VideoNode = ({ id, data, selected }: NodeProps) => {
     ],
     [orderedImages, orderedVideos, orderedAudios, localRefMaterials, maxMentionRefs, maxMentionVideos, maxMentionAudios],
   );
-  const supportsActiveMaterials = isMagi2 || isHeygen || isFlashVideo || isAgnesExternalSelected ? true : isFlux3
+  const supportsActiveMaterials = isVivix || isPixverse || isMagi2 || isHeygen || isFlashVideo || isAgnesExternalSelected ? true : isFlux3
     ? flux3Mode === 'i2v' || flux3Mode === 'v2v'
     : isSeedance25
     ? seedance25Mode !== 't2v'
@@ -773,7 +782,7 @@ const VideoNode = ({ id, data, selected }: NodeProps) => {
 
   // 分组动态跟随子模型: Seedance / 即梦 CLI 支持 image/video/audio, 其他 (grok/veo/sora) 仅 image
   const previewGroups = useMemo<ReadonlyArray<'text' | 'image' | 'video' | 'audio'>>(
-    () => (isHeygen ? ['text','audio'] : isH3Lowprice || isMagi2 ? ['text','image','video','audio'] : isFlashVideo ? ['text', 'image', 'video'] : isKlingV4 ? ['text', 'image', 'video', 'audio'] : isAgnesExternalSelected ? ['text', 'image', 'video', 'audio'] : modelDef.kind === 'seedance' || isJimengSeedanceSelected
+    () => (isHeygen ? ['text','audio'] : isH3Lowprice || isVivix || isMagi2 ? ['text','image','video','audio'] : isPixverse ? pixverseI2V ? ['text','image'] : ['text'] : isFlashVideo ? ['text', 'image', 'video'] : isKlingV4 ? ['text', 'image', 'video', 'audio'] : isAgnesExternalSelected ? ['text', 'image', 'video', 'audio'] : modelDef.kind === 'seedance' || isJimengSeedanceSelected
       ? ['text', 'image', 'video', 'audio']
       : isApimartOmni
         ? ['text', 'image', 'video']
@@ -804,7 +813,7 @@ const VideoNode = ({ id, data, selected }: NodeProps) => {
       : isHailuoH3 && hailuoMode === 'multi'
         ? ['text', 'image', 'video', 'audio']
         : ['text', 'image']),
-    [isHeygen, isH3Lowprice, isMagi2, isFlashVideo, isKlingV4, isAgnesExternalSelected, modelDef.kind, isJimengSeedanceSelected, isApimartOmni, isApimartOmniLowprice, apimartOmniLowpriceMode, isAnimate, isUpscaler, isWan30, wan30Mode, isKling, klingMode, isSeedance25, seedance25Mode, isFlux3, flux3Mode, isViduQ4, viduMode, isMinimaxH3V2, isMinimaxH3OwAudioDrive, isHailuoH3, hailuoMode],
+    [isHeygen, isH3Lowprice, isVivix, isPixverse, pixverseI2V, isMagi2, isFlashVideo, isKlingV4, isAgnesExternalSelected, modelDef.kind, isJimengSeedanceSelected, isApimartOmni, isApimartOmniLowprice, apimartOmniLowpriceMode, isAnimate, isUpscaler, isWan30, wan30Mode, isKling, klingMode, isSeedance25, seedance25Mode, isFlux3, flux3Mode, isViduQ4, viduMode, isMinimaxH3V2, isMinimaxH3OwAudioDrive, isHailuoH3, hailuoMode],
   );
 
   // 收集上游 prompt + 参考图/视频/音频 (按用户拖拽顺序), 合并本地拖入素材
@@ -824,9 +833,9 @@ const VideoNode = ({ id, data, selected }: NodeProps) => {
     };
     return {
       prompt: prompts.join('\n').trim(),
-      imageUrls: isMagi2 || isSeedance25Flash || isH3Lowprice || isFlashVideo || isMuse || isKlingV4 || isViduQ4 || isAgnesExternalSelected ? [...upImageUrls, ...localRefImages] : dedupe([...upImageUrls, ...localRefImages]),
-      videoUrls: isMagi2 || isSeedance25Flash || isH3Lowprice || isFlashVideo || isKlingV4 || isAgnesExternalSelected ? [...upVideoUrls, ...localRefVideos] : isTopaz ? [...upVideoUrls, ...localRefVideos, ...(topazVideoUrl ? [topazVideoUrl] : [])] : dedupe([...upVideoUrls, ...localRefVideos]),
-      audioUrls: isMagi2 || isSeedance25Flash || isH3Lowprice || isKlingV4 || isViduQ4 || isAgnesExternalSelected ? [...upAudioUrls, ...localRefAudios] : dedupe([...upAudioUrls, ...localRefAudios]),
+      imageUrls: isVivix || isPixverse || isMagi2 || isSeedance25Flash || isH3Lowprice || isFlashVideo || isMuse || isKlingV4 || isViduQ4 || isAgnesExternalSelected ? [...upImageUrls, ...localRefImages] : dedupe([...upImageUrls, ...localRefImages]),
+      videoUrls: isVivix || isPixverse || isMagi2 || isSeedance25Flash || isH3Lowprice || isFlashVideo || isKlingV4 || isAgnesExternalSelected ? [...upVideoUrls, ...localRefVideos] : isTopaz ? [...upVideoUrls, ...localRefVideos, ...(topazVideoUrl ? [topazVideoUrl] : [])] : dedupe([...upVideoUrls, ...localRefVideos]),
+      audioUrls: isVivix || isPixverse || isMagi2 || isSeedance25Flash || isH3Lowprice || isKlingV4 || isViduQ4 || isAgnesExternalSelected ? [...upAudioUrls, ...localRefAudios] : dedupe([...upAudioUrls, ...localRefAudios]),
     };
   };
 
@@ -970,7 +979,9 @@ const VideoNode = ({ id, data, selected }: NodeProps) => {
         pollInFlight = true;
         let settlingTerminal = false;
         try {
-          const r = isWan
+          const r = isDec06Video
+            ? await queryDec06Video(tid, apiModel, { signal: reporter?.signal })
+            : isWan
             ? await queryWan(tid)
             : isAnimate
               ? await queryAnimateMotionTransfer(tid)
@@ -999,7 +1010,7 @@ const VideoNode = ({ id, data, selected }: NodeProps) => {
             model: apiModel,
             taskId: tid,
             recovery: {
-              kind: isMagi2 ? 'magi' : isHeygen ? 'heygen' : isH3Lowprice ? 'h3-lowprice' : isMuse ? 'muse' : isWan ? 'wan' : isAnimate ? 'animate' : isSeedance25 ? 'seedance' : isFlux3 ? 'flux3' : isHailuo ? 'hailuo' : isKling ? 'kling' : isTopaz ? 'topaz' : isVosr2 ? 'vosr2' : isFashVsr ? 'fashvsr' : isUpscaler ? 'upscaler' : isVidu ? 'vidu' : isHappyHorse ? 'happyhorse' : isApimartBudgetVideo ? 'seedance' : 'video',
+              kind: isDec06Video ? 'media-dec06' : isMagi2 ? 'magi' : isHeygen ? 'heygen' : isH3Lowprice ? 'h3-lowprice' : isMuse ? 'muse' : isWan ? 'wan' : isAnimate ? 'animate' : isSeedance25 ? 'seedance' : isFlux3 ? 'flux3' : isHailuo ? 'hailuo' : isKling ? 'kling' : isTopaz ? 'topaz' : isVosr2 ? 'vosr2' : isFashVsr ? 'fashvsr' : isUpscaler ? 'upscaler' : isVidu ? 'vidu' : isHappyHorse ? 'happyhorse' : isApimartBudgetVideo ? 'seedance' : 'video',
               taskId: tid, model: apiModel, pollIntervalMs: POLL_INT, maxPolls: MAX,
             },
             requestId: r.requestId,
@@ -1547,6 +1558,17 @@ const VideoNode = ({ id, data, selected }: NodeProps) => {
       logBus.error('生成中止: Kling 视频编辑缺少输入视频', src);
       return;
     }
+    if (isPixverse && (imageUrls.length !== (pixverseI2V ? 1 : 0) || videoUrls.length || audioUrls.length)) {
+      setError(translate(pixverseI2V ? 'nodes:generation.dec06.oneImage' : 'nodes:generation.dec06.textOnly'));
+      return;
+    }
+    if (isVivix && (imageUrls.length > 8 || videoUrls.length > 4 || audioUrls.length > 4)) {
+      setError(translate('nodes:generation.dec06.vivix'));
+      return;
+    }
+    const dec06Request = isDec06Video ? buildDec06VideoRequest(apiModel, finalPrompt, duration, ratio, resolution, d, {
+      images: imageUrls, videos: videoUrls, audios: audioUrls,
+    }) : undefined;
     let magi2Request: ReturnType<typeof createMagi2Request> | undefined;
     if (isMagi2) {
       try {
@@ -2254,9 +2276,11 @@ const VideoNode = ({ id, data, selected }: NodeProps) => {
         return await startPolling(result.taskId, runId, reporter, isUpscaler ? '' : finalPrompt);
       }
 
-      if (isH3Lowprice || isHeygen || magi2Request) {
+      if (isH3Lowprice || isHeygen || magi2Request || dec06Request) {
         const transport = { submissionKey: reporter?.providerSubmissionKey, signal: reporter?.signal };
-        const result = magi2Request
+        const result = dec06Request
+          ? await submitDec06Video(dec06Request, transport)
+          : magi2Request
           ? await submitMagi2Video(magi2Request, transport)
           : isHeygen
             ? await submitHeygenVideo(buildHeygenRequest(apiModel, finalPrompt, imageUrls, audioUrls, videoUrls, d), transport)
@@ -2713,6 +2737,8 @@ const VideoNode = ({ id, data, selected }: NodeProps) => {
           providerSource: isExternalSelected ? providerSelection.providerSource : 'zhenzhen',
           providerId: isExternalSelected ? providerSelection.providerId : '',
           providerModel: isExternalSelected ? externalProviderModel : '',
+          ...(isVivix ? { vivixMode: d.vivixMode || 'auto', vivixPeMode: d.vivixPeMode || 'auto', vivixSeed: d.vivixSeed ?? undefined } : {}),
+          ...(isPixverse ? { pixverseGenerateAudio: d.pixverseGenerateAudio !== false } : {}),
           ...(isMagi2 ? {
             magi2Mode: d.magi2Mode ?? 'auto', magi2GenerateAudio: d.magi2GenerateAudio ?? true, magi2Seed: d.magi2Seed ?? -1,
           } : {}),
@@ -2772,7 +2798,7 @@ const VideoNode = ({ id, data, selected }: NodeProps) => {
       const cur = Array.isArray(d?.localRefImages) ? d.localRefImages : [];
       if (cur.indexOf(payload.url) !== -1) return;
       const cap = isH3CharSwap ? maxMentionRefs - orderedImages.length
-        : isMagi2 || isAgnesExternalSelected ? maxMentionRefs : isAnimate
+        : isVivix || isPixverse || isMagi2 || isAgnesExternalSelected ? maxMentionRefs : isAnimate
         ? 1
         : isWan
         ? 1
@@ -2791,14 +2817,14 @@ const VideoNode = ({ id, data, selected }: NodeProps) => {
             : (modelDef.maxRefImages || 7) + 4;
       if (cur.length >= cap) return;
       update({ localRefImages: [...cur, payload.url] });
-    } else if (payload.kind === 'video' && payload.url && (isMagi2 || isFlashVideo || isKlingV4 && maxMentionVideos > 0 || isAgnesExternalSelected || isAnimate || isJimengSeedanceSelected || isApimartOmni || (isApimartOmniLowprice && apimartOmniLowpriceMode === 'reference_video') || isUpscaler || (isFlux3 && flux3Mode === 'v2v') || (isKling && klingMode === 'edit'))) {
+    } else if (payload.kind === 'video' && payload.url && (isVivix || isMagi2 || isFlashVideo || isKlingV4 && maxMentionVideos > 0 || isAgnesExternalSelected || isAnimate || isJimengSeedanceSelected || isApimartOmni || (isApimartOmniLowprice && apimartOmniLowpriceMode === 'reference_video') || isUpscaler || (isFlux3 && flux3Mode === 'v2v') || (isKling && klingMode === 'edit'))) {
       const cur = Array.isArray(d?.localRefVideos) ? d.localRefVideos : [];
-      const cap = isMagi2 || isFlashVideo || isKlingV4 || isAgnesExternalSelected ? maxMentionVideos : isAnimate || isUpscaler || isApimartOmni || isApimartOmniLowprice || (isFlux3 && flux3Mode === 'v2v') || (isKling && klingMode === 'edit') ? 1 : jimengSeedanceLimits.videos;
+      const cap = isVivix || isMagi2 || isFlashVideo || isKlingV4 || isAgnesExternalSelected ? maxMentionVideos : isAnimate || isUpscaler || isApimartOmni || isApimartOmniLowprice || (isFlux3 && flux3Mode === 'v2v') || (isKling && klingMode === 'edit') ? 1 : jimengSeedanceLimits.videos;
       if (cur.indexOf(payload.url) !== -1 || cur.length >= cap) return;
       update({ localRefVideos: [...cur, payload.url] });
-    } else if (payload.kind === 'audio' && payload.url && (isMagi2 || isKlingV4 && maxMentionAudios > 0 || isAgnesExternalSelected || isJimengSeedanceSelected)) {
+    } else if (payload.kind === 'audio' && payload.url && (isVivix || isMagi2 || isKlingV4 && maxMentionAudios > 0 || isAgnesExternalSelected || isJimengSeedanceSelected)) {
       const cur = Array.isArray(d?.localRefAudios) ? d.localRefAudios : [];
-      if (cur.indexOf(payload.url) !== -1 || cur.length >= (isMagi2 || isKlingV4 || isAgnesExternalSelected ? maxMentionAudios : jimengSeedanceLimits.audios)) return;
+      if (cur.indexOf(payload.url) !== -1 || cur.length >= (isVivix || isMagi2 || isKlingV4 || isAgnesExternalSelected ? maxMentionAudios : jimengSeedanceLimits.audios)) return;
       update({ localRefAudios: [...cur, payload.url] });
     } else if (payload.kind === 'text' && typeof payload.text === 'string') {
       update({ prompt: payload.text });
@@ -2806,7 +2832,7 @@ const VideoNode = ({ id, data, selected }: NodeProps) => {
   };
   const { dropProps, isAccepting } = useMaterialDropTarget({
     id,
-    accepts: isMagi2 ? ['text', 'image', 'video', 'audio'] : isFlashVideo ? ['text', 'image', 'video'] : isKlingV4 ? ['text', 'image', 'video', 'audio'] : isJimengSeedanceSelected
+    accepts: isPixverse ? pixverseI2V ? ['text','image'] : ['text'] : isVivix || isMagi2 ? ['text', 'image', 'video', 'audio'] : isFlashVideo ? ['text', 'image', 'video'] : isKlingV4 ? ['text', 'image', 'video', 'audio'] : isJimengSeedanceSelected
       ? ['image', 'video', 'audio', 'text']
       : isAgnesExternalSelected ? ['image', 'video', 'audio', 'text']
       : isApimartOmni ? ['image', 'video', 'text']
@@ -3038,7 +3064,7 @@ const VideoNode = ({ id, data, selected }: NodeProps) => {
         )}
 
         {/* 子模型(主项目 veo_model / gk_model) */}
-        {!isExternalSelected && builtinApiModelOptions.length > 1 && (
+        {!isExternalSelected && !isFashVsrVariant && builtinApiModelOptions.length > 1 && (
           <div>
             <label className="text-[10px] text-white/50 block mb-1">{translate('nodes:generation.specificModel')}</label>
             <select
@@ -3563,7 +3589,8 @@ const VideoNode = ({ id, data, selected }: NodeProps) => {
           </div>
         )}
 
-        {isUpscaler && (
+        {isFlashPlus && <div className="text-[10px] text-white/60">{translate('nodes:generation.dec06.flash')}</div>}
+        {isUpscaler && !isFlashPlus && (
           <div className="rounded border border-emerald-300/20 bg-emerald-400/[0.06] px-2 py-1.5 text-[10px] leading-relaxed text-white/55">
             {isTopaz ? translate('nodes:generation.topaz.description') : isVosr2
               ? translate('nodes:generation.vosr2.videoDescription')
@@ -3581,6 +3608,7 @@ const VideoNode = ({ id, data, selected }: NodeProps) => {
           </div>
         )}
 
+        {(isVivix || isPixverse) && <Dec06VideoControls vivix={isVivix} data={d} update={update} />}
         {isMagi2 && <Magi2Controls data={d} update={update} />}
         {isHeygen && <HeygenControls data={d} update={update}/>}
         {isH3Lowprice && <H3ComfyControls model={apiModel} data={d} update={update}/>}
@@ -3779,7 +3807,7 @@ const VideoNode = ({ id, data, selected }: NodeProps) => {
         {/* 比例(非 FAL 时显示原始控件) */}
         {showGenericVideoControls && !isGrok15New && !isWan && !isHailuo && !isKling && !isUpscaler && !isVidu && !isAnimate && (
         <div className="grid grid-cols-2 gap-1.5">
-          <div>
+          {ratioOptions.length > 0 && <div>
             <label className="text-[10px] text-white/50 block mb-1">{translate('nodes:generation.aspectRatio')}</label>
             <select
               value={ratio}
@@ -3790,7 +3818,7 @@ const VideoNode = ({ id, data, selected }: NodeProps) => {
                 <option key={r} value={r} className="bg-zinc-900">{isMagi2 && r === 'api_default' ? translate('magi2:apiDefault') : r}</option>
               ))}
             </select>
-          </div>
+          </div>}
           {/* 时长(grok / seedance) */}
           {durationOptions.length > 0 && (
             <div>
@@ -4340,7 +4368,7 @@ const VideoNode = ({ id, data, selected }: NodeProps) => {
         )}
 
         {/* Seed(非FAL) */}
-        {showGenericVideoControls && !isHappyHorse && !isFlux3 && !isKling && !isUpscaler && !isWan && !isAnimate && !isMuse && !isH3Lowprice && !isMagi2 && !isApimartBudgetVideo && (
+        {showGenericVideoControls && !isHappyHorse && !isFlux3 && !isKling && !isUpscaler && !isWan && !isAnimate && !isMuse && !isH3Lowprice && !isMagi2 && !isDec06Video && !isApimartBudgetVideo && (
         <div>
           <label className="text-[10px] text-white/50 block mb-1">{translate('nodes:generation.seedRandom')}</label>
           <input

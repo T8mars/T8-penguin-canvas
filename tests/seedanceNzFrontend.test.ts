@@ -413,7 +413,8 @@ test('APIMart image, video and Whisper models are wired to the budget provider w
   assert.match(videoNode, /贞贞的平价AI小屋 · \{apiModel\}/);
   assert.match(videoNode, /querySeedance\(tid, 'seedance-nz'\)/);
   assert.match(audioNode, /audioProviderMode === 'whisper'/);
-  assert.match(audioNode, /`whisper-1 · \$\{translate\('nodes:generation\.budgetHouse'\)\}`/);
+  assert.match(audioNode, /const transcribeModel = isMaiTranscribe \? 'mai-transcribe-2\.5' : 'whisper-1'/);
+  assert.match(audioNode, /`\$\{transcribeModel\} · \$\{translate\('nodes:generation\.budgetHouse'\)\}`/);
   assert.match(audioNode, /translate\('nodes:audio\.startTranscription'\)/);
   assert.match(i18n, /startTranscription: '开始转写'/);
   assert.match(i18n, /startTranscription: 'Start transcription'/);

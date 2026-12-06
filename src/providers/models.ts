@@ -13,6 +13,7 @@ import NB_FLUX_VIDU from '../../backend/src/shared/nb21FluxViduQ4Contract.json';
 import TOPAZ_VIDEO from '../../backend/src/shared/topazVideoContract.json';
 import NOV21 from '../../backend/src/shared/nov21ModelsContract.json';
 import GK_V15_EDIT from '../../backend/src/shared/grok15ImageEditContract.json';
+import DEC06 from '../../backend/src/shared/dec06MediaContract.json';
 import MAGI2 from '../../backend/src/shared/magi2Contract.json';
 import NOV19 from '../../backend/src/shared/nov19ModelsContract.json';
 export const KLING_IMAGE_MODEL=NOV19.kling.model;
@@ -56,7 +57,7 @@ export type ProviderType = 'zhenzhen' | 'llm-direct' | 'runninghub';
 export const PREVIEW_IMAGE_MODELS = [PREVIEW_MUSE_FLUX.hy.model, PREVIEW_MUSE_FLUX.muse.imageModel];
 export const FLUX_IMAGE_VARIANTS = PREVIEW_MUSE_FLUX.flux.models;
 export const MUSE_VIDEO_MODEL = PREVIEW_MUSE_FLUX.muse.videoModel;
-export type ImageParamKind = 'gpt-size' | 'gpt-image-2.5' | 'banana-ratio' | 'grok-image' | 'seedream-v5' | 'seedream-layer' | 'qwen-image-3.0' | 'qwen-image-global-2.1' | 'flux-image' | 'mai-image' | 'kling-image' | 'moss-image' | 'h3-turbo-image' | 'preview-image' | 'g26-krea' | 'wan-image' | 'vosr2-upscale' | 'mj';
+export type ImageParamKind = 'gpt-size' | 'gpt-image-2.5' | 'banana-ratio' | 'grok-image' | 'seedream-v5' | 'seedream-layer' | 'qwen-image-3.0' | 'qwen-image-global-2.1' | 'flux-image' | 'mai-image' | 'kling-image' | 'moss-image' | 'h3-turbo-image' | 'preview-image' | 'g26-krea' | 'wan-image' | 'vosr2-upscale' | 'dec06-image' | 'mj';
 
 export interface ImageModelDef {
   id: string;             // 节点内部 id(如 'gpt-image-2')
@@ -215,6 +216,7 @@ export const ZHENZHEN_BUDGET_BANANA_PRO_MODEL_OPTIONS = [
 ] as const;
 export const ZHENZHEN_IMAGE_G2_MODEL_OPTIONS = ZHENZHEN_BUDGET_GPT2_MODEL_OPTIONS.slice(0, 2);
 export const ZHENZHEN_APIMART_IMAGE_MODELS = [
+  DEC06.image.rmbg, DEC06.image.kandinsky, DEC06.image.flux, DEC06.image.recraft,
   NOV21.longImage.model, ...G26_KREA_3D.g26.models, ...G26_KREA_3D.krea.models, G26_KREA_3D.zimage.model, G26_KREA_3D.anima.model, G26_KREA_3D.anima.baseModel,
   ...PREVIEW_IMAGE_MODELS, ...FLUX_IMAGE_VARIANTS,
   MOSS_IMAGE_MODEL,
@@ -427,11 +429,18 @@ export const IMAGE_MODELS: ImageModelDef[] = [
     id: FLUX3_IMAGE_MODEL, apiModel: FLUX3_IMAGE_MODEL,
     label: 'FLUX 3 Image', tabLabel: 'Flux', provider: 'zhenzhen', paramKind: 'flux-image',
     capabilities: ['t2i', 'i2i', 'edit'],
-    apiModelOptions: [FLUX3_IMAGE_MODEL, ...FLUX_IMAGE_VARIANTS].map(value => ({ value, label: value })),
+    apiModelOptions: [FLUX3_IMAGE_MODEL, ...FLUX_IMAGE_VARIANTS, DEC06.image.flux].map(value => ({ value, label: value, ...(value === DEC06.image.flux ? { maxReferenceImages: 10 } : {}) })),
     aspectRatios: NB_FLUX_VIDU.flux.ratios, defaultAspectRatio: 'auto',
     sizes: NB_FLUX_VIDU.flux.resolutions, defaultSize: '1k',
     supportsReference: true, maxReferenceImages: NB_FLUX_VIDU.flux.maxImages,
   },
+  ...([['rmbg', 'RMBG', true], ['kandinsky', 'Kandinsky', true], ['recraft', 'Recraft', false]] as const).map(([key, label, supportsReference]): ImageModelDef => ({
+    id: DEC06.image[key], apiModel: DEC06.image[key], label, tabLabel: label, provider: 'zhenzhen', paramKind: 'dec06-image',
+    capabilities: supportsReference ? ['i2i'] : ['t2i'],
+    apiModelOptions: [{ value: DEC06.image[key], label: DEC06.image[key] }],
+    aspectRatios: [], defaultAspectRatio: '', sizes: [], defaultSize: '',
+    supportsReference, maxReferenceImages: supportsReference ? 1 : 0,
+  })),
   {
     id: KLING_IMAGE_MODEL,apiModel:KLING_IMAGE_MODEL,label:'Kling Image',tabLabel:'Kling Image',provider:'zhenzhen',paramKind:'kling-image',capabilities:['t2i','i2i','edit'],apiModelOptions:[{value:KLING_IMAGE_MODEL,label:KLING_IMAGE_MODEL},{value:NOV21.longImage.model,label:NOV21.longImage.model,maxReferenceImages:3}],aspectRatios:[],defaultAspectRatio:'',sizes:[],defaultSize:'',supportsReference:true,maxReferenceImages:10,
   },
@@ -753,7 +762,7 @@ export const NBPRO_FAL_RESOLUTIONS = ['1K', '2K', '4K'];
 
 // ========== 视频 ==========
 // kind 决定上游 payload 协议(后端会根据 model 名自动识别,前端主要用于控制参数 UI 列表)
-export type VideoKind = 'veo' | 'grok' | 'sora' | 'seedance' | 'seedance25' | 'happyhorse' | 'hailuo' | 'flux3' | 'kling' | 'vidu' | 'upscaler' | 'wan' | 'animate' | 'muse' | 'h3-lowprice' | 'heygen' | 'magi';
+export type VideoKind = 'veo' | 'grok' | 'sora' | 'seedance' | 'seedance25' | 'happyhorse' | 'hailuo' | 'flux3' | 'kling' | 'vidu' | 'upscaler' | 'wan' | 'animate' | 'muse' | 'h3-lowprice' | 'heygen' | 'magi' | 'vivix' | 'pixverse';
 
 // ---- Video FAL 渠道注册表 (1:1 对齐 gpt-image-2-web runVeo3Fal / runGrokFal / runSora2Fal) ----
 export interface VideoFalEndpointDef {
@@ -1625,6 +1634,24 @@ export const VIDEO_MODELS: VideoModelDef[] = [
     maxRefImages: 0,
   },
   {
+    id: 'vivix', label: 'Vivix', kind: 'vivix', provider: 'zhenzhen', builtinSource: 'seedance-nz',
+    apiModelOptions: DEC06.video.vivix.map(value => ({ value, label: value, supportAudios: true, maxRefVideos: 4, maxRefAudios: 4 })),
+    ratios: DEC06.video.vivixRatios, defaultRatio: '16:9',
+    durations: Array.from({ length: 11 }, (_, i) => i + 5), defaultDuration: 5,
+    resolutions: DEC06.video.vivixResolutions, defaultResolution: '720p',
+    supportImages: true, supportVideos: true, maxRefImages: 8,
+  },
+  {
+    id: 'pixverse', label: 'PixVerse', kind: 'pixverse', provider: 'zhenzhen', builtinSource: 'seedance-nz',
+    apiModelOptions: [DEC06.video.pixverse[1], DEC06.video.pixverse[0], ...DEC06.video.pixverse.slice(2)].map(value => ({
+      value, label: value, supportImages: value.endsWith('-i2v'), ratios: value.endsWith('-i2v') ? [] : DEC06.video.pixverseRatios, maxRefImages: value.endsWith('-i2v') ? 1 : 0,
+    })),
+    ratios: DEC06.video.pixverseRatios, defaultRatio: '16:9',
+    durations: Array.from({ length: 15 }, (_, i) => i + 1), defaultDuration: 5,
+    resolutions: DEC06.video.pixverseResolutions, defaultResolution: '720p',
+    supportImages: true, maxRefImages: 1,
+  },
+  {
     id: 'fashvsr-video-upscale',
     label: 'FlashVSR 视频超分',
     kind: 'upscaler',
@@ -1633,6 +1660,7 @@ export const VIDEO_MODELS: VideoModelDef[] = [
     description: 'FlashVSR · 单个 480P、3-15 秒视频超分',
     apiModelOptions: [
       { value: FASHVSR_VIDEO_UPSCALE_MODEL, label: FASHVSR_VIDEO_UPSCALE_MODEL },
+      { value: DEC06.video.flash, label: 'FlashVSR+ · 2K (' + DEC06.video.flash + ')' },
     ],
     ratios: [],
     defaultRatio: '',

@@ -1,4 +1,5 @@
 const grok15Edit = require('../../../backend/src/shared/grok15ImageEditContract.json');
+const { contract: dec06, imageModels: dec06Images, videoModels: dec06Videos } = require('../../../backend/src/providers/dec06Media');
 const magi2 = require('../../../backend/src/shared/magi2Contract.json');
 const nov21=require('../../../backend/src/shared/nov21ModelsContract.json');
 const seedTts3=require('../../../backend/src/shared/seedTts3Contract.json');
@@ -29,6 +30,7 @@ const CLI_TARGET = path.join(ROOT, 'tools', 'zcanvas-cli', 'generated', 'creativ
 
 const SOURCE_PATHS = [
   path.join(ROOT,'backend/src/shared/grok15ImageEditContract.json'),
+  path.join(ROOT, 'backend/src/shared/dec06MediaContract.json'), path.join(ROOT, 'backend/src/providers/dec06Media.js'),
   path.join(ROOT,'backend/src/shared/magi2Contract.json'), path.join(ROOT,'backend/src/shared/magi2Contract.mjs'),
   path.join(ROOT,'backend/src/shared/nov21ModelsContract.json'),path.join(ROOT,'backend/src/shared/nov21ModelsContract.mjs'),path.join(ROOT,'backend/src/providers/miora3d.js'),
   path.join(ROOT,'backend/src/shared/nov19ModelsContract.json'),path.join(ROOT,'backend/src/shared/nov19ModelsContract.mjs'),path.join(ROOT,'backend/src/shared/qwenAudio31Voices.json'),
@@ -190,13 +192,14 @@ function buildRuntimeCatalog() {
   const budgetImageModels = new Set([h3Turbo.minimax.model,h3Turbo.qwen.model,
     ...(models.ZHENZHEN_BUDGET_IMAGE_MODELS || []),
     ...(models.QWEN_IMAGE_30_MODELS || []),
+    ...dec06Images,
     ...(models.SEEDREAM_LAYER_DECOMPOSITION_MODELS || []),
     ...(models.WAN27_GLOBAL_IMAGE_MODELS || []),
   ].map(String));
   const budgetVideoModels = new Set([
     ...(seedanceNz.ZHENZHEN_APIMART_VIDEO_MODELS || []),
   ].map(String));
-  const seedanceNzVideoKinds = new Set(['wan', 'happyhorse', 'hailuo', 'vidu', 'kling', 'upscaler', 'seedance25', 'h3-lowprice', 'heygen', 'magi', 'muse']);
+  const seedanceNzVideoKinds = new Set(['wan', 'happyhorse', 'hailuo', 'vidu', 'kling', 'upscaler', 'seedance25', 'h3-lowprice', 'heygen', 'magi', 'muse', 'vivix', 'pixverse']);
 
   const llm = [];
   for (const item of models.LLM_MODELS || []) {
@@ -261,6 +264,13 @@ function buildRuntimeCatalog() {
           description: family.description,
           ...([newModels.contract.anima.model,newModels.contract.anima.baseModel].includes(option.value) ? { ratioField: 'animaRatio', maxOutputs: 1, nativeSeed: false } : {}),
           ...(family.paramKind==='h3-turbo-image'?{seedField:'h3TurboSeed',seedRange:[-1,2147483647],originalOutput:true,outputFormats:family.id===h3Turbo.minimax.model?h3Turbo.minimax.formats:undefined,promptMaxUtf8Bytes:family.id===h3Turbo.qwen.model?8192:undefined,resolution720pRequiresReferences:family.id===h3Turbo.qwen.model,sharedParameterContract:'backend/src/shared/h3TurboContract.mjs'}:{}),
+          ...(dec06Images.includes(option.value) ? {
+            sharedParameterContract: 'backend/src/shared/dec06MediaContract.json', endpoint: '/v1/image/generations',
+            aspectRatios: option.value === dec06.image.flux ? dec06.image.fluxRatios : option.value === dec06.image.recraft ? dec06.image.recraftRatios : [],
+            resolutions: option.value === dec06.image.flux ? dec06.image.fluxResolutions : option.value === dec06.image.kandinsky ? dec06.image.kandinskyResolutions : [],
+            ...([dec06.image.rmbg, dec06.image.kandinsky].includes(option.value) ? { exactReferenceImages: 1 } : {}),
+            ...(option.value === dec06.image.rmbg ? { outputFormat: 'png', transparentBackground: true } : {}),
+          } : {}),
           ...(option.value===nov21.longImage.model?{parameterKind:'kling-long-image',sharedParameterContract:'backend/src/shared/nov21ModelsContract.mjs',skills:nov21.longImage.skills,ecommerceReferences:{min:1,max:3},webpageRoles:['style','subject'],resolutions:nov21.longImage.resolutions,unsupportedFields:['n','size','width','height'],outputFormat:'png'}:{}),
         },
         option.disabled !== true,
@@ -269,7 +279,7 @@ function buildRuntimeCatalog() {
   }
   for (const rawModel of seedanceNz.IMAGE_MODELS || []) {
     const model = String(rawModel || '').trim();
-    if (!model) continue;
+    if (!model || dec06Images.includes(model)) continue;
     if ([nov21.longImage.model,h3Turbo.minimax.model,h3Turbo.qwen.model,...newModels.imageModels,pmf.hy.model, pmf.muse.imageModel, ...pmf.flux.models].includes(model)) continue;
     const mossJc = model === seedanceNz.MOSS_IMAGE_CONTRACT.jc.model;
     const family = model === seedanceNz.NOV19_CONTRACT.kling.model ? model : mossJc || model === seedanceNz.MOSS_IMAGE_CONTRACT.model ? 'moss-image' : seedanceNz.MAI_IMAGE_MODELS?.has(model) ? 'mai-image-2-6' : model === seedanceNz.FLUX3_IMAGE_MODEL ? 'flux-3-image'
@@ -445,6 +455,13 @@ function buildRuntimeCatalog() {
             audioMaxBytesPerFile: h3Profile.audioBytes,
             ...(h3Profile.wuxiaToggle ? {wuxiaModeField:'h3ComfyWuxia',defaultWuxiaMode:false} : {}),
           } : {}),
+          ...(dec06Videos.includes(option.value) ? {
+            sharedParameterContract: 'backend/src/shared/dec06MediaContract.json', endpoint: '/v1/video/generations',
+            ...(option.value === dec06.video.flash ? {
+              exactReferenceVideos: 1, inputFormats: ['mp4', 'mov'], maximumInputSeconds: 60, inputLongEdgeExclusiveMax: 2560, outputLongEdge: 2560,
+            } : family.kind === 'vivix' ? { modeField: 'vivixMode', modes: ['auto', 'text', 'frame', 'reference'], seedField: 'vivixSeed' }
+              : { exactReferenceImages: option.value.endsWith('-i2v') ? 1 : 0, audioField: 'pixverseGenerateAudio' }),
+          } : {}),
           ...(family.kind === 'magi' ? {
             sharedParameterContract: 'backend/src/shared/magi2Contract.mjs',
             endpoint: '/v1/video/generations', fixedResolution: magi2.resolution,
@@ -488,6 +505,10 @@ function buildRuntimeCatalog() {
   audio.push(
     modelEntry('audio', 'seedance-nz', seedanceNz.SEED_AUDIO_MODEL, seedanceNz.SEED_AUDIO_MODEL, 'seed-audio'),
     modelEntry('audio', 'seedance-nz', seedanceNz.WHISPER_MODEL, seedanceNz.WHISPER_MODEL, 'whisper'),
+    modelEntry('audio', 'seedance-nz', dec06.transcribe, 'MAI Transcribe 2.5', 'mai-transcribe', {
+      endpoint: '/v1/audio/transcriptions', synchronous: true, outputKinds: ['text'], responseFormats: ['json', 'verbose_json'],
+      timestampGranularities: ['segment', 'word'], speakerDiarization: true,
+    }),
     modelEntry('audio', 'seedance-nz', 'suno', 'Suno 31 项动作', 'suno'),
     modelEntry('audio', 'grok-oauth', 'xai-tts', 'Grok TTS', 'grok-oauth'),
     modelEntry('audio', 'grok-oauth', 'xai-stt', 'Grok STT', 'grok-oauth'),

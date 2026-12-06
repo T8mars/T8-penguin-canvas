@@ -1,3 +1,4 @@
+import { dec06ImageModels, dec06VideoModels } from './dec06Media';
 import magi2 from '../../backend/src/shared/magi2Contract.json';
 import nov21 from '../../backend/src/shared/nov21ModelsContract.json';
 import nov19 from '../../backend/src/shared/nov19ModelsContract.json';
@@ -28,7 +29,7 @@ export type RunRecoveryKind =
   | 'fashvsr'
   | 'vosr2'
   | 'h3-lowprice'
-  | 'muse' | 'heygen' | 'magi'
+  | 'muse' | 'heygen' | 'magi' | 'media-dec06'
   | 'topaz'
   | 'motion'
   | 'animate'
@@ -62,7 +63,7 @@ export interface RunRecoveryDescriptor {
 }
 const RECOVERY_KINDS = new Set<RunRecoveryKind>([
   'runninghub', 'seedance', 'seedream-nz', 'wan', 'happyhorse', 'hailuo', 'flux3', 'kling', 'upscaler', 'fashvsr', 'vosr2', 'animate', 'vidu', 'seed-audio', 'suno',
-  'model3d', 'h3-lowprice', 'heygen', 'magi', 'muse', 'topaz', 'motion', 'image', 'mj', 'midjourney-nz', 'video', 'image-fal', 'video-fal',
+  'model3d', 'h3-lowprice', 'heygen', 'magi', 'media-dec06', 'muse', 'topaz', 'motion', 'image', 'mj', 'midjourney-nz', 'video', 'image-fal', 'video-fal',
 ]);
 
 function text(value: unknown, maxLength: number): string {
@@ -98,6 +99,7 @@ function normalizeExplicitRecovery(value: unknown): RunRecoveryDescriptor | null
     pollIntervalMs,
     maxPolls: Math.min(7200, minimumProviderMediaPollCount(pollIntervalMs, Number(raw.maxPolls) || 1200)),
   };
+  if (kind === 'media-dec06' && !dec06VideoModels.includes(descriptor.model || '')) return null;
   if (kind === 'motion' && (!descriptor.connectionRef || !motionVideo.models.includes(descriptor.model || ''))) return null;
   if (kind === 'midjourney-nz' && !midjourneyNz.versionedActions.includes(descriptor.model || '')) return null;
   if (kind === 'suno') return descriptor.taskIds?.length ? descriptor : null;
@@ -142,6 +144,8 @@ export function inferRunRecoveryDescriptor(payload: Record<string, unknown>): Ru
     if ([nov21.longImage.model,nov19.kling.model,...nov19.mai.models,h3Turbo.minimax.model,h3Turbo.qwen.model].includes(lowerModel) || isAnimaModel(model) || isNewImageModel(lowerModel) || isPreviewImage(lowerModel) || isFluxVariant(lowerModel) || lowerModel === mossImage.model || lowerModel === mossImage.jc.model || lowerModel.includes('seedream') || nbDoubao.banana.models.includes(lowerModel) || lowerModel === 'mai-image-2-6' || lowerModel === 'mai-image-2-6-flash' || lowerModel === 'vosr2-image-upscale' || lowerModel === 'flux-3-image' || lowerModel === 'zhenzhen-image-nb-2.1') {
       return { version: 1, kind: 'seedream-nz', taskId, model, pollIntervalMs, maxPolls };
     }
+    if (dec06ImageModels.includes(model)) return { version: 1, kind: 'seedream-nz', taskId, model, pollIntervalMs, maxPolls };
+    if (dec06VideoModels.includes(model)) return { version: 1, kind: 'media-dec06', taskId, model, pollIntervalMs, maxPolls };
     if (magi2.models.includes(model)) return { version: 1, kind: 'magi', taskId, model, pollIntervalMs, maxPolls };
     if (nov21.heygen.models.includes(model))return {version:1,kind:'heygen',taskId,model,pollIntervalMs,maxPolls};
     if (lowerModel.startsWith('wan-')) return { version: 1, kind: 'wan', taskId, model, pollIntervalMs, maxPolls };

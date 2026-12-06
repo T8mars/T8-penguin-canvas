@@ -1,3 +1,4 @@
+import { MaiTranscribeControls } from './Dec06Controls';
 import { memo, useEffect, useMemo, useRef, useState } from 'react';
 import QwenAudio31Controls from './QwenAudio31Controls';
 import {NOV21,buildGeminiTtsRequest} from '../../utils/nov21Models';
@@ -152,7 +153,7 @@ const AudioNode = ({ id, data, selected }: NodeProps) => {
 
   const d = data as any;
   const providerParams = (d?.providerParams && typeof d.providerParams === 'object') ? d.providerParams : {};
-  const audioProviderMode: AudioProviderMode = ['seed-audio', 'whisper', 'qwen3-tts', 'gemini-tts', 'minimax', 'mureka', 'lyria'].includes(d?.audioProviderMode)
+  const audioProviderMode: AudioProviderMode = ['seed-audio', 'whisper', 'mai-transcribe', 'qwen3-tts', 'gemini-tts', 'minimax', 'mureka', 'lyria'].includes(d?.audioProviderMode)
     ? d.audioProviderMode
     : 'suno';
   const isSeedAudio = audioProviderMode === 'seed-audio';
@@ -176,7 +177,11 @@ const AudioNode = ({ id, data, selected }: NodeProps) => {
     return () => window.cancelAnimationFrame(frame);
   }, [id, isDoubaoVoice, isDoubaoClone, isDoubaoIcl, isSeedDub, canvasRenderMode, updateNodeInternals]);
   const doubaoVoiceParams = d?.doubaoVoiceParams && typeof d.doubaoVoiceParams === 'object' && !Array.isArray(d.doubaoVoiceParams) ? d.doubaoVoiceParams : EMPTY_DOUBAO_PARAMS;
-  const isWhisper = audioProviderMode === 'whisper';
+  const isMaiTranscribe = audioProviderMode === 'mai-transcribe';
+  const isWhisper = audioProviderMode === 'whisper' || isMaiTranscribe;
+  const transcribeModel = isMaiTranscribe ? 'mai-transcribe-2.5' : 'whisper-1';
+  const transcribeLabel = isMaiTranscribe ? 'MAI' : 'Whisper';
+  const maiVerbose = d?.maiTranscribeFormat === 'verbose_json';
   const isGeminiTts=audioProviderMode==='gemini-tts';
   const geminiTtsModel=NOV21.contract.gemini.models.includes(d.geminiTtsModel)?d.geminiTtsModel:NOV21.contract.gemini.models[0];
   const isQwen3Tts = audioProviderMode === 'qwen3-tts';
@@ -1118,7 +1123,7 @@ const AudioNode = ({ id, data, selected }: NodeProps) => {
         : isMureka ? murekaModel : isDoubaoVoice || isSeedTts3 || isSeedAudio15 ? seedAudioModel : '';
     const traceProvider = isSeedAudio || isWhisper || isSunoNz || isSeedanceNzAudio || isLyria ? 'seedance-nz' : 'suno';
     const traceModel = isWhisper
-      ? 'whisper-1'
+      ? transcribeModel
       : isSeedAudio
         ? seedAudioModel
         : isLyria
@@ -1152,14 +1157,21 @@ const AudioNode = ({ id, data, selected }: NodeProps) => {
     try {
       if (isWhisper) {
         if (!upstream.audioUrl) {
-          throw new Error('Whisper 必须连接、拖入或上传 1 个音频/视频素材');
+          throw new Error(translate('nodes:generation.dec06.transcribeInput'));
         }
-        logBus.info(`提交 Whisper: whisper-1 · response_format=${whisperResponseFormat}`, src);
+        const responseFormat = isMaiTranscribe ? (maiVerbose ? 'verbose_json' : 'json') : whisperResponseFormat;
+        logBus.info(transcribeModel + ' · response_format=' + responseFormat, src);
         const result = await transcribeWhisper({
           audioUrl: upstream.audioUrl,
-          model: 'whisper-1',
-          responseFormat: whisperResponseFormat,
-        }, { submissionKey: reporter?.providerSubmissionKey });
+          model: transcribeModel,
+          responseFormat,
+          ...(isMaiTranscribe ? {
+            language: typeof d.maiLanguage === 'string' ? d.maiLanguage.trim() : '',
+            timestampGranularities: maiVerbose ? [...(d.maiSegments ? ['segment' as const] : []), ...(d.maiWords ? ['word' as const] : [])] : [],
+            diarize: maiVerbose && d.maiDiarize === true,
+          } : {}),
+        }, { submissionKey: reporter?.providerSubmissionKey, signal: reporter?.signal });
+        if (reporter?.signal?.aborted) return;
         await reporter?.providerResponse({
           provider: traceProvider,
           model: traceModel,
@@ -1177,6 +1189,7 @@ const AudioNode = ({ id, data, selected }: NodeProps) => {
           transcript: result.text,
           transcriptEvidenceText: evidence.text,
           transcriptSegments: evidence.segments,
+          ...(isMaiTranscribe ? { transcriptWords: result.words || [], transcriptLanguage: result.language, transcriptDuration: result.duration } : {}),
           transcriptAttribution: evidence.attribution,
           text: evidence.text,
           texts: [evidence.text],
@@ -1188,7 +1201,7 @@ const AudioNode = ({ id, data, selected }: NodeProps) => {
           upstreamHttpStatus: result.upstreamHttpStatus,
           usage: result.usage,
         });
-        logBus.success(`Whisper 转写完成 · ${result.text.length} 字符`, src);
+        logBus.success(`${transcribeLabel} 转写完成 · ${result.text.length} 字符`, src);
         taskCompletionSound.notifyComplete(id, 'audio');
         return;
       }
@@ -1564,7 +1577,7 @@ const AudioNode = ({ id, data, selected }: NodeProps) => {
   }, 'audio', {
     lifecycleAware: true,
     shouldReuseResult: (nodeData) => isWhisper
-      ? nodeData?.reuseResult === true && typeof nodeData?.transcript === 'string' && nodeData.transcript.trim().length > 0
+      ? nodeData?.reuseResult === true && (isMaiTranscribe ? nodeData?.apiModel === transcribeModel : (!nodeData?.apiModel || nodeData.apiModel === transcribeModel)) && typeof nodeData?.transcript === 'string' && nodeData.transcript.trim().length > 0
       : isSeedDub
         ? nodeData?.reuseResult === true && nodeData?.apiModel === dec02.audio.dub && hasReusableGenerationResult('video', nodeData)
       : isLyria
@@ -1697,7 +1710,7 @@ const AudioNode = ({ id, data, selected }: NodeProps) => {
         </div>
         <div className="flex-1 min-w-0">
           <div className="text-sm font-semibold text-white">{translate('nodes:audio.titleWithProvider', { provider:
-            isWhisper ? 'Whisper'
+            isWhisper ? transcribeLabel
               : isSeedAudio ? 'Seed Audio'
                 : isGeminiTts ? 'Gemini 2.5 TTS' : isQwen3Tts ? 'Qwen-TTS'
                   : isMinimaxAudio ? 'MiniMax'
@@ -1706,7 +1719,7 @@ const AudioNode = ({ id, data, selected }: NodeProps) => {
           })}</div>
           <div className="text-[10px] text-white/40 truncate">
             {isWhisper
-              ? `whisper-1 · ${translate('nodes:generation.budgetHouse')}`
+              ? `${transcribeModel} · ${translate('nodes:generation.budgetHouse')}`
               : isSeedAudio
                 ? `${seedAudioModel} · ${translate('nodes:generation.budgetHouse')}`
                 : isSeedanceNzAudio
@@ -1726,6 +1739,7 @@ const AudioNode = ({ id, data, selected }: NodeProps) => {
             { value: 'suno', label: 'Suno' },
             { value: 'seed-audio', label: 'Seed Audio' },
             { value: 'whisper', label: 'Whisper' },
+            { value: 'mai-transcribe', label: 'MAI' },
             { value: 'qwen3-tts', label: 'Qwen-TTS' },
             {value:'gemini-tts',label:'Gemini 2.5 TTS'},
             { value: 'minimax', label: 'MiniMax' },
@@ -2054,9 +2068,9 @@ const AudioNode = ({ id, data, selected }: NodeProps) => {
           update={update}
           context={{
             providerSource: isSeedAudio || isWhisper || isSunoNz || isSeedanceNzAudio || isLyria ? 'seedance-nz' : 'zhenzhen',
-            model: isGeminiTts ? geminiTtsModel : isWhisper ? 'whisper-1' : isSeedAudio ? seedAudioModel : isQwen3Tts ? qwenTtsModel : isMinimaxAudio ? minimaxAudioModel : isMureka ? murekaModel : isLyria ? flowMusicOperation : isSunoNz ? sunoNzOperation : version,
-            apiModel: isGeminiTts ? geminiTtsModel : isWhisper ? 'whisper-1' : isSeedAudio ? seedAudioModel : isQwen3Tts ? qwenTtsModel : isMinimaxAudio ? minimaxAudioModel : isMureka ? murekaModel : isLyria ? 'flowmusic' : isSunoNz ? sunoNzOperation : `suno-${version}`,
-            providerKind: isGeminiTts ? 'gemini-tts' : isWhisper ? 'whisper' : isSeedAudio ? 'seed-audio' : isQwen3Tts ? 'qwen3-tts' : isMinimaxAudio ? 'minimax' : isMureka ? 'mureka' : isLyria ? 'lyria' : 'suno',
+            model: isGeminiTts ? geminiTtsModel : isWhisper ? transcribeModel : isSeedAudio ? seedAudioModel : isQwen3Tts ? qwenTtsModel : isMinimaxAudio ? minimaxAudioModel : isMureka ? murekaModel : isLyria ? flowMusicOperation : isSunoNz ? sunoNzOperation : version,
+            apiModel: isGeminiTts ? geminiTtsModel : isWhisper ? transcribeModel : isSeedAudio ? seedAudioModel : isQwen3Tts ? qwenTtsModel : isMinimaxAudio ? minimaxAudioModel : isMureka ? murekaModel : isLyria ? 'flowmusic' : isSunoNz ? sunoNzOperation : `suno-${version}`,
+            providerKind: isGeminiTts ? 'gemini-tts' : isWhisper ? audioProviderMode : isSeedAudio ? 'seed-audio' : isQwen3Tts ? 'qwen3-tts' : isMinimaxAudio ? 'minimax' : isMureka ? 'mureka' : isLyria ? 'lyria' : 'suno',
           }}
         />
 
@@ -2505,7 +2519,8 @@ const AudioNode = ({ id, data, selected }: NodeProps) => {
           </div>
         )}
 
-        {isWhisper && (
+        {isMaiTranscribe && <MaiTranscribeControls data={d} update={update} />}
+        {isWhisper && !isMaiTranscribe && (
           <div className="rounded border border-cyan-300/20 bg-cyan-400/[0.05] p-2 space-y-2">
             <div className="flex items-center justify-between gap-2">
               <div>
@@ -2637,7 +2652,16 @@ const AudioNode = ({ id, data, selected }: NodeProps) => {
         {isWhisper && transcript && (
           <div className="rounded border border-cyan-300/20 bg-cyan-400/[0.05] px-2 py-1.5">
             <div className="mb-1 text-[10px] font-semibold text-cyan-100/80">{translate('nodes:audio.transcriptResult')}</div>
-            <div className="max-h-28 overflow-y-auto whitespace-pre-wrap break-words text-[11px] leading-relaxed text-white/75">{transcript}</div>
+            <div className="max-h-28 overflow-y-auto whitespace-pre-wrap break-words text-[11px] leading-relaxed text-white/75">{isMaiTranscribe && d.apiModel === transcribeModel ? d.transcriptEvidenceText || transcript : transcript}</div>
+            {isMaiTranscribe && d.apiModel === transcribeModel && Array.isArray(d.transcriptWords) && d.transcriptWords.length > 0 && (
+              <details className="nodrag nopan nowheel text-[10px] text-white/60">
+                <summary>{translate('nodes:generation.dec06.maiWords')} · {d.transcriptWords.length}</summary>
+                <div className="max-h-24 overflow-y-auto whitespace-pre-wrap">{
+                  d.transcriptWords.map((item: { word: string; start: number; end: number; speaker?: string }, index: number) =>
+                    <div key={index}>{item.start}–{item.end}s {item.speaker ? item.speaker + ' · ' : ''}{item.word}</div>)
+                }</div>
+              </details>
+            )}
           </div>
         )}
 

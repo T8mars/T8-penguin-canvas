@@ -5,6 +5,8 @@ const requiredStrings = ['mainId', 'model', 'videoBuiltinSource', 'ratio', 'reso
   'providerSource', 'providerId', 'providerModel'] as const;
 const requiredNumbers = ['duration', 'seed'] as const;
 export const VIDEO_HISTORY_EXTRA_FIELDS: Record<string, { label: string; type: 'boolean' | 'string' | 'number' | 'number-or-api-default' }> = {
+  vivixMode: { label: 'Vivix mode', type: 'string' }, vivixPeMode: { label: 'Vivix prompt enhancement', type: 'string' },
+  vivixSeed: { label: 'Vivix seed', type: 'number' }, pixverseGenerateAudio: { label: 'PixVerse audio', type: 'boolean' },
   magi2Mode: { label: 'magi2Mode', type: 'string' },
   magi2GenerateAudio: { label: 'magi2GenerateAudio', type: 'boolean' },
   magi2Seed: { label: 'magi2Seed', type: 'number' },

@@ -1,0 +1,113 @@
+'use strict';
+
+const contract = require('../shared/dec06MediaContract.json');
+const I = contract.image;
+const V = contract.video;
+const imageModels = [I.rmbg, I.kandinsky, I.flux, I.recraft];
+const videoModels = [V.flash, ...V.vivix, ...V.pixverse];
+const fail = message => { throw Object.assign(new Error(message), { status: 400 }); };
+const list = (value, label) => {
+  if (value == null) return [];
+  if (!Array.isArray(value) || value.some(item => typeof item !== 'string' || !item.trim())) fail(`${label} must be an ordered list of media references`);
+  return value.map(item => item.trim());
+};
+const choice = (value, choices, fallback, field) => {
+  const selected = value ?? fallback;
+  if (!choices.includes(selected)) fail(`Unsupported ${field}`);
+  return selected;
+};
+const integer = (value, min, max, field) => {
+  if (!Number.isSafeInteger(value) || value < min || value > max) fail(`${field} must be an integer from ${min} to ${max}`);
+  return value;
+};
+const prompt = (value, minimum, maximum) => {
+  if (value != null && typeof value !== 'string') fail('Prompt must be text');
+  const result = String(value ?? '').trim();
+  const length = [...result].length;
+  if (length < minimum || length > maximum) fail(`Prompt length must be ${minimum}–${maximum} characters`);
+  return result;
+};
+const setting = (r, key) => r[key] ?? r.metadata?.[key];
+
+function buildImage(r) {
+  const model = r.model;
+  if (!imageModels.includes(model)) fail('Unsupported image model');
+  const images = list(r.images, 'images');
+  if (r.n != null && r.n !== 1) fail('Only one image is returned');
+  const payload = { model };
+  if (model === I.rmbg || model === I.kandinsky) {
+    if (images.length !== 1) fail('Exactly one source image is required');
+    if (model === I.rmbg) {
+      const subject = prompt(r.prompt, 0, 300);
+      if (subject) payload.prompt = subject;
+    } else payload.metadata = { resolution: choice(setting(r, 'resolution')?.toLowerCase?.(), I.kandinskyResolutions, '2k', 'resolution') };
+  } else {
+    payload.prompt = prompt(r.prompt, 1, 10000);
+    const ratio = r.aspect_ratio ?? r.size;
+    if (r.aspect_ratio != null && r.size != null && r.aspect_ratio !== r.size) fail('Aspect ratio and size do not match');
+    payload.aspect_ratio = choice(ratio, model === I.flux ? I.fluxRatios : I.recraftRatios, '1:1', 'aspect_ratio');
+    if (setting(r, 'negative_prompt')) fail('Negative prompts are not supported');
+    if (model === I.flux) {
+      if (images.length > 10) fail('FLUX 3.1 accepts at most 10 source images');
+      payload.resolution = choice(setting(r, 'resolution')?.toUpperCase?.(), I.fluxResolutions, '1K', 'resolution');
+      payload.quality = choice(setting(r, 'quality'), ['low', 'high'], 'high', 'quality');
+      payload.output_format = choice(setting(r, 'output_format'), ['jpeg', 'png'], 'jpeg', 'output_format');
+      const seed = setting(r, 'seed');
+      if (seed != null) payload.seed = integer(seed, Number.MIN_SAFE_INTEGER, Number.MAX_SAFE_INTEGER, 'seed');
+    } else if (images.length || ['resolution', 'quality', 'output_format', 'seed'].some(key => setting(r, key) != null)) {
+      fail('Recraft V2 only accepts a prompt and aspect ratio');
+    }
+  }
+  return { payload, model, images, taskType: images.length ? 'i2i' : 't2i' };
+}
+
+function buildVideo(r) {
+  const model = r.model;
+  if (!videoModels.includes(model)) fail('Unsupported video model');
+  const images = list(r.images, 'images');
+  const videos = list(r.videos ?? r.metadata?.video_url, 'video_url');
+  const audios = list(r.audios ?? r.metadata?.audio_urls, 'audio_urls');
+  const payload = { model, metadata: {} };
+  if (model === V.flash) {
+    if (videos.length !== 1 || images.length || audios.length) fail('FlashVSR+ requires exactly one MP4 or MOV');
+    return { payload, model, images, videos, audios, taskType: 'upscale' };
+  }
+  if (typeof r.prompt !== 'string' || !r.prompt.trim()) fail('Prompt is required');
+  payload.prompt = r.prompt.trim();
+  if (V.vivix.includes(model)) {
+    if (images.length > 8 || videos.length > 4 || audios.length > 4) fail('Vivix accepts up to 8 images, 4 videos and 4 audio clips');
+    const inferred = videos.length || audios.length || images.length > 2 ? 'reference' : images.length ? 'frame' : 'text';
+    const mode = choice(setting(r, 'generation_type'), ['text', 'frame', 'reference'], inferred, 'generation_type');
+    if (mode === 'text' && (images.length || videos.length || audios.length)
+      || mode === 'frame' && (!images.length || images.length > 2 || videos.length || audios.length)
+      || mode === 'reference' && !(images.length || videos.length || audios.length)) fail('Vivix mode and reference types do not match');
+    payload.seconds = String(integer(r.seconds ?? 5, 5, 15, 'seconds'));
+    payload.metadata.generation_type = mode;
+    payload.metadata.resolution = choice(setting(r, 'resolution'), V.vivixResolutions, '720p', 'resolution');
+    if (setting(r, 'ratio') != null) payload.metadata.ratio = choice(setting(r, 'ratio'), V.vivixRatios, '16:9', 'ratio');
+    if (setting(r, 'peMode') != null) payload.metadata.peMode = choice(setting(r, 'peMode'), ['standard', 'enhanced'], 'standard', 'peMode');
+    if (setting(r, 'seed') != null) payload.metadata.seed = integer(setting(r, 'seed'), 0, 2147483647, 'seed');
+    return { payload, model, images, videos, audios, taskType: ({ text: 't2v', frame: 'i2v', reference: 'r2v' })[mode] };
+  }
+  const i2v = model.endsWith('-i2v');
+  if (videos.length || audios.length || images.length !== (i2v ? 1 : 0)) fail(i2v ? 'PixVerse I2V requires one source image' : 'PixVerse T2V accepts only text');
+  payload.seconds = String(integer(r.seconds ?? 5, 1, 15, 'seconds'));
+  payload.metadata.resolution = choice(setting(r, 'resolution'), V.pixverseResolutions, '720p', 'resolution');
+  const generateAudio = setting(r, 'generate_audio');
+  if (generateAudio != null && typeof generateAudio !== 'boolean') fail('generate_audio must be boolean');
+  payload.metadata.generate_audio = generateAudio ?? true;
+  if (!i2v) payload.metadata.ratio = choice(setting(r, 'ratio'), V.pixverseRatios, '16:9', 'ratio');
+  return { payload, model, images, videos, audios, taskType: i2v ? 'i2v' : 't2v' };
+}
+
+function transcriptionOptions(r, format) {
+  const language = r.language ?? '';
+  if (typeof language !== 'string' || language && !/^[a-z]{2}$/.test(language)) fail('Unsupported language code');
+  const timestamps = r.timestampGranularities ?? [];
+  if (!Array.isArray(timestamps) || timestamps.some(v => !['word', 'segment'].includes(v))) fail('Unsupported timestamp granularity');
+  if (r.diarize != null && typeof r.diarize !== 'boolean') fail('diarize must be boolean');
+  if (!['json', 'verbose_json'].includes(format) || format !== 'verbose_json' && (timestamps.length || r.diarize)) fail('MAI timestamps and diarization require verbose_json');
+  return { language, timestamps: [...new Set(timestamps)], diarize: r.diarize === true };
+}
+
+module.exports = { contract, imageModels, videoModels, buildImage, buildVideo, transcriptionOptions };

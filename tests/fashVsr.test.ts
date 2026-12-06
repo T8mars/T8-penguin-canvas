@@ -120,7 +120,7 @@ test('FlashVSR is a standalone canvas node with one video input and a key-free w
   assert.ok(tab);
   assert.equal(tab.kind, 'upscaler');
   assert.equal(tab.builtinSource, 'seedance-nz');
-  assert.deepEqual(tab.apiModelOptions.map((item) => item.value), ['FlashVSR_video_upscale']);
+  assert.deepEqual(tab.apiModelOptions.map((item) => item.value), ['FlashVSR_video_upscale', 'comfyui-flashvsr-plus-2k']);
 
   const schema = JSON.parse(readFileSync(join(root, 'backend', 'src', 'shared', 'canvasNodeSchema.json'), 'utf8'));
   assert.deepEqual(schema.connectionPorts['fashvsr-video-upscale'].inputs[0], {
