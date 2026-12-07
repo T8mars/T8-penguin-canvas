@@ -3,8 +3,8 @@
 更新：2026-12-07。仅维护当前事实；规则见根 `SKILL.md` 和 `AGENTS.md`。预算80行/8 KiB，历史见专题。
 
 - 默认目录 `E:\PenguinPravite\T8-penguin-canvas`；branch `codex/release-v3.0.8-volcengine-assets-ux`，common dir `.git`。开工以git/worktree门为准；正式源码/Tag固定后记录在发布专题，不移动。
-- package `3.6.3` 双平台已发，见[专题](release-v3.6.3.md)；v3.6.2 Tag 与资产冻结。
-- 本版现场/安装升级/F8–F10按 `owner-approved-post-release-v3.6.3` 后补；Mac同Tag未公证预览。
+- package `3.6.4` 准备发布，见[专题](release-v3.6.4.md)；v3.6.3 Tag 与资产冻结。
+- 本版现场/安装升级/F8–F10按 `owner-approved-post-release-v3.6.4` 后补；Mac同Tag未公证预览。
 
 ## 当前检查点
 
@@ -13,7 +13,7 @@
 | 事项 | 当前事实与下一步 |
 | --- | --- |
 | H3 / GK | [H3 三模型与工作流](h3-comfy-20261129.md)；H3 换角 3 图、GK 编辑 5 图。 |
-| 新模型 | [RelayVSR/BEN](relayvsr-ben3.md) 实网通过；[v3.6.2 的 14 模型](dec06-media.md)、[首装](dec02-media-and-first-install-theme.md)和[Niji 8](midjourney-niji8.md)已发布。 |
+| 新模型 | [RelayVSR/BEN](relayvsr-ben3.md) 实网通过；[图像模型审计](image-model-contract-audit-20261207.md)：恢复 Seedream 多参考图入口。 |
 | G2.6/Krea/Z-image/3D | Meshy文生v3.4.8已发；LowPrice十图实测通过、v3.4.9已发，见[专题](g26-krea-hitem-meshy.md)。 |
 | HY/Muse/Flux | 七模型、十一工作流及Motion复验，v3.4.6已发；验证见[专题](preview-muse-flux.md)。 |
 | Kling4 | 既有视频Kling新增五模型，v3.4.5已发；六条实网、133回归及临时完整画布通过，见[专题](kling-v4.md)。 |

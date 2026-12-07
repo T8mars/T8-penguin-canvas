@@ -56,13 +56,13 @@
     "i18nRendererResources": "4c1af94bf4f7fd7cd22d3997d4989b796d2b06e6854e7ad67c1fbd88e3ff5201",
     "i18nElectronCatalog": "bab981c4f10262117b0912e8be73c22b9a938b7fb232ba0f5b14b7efea0767ad",
     "runtimeCatalogSources": "ec461b7100501bfe73407229c90c30bfb091cdd17302c4117e6f8db75621db0a",
-    "runtimeCatalogArtifact": "99255c0942b05510429449f8f4fd09baf8124c896f1ae9f3eeccd49d37deb98b",
+    "runtimeCatalogArtifact": "c2425525c665c039072643b1605bfcdc9a67a1781941c48b634c02051baf57c2",
     "handlerBindings": "3cd8cde3c05d1642d72ce8cbfae2874d1bdf986592ae431ef7d66b043da257b5",
     "capabilityGraphCompiler": "a3716d239b91e1c4775f5996b3865ba3ab8fd652263138feef0a56de40851c24",
     "coverageReceiptCompiler": "68c02167cb5317107edd346223a5e5999168e447bacbb977ff8e9678e6753fe7",
     "canonicalTextDigestCompiler": "b0afcf28a257fbbd8f391edc117348f8f2ede1b4a039ae91bce25a8d563ac0cf"
   },
-  "aggregateDigest": "8ecea1a71eee62b682cee82283a6657fe2c2b5d6998b22b650bdf2808314293e",
+  "aggregateDigest": "8e8c3a71541074a3a8a4ba1a8c127d1898e51c8802eb848bb8e3064973c761dc",
   "principles": {
     "oneSentenceStart": true,
     "directCanvasMutation": false,
@@ -10199,7 +10199,7 @@
         "platformLabel": "贞贞的平价AI小屋",
         "model": "qwen-image-global-2.1",
         "label": "qwen-image-global-2.1",
-        "family": "seedream-v5-pro",
+        "family": "qwen-image-global-2.1",
         "available": true,
         "catalogSection": "image",
         "compatibility": {

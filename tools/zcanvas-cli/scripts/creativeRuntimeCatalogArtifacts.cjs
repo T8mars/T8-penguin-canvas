@@ -244,7 +244,10 @@ function buildRuntimeCatalog() {
   for (const family of models.IMAGE_MODELS || []) {
     for (const option of family.apiModelOptions || [{ value: family.apiModel, label: family.label }]) {
       const provider = optionProvider(option, 'zhenzhen', budgetImageModels);
-      const newTextOnly=newModels.imageModels.includes(option.value)&&option.maxReferenceImages===0;
+      const fluxVariant = pmf.flux.models.includes(option.value);
+      const maxReferences = provider === 'fal' ? models.FAL_REGISTRY?.[option.value]?.maxRefs ?? option.maxReferenceImages ?? family.maxReferenceImages
+        : fluxVariant && option.value.endsWith('-t2i') ? 0 : option.maxReferenceImages ?? family.maxReferenceImages;
+      const textOnly = maxReferences === 0;
       image.push(modelEntry(
         'image',
         provider,
@@ -253,14 +256,14 @@ function buildRuntimeCatalog() {
         family.id,
         {
           tabLabel: family.tabLabel,
-          capabilities: newTextOnly?['t2i']:family.capabilities,
+          capabilities: textOnly ? ['t2i'] : fluxVariant && option.value.endsWith('-i2i') ? ['i2i', 'edit'] : family.capabilities,
           parameterKind: option.paramKind || family.paramKind,
           aspectRatios: family.aspectRatios,
           defaultAspectRatio: family.defaultAspectRatio,
           sizes: option.sizes || family.sizes,
           defaultSize: option.sizes?.[0] || family.defaultSize,
-          supportsReference: !newTextOnly&&family.supportsReference === true,
-          maxReferenceImages: option.maxReferenceImages ?? family.maxReferenceImages,
+          supportsReference: !textOnly && family.supportsReference === true,
+          maxReferenceImages: maxReferences,
           description: family.description,
           ...([newModels.contract.anima.model,newModels.contract.anima.baseModel].includes(option.value) ? { ratioField: 'animaRatio', maxOutputs: 1, nativeSeed: false } : {}),
           ...(family.paramKind==='h3-turbo-image'?{seedField:'h3TurboSeed',seedRange:[-1,2147483647],originalOutput:true,outputFormats:family.id===h3Turbo.minimax.model?h3Turbo.minimax.formats:undefined,promptMaxUtf8Bytes:family.id===h3Turbo.qwen.model?8192:undefined,resolution720pRequiresReferences:family.id===h3Turbo.qwen.model,sharedParameterContract:'backend/src/shared/h3TurboContract.mjs'}:{}),
@@ -289,6 +292,7 @@ function buildRuntimeCatalog() {
     const family = model === seedanceNz.NOV19_CONTRACT.kling.model ? model : mossJc || model === seedanceNz.MOSS_IMAGE_CONTRACT.model ? 'moss-image' : seedanceNz.MAI_IMAGE_MODELS?.has(model) ? 'mai-image-2-6' : model === seedanceNz.FLUX3_IMAGE_MODEL ? 'flux-3-image'
       : seedanceNz.QWEN_IMAGE_30_MODELS?.has(model)
       ? 'qwen-image-3.0'
+      : model === seedanceNz.QWEN_IMAGE_GLOBAL_21_MODEL ? model
       : model === seedanceNz.VOSR2_IMAGE_UPSCALE_MODEL
         ? 'vosr2-image-upscale'
       : seedanceNz.SEEDREAM_LAYER_DECOMPOSITION_MODELS?.has(model)
@@ -315,7 +319,10 @@ function buildRuntimeCatalog() {
           || model === seedanceNz.ZHENZHEN_IMAGE_GK_V2_REGION_EDIT_MODEL
           ? 'grok-image-tools'
         : 'seedream-v5-pro';
-    const maxReferenceImages = family === 'moss-image' ? (mossJc ? seedanceNz.MOSS_IMAGE_CONTRACT.jc.maxImages : seedanceNz.MOSS_IMAGE_CONTRACT.maxImages) : family === 'mai-image-2-6' ? 5 : family === 'flux-3-image' ? 10 : family === 'seedream-layer-decomposition' || family === 'vosr2-image-upscale'
+    const maxReferenceImages = model === seedanceNz.QWEN_IMAGE_GLOBAL_21_MODEL ? models.QWEN_IMAGE_GLOBAL_21_MAX_REFERENCE_IMAGES
+      : model === seedanceNz.NOV19_CONTRACT.kling.model ? seedanceNz.NOV19_CONTRACT.kling.maxImages
+      : model === seedanceNz.ZHENZHEN_IMAGE_G_V2_LOWPRICE_MODEL ? 16
+      : family === 'moss-image' ? (mossJc ? seedanceNz.MOSS_IMAGE_CONTRACT.jc.maxImages : seedanceNz.MOSS_IMAGE_CONTRACT.maxImages) : family === 'mai-image-2-6' ? 5 : family === 'flux-3-image' ? 10 : family === 'seedream-layer-decomposition' || family === 'vosr2-image-upscale'
       ? 1
       : family === 'qwen-image-3.0'
         ? (model.endsWith('-i2i') ? 3 : 0)
@@ -350,6 +357,7 @@ function buildRuntimeCatalog() {
             ? 'Wan Image'
             : family === 'qwen-image-3.0'
               ? 'Qwen Image'
+              : family === seedanceNz.QWEN_IMAGE_GLOBAL_21_MODEL ? 'Qwen 2.1'
               : family === 'seedream-layer-decomposition'
                 ? 'Seedream分层'
               : family === 'vosr2-image-upscale'
@@ -371,7 +379,7 @@ function buildRuntimeCatalog() {
           : family === 'vosr2-image-upscale'
             ? ['i2i']
           : model === seedanceNz.ZHENZHEN_IMAGE_GK_V15_EDIT_MODEL ? ['i2i', 'edit']
-          : maxReferenceImages === 0 ? ['t2i'] : ['t2i', 'i2i', 'edit'],
+          : maxReferenceImages === 0 ? ['t2i'] : model.endsWith('-i2i') ? ['i2i', 'edit'] : ['t2i', 'i2i', 'edit'],
         ...(model === seedanceNz.ZHENZHEN_IMAGE_GK_V15_EDIT_MODEL ? { minimumReferenceImages: 1 } : {}),
         parameterKind: family === 'moss-image' ? 'moss-image' : family === 'mai-image-2-6' ? 'mai-image' : family === 'flux-3-image' ? 'flux-image' : family === 'grok-image-tools'
           ? (model === seedanceNz.ZHENZHEN_IMAGE_GK_V2_SEGMENT_MODEL ? 'grok-segment' : 'grok-region-edit')
@@ -379,6 +387,7 @@ function buildRuntimeCatalog() {
             ? (model === seedanceNz.ZHENZHEN_IMAGE_G25_LOWPRICE_MODEL
               ? 'image-g-v2.5-lowprice'
               : 'image-g-v2.5-official')
+          : family === seedanceNz.QWEN_IMAGE_GLOBAL_21_MODEL ? 'qwen-image-global-2.1'
           : family === 'seedream-v5-pro'
           ? 'seedream-v5'
           : family === 'qwen-image-3.0'

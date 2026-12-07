@@ -673,7 +673,7 @@
         ],
         "defaultSize": "2K",
         "supportsReference": true,
-        "maxReferenceImages": 9,
+        "maxReferenceImages": 5,
         "description": "支持文生图/图生图/编辑/文字渲染"
       }
     },
@@ -722,7 +722,7 @@
         ],
         "defaultSize": "2K",
         "supportsReference": true,
-        "maxReferenceImages": 5,
+        "maxReferenceImages": 8,
         "description": "高速生成,适合迭代"
       }
     },
@@ -768,7 +768,7 @@
         ],
         "defaultSize": "2K",
         "supportsReference": true,
-        "maxReferenceImages": 5,
+        "maxReferenceImages": 8,
         "description": "高品质 Pro 版本"
       }
     },
@@ -967,7 +967,6 @@
         "available": true,
         "tabLabel": "Seedream",
         "capabilities": [
-          "t2i",
           "i2i",
           "edit"
         ],
@@ -1039,7 +1038,6 @@
         "available": true,
         "tabLabel": "Seedream",
         "capabilities": [
-          "t2i",
           "i2i",
           "edit"
         ],
@@ -1111,7 +1109,6 @@
         "available": true,
         "tabLabel": "Seedream",
         "capabilities": [
-          "t2i",
           "i2i",
           "edit"
         ],
@@ -1262,7 +1259,6 @@
         "available": true,
         "tabLabel": "Flux",
         "capabilities": [
-          "t2i",
           "i2i",
           "edit"
         ],
@@ -1313,7 +1309,6 @@
         "available": true,
         "tabLabel": "Flux",
         "capabilities": [
-          "t2i",
           "i2i",
           "edit"
         ],
@@ -1364,9 +1359,7 @@
         "available": true,
         "tabLabel": "Flux",
         "capabilities": [
-          "t2i",
-          "i2i",
-          "edit"
+          "t2i"
         ],
         "parameterKind": "flux-image",
         "aspectRatios": [
@@ -1396,8 +1389,8 @@
           "4k"
         ],
         "defaultSize": "1k",
-        "supportsReference": true,
-        "maxReferenceImages": 10
+        "supportsReference": false,
+        "maxReferenceImages": 0
       }
     },
     {
@@ -1415,9 +1408,7 @@
         "available": true,
         "tabLabel": "Flux",
         "capabilities": [
-          "t2i",
-          "i2i",
-          "edit"
+          "t2i"
         ],
         "parameterKind": "flux-image",
         "aspectRatios": [
@@ -1447,8 +1438,8 @@
           "4k"
         ],
         "defaultSize": "1k",
-        "supportsReference": true,
-        "maxReferenceImages": 10
+        "supportsReference": false,
+        "maxReferenceImages": 0
       }
     },
     {
@@ -1532,6 +1523,7 @@
         ],
         "parameterKind": "seedance-nz-image",
         "supportsReference": true,
+        "maxReferenceImages": 10,
         "description": "贞贞的平价AI小屋图像模型"
       }
     },
@@ -2056,7 +2048,6 @@
         "available": true,
         "tabLabel": "Qwen Image",
         "capabilities": [
-          "t2i",
           "i2i",
           "edit"
         ],
@@ -2081,7 +2072,6 @@
         "available": true,
         "tabLabel": "Qwen Image",
         "capabilities": [
-          "t2i",
           "i2i",
           "edit"
         ],
@@ -2152,7 +2142,6 @@
         "available": true,
         "tabLabel": "Qwen Image",
         "capabilities": [
-          "t2i",
           "i2i",
           "edit"
         ],
@@ -2177,7 +2166,6 @@
         "available": true,
         "tabLabel": "Qwen Image",
         "capabilities": [
-          "t2i",
           "i2i",
           "edit"
         ],
@@ -2239,21 +2227,22 @@
       "platformLabel": "贞贞的平价AI小屋",
       "model": "qwen-image-global-2.1",
       "label": "qwen-image-global-2.1",
-      "family": "seedream-v5-pro",
+      "family": "qwen-image-global-2.1",
       "available": true,
       "parameters": {
         "label": "qwen-image-global-2.1",
         "platformLabel": "贞贞的平价AI小屋",
-        "family": "seedream-v5-pro",
+        "family": "qwen-image-global-2.1",
         "available": true,
-        "tabLabel": "Seedream",
+        "tabLabel": "Qwen 2.1",
         "capabilities": [
           "t2i",
           "i2i",
           "edit"
         ],
-        "parameterKind": "seedream-v5",
+        "parameterKind": "qwen-image-global-2.1",
         "supportsReference": true,
+        "maxReferenceImages": 10,
         "description": "贞贞的平价AI小屋图像模型"
       }
     },
@@ -2313,7 +2302,6 @@
         "available": true,
         "tabLabel": "Seedream",
         "capabilities": [
-          "t2i",
           "i2i",
           "edit"
         ],
@@ -2385,7 +2373,6 @@
         "available": true,
         "tabLabel": "Seedream",
         "capabilities": [
-          "t2i",
           "i2i",
           "edit"
         ],
@@ -2457,7 +2444,6 @@
         "available": true,
         "tabLabel": "Seedream",
         "capabilities": [
-          "t2i",
           "i2i",
           "edit"
         ],
@@ -2578,7 +2564,6 @@
         "available": true,
         "tabLabel": "Wan Image",
         "capabilities": [
-          "t2i",
           "i2i",
           "edit"
         ],
@@ -2683,6 +2668,7 @@
         ],
         "parameterKind": "seedance-nz-image",
         "supportsReference": true,
+        "maxReferenceImages": 16,
         "description": "贞贞的平价AI小屋图像模型"
       }
     },
@@ -2860,7 +2846,6 @@
         "available": true,
         "tabLabel": "GPT2",
         "capabilities": [
-          "t2i",
           "i2i",
           "edit"
         ],

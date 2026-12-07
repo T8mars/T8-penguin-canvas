@@ -1,14 +1,16 @@
 const test=require('node:test'),assert=require('node:assert/strict');
 const api=require('../backend/src/providers/g26Krea3d');
-test('G2.6 LowPrice GIF remains prompt-driven and preserves ordered references',()=>{
- const p=api.buildImage({model:api.contract.g26.models[0],prompt:'ball',output_mode:'gif',images:['front','back']});
- assert.equal(p.payload.n,1);assert.equal(p.payload.resolution,'1k');assert.match(p.payload.prompt,/looping GIF/);assert.deepEqual(p.sources,['front','back']);
- for(const key of ['output_format','frame_count','frame_duration_ms'])assert.equal(key in p.payload,false);
- const refs=['first','second','first',...Array.from({length:7},(_,i)=>'view-'+i)];
- for(const output_mode of ['image','gif']){
-  const built=api.buildImage({model:p.model,prompt:'ball',images:refs,output_mode});assert.deepEqual(built.sources,refs);assert.equal(built.payload.n,1);assert.equal(built.payload.resolution,'1k');
-  assert.throws(()=>api.buildImage({model:p.model,prompt:'ball',images:[...refs,'eleventh'],output_mode}),/reference/);
+test('G2.6 LowPrice preserves up to sixteen static references and keeps GIF/SVG text-only',()=>{
+ const model=api.contract.g26.models[0],prompt='ball';
+ const refs=['first','second','first',...Array.from({length:13},(_,i)=>'view-'+i)];
+ const built=api.buildImage({model,prompt,images:refs,output_mode:'image'});
+ assert.deepEqual(built.sources,refs);assert.equal(built.payload.n,1);assert.equal(built.payload.resolution,'1k');
+ assert.throws(()=>api.buildImage({model,prompt,images:[...refs,'seventeenth']}),/reference/);
+ for(const output_mode of ['gif','svg']){
+  assert.throws(()=>api.buildImage({model,prompt,output_mode,images:['first']}),/text-only/);
  }
+ assert.deepEqual(api.buildImage({model,prompt,output_mode:'gif'}).payload,{model,prompt,n:1,size:'auto',output_format:'gif'});
+ assert.deepEqual(api.buildImage({model,prompt,output_mode:'svg'}).payload,{model,prompt,n:1,size:'auto',output_format:'svg',svg:{model:'gpt-5.4-mini'}});
 });
 test('Official GIF sheet bounds and SVG contract are distinct from static editing',()=>{
  for(const model of api.contract.g26.models.slice(1)){

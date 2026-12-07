@@ -3,7 +3,7 @@
 > Machine-generated from the real Canvas Node Schema, creative capability manifest,
 > runtime model/action catalog, and handler bindings. Do not edit by hand.
 
-- Aggregate SHA-256: `8ecea1a71eee62b682cee82283a6657fe2c2b5d6998b22b650bdf2808314293e`
+- Aggregate SHA-256: `8e8c3a71541074a3a8a4ba1a8c127d1898e51c8802eb848bb8e3064973c761dc`
 - Capabilities / handlers: **39 / 39**
 - Canvas nodes: **85**
 - Referenced / unreferenced nodes: **76 / 9**

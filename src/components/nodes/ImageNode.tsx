@@ -514,7 +514,11 @@ const ImageNode = ({ id, data, selected }: NodeProps) => {
   const isZhenzhenBudgetMjSelected = !isExternalSelected
     && modelDef.paramKind === 'mj'
     && d?.imageBuiltinSource === 'seedance-nz';
+  const isSeedream = modelDef.paramKind === 'seedream-v5';
+  const seedreamApiSource: 'zhenzhen' | 'seedance-nz' = d?.seedreamApiSource === 'seedance-nz' ? 'seedance-nz' : 'zhenzhen';
+  const isSeedreamNz = isSeedream && seedreamApiSource === 'seedance-nz';
   const isZhenzhenBudgetPlatformSelected = isZhenzhenBudgetImageSelected
+    || isSeedreamNz
     || isZhenzhenBudgetMjSelected
     || isQwenImageTab
     || isQwenImage21Tab
@@ -716,7 +720,6 @@ const ImageNode = ({ id, data, selected }: NodeProps) => {
   const mjNzOperation = (d?.mjNzOperation || 'midjourney-imagine') as MidjourneyNzOperation;
   const mjNzVideoSource: 'image' | 'task' = d?.mjNzVideoSource === 'task' ? 'task' : 'image';
   const isGrokImage = modelDef.paramKind === 'grok-image';
-  const isSeedream = modelDef.paramKind === 'seedream-v5';
   const qwenSizingMode: 'auto' | 'ratio' | 'custom_size' = ['ratio', 'custom_size'].includes(d?.qwenSizingMode)
     ? d.qwenSizingMode
     : 'auto';
@@ -737,8 +740,6 @@ const ImageNode = ({ id, data, selected }: NodeProps) => {
     .includes(d?.seedreamLayerResolution)
     ? d.seedreamLayerResolution
     : 'auto';
-  const seedreamApiSource: 'zhenzhen' | 'seedance-nz' = d?.seedreamApiSource === 'seedance-nz' ? 'seedance-nz' : 'zhenzhen';
-  const isSeedreamNz = isSeedream && seedreamApiSource === 'seedance-nz';
   const seedreamNzModelFamily = seedreamNzFamily(d?.seedreamNzModelFamily);
   const seedreamNzContract = SEEDREAM_NZ_FAMILIES[seedreamNzModelFamily];
   const seedreamNzResolution: SeedreamNzResolution = ['1k', '1.5k', '2k', 'custom'].includes(d?.seedreamNzResolution)
@@ -774,6 +775,7 @@ const ImageNode = ({ id, data, selected }: NodeProps) => {
       ? 10
       : Math.max(8, modelDef.maxReferenceImages || 0)
     : isDec06Image ? dec06ImageMaxRefs(apiModel)
+    : isFluxImage && isFluxVariant(apiModel) && apiModel.endsWith('-t2i') ? 0
     : isMossJc ? MOSS_IMAGE_CONTRACT.jc.maxImages
     : NOV21.isImage(apiModel) ? d?.longImageSkill==='webpage'?2:3
     : isNewImageTab
@@ -806,7 +808,8 @@ const ImageNode = ({ id, data, selected }: NodeProps) => {
             ? 0
       : (falDef?.maxRefs ?? modelDef.maxReferenceImages);
   const rejectExcessReferences = isDec06Image || isH3TurboImage || isNewImageTab || isPreviewImageTab || isFluxImage
-    || isZhenzhenNb21 || isMaiImage || isKlingImage || isMossImage || isNbLowprice || isZhenzhenGrokImageEdit;
+    || isZhenzhenNb21 || isMaiImage || isKlingImage || isMossImage || isNbLowprice || isZhenzhenGrokImageEdit
+    || (!isExternalSelected && (isSeedreamLayerTab || isVosr2ImageTab || isQwenImageI2I || isQwenImage21Tab || isWanImageI2I));
   const status: 'idle' | 'generating' | 'success' | 'error' = d?.status || 'idle';
   const imageUrl = d?.imageUrl as string | undefined;
   const videoUrl = d?.videoUrl as string | undefined;
@@ -922,6 +925,11 @@ const ImageNode = ({ id, data, selected }: NodeProps) => {
         aspectRatio: '',
         sizeLevel: '',
       });
+      return;
+    }
+    if (newDef.paramKind === 'seedream-v5') {
+      const source = isZhenzhenBudgetPlatformSelected ? 'seedance-nz' : 'zhenzhen';
+      update({ model: newDef.id, apiModel: newDef.apiModel, seedreamApiSource: source, imageBuiltinSource: source });
       return;
     }
     if (newDef.paramKind === 'seedream-layer') {
@@ -2818,6 +2826,7 @@ const ImageNode = ({ id, data, selected }: NodeProps) => {
                           providerId: '',
                           providerModel: '',
                           imageBuiltinSource: 'zhenzhen',
+                          ...(isSeedream ? { seedreamApiSource: 'zhenzhen' } : {}),
                           ...(leavingBudgetPlatform
                             ? {
                                 model: leavingDedicatedBudgetTab ? fallbackModel.id : modelDef.id,
@@ -2836,10 +2845,12 @@ const ImageNode = ({ id, data, selected }: NodeProps) => {
                           providerId: '',
                           providerModel: '',
                           imageBuiltinSource: 'seedance-nz',
-                          model: 'gpt-image-2',
-                          apiModel: ZHENZHEN_IMAGE_G2_T2I_MODEL,
-                          aspectRatio: 'adaptive',
-                          sizeLevel: '1K',
+                          ...(isSeedream ? { seedreamApiSource: 'seedance-nz' } : {
+                            model: 'gpt-image-2',
+                            apiModel: ZHENZHEN_IMAGE_G2_T2I_MODEL,
+                            aspectRatio: 'adaptive',
+                            sizeLevel: '1K',
+                          }),
                           ...clearModelscopeLoraParams(),
                         });
                         return;
@@ -3341,6 +3352,7 @@ const ImageNode = ({ id, data, selected }: NodeProps) => {
                 || m.id === 'qwen-image-3.0'
                 || m.id === QWEN_IMAGE_GLOBAL_21_MODEL
                 || m.id === 'wan-image'
+                || m.paramKind === 'seedream-v5'
                 || m.id === 'seedream-layer-decomposition'
                 || m.id === VOSR2_IMAGE_UPSCALE_MODEL
                 || m.id === 'midjourney')
@@ -3354,7 +3366,10 @@ const ImageNode = ({ id, data, selected }: NodeProps) => {
               <label className="text-[10px] text-white/50 block mb-1">{translate('nodes:generation.apiSource')}</label>
               <select
                 value={seedreamApiSource}
-                onChange={(e) => update({ seedreamApiSource: e.target.value })}
+                onChange={(e) => {
+                  const source = e.currentTarget.value === 'seedance-nz' ? 'seedance-nz' : 'zhenzhen';
+                  update({ seedreamApiSource: source, imageBuiltinSource: source });
+                }}
                 style={{ background: '#18181b', color: '#ffffff' }}
                 className="w-full rounded border border-white/10 px-2 py-1 text-xs outline-none focus:border-cyan-400/60"
               >

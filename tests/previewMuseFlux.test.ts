@@ -16,7 +16,7 @@ test('existing defaults and three requested tabs; all models use budget-house id
  assert.equal(IMAGE_MODELS[0].id,'gpt-image-2');assert.equal(VIDEO_MODELS[0].id,'grok-video-3');
  assert.equal(IMAGE_MODELS.find(m=>m.id===c.hy.model)?.tabLabel,'Hunyuan Image');
  assert.equal(IMAGE_MODELS.find(m=>m.id===c.muse.imageModel)?.tabLabel,'Muse Image');
- assert.deepEqual(IMAGE_MODELS.find(m=>m.id==='flux-3-image')!.apiModelOptions.map(m=>m.value),['flux-3-image',...c.flux.models]);
+ assert.deepEqual(IMAGE_MODELS.find(m=>m.id==='flux-3-image')!.apiModelOptions.map(m=>m.value),['flux-3-image',...c.flux.models,'flux-3.1-image']);
  assert.equal(VIDEO_MODELS.find(m=>m.id===c.muse.videoModel)?.label,'Muse Video');
  for(const model of pure.imageModels){assert.ok(provider.IMAGE_MODELS.has(model));assert.ok(isZhenzhenBudgetImageModel(model));}
  assert.equal(inferVideoBuiltinSource(c.muse.videoModel),'seedance-nz');
