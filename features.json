@@ -3498,14 +3498,53 @@
     ]
   },
   "release": {
-    "status": "authorized-v3.6.4-pending-build",
+    "status": "released-v3.6.4-dual-platform-verified",
     "version": "3.6.4",
     "tag": "v3.6.4",
     "date": "2026-12-07",
-    "latest": false,
+    "latest": true,
     "details": "docs/release-v3.6.4.md",
     "postReleaseEvidence": "owner-approved-post-release-v3.6.4",
-    "macBoundary": "same-tag ad-hoc preview"
+    "macBoundary": "same-tag ad-hoc preview",
+    "sourceCommit": "f7b2929a48ed9933805124c07760ce50b29a46b2",
+    "publishedAt": "2026-12-07T07:19:32Z",
+    "draft": false,
+    "prerelease": false,
+    "assets": {
+      "windowsInstaller": {
+        "name": "T8-PenguinCanvas-Setup-3.6.4.exe",
+        "bytes": 1380265630,
+        "sha256": "49c32c8efcb54998a83658fcd7cadc5683ebdce89576174d3ec69dc2c182fc8d"
+      },
+      "windowsBlockmap": {
+        "name": "T8-PenguinCanvas-Setup-3.6.4.exe.blockmap",
+        "bytes": 1439836,
+        "sha256": "9cd8ac392314e49ba4e4cd65d349ef05bc96646d6fdda87b339c02efb926b1a9"
+      },
+      "windowsUpdater": {
+        "name": "latest.yml",
+        "bytes": 362,
+        "sha256": "d500b6a44acf3c883d8e3c2acb2a6a68aa96908a47106b0571dcecbaf0baa167"
+      },
+      "macDmg": {
+        "name": "T8-PenguinCanvas-3.6.4-mac-arm64.dmg",
+        "bytes": 520011681,
+        "sha256": "0cd65f83385a339de5d4c016a44095c075b94d83434726daf85773c1a20c420b"
+      },
+      "macZip": {
+        "name": "T8-PenguinCanvas-3.6.4-mac-arm64.zip",
+        "bytes": 511783976,
+        "sha256": "bc4e147c8aa02f587fd990d64bd9c761abab851ed4f3bba8e3328855f53ba664"
+      },
+      "macUpdater": {
+        "name": "latest-mac.yml",
+        "bytes": 536,
+        "sha256": "b8e02725ab774e503b58cd65ba73fd4e6157a337b2c5968a7231812aaf30c3e9"
+      }
+    },
+    "macWorkflow": "https://github.com/T8mars/T8-penguin-canvas/actions/runs/47770927860",
+    "macAttempt": 1,
+    "macWorkflowConclusion": "success"
   },
   "minimaxMusic3PromptEnhancer": {
     "status": "released-v2.9.3",
@@ -10854,8 +10893,8 @@
     "version": "3.6.4",
     "semverVersion": "3.6.4",
     "versionNumberPolicy": "T8 版本号仍采用 x.y.z 三段，但每一段只允许 0-9；任一段到 9 后下一次发布必须向左进位，禁止任一段出现两位数字。例：1.9.9 的下一版必须是 2.0.0。",
-    "versionNote": "v3.6.4 准备发布，见 docs/release-v3.6.4.md。",
-    "installer": "T8-PenguinCanvas-Setup-3.6.4.exe（待构建和校验）",
+    "versionNote": "v3.6.4 双平台已发，见 docs/release-v3.6.4.md。",
+    "installer": "T8-PenguinCanvas-Setup-3.6.4.exe，远端完整回下载已校验。",
     "updaterInstallMode": "自动更新下载完成后不得静默安装：main.cjs 必须设置 autoInstallOnAppQuit=false，显式安装调用 quitAndInstall(false,true)；electron/build-resources/installer.nsh 通过 SetSilent normal 让新版 NSIS 安装器即使收到旧客户端传入的 /S 也尽量切回前台安装向导。",
     "installerShortcutPolicy": "安装完成后必须创建桌面和开始菜单快捷方式：package.json build.nsis.createDesktopShortcut 必须为 \"always\"，createStartMenuShortcut 必须为 true；electron/build-resources/installer.nsh 必须保留 customInstall 兜底 CreateShortCut \"$newStartMenuLink\" 与 \"$DESKTOP\\${SHORTCUT_NAME}.lnk\"，防止更新安装/keepShortcuts 路径遗漏入口。",
     "updaterEntryPolicy": "顶栏桌面更新入口不得只因 window.t8pc.updater 缺失就静默消失；Electron UA 或 t8pc.getInfo/openExternal 可用时必须显示诊断入口，提示重新安装完整桌面包，Web/纯浏览器环境才隐藏。状态为 not-available 时按钮仍保留“更新”字样，避免用户误以为自动更新入口被删除。",
@@ -18433,7 +18472,7 @@
     "details": "docs/release-v3.6.3.md",
     "postReleaseEvidence": "owner-approved-post-release-v3.6.3",
     "macBoundary": "same-tag ad-hoc preview",
-    "latest": true,
+    "latest": false,
     "sourceCommit": "cd06fbf9291126888218794ca80396edec3e2fbb",
     "publishedAt": "2026-12-06T20:01:39Z",
     "draft": false,
@@ -18533,19 +18572,60 @@
     "macWorkflowConclusion": "success"
   },
   "electronReleaseV364": {
-    "status": "authorized-v3.6.4-pending-build",
+    "status": "released-v3.6.4-dual-platform-verified",
     "version": "3.6.4",
     "tag": "v3.6.4",
     "date": "2026-12-07",
-    "latest": false,
+    "latest": true,
     "details": "docs/release-v3.6.4.md",
     "postReleaseEvidence": "owner-approved-post-release-v3.6.4",
-    "macBoundary": "same-tag ad-hoc preview"
+    "macBoundary": "same-tag ad-hoc preview",
+    "sourceCommit": "f7b2929a48ed9933805124c07760ce50b29a46b2",
+    "publishedAt": "2026-12-07T07:19:32Z",
+    "draft": false,
+    "prerelease": false,
+    "assets": {
+      "windowsInstaller": {
+        "name": "T8-PenguinCanvas-Setup-3.6.4.exe",
+        "bytes": 1380265630,
+        "sha256": "49c32c8efcb54998a83658fcd7cadc5683ebdce89576174d3ec69dc2c182fc8d"
+      },
+      "windowsBlockmap": {
+        "name": "T8-PenguinCanvas-Setup-3.6.4.exe.blockmap",
+        "bytes": 1439836,
+        "sha256": "9cd8ac392314e49ba4e4cd65d349ef05bc96646d6fdda87b339c02efb926b1a9"
+      },
+      "windowsUpdater": {
+        "name": "latest.yml",
+        "bytes": 362,
+        "sha256": "d500b6a44acf3c883d8e3c2acb2a6a68aa96908a47106b0571dcecbaf0baa167"
+      },
+      "macDmg": {
+        "name": "T8-PenguinCanvas-3.6.4-mac-arm64.dmg",
+        "bytes": 520011681,
+        "sha256": "0cd65f83385a339de5d4c016a44095c075b94d83434726daf85773c1a20c420b"
+      },
+      "macZip": {
+        "name": "T8-PenguinCanvas-3.6.4-mac-arm64.zip",
+        "bytes": 511783976,
+        "sha256": "bc4e147c8aa02f587fd990d64bd9c761abab851ed4f3bba8e3328855f53ba664"
+      },
+      "macUpdater": {
+        "name": "latest-mac.yml",
+        "bytes": 536,
+        "sha256": "b8e02725ab774e503b58cd65ba73fd4e6157a337b2c5968a7231812aaf30c3e9"
+      }
+    },
+    "macWorkflow": "https://github.com/T8mars/T8-penguin-canvas/actions/runs/47770927860",
+    "macAttempt": 1,
+    "macWorkflowConclusion": "success"
   },
   "imageModelContractAudit20261207": {
-    "status": "release-prepared-v3.6.4",
+    "status": "released-v3.6.4",
     "summary": "修复平价小屋 Seedream 多图入口，并对齐图像参考图限制及 GPT Image 2.6 低价 SVG。",
     "details": "docs/image-model-contract-audit-20261207.md",
-    "releaseIncluded": false
+    "releaseIncluded": true,
+    "releaseVersion": "3.6.4",
+    "published": true
   }
 }
