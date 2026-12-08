@@ -909,6 +909,24 @@ function mapCanvasMutationError(error, options = {}) {
   }
   const fallbackCode = typeof options.fallbackCode === 'string' ? options.fallbackCode : 'canvas_patch_invalid';
   const code = safeCanvasMutationErrorCode(error, fallbackCode);
+  if (code === 'project_database_schema_too_new') {
+    const { foundVersion, supportedVersion } = error;
+    const validVersions = Number.isSafeInteger(foundVersion)
+      && Number.isSafeInteger(supportedVersion)
+      && supportedVersion > 0 && foundVersion > supportedVersion;
+    return {
+      status: 409,
+      body: {
+        success: false,
+        code,
+        error: validVersions
+          ? `项目数据库 schema ${foundVersion} 高于当前程序支持的 ${supportedVersion},已停止启动以防止降级写入`
+          : '项目数据库版本高于当前程序支持的版本，已停止读取以保护画布',
+        messageKey: validVersions ? 'canvas.state.schemaTooNewWithVersions' : 'canvas.state.schemaTooNew',
+        ...(validVersions ? { params: { foundVersion, supportedVersion } } : {}),
+      },
+    };
+  }
   const currentRevisionValue = error?.currentRevision ?? error?.current?.revision;
   const currentRevision = Number(currentRevisionValue);
   const body = {

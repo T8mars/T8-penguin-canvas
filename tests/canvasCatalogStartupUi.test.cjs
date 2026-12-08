@@ -92,7 +92,8 @@ test('post-save catalog refresh is one targeted request and does not hydrate fiv
   assert.doesNotMatch(apiBlock, /listCanvasPage|while\s*\(/);
   assert.match(apiBlock, /Promise<CanvasListItem \| null>/);
   assert.match(storeBlock, /metadataRefreshFlights\.get\(targetId\)/);
-  assert.match(storeBlock, /mergeCanvasItems\(state\.canvases, \[item\]\)/);
+  assert.match(storeBlock, /acceptsCatalogResponse\(targetId, requestGeneration\)/);
+  assert.match(storeBlock, /mergeCanvasItems\(state\.canvases, \[item\], requestGeneration\)/);
   assert.doesNotMatch(storeBlock, /total:/);
 
   const legacyRefreshCalls = [canvas, portrait]

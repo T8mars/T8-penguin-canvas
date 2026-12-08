@@ -1736,6 +1736,31 @@ export async function queryMagi2Video(
   return withProviderTransportTrace(data.data, response);
 }
 
+export async function submitHappyWanVideo(
+  request: import('../../backend/src/shared/happyWanContract.mjs').HappyWanRequest,
+  transport: ProviderSubmissionTransport = {},
+): Promise<{ taskId: string; model: string; taskType: string } & ProviderTransportTrace> {
+  const response = await fetch('/api/proxy/video/happywan/submit', {
+    method: 'POST', headers: providerSubmissionHeaders(transport),
+    body: JSON.stringify(request), signal: transport.signal,
+  });
+  const data = await safeJsonResponse(response, 'HappyWan submit');
+  if (!response.ok || !data.success) throw providerResponseError(response, data);
+  return withProviderTransportTrace(data.data, response);
+}
+
+export async function queryHappyWanVideo(
+  taskId: string, model: string, transport: ProviderSubmissionTransport = {},
+): Promise<HappyHorseQueryResult> {
+  const response = await fetch(
+    '/api/proxy/video/happywan/status/' + encodeURIComponent(taskId) + '?model=' + encodeURIComponent(model),
+    { signal: transport.signal },
+  );
+  const data = await safeJsonResponse(response, 'HappyWan query');
+  if (!response.ok || !data.success) throw providerResponseError(response, data);
+  return withProviderTransportTrace(data.data, response);
+}
+
 export async function submitDec06Video(
   request: import('../utils/dec06Media').Dec06VideoRequest,
   transport: ProviderSubmissionTransport = {},

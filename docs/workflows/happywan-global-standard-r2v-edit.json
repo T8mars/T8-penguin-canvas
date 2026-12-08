@@ -1,0 +1,72 @@
+{
+  "schema": "t8-workflow-fragment",
+  "version": 1,
+  "title": "happywan-global-standard-r2v-edit",
+  "nodes": [
+    {
+      "id": "video",
+      "type": "upload",
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "data": {
+        "uploadType": "video",
+        "lockedUploadType": "video",
+        "label": "参考视频 / Reference video"
+      }
+    },
+    {
+      "id": "generate",
+      "type": "video",
+      "position": {
+        "x": 430,
+        "y": 30
+      },
+      "data": {
+        "providerSource": "zhenzhen",
+        "videoBuiltinSource": "seedance-nz",
+        "mainId": "happywan",
+        "model": "happywan-global-standard-r2v",
+        "reuseResult": false,
+        "prompt": "Keep the motion but give the video a soft blue color palette.",
+        "happyWanOperation": "edit",
+        "happyWanGenerateAudio": false,
+        "ratio": "adaptive",
+        "duration": -1,
+        "resolution": "720p"
+      }
+    },
+    {
+      "id": "result",
+      "type": "output",
+      "position": {
+        "x": 920,
+        "y": 30
+      },
+      "data": {
+        "label": "结果 / Result"
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "video-generate",
+      "source": "video",
+      "target": "generate"
+    },
+    {
+      "id": "generate-result",
+      "source": "generate",
+      "target": "result"
+    }
+  ],
+  "nodeCount": 3,
+  "edgeCount": 2,
+  "nodeTypes": [
+    "upload",
+    "video",
+    "output"
+  ],
+  "savedAt": "2026-12-09T00:00:00+08:00"
+}

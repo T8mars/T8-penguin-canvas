@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Check, Circle, Loader2, RefreshCw, TriangleAlert } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import CanvasDatabaseUpgradeHelp from './CanvasDatabaseUpgradeHelp';
 import type { CanvasStartupReadiness, CanvasStartupStage } from '../utils/canvasStartupReadiness';
 
 interface CanvasStartupFeedbackProps {
@@ -64,7 +65,7 @@ export default function CanvasStartupFeedback({
   }, [readiness.stage]);
 
   const showMainCard = !['ready', 'empty', 'canvas-error'].includes(readiness.stage);
-  const showRetry = verySlow || readiness.stage.endsWith('error');
+  const showRetry = !readiness.versionMismatch && (verySlow || readiness.stage.endsWith('error'));
   const steps: Array<{ key: keyof typeof STEP_STAGE; label: string }> = [
     { key: 'backend', label: t('startup.steps.backend') },
     { key: 'catalog', label: t('startup.steps.catalog') },
@@ -116,7 +117,9 @@ export default function CanvasStartupFeedback({
               );
             })}
           </div>
-          {readiness.error && <p className="t8-canvas-startup-card__error">{readiness.error}</p>}
+          {readiness.versionMismatch
+            ? <CanvasDatabaseUpgradeHelp mismatch={readiness.versionMismatch} />
+            : readiness.error && <p className="t8-canvas-startup-card__error">{readiness.error}</p>}
           {slow && !readiness.stage.endsWith('error') && (
             <p className="t8-canvas-startup-card__hint">{t('startup.slowHint')}</p>
           )}

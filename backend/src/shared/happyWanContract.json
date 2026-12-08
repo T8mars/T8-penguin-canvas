@@ -1,0 +1,51 @@
+{
+  "family": "happywan",
+  "models": [
+    "happywan-standard-t2v",
+    "happywan-standard-i2v",
+    "happywan-standard-r2v",
+    "happywan-prime-t2v",
+    "happywan-prime-i2v",
+    "happywan-prime-r2v",
+    "happywan-global-standard-t2v",
+    "happywan-global-standard-i2v",
+    "happywan-global-standard-r2v",
+    "happywan-global-prime-t2v",
+    "happywan-global-prime-i2v",
+    "happywan-global-prime-r2v"
+  ],
+  "ratios": [
+    "adaptive",
+    "16:9",
+    "9:16",
+    "4:3",
+    "3:4",
+    "1:1",
+    "21:9"
+  ],
+  "resolutions": [
+    "480p",
+    "720p",
+    "1080p"
+  ],
+  "duration": {
+    "min": 2,
+    "max": 45,
+    "default": 5
+  },
+  "maxPromptCharacters": 20000,
+  "reference": {
+    "frameImages": 2,
+    "images": 50,
+    "videos": 10,
+    "audios": 10,
+    "minSeconds": 2,
+    "maxSeconds": 45,
+    "imageBytes": 30000000,
+    "videoBytes": 100000000,
+    "audioBytes": 15000000,
+    "uploadBytes": 50000000,
+    "videoMinFps": 24,
+    "videoMaxFps": 60
+  }
+}

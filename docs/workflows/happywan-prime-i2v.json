@@ -1,0 +1,89 @@
+{
+  "schema": "t8-workflow-fragment",
+  "version": 1,
+  "title": "happywan-prime-i2v",
+  "nodes": [
+    {
+      "id": "first",
+      "type": "upload",
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "data": {
+        "uploadType": "image",
+        "lockedUploadType": "image",
+        "label": "首帧 / First frame"
+      }
+    },
+    {
+      "id": "last",
+      "type": "upload",
+      "position": {
+        "x": 0,
+        "y": 285
+      },
+      "data": {
+        "uploadType": "image",
+        "lockedUploadType": "image",
+        "label": "尾帧 / Last frame"
+      }
+    },
+    {
+      "id": "generate",
+      "type": "video",
+      "position": {
+        "x": 430,
+        "y": 30
+      },
+      "data": {
+        "providerSource": "zhenzhen",
+        "videoBuiltinSource": "seedance-nz",
+        "mainId": "happywan",
+        "model": "happywan-prime-i2v",
+        "reuseResult": false,
+        "prompt": "Transition smoothly from the first frame to the last frame.",
+        "happyWanGenerateAudio": false,
+        "ratio": "adaptive",
+        "duration": 5,
+        "resolution": "720p"
+      }
+    },
+    {
+      "id": "result",
+      "type": "output",
+      "position": {
+        "x": 920,
+        "y": 30
+      },
+      "data": {
+        "label": "结果 / Result"
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "first-generate",
+      "source": "first",
+      "target": "generate"
+    },
+    {
+      "id": "last-generate",
+      "source": "last",
+      "target": "generate"
+    },
+    {
+      "id": "generate-result",
+      "source": "generate",
+      "target": "result"
+    }
+  ],
+  "nodeCount": 4,
+  "edgeCount": 3,
+  "nodeTypes": [
+    "upload",
+    "video",
+    "output"
+  ],
+  "savedAt": "2026-12-09T00:00:00+08:00"
+}

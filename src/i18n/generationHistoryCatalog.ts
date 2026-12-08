@@ -72,6 +72,8 @@ const entries = {
   effectivePrompt: ['实际提示词（含上游文本）', 'Effective prompt (including upstream text)'],
   field_prompt: ['提示词', 'Prompt'], field_model: ['模型', 'Model'], field_seedanceNzModel: ['平价小屋模型', 'Budget House model'],
   field_seedanceApiSource: ['内置渠道', 'Built-in provider'], field_providerSource: ['渠道来源', 'Provider source'], field_providerId: ['扩展渠道', 'Extended provider'], field_providerModel: ['扩展模型', 'Extended model'],
+  field_happyWanOperation: ['HappyWan 参考任务', 'HappyWan reference task'],
+  field_happyWanGenerateAudio: ['HappyWan 生成音频', 'HappyWan generate audio'],
   field_magi2Mode: ['Magi 生成模式', 'Magi generation mode'],
   field_magi2GenerateAudio: ['Magi 生成音轨', 'Magi audio generation'],
   field_magi2Seed: ['Magi 种子', 'Magi seed'],

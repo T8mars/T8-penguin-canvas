@@ -1,5 +1,6 @@
 'use strict';
 const { videoModels: dec06VideoModels, ben } = require('../providers/dec06Media');
+const happyWan = require('../shared/happyWanContract.json');
 const nov19=require('../shared/nov19ModelsContract.json');
 
 const { minimumProviderMediaPollCount } = require('../providers/providerTimeoutPolicy');
@@ -25,7 +26,7 @@ const RECOVERY_KINDS = new Set([
   'upscaler',
   'fashvsr',
   'vosr2',
-  'h3-lowprice', 'heygen', 'magi', 'media-dec06', 'muse', 'topaz',
+  'h3-lowprice', 'heygen', 'magi', 'happywan', 'media-dec06', 'muse', 'topaz',
   'motion',
   'animate',
   'vidu',
@@ -107,6 +108,7 @@ function normalizeRunRecoveryDescriptor(value) {
     pollIntervalMs,
     maxPolls: Math.min(7200, minimumProviderMediaPollCount(pollIntervalMs, value.maxPolls || 1200)),
   };
+  if (kind === 'happywan' && !happyWan.models.includes(descriptor.model)) return null;
   if (kind === 'media-dec06' && !dec06VideoModels.includes(descriptor.model)) return null;
   if (kind === 'motion' && (!descriptor.connectionRef || !motionVideo.models.includes(descriptor.model))) return null;
   if (kind === 'midjourney-nz' && !midjourneyNz.versionedActions.includes(descriptor.model)) return null;
@@ -164,6 +166,7 @@ function recoveryRequest(baseUrl, descriptor) {
   if (descriptor.kind === 'vosr2') return get(`/api/proxy/video/vosr2/status/${taskId}`);
   if (descriptor.kind === 'h3-lowprice') return get(`/api/proxy/video/h3-lowprice/status/${taskId}?model=${encodeURIComponent(descriptor.model)}`);
   if (descriptor.kind === 'media-dec06') return get(`/api/proxy/video/media-dec06/status/${taskId}?model=${encodeURIComponent(descriptor.model)}`);
+  if (descriptor.kind === 'happywan') return get(`/api/proxy/video/happywan/status/${taskId}?model=${encodeURIComponent(descriptor.model)}`);
   if (descriptor.kind === 'magi') return get(`/api/proxy/video/magi/status/${taskId}?model=${encodeURIComponent(descriptor.model)}`);
   if (descriptor.kind === 'heygen')return get(`/api/proxy/video/heygen/status/${taskId}?model=${encodeURIComponent(descriptor.model)}`);
   if (descriptor.kind === 'muse') return get(`/api/proxy/video/muse/status/${taskId}`);
@@ -200,7 +203,7 @@ function normalizedState(value) {
 function outputKindForDescriptor(descriptor) {
   if (descriptor.kind==='model3d')return 'model3d';
   if (descriptor.kind === 'seed-audio' || descriptor.kind === 'suno') return 'audio';
-  if (['seedance', 'wan', 'happyhorse', 'hailuo', 'flux3', 'kling', 'upscaler', 'fashvsr', 'vosr2', 'h3-lowprice', 'heygen', 'magi', 'media-dec06', 'muse', 'topaz', 'motion', 'animate', 'vidu', 'video', 'video-fal'].includes(descriptor.kind)) return 'video';
+  if (['seedance', 'wan', 'happyhorse', 'hailuo', 'flux3', 'kling', 'upscaler', 'fashvsr', 'vosr2', 'h3-lowprice', 'heygen', 'magi', 'happywan', 'media-dec06', 'muse', 'topaz', 'motion', 'animate', 'vidu', 'video', 'video-fal'].includes(descriptor.kind)) return 'video';
   return 'image';
 }
 

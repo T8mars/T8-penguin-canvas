@@ -1,3 +1,5 @@
+import type { CanvasDatabaseVersionMismatch } from '../services/api';
+
 export type CanvasSurfacePhase = 'mounting' | 'empty' | 'document' | 'flow' | 'ready' | 'failed' | 'archived';
 
 export interface CanvasSurfaceReadiness {
@@ -7,6 +9,7 @@ export interface CanvasSurfaceReadiness {
   revision: number;
   flowCanvasId: string | null;
   error: string | null;
+  versionMismatch?: CanvasDatabaseVersionMismatch | null;
 }
 
 export type CanvasStartupStage =
@@ -25,6 +28,7 @@ export interface CanvasStartupReadinessInput {
   catalogBootstrapped: boolean;
   catalogLoading: boolean;
   catalogError: string | null;
+  catalogVersionMismatch?: CanvasDatabaseVersionMismatch | null;
   activeCanvasId: string | null;
   surface: CanvasSurfaceReadiness;
 }
@@ -35,6 +39,7 @@ export interface CanvasStartupReadiness {
   canCreateCanvas: boolean;
   canAddNodes: boolean;
   error: string | null;
+  versionMismatch?: CanvasDatabaseVersionMismatch | null;
 }
 
 export const INITIAL_CANVAS_SURFACE_READINESS: CanvasSurfaceReadiness = {
@@ -68,6 +73,17 @@ export function deriveCanvasStartupReadiness(
     };
   }
 
+  if (input.catalogVersionMismatch) {
+    return {
+      stage: 'catalog-error',
+      catalogReady: false,
+      canCreateCanvas: false,
+      canAddNodes: false,
+      error: input.catalogError,
+      versionMismatch: input.catalogVersionMismatch,
+    };
+  }
+
   const catalogReady = input.catalogBootstrapped && !input.catalogLoading;
   if (!catalogReady) {
     const failed = Boolean(input.catalogError) && !input.catalogLoading;
@@ -95,9 +111,10 @@ export function deriveCanvasStartupReadiness(
     return {
       stage: 'canvas-error',
       catalogReady: true,
-      canCreateCanvas: true,
+      canCreateCanvas: !input.surface.versionMismatch,
       canAddNodes: false,
       error: input.surface.error,
+      ...(input.surface.versionMismatch ? { versionMismatch: input.surface.versionMismatch } : {}),
     };
   }
   if (!surfaceMatchesActiveCanvas || input.surface.phase === 'mounting' || input.surface.phase === 'document') {

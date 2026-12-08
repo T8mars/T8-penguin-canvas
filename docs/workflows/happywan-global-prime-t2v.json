@@ -1,0 +1,52 @@
+{
+  "schema": "t8-workflow-fragment",
+  "version": 1,
+  "title": "happywan-global-prime-t2v",
+  "nodes": [
+    {
+      "id": "generate",
+      "type": "video",
+      "position": {
+        "x": 430,
+        "y": 30
+      },
+      "data": {
+        "providerSource": "zhenzhen",
+        "videoBuiltinSource": "seedance-nz",
+        "mainId": "happywan",
+        "model": "happywan-global-prime-t2v",
+        "reuseResult": false,
+        "prompt": "A yellow paper square drifts slowly across a blue background.",
+        "happyWanGenerateAudio": false,
+        "ratio": "adaptive",
+        "duration": 5,
+        "resolution": "720p"
+      }
+    },
+    {
+      "id": "result",
+      "type": "output",
+      "position": {
+        "x": 920,
+        "y": 30
+      },
+      "data": {
+        "label": "结果 / Result"
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "generate-result",
+      "source": "generate",
+      "target": "result"
+    }
+  ],
+  "nodeCount": 2,
+  "edgeCount": 1,
+  "nodeTypes": [
+    "video",
+    "output"
+  ],
+  "savedAt": "2026-12-09T00:00:00+08:00"
+}

@@ -10,6 +10,7 @@ const nbDoubaoContract = require('../shared/nbLowpriceDoubaoContract.json');
 const topazVideoContract = require('../shared/topazVideoContract.json');
 const { contract: dec06, imageModels: dec06Images, videoModels: dec06Videos, relay } = require('../providers/dec06Media');
 const magi2 = require('../shared/magi2Contract.json');
+const happyWan = require('../shared/happyWanContract.json');
 const nov21=require('../shared/nov21ModelsContract.json');
 const nov19=require('../shared/nov19ModelsContract.json');
 const maiImageContract = require('../shared/maiImageContract.json');
@@ -171,6 +172,7 @@ const VIDEO_RUNTIME_MODELS = Object.freeze({
   'vosr2-video-upscale': ['vosr2-video-upscale'],
   [h3Turbo.video.model]: Object.values(h3Turbo).filter(spec => spec === h3Turbo.video || spec.video).map(spec => spec.model),
   'magi-2': magi2.models,
+  [happyWan.family]: happyWan.models,
   [relay.family]: [relay.model],
   vivix: dec06.video.vivix,
   pixverse: [dec06.video.pixverse[1], dec06.video.pixverse[0], ...dec06.video.pixverse.slice(2)],
@@ -213,7 +215,7 @@ const SEEDANCE_NZ_IMAGE_RUNTIME_MODELS = new Set([
 ]);
 const SEEDANCE_NZ_VIDEO_RUNTIME_MODELS = new Set([
   ...dec06Videos, 'FlashVSR_video_upscale',
-  ...magi2.models, ...nov21.heygen.models, ...VIDEO_RUNTIME_MODELS[h3Turbo.video.model],
+  ...magi2.models, ...happyWan.models, ...nov21.heygen.models, ...VIDEO_RUNTIME_MODELS[h3Turbo.video.model],
   ...VIDEO_RUNTIME_MODELS['seedance-2.5'],
   ...Object.keys(require('../shared/flashVideoContract.json').models),
   pmf.muse.videoModel,

@@ -271,7 +271,7 @@ test('new renderer modules pass scoped semantic type-check against the actual IP
   }
   visit(tree); assert.ok(bridge);
   const virtual = path.join(root, 'src/startup-diagnostics-test-only.d.ts');
-  const virtualSource = `interface Window { t8pc?: { ${bridge} } }`;
+  const virtualSource = `/// <reference types="vite/client" />\ninterface Window { t8pc?: { ${bridge} } }`;
   const config = ts.readConfigFile(path.join(root, 'tsconfig.json'), ts.sys.readFile);
   const options = ts.convertCompilerOptionsFromJson(config.config.compilerOptions, root).options;
   const host = ts.createCompilerHost(options), original = host.getSourceFile.bind(host);

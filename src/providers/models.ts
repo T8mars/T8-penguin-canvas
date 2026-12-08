@@ -16,6 +16,8 @@ import GK_V15_EDIT from '../../backend/src/shared/grok15ImageEditContract.json';
 import relayBen from '../../backend/src/shared/relayBenContract.json';
 import DEC06 from '../../backend/src/shared/dec06MediaContract.json';
 import MAGI2 from '../../backend/src/shared/magi2Contract.json';
+import HAPPYWAN from '../../backend/src/shared/happyWanContract.json';
+import { happyWanProfile } from '../../backend/src/shared/happyWanContract.mjs';
 import NOV19 from '../../backend/src/shared/nov19ModelsContract.json';
 export const KLING_IMAGE_MODEL=NOV19.kling.model;
 export const QWEN_AUDIO31_MODELS=NOV19.audio.models;
@@ -770,7 +772,7 @@ export const NBPRO_FAL_RESOLUTIONS = ['1K', '2K', '4K'];
 
 // ========== 视频 ==========
 // kind 决定上游 payload 协议(后端会根据 model 名自动识别,前端主要用于控制参数 UI 列表)
-export type VideoKind = 'veo' | 'grok' | 'sora' | 'seedance' | 'seedance25' | 'happyhorse' | 'hailuo' | 'flux3' | 'kling' | 'vidu' | 'upscaler' | 'wan' | 'animate' | 'muse' | 'h3-lowprice' | 'heygen' | 'magi' | 'vivix' | 'pixverse';
+export type VideoKind = 'veo' | 'grok' | 'sora' | 'seedance' | 'seedance25' | 'happyhorse' | 'hailuo' | 'flux3' | 'kling' | 'vidu' | 'upscaler' | 'wan' | 'animate' | 'muse' | 'h3-lowprice' | 'heygen' | 'magi' | 'vivix' | 'pixverse' | 'happywan';
 
 // ---- Video FAL 渠道注册表 (1:1 对齐 gpt-image-2-web runVeo3Fal / runGrokFal / runSora2Fal) ----
 export interface VideoFalEndpointDef {
@@ -1640,6 +1642,22 @@ export const VIDEO_MODELS: VideoModelDef[] = [
     supportImages: false,
     supportVideos: true,
     maxRefImages: 0,
+  },
+  {
+    id: HAPPYWAN.family, label: 'HappyWan', kind: 'happywan', provider: 'zhenzhen', builtinSource: 'seedance-nz',
+    apiModelOptions: HAPPYWAN.models.map(value => {
+      const profile = happyWanProfile(HAPPYWAN, value)!;
+      return {
+        value, label: value,
+        supportImages: profile.images > 0, maxRefImages: profile.images,
+        supportVideos: profile.videos > 0, maxRefVideos: profile.videos,
+        supportAudios: profile.audios > 0, maxRefAudios: profile.audios,
+        durations: [...(profile.prime ? [-1] : []), ...Array.from({ length: HAPPYWAN.duration.max - HAPPYWAN.duration.min + 1 }, (_, i) => i + HAPPYWAN.duration.min)],
+      };
+    }),
+    ratios: HAPPYWAN.ratios, defaultRatio: 'adaptive', defaultDuration: HAPPYWAN.duration.default,
+    resolutions: HAPPYWAN.resolutions, defaultResolution: '720p',
+    supportImages: true, supportVideos: true, maxRefImages: HAPPYWAN.reference.images,
   },
   {
     id: 'vivix', label: 'Vivix', kind: 'vivix', provider: 'zhenzhen', builtinSource: 'seedance-nz',

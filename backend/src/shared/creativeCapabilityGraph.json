@@ -11,6 +11,8 @@
       "backend/src/shared/relayBenContract.json",
       "backend/src/shared/dec06MediaContract.json",
       "backend/src/providers/dec06Media.js",
+      "backend/src/shared/happyWanContract.json",
+      "backend/src/shared/happyWanContract.mjs",
       "backend/src/shared/magi2Contract.json",
       "backend/src/shared/magi2Contract.mjs",
       "backend/src/shared/nov21ModelsContract.json",
@@ -53,16 +55,16 @@
     "canvasNodeSchema": "a83f8bbb4c067cf1667b02c84c4e5bd33f32a873509d24a00a0825c2f463c299",
     "canvasNodeSchemaFile": "0db22955693386f971e64d79554de8975586e1f24cf37dc66fd92734b669ed53",
     "i18nNodeCatalog": "fec04dd618a75492ca3a2d6e0d76b0a2a2b7e9f10cc5d008bdeedbf2a870c3d9",
-    "i18nRendererResources": "4c1af94bf4f7fd7cd22d3997d4989b796d2b06e6854e7ad67c1fbd88e3ff5201",
+    "i18nRendererResources": "e4c739f4880a38167f0c16007d55d53a3420b80eec1218cc2260088b415fc7d8",
     "i18nElectronCatalog": "bab981c4f10262117b0912e8be73c22b9a938b7fb232ba0f5b14b7efea0767ad",
-    "runtimeCatalogSources": "ec461b7100501bfe73407229c90c30bfb091cdd17302c4117e6f8db75621db0a",
-    "runtimeCatalogArtifact": "c2425525c665c039072643b1605bfcdc9a67a1781941c48b634c02051baf57c2",
+    "runtimeCatalogSources": "9296670a9e8a10e0f2e1ad48b3a0fda33076b3075485e03f847a168cc655bde1",
+    "runtimeCatalogArtifact": "dcf28869fc02360b16ed949775042c8574638ddb8d40803ce77c197d5f700413",
     "handlerBindings": "3cd8cde3c05d1642d72ce8cbfae2874d1bdf986592ae431ef7d66b043da257b5",
     "capabilityGraphCompiler": "a3716d239b91e1c4775f5996b3865ba3ab8fd652263138feef0a56de40851c24",
     "coverageReceiptCompiler": "68c02167cb5317107edd346223a5e5999168e447bacbb977ff8e9678e6753fe7",
     "canonicalTextDigestCompiler": "b0afcf28a257fbbd8f391edc117348f8f2ede1b4a039ae91bce25a8d563ac0cf"
   },
-  "aggregateDigest": "8e8c3a71541074a3a8a4ba1a8c127d1898e51c8802eb848bb8e3064973c761dc",
+  "aggregateDigest": "cdad150a6680533378bc9793928ca4e15fa19b1dab2583d572e42dee53615abe",
   "principles": {
     "oneSentenceStart": true,
     "directCanvasMutation": false,
@@ -86,17 +88,17 @@
     "accountedNodes": 85,
     "unexplainedNodes": 0,
     "fullyOperableNodes": 21,
-    "runtimeEntries": 440,
+    "runtimeEntries": 452,
     "runtimeByKind": {
       "llm": 34,
       "image": 102,
-      "video": 178,
+      "video": 190,
       "audio": 31,
       "actions": 95
     },
     "runtimeByProvider": {
       "grok-oauth": 2,
-      "seedance-nz": 367,
+      "seedance-nz": 379,
       "zhenzhen": 64,
       "fal": 7
     },
@@ -7533,7 +7535,7 @@
   ],
   "runtime": {
     "schema": "t8-creative-runtime-catalog-v1",
-    "sourceDigest": "ec461b7100501bfe73407229c90c30bfb091cdd17302c4117e6f8db75621db0a",
+    "sourceDigest": "9296670a9e8a10e0f2e1ad48b3a0fda33076b3075485e03f847a168cc655bde1",
     "platforms": [
       {
         "id": "zhenzhen",
@@ -13472,6 +13474,246 @@
         }
       },
       {
+        "id": "video:seedance-nz:happywan-global-prime-i2v",
+        "kind": "video",
+        "provider": "seedance-nz",
+        "platformLabel": "贞贞的平价AI小屋",
+        "model": "happywan-global-prime-i2v",
+        "label": "happywan-global-prime-i2v",
+        "family": "happywan",
+        "available": true,
+        "catalogSection": "video",
+        "compatibility": {
+          "known": true,
+          "installed": true,
+          "credentialReady": null,
+          "regionReady": true,
+          "executable": false,
+          "available": true,
+          "requiresRuntimeCheck": true
+        }
+      },
+      {
+        "id": "video:seedance-nz:happywan-global-prime-r2v",
+        "kind": "video",
+        "provider": "seedance-nz",
+        "platformLabel": "贞贞的平价AI小屋",
+        "model": "happywan-global-prime-r2v",
+        "label": "happywan-global-prime-r2v",
+        "family": "happywan",
+        "available": true,
+        "catalogSection": "video",
+        "compatibility": {
+          "known": true,
+          "installed": true,
+          "credentialReady": null,
+          "regionReady": true,
+          "executable": false,
+          "available": true,
+          "requiresRuntimeCheck": true
+        }
+      },
+      {
+        "id": "video:seedance-nz:happywan-global-prime-t2v",
+        "kind": "video",
+        "provider": "seedance-nz",
+        "platformLabel": "贞贞的平价AI小屋",
+        "model": "happywan-global-prime-t2v",
+        "label": "happywan-global-prime-t2v",
+        "family": "happywan",
+        "available": true,
+        "catalogSection": "video",
+        "compatibility": {
+          "known": true,
+          "installed": true,
+          "credentialReady": null,
+          "regionReady": true,
+          "executable": false,
+          "available": true,
+          "requiresRuntimeCheck": true
+        }
+      },
+      {
+        "id": "video:seedance-nz:happywan-global-standard-i2v",
+        "kind": "video",
+        "provider": "seedance-nz",
+        "platformLabel": "贞贞的平价AI小屋",
+        "model": "happywan-global-standard-i2v",
+        "label": "happywan-global-standard-i2v",
+        "family": "happywan",
+        "available": true,
+        "catalogSection": "video",
+        "compatibility": {
+          "known": true,
+          "installed": true,
+          "credentialReady": null,
+          "regionReady": true,
+          "executable": false,
+          "available": true,
+          "requiresRuntimeCheck": true
+        }
+      },
+      {
+        "id": "video:seedance-nz:happywan-global-standard-r2v",
+        "kind": "video",
+        "provider": "seedance-nz",
+        "platformLabel": "贞贞的平价AI小屋",
+        "model": "happywan-global-standard-r2v",
+        "label": "happywan-global-standard-r2v",
+        "family": "happywan",
+        "available": true,
+        "catalogSection": "video",
+        "compatibility": {
+          "known": true,
+          "installed": true,
+          "credentialReady": null,
+          "regionReady": true,
+          "executable": false,
+          "available": true,
+          "requiresRuntimeCheck": true
+        }
+      },
+      {
+        "id": "video:seedance-nz:happywan-global-standard-t2v",
+        "kind": "video",
+        "provider": "seedance-nz",
+        "platformLabel": "贞贞的平价AI小屋",
+        "model": "happywan-global-standard-t2v",
+        "label": "happywan-global-standard-t2v",
+        "family": "happywan",
+        "available": true,
+        "catalogSection": "video",
+        "compatibility": {
+          "known": true,
+          "installed": true,
+          "credentialReady": null,
+          "regionReady": true,
+          "executable": false,
+          "available": true,
+          "requiresRuntimeCheck": true
+        }
+      },
+      {
+        "id": "video:seedance-nz:happywan-prime-i2v",
+        "kind": "video",
+        "provider": "seedance-nz",
+        "platformLabel": "贞贞的平价AI小屋",
+        "model": "happywan-prime-i2v",
+        "label": "happywan-prime-i2v",
+        "family": "happywan",
+        "available": true,
+        "catalogSection": "video",
+        "compatibility": {
+          "known": true,
+          "installed": true,
+          "credentialReady": null,
+          "regionReady": true,
+          "executable": false,
+          "available": true,
+          "requiresRuntimeCheck": true
+        }
+      },
+      {
+        "id": "video:seedance-nz:happywan-prime-r2v",
+        "kind": "video",
+        "provider": "seedance-nz",
+        "platformLabel": "贞贞的平价AI小屋",
+        "model": "happywan-prime-r2v",
+        "label": "happywan-prime-r2v",
+        "family": "happywan",
+        "available": true,
+        "catalogSection": "video",
+        "compatibility": {
+          "known": true,
+          "installed": true,
+          "credentialReady": null,
+          "regionReady": true,
+          "executable": false,
+          "available": true,
+          "requiresRuntimeCheck": true
+        }
+      },
+      {
+        "id": "video:seedance-nz:happywan-prime-t2v",
+        "kind": "video",
+        "provider": "seedance-nz",
+        "platformLabel": "贞贞的平价AI小屋",
+        "model": "happywan-prime-t2v",
+        "label": "happywan-prime-t2v",
+        "family": "happywan",
+        "available": true,
+        "catalogSection": "video",
+        "compatibility": {
+          "known": true,
+          "installed": true,
+          "credentialReady": null,
+          "regionReady": true,
+          "executable": false,
+          "available": true,
+          "requiresRuntimeCheck": true
+        }
+      },
+      {
+        "id": "video:seedance-nz:happywan-standard-i2v",
+        "kind": "video",
+        "provider": "seedance-nz",
+        "platformLabel": "贞贞的平价AI小屋",
+        "model": "happywan-standard-i2v",
+        "label": "happywan-standard-i2v",
+        "family": "happywan",
+        "available": true,
+        "catalogSection": "video",
+        "compatibility": {
+          "known": true,
+          "installed": true,
+          "credentialReady": null,
+          "regionReady": true,
+          "executable": false,
+          "available": true,
+          "requiresRuntimeCheck": true
+        }
+      },
+      {
+        "id": "video:seedance-nz:happywan-standard-r2v",
+        "kind": "video",
+        "provider": "seedance-nz",
+        "platformLabel": "贞贞的平价AI小屋",
+        "model": "happywan-standard-r2v",
+        "label": "happywan-standard-r2v",
+        "family": "happywan",
+        "available": true,
+        "catalogSection": "video",
+        "compatibility": {
+          "known": true,
+          "installed": true,
+          "credentialReady": null,
+          "regionReady": true,
+          "executable": false,
+          "available": true,
+          "requiresRuntimeCheck": true
+        }
+      },
+      {
+        "id": "video:seedance-nz:happywan-standard-t2v",
+        "kind": "video",
+        "provider": "seedance-nz",
+        "platformLabel": "贞贞的平价AI小屋",
+        "model": "happywan-standard-t2v",
+        "label": "happywan-standard-t2v",
+        "family": "happywan",
+        "available": true,
+        "catalogSection": "video",
+        "compatibility": {
+          "known": true,
+          "installed": true,
+          "credentialReady": null,
+          "regionReady": true,
+          "executable": false,
+          "available": true,
+          "requiresRuntimeCheck": true
+        }
+      },
+      {
         "id": "video:seedance-nz:heygen-avatar-6",
         "kind": "video",
         "provider": "seedance-nz",
@@ -16955,6 +17197,18 @@
       "video:seedance-nz:happyhorse-1.1-i2v",
       "video:seedance-nz:happyhorse-1.1-r2v",
       "video:seedance-nz:happyhorse-1.1-t2v",
+      "video:seedance-nz:happywan-global-prime-i2v",
+      "video:seedance-nz:happywan-global-prime-r2v",
+      "video:seedance-nz:happywan-global-prime-t2v",
+      "video:seedance-nz:happywan-global-standard-i2v",
+      "video:seedance-nz:happywan-global-standard-r2v",
+      "video:seedance-nz:happywan-global-standard-t2v",
+      "video:seedance-nz:happywan-prime-i2v",
+      "video:seedance-nz:happywan-prime-r2v",
+      "video:seedance-nz:happywan-prime-t2v",
+      "video:seedance-nz:happywan-standard-i2v",
+      "video:seedance-nz:happywan-standard-r2v",
+      "video:seedance-nz:happywan-standard-t2v",
       "video:seedance-nz:heygen-avatar-6",
       "video:seedance-nz:heygen-avatar-6-turbo",
       "video:seedance-nz:kling-o3-4k-i2v",
@@ -17111,7 +17365,7 @@
     "sourceDigests": {
       "capabilityManifest": "35bb3f4a925c60886c9e10e739c340218c9b1abceb4c40a738cc73cec33c5948",
       "nodeSchema": "a83f8bbb4c067cf1667b02c84c4e5bd33f32a873509d24a00a0825c2f463c299",
-      "runtimeCatalog": "ec461b7100501bfe73407229c90c30bfb091cdd17302c4117e6f8db75621db0a",
+      "runtimeCatalog": "9296670a9e8a10e0f2e1ad48b3a0fda33076b3075485e03f847a168cc655bde1",
       "handlerBindings": "3cd8cde3c05d1642d72ce8cbfae2874d1bdf986592ae431ef7d66b043da257b5",
       "receiptCompiler": "68c02167cb5317107edd346223a5e5999168e447bacbb977ff8e9678e6753fe7"
     },
@@ -17124,7 +17378,7 @@
       "runtime": {
         "llm": 34,
         "image": 102,
-        "video": 178,
+        "video": 190,
         "audio": 31,
         "actions": 95
       },
@@ -17140,6 +17394,6 @@
       "missingCompatibilityEdges": []
     },
     "complete": true,
-    "digest": "53016645a3a10d3696ac5791a1cf016e3425c732ac889e073ba42788d01f3bc8"
+    "digest": "729b61c2ad219fc77c8d1e57fbb0e2b8da06376539b18cacd5460b7d604cd85b"
   }
 }

@@ -1,4 +1,5 @@
 import { dec06ImageModels, dec06VideoModels } from './dec06Media';
+import happyWan from '../../backend/src/shared/happyWanContract.json';
 import magi2 from '../../backend/src/shared/magi2Contract.json';
 import nov21 from '../../backend/src/shared/nov21ModelsContract.json';
 import nov19 from '../../backend/src/shared/nov19ModelsContract.json';
@@ -29,7 +30,7 @@ export type RunRecoveryKind =
   | 'fashvsr'
   | 'vosr2'
   | 'h3-lowprice'
-  | 'muse' | 'heygen' | 'magi' | 'media-dec06'
+  | 'muse' | 'heygen' | 'magi' | 'happywan' | 'media-dec06'
   | 'topaz'
   | 'motion'
   | 'animate'
@@ -63,7 +64,7 @@ export interface RunRecoveryDescriptor {
 }
 const RECOVERY_KINDS = new Set<RunRecoveryKind>([
   'runninghub', 'seedance', 'seedream-nz', 'wan', 'happyhorse', 'hailuo', 'flux3', 'kling', 'upscaler', 'fashvsr', 'vosr2', 'animate', 'vidu', 'seed-audio', 'suno',
-  'model3d', 'h3-lowprice', 'heygen', 'magi', 'media-dec06', 'muse', 'topaz', 'motion', 'image', 'mj', 'midjourney-nz', 'video', 'image-fal', 'video-fal',
+  'model3d', 'h3-lowprice', 'heygen', 'magi', 'happywan', 'media-dec06', 'muse', 'topaz', 'motion', 'image', 'mj', 'midjourney-nz', 'video', 'image-fal', 'video-fal',
 ]);
 
 function text(value: unknown, maxLength: number): string {
@@ -99,6 +100,7 @@ function normalizeExplicitRecovery(value: unknown): RunRecoveryDescriptor | null
     pollIntervalMs,
     maxPolls: Math.min(7200, minimumProviderMediaPollCount(pollIntervalMs, Number(raw.maxPolls) || 1200)),
   };
+  if (kind === 'happywan' && !happyWan.models.includes(descriptor.model || '')) return null;
   if (kind === 'media-dec06' && !dec06VideoModels.includes(descriptor.model || '')) return null;
   if (kind === 'motion' && (!descriptor.connectionRef || !motionVideo.models.includes(descriptor.model || ''))) return null;
   if (kind === 'midjourney-nz' && !midjourneyNz.versionedActions.includes(descriptor.model || '')) return null;
@@ -146,6 +148,7 @@ export function inferRunRecoveryDescriptor(payload: Record<string, unknown>): Ru
     }
     if (dec06ImageModels.includes(model)) return { version: 1, kind: 'seedream-nz', taskId, model, pollIntervalMs, maxPolls };
     if (dec06VideoModels.includes(model)) return { version: 1, kind: 'media-dec06', taskId, model, pollIntervalMs, maxPolls };
+    if (happyWan.models.includes(model)) return { version: 1, kind: 'happywan', taskId, model, pollIntervalMs, maxPolls };
     if (magi2.models.includes(model)) return { version: 1, kind: 'magi', taskId, model, pollIntervalMs, maxPolls };
     if (nov21.heygen.models.includes(model))return {version:1,kind:'heygen',taskId,model,pollIntervalMs,maxPolls};
     if (lowerModel.startsWith('wan-')) return { version: 1, kind: 'wan', taskId, model, pollIntervalMs, maxPolls };

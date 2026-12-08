@@ -1,0 +1,108 @@
+{
+  "schema": "t8-workflow-fragment",
+  "version": 1,
+  "title": "happywan-prime-r2v",
+  "nodes": [
+    {
+      "id": "image",
+      "type": "upload",
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "data": {
+        "uploadType": "image",
+        "lockedUploadType": "image",
+        "label": "参考图 / Reference image"
+      }
+    },
+    {
+      "id": "video",
+      "type": "upload",
+      "position": {
+        "x": 0,
+        "y": 285
+      },
+      "data": {
+        "uploadType": "video",
+        "lockedUploadType": "video",
+        "label": "参考视频 / Reference video"
+      }
+    },
+    {
+      "id": "audio",
+      "type": "upload",
+      "position": {
+        "x": 0,
+        "y": 570
+      },
+      "data": {
+        "uploadType": "audio",
+        "lockedUploadType": "audio",
+        "label": "参考音频 / Reference audio"
+      }
+    },
+    {
+      "id": "generate",
+      "type": "video",
+      "position": {
+        "x": 430,
+        "y": 30
+      },
+      "data": {
+        "providerSource": "zhenzhen",
+        "videoBuiltinSource": "seedance-nz",
+        "mainId": "happywan",
+        "model": "happywan-prime-r2v",
+        "reuseResult": false,
+        "prompt": "A yellow paper square drifts slowly across a blue background.",
+        "happyWanOperation": "reference",
+        "happyWanGenerateAudio": true,
+        "ratio": "adaptive",
+        "duration": 5,
+        "resolution": "720p"
+      }
+    },
+    {
+      "id": "result",
+      "type": "output",
+      "position": {
+        "x": 920,
+        "y": 30
+      },
+      "data": {
+        "label": "结果 / Result"
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "image-generate",
+      "source": "image",
+      "target": "generate"
+    },
+    {
+      "id": "video-generate",
+      "source": "video",
+      "target": "generate"
+    },
+    {
+      "id": "audio-generate",
+      "source": "audio",
+      "target": "generate"
+    },
+    {
+      "id": "generate-result",
+      "source": "generate",
+      "target": "result"
+    }
+  ],
+  "nodeCount": 5,
+  "edgeCount": 4,
+  "nodeTypes": [
+    "upload",
+    "video",
+    "output"
+  ],
+  "savedAt": "2026-12-09T00:00:00+08:00"
+}

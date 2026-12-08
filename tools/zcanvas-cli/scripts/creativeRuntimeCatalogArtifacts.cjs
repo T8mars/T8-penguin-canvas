@@ -1,5 +1,6 @@
 const grok15Edit = require('../../../backend/src/shared/grok15ImageEditContract.json');
 const { contract: dec06, imageModels: dec06Images, videoModels: dec06Videos, relay, ben } = require('../../../backend/src/providers/dec06Media');
+const happyWan = require('../../../backend/src/shared/happyWanContract.json');
 const magi2 = require('../../../backend/src/shared/magi2Contract.json');
 const nov21=require('../../../backend/src/shared/nov21ModelsContract.json');
 const seedTts3=require('../../../backend/src/shared/seedTts3Contract.json');
@@ -31,6 +32,7 @@ const CLI_TARGET = path.join(ROOT, 'tools', 'zcanvas-cli', 'generated', 'creativ
 const SOURCE_PATHS = [
   path.join(ROOT,'backend/src/shared/grok15ImageEditContract.json'),
   path.join(ROOT, 'backend/src/shared/relayBenContract.json'), path.join(ROOT, 'backend/src/shared/dec06MediaContract.json'), path.join(ROOT, 'backend/src/providers/dec06Media.js'),
+  path.join(ROOT,'backend/src/shared/happyWanContract.json'), path.join(ROOT,'backend/src/shared/happyWanContract.mjs'),
   path.join(ROOT,'backend/src/shared/magi2Contract.json'), path.join(ROOT,'backend/src/shared/magi2Contract.mjs'),
   path.join(ROOT,'backend/src/shared/nov21ModelsContract.json'),path.join(ROOT,'backend/src/shared/nov21ModelsContract.mjs'),path.join(ROOT,'backend/src/providers/miora3d.js'),
   path.join(ROOT,'backend/src/shared/nov19ModelsContract.json'),path.join(ROOT,'backend/src/shared/nov19ModelsContract.mjs'),path.join(ROOT,'backend/src/shared/qwenAudio31Voices.json'),
@@ -199,7 +201,7 @@ function buildRuntimeCatalog() {
   const budgetVideoModels = new Set([
     ...(seedanceNz.ZHENZHEN_APIMART_VIDEO_MODELS || []),
   ].map(String));
-  const seedanceNzVideoKinds = new Set(['wan', 'happyhorse', 'hailuo', 'vidu', 'kling', 'upscaler', 'seedance25', 'h3-lowprice', 'heygen', 'magi', 'muse', 'vivix', 'pixverse']);
+  const seedanceNzVideoKinds = new Set(['wan', 'happyhorse', 'hailuo', 'vidu', 'kling', 'upscaler', 'seedance25', 'h3-lowprice', 'heygen', 'magi', 'muse', 'vivix', 'pixverse', 'happywan']);
 
   const llm = [];
   for (const item of models.LLM_MODELS || []) {
@@ -479,6 +481,17 @@ function buildRuntimeCatalog() {
               exactReferenceVideos: 1, inputFormats: ['mp4', 'mov'], maximumInputSeconds: 60, inputLongEdgeExclusiveMax: 2560, outputLongEdge: 2560,
             } : family.kind === 'vivix' ? { modeField: 'vivixMode', modes: ['auto', 'text', 'frame', 'reference'], seedField: 'vivixSeed' }
               : { exactReferenceImages: option.value.endsWith('-i2v') ? 1 : 0, audioField: 'pixverseGenerateAudio' }),
+          } : {}),
+          ...(family.kind === 'happywan' ? {
+            sharedParameterContract: 'backend/src/shared/happyWanContract.mjs',
+            endpoint: '/v1/video/generations', promptMaxCharacters: happyWan.maxPromptCharacters,
+            audioField: 'happyWanGenerateAudio', defaultGenerateAudio: true,
+            inputMode: option.value.slice(-3), minimumReferenceImages: option.value.endsWith('-i2v') ? 1 : 0,
+            ...(option.value.endsWith('-r2v') ? {
+              minimumReferences: 1, referenceTaskTypeField: 'happyWanOperation',
+              referenceTaskTypes: option.value.includes('-prime-') ? ['reference', 'edit', 'extend'] : ['reference', 'edit'],
+              referenceDurationRange: { min: happyWan.reference.minSeconds, max: happyWan.reference.maxSeconds },
+            } : {}),
           } : {}),
           ...(family.kind === 'magi' ? {
             sharedParameterContract: 'backend/src/shared/magi2Contract.mjs',

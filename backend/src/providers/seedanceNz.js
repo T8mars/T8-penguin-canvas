@@ -28,6 +28,7 @@ const TOPAZ_VIDEO_CONTRACT = require('../shared/topazVideoContract.json');
 const NOV19_CONTRACT = require('../shared/nov19ModelsContract.json');
 const NOV21_CONTRACT = require('../shared/nov21ModelsContract.json');
 const MAGI2_CONTRACT = require('../shared/magi2Contract.json');
+const HAPPYWAN_CONTRACT = require('../shared/happyWanContract.json');
 let nov21Promise;
 const nov21Api = () => nov21Promise ||= import('../shared/nov21ModelsContract.mjs').then(m => m.createNov21ModelsContract(NOV21_CONTRACT));
 const NOV19_VOICES = require('../shared/qwenAudio31Voices.json');
@@ -6500,6 +6501,94 @@ async function queryHeygenVideoTask(taskId,apiKey,options={}) {
   return queryNov21LegacyVideoTask(taskId,apiKey,options,NOV21_CONTRACT.heygen.models,NOV21_CONTRACT.heygen.models[0]);
 }
 
+async function buildHappyWanVideoPayload(request, apiKey, options = {}) {
+  const { buildHappyWanPayload } = await import('../shared/happyWanContract.mjs');
+  const built = buildHappyWanPayload(HAPPYWAN_CONTRACT, request);
+  const { payload, references } = built;
+  const limits = HAPPYWAN_CONTRACT.reference;
+  const specs = [
+    ['image', references.images, payload, 'images', limits.imageBytes, ['image/jpeg','image/png','image/webp']],
+    ['video', references.videos, payload.metadata, 'video_url', limits.videoBytes, ['video/mp4','video/quicktime']],
+    ['audio', references.audios, payload.metadata, 'audio_urls', limits.audioBytes, ['audio/mpeg','audio/mp3','audio/wav','audio/x-wav','audio/wave']],
+  ];
+  for (const [kind, sources, target, field, maxBytes, formats] of specs) {
+    if (!sources.length) continue;
+    target[field] = [];
+    let total = 0;
+    for (const source of sources) {
+      // Small files use the shared uploader; its validation runs before posting.
+      const validateBuffer = async (buffer, file) => {
+        if (kind === 'image') {
+          const { format } = await sharp(buffer).metadata();
+          if (!['jpeg', 'png', 'webp'].includes(format)) throw boundaryError('HappyWan requires JPEG, PNG or WebP', 'HAPPYWAN_MEDIA_FORMAT', 400);
+          return;
+        }
+        let duration;
+        if (kind === 'video') {
+          if (buffer.subarray(4, 8).toString() !== 'ftyp') throw boundaryError('HappyWan requires MP4 or MOV', 'HAPPYWAN_MEDIA_FORMAT', 400);
+          const probe = await probeFashVsrInput(buffer, file, { ...options, readFrameRate: true });
+          if (!(probe.width > 0 && probe.height > 0 && probe.fps >= limits.videoMinFps && probe.fps <= limits.videoMaxFps)) {
+            throw boundaryError('HappyWan reference video must be 24–60 fps', 'HAPPYWAN_VIDEO_FPS', 400);
+          }
+          duration = probe.duration;
+        } else {
+          const wav = buffer.subarray(0, 4).toString() === 'RIFF' && buffer.subarray(8, 12).toString() === 'WAVE';
+          const mp3 = buffer.subarray(0, 3).toString() === 'ID3' || (buffer[0] === 0xff && (buffer[1] & 0xe0) === 0xe0);
+          if (!wav && !mp3) throw boundaryError('HappyWan requires WAV or MP3', 'HAPPYWAN_MEDIA_FORMAT', 400);
+          duration = await probeSeedance25ReferenceDuration(buffer, file, kind, { ...options, requiredReferenceStream: true });
+        }
+        if (!Number.isFinite(duration) || duration < limits.minSeconds || duration > limits.maxSeconds || total + duration > limits.maxSeconds + 0.001) {
+          throw boundaryError('HappyWan references must each be 2–45 seconds, up to 45 seconds total per media type', 'HAPPYWAN_MEDIA_DURATION', 400);
+        }
+        total += duration;
+      };
+      if (kind === 'video') {
+        const file = await mediaBuffer(source, kind, maxBytes, options);
+        const mime = String(file.mime || '').split(';')[0].toLowerCase();
+        if (!formats.includes(mime)) throw boundaryError('HappyWan requires MP4 or MOV', 'HAPPYWAN_MEDIA_FORMAT', 400);
+        await validateBuffer(file.buffer, file);
+        if (file.buffer.length > limits.uploadBytes) {
+          const url = normalizeT8LocalMediaRef(source);
+          if (!/^https?:\/\//i.test(url) || isT8LocalMediaPath(url)) {
+            throw boundaryError('HappyWan videos over 50 MB require a public video URL; the site upload endpoint is limited to 50 MB', 'HAPPYWAN_UPLOAD_SIZE', 400);
+          }
+          target[field].push(url);
+          continue;
+        }
+        // Avoid a second fetch of ordered video slots; no URL is persisted.
+        target[field].push(await uploadMedia(`data:${mime};base64,${file.buffer.toString('base64')}`, kind, apiKey, {
+          ...options, maxBytes: limits.uploadBytes,
+        }));
+      } else {
+        target[field].push(await uploadMedia(source, kind, apiKey, {
+          ...options, maxBytes, allowedMimes: formats, validateBuffer, cacheVariant: 'happywan',
+          // Durations must be counted for every audio slot, including duplicates.
+          ...(kind === 'audio' ? { uploadCacheTtlMs: 0 } : {}),
+        }));
+      }
+    }
+  }
+  return built;
+}
+
+async function submitHappyWanVideoTask(request, apiKey, options = {}) {
+  if (!String(apiKey || '').trim()) throw new Error('Missing budget-house API Key');
+  const { payload, taskType } = await buildHappyWanVideoPayload(request, apiKey, options);
+  const label = 'HappyWan submit';
+  const response = await fetchProviderResponse(getFetchImpl(options), `${cleanBaseUrl(options.baseUrl)}/v1/video/generations`, {
+    method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${apiKey}` }, body: JSON.stringify(payload),
+  }, options, label);
+  const data = await responseJson(response, label);
+  if (!response.ok) throw createUpstreamError(data, response);
+  const taskId = requiredTaskId(data?.task_id || data?.id || data?.data?.task_id || data?.data?.id, label, response);
+  return { taskId, model: payload.model, taskType, ...safeProviderTrace(response, data, { pollCount: 0 }) };
+}
+
+async function queryHappyWanVideoTask(taskId, apiKey, options = {}) {
+  if (!HAPPYWAN_CONTRACT.models.includes(options.model)) throw boundaryError('Unknown HappyWan model for this task', 'HAPPYWAN_MODEL', 400);
+  return queryNov21LegacyVideoTask(taskId, apiKey, options, HAPPYWAN_CONTRACT.models, undefined, 'HappyWan query');
+}
+
 async function buildMagi2VideoPayload(request, apiKey, options = {}) {
   const { buildMagi2Payload } = await import('../shared/magi2Contract.mjs');
   const { payload, references, taskType } = buildMagi2Payload(MAGI2_CONTRACT, request);
@@ -7275,6 +7364,7 @@ function resetCachesForTests() {
 
 module.exports = {
   buildMagi2VideoPayload, submitMagi2VideoTask, queryMagi2VideoTask,
+  buildHappyWanVideoPayload, submitHappyWanVideoTask, queryHappyWanVideoTask,
   buildDec06VideoPayload, submitDec06VideoTask, queryDec06VideoTask,
   H3_TURBO_CONTRACT, buildH3TurboPayload, submitH3TurboVideoTask, queryH3TurboVideoTask,
   VIDU_Q4_MODELS,

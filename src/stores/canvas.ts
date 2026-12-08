@@ -1,6 +1,6 @@
 import { create } from 'zustand';
 import type { CanvasListItem } from '../types/canvas';
-import type { CanvasListRecoveryState } from '../services/api';
+import type { CanvasDatabaseVersionMismatch, CanvasListRecoveryState } from '../services/api';
 import * as api from '../services/api';
 import { notifyCanvasDeleted } from '../utils/canvasDeletionLifecycle';
 
@@ -15,6 +15,7 @@ interface CanvasStoreState {
   loadingMore: boolean;
   bootstrapped: boolean;
   error: string | null;
+  catalogVersionMismatch: CanvasDatabaseVersionMismatch | null;
   completionNoticeCanvasIds: string[];
   total: number | null;
   hasMore: boolean;
@@ -146,6 +147,7 @@ export const useCanvasStore = create<CanvasStoreState>((set, get) => ({
   loadingMore: false,
   bootstrapped: false,
   error: null,
+  catalogVersionMismatch: null,
   completionNoticeCanvasIds: [],
   total: null,
   hasMore: false,
@@ -178,6 +180,7 @@ export const useCanvasStore = create<CanvasStoreState>((set, get) => ({
           loading: false,
           bootstrapped: true,
           error: null,
+          catalogVersionMismatch: null,
           total: page.total ?? Math.max(items.length, state.total || 0),
           hasMore: page.hasMore,
           nextCursor: page.nextCursor,
@@ -202,6 +205,7 @@ export const useCanvasStore = create<CanvasStoreState>((set, get) => ({
           // an already usable catalog offline.
           bootstrapped: hadBootstrappedCatalog,
           error: error?.message || '加载画布列表失败',
+          catalogVersionMismatch: api.canvasDatabaseVersionMismatchFromError(error),
         });
       }
     })().finally(() => {
@@ -245,6 +249,7 @@ export const useCanvasStore = create<CanvasStoreState>((set, get) => ({
           loading: false,
           bootstrapped: true,
           error: null,
+          catalogVersionMismatch: null,
           total: page.total ?? Math.max(items.length, state.total || 0),
           hasMore: page.hasMore,
           nextCursor: page.nextCursor,
@@ -258,7 +263,11 @@ export const useCanvasStore = create<CanvasStoreState>((set, get) => ({
         if (page.recovery.status === 'running') scheduleRecoveryPoll();
         else clearRecoveryPoll();
       } catch (error: any) {
-        set({ loading: false, error: error?.message || '加载画布列表失败' });
+        set({
+          loading: false,
+          error: error?.message || '加载画布列表失败',
+          catalogVersionMismatch: api.canvasDatabaseVersionMismatchFromError(error),
+        });
       }
     })().finally(() => {
       fullRefreshFlight = null;

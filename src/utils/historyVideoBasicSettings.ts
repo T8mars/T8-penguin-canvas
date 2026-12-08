@@ -8,6 +8,8 @@ export const VIDEO_HISTORY_EXTRA_FIELDS: Record<string, { label: string; type: '
   relayVsrDetail: { label: 'RelayVSR detail', type: 'number' },
   vivixMode: { label: 'Vivix mode', type: 'string' }, vivixPeMode: { label: 'Vivix prompt enhancement', type: 'string' },
   vivixSeed: { label: 'Vivix seed', type: 'number' }, pixverseGenerateAudio: { label: 'PixVerse audio', type: 'boolean' },
+  happyWanOperation: { label: 'happyWanOperation', type: 'string' },
+  happyWanGenerateAudio: { label: 'happyWanGenerateAudio', type: 'boolean' },
   magi2Mode: { label: 'magi2Mode', type: 'string' },
   magi2GenerateAudio: { label: 'magi2GenerateAudio', type: 'boolean' },
   magi2Seed: { label: 'magi2Seed', type: 'number' },

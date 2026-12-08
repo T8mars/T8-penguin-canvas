@@ -2,6 +2,7 @@ import { createContext, lazy, Suspense, useCallback, useContext, useEffect, useL
 import { useTranslation } from 'react-i18next';
 import { registerCanvasActiveContext } from '../utils/agentActiveContext';
 import DesktopDataStorage from './DesktopDataStorage';
+import CanvasDatabaseUpgradeHelp from './CanvasDatabaseUpgradeHelp';
 import CanvasQuickAddMenu from './CanvasQuickAddMenu';
 import CanvasRestoreDialog from './CanvasRestoreDialog';
 import NodeDomLanguageBoundary from '../i18n/NodeDomLanguageBoundary';
@@ -4333,6 +4334,7 @@ function CanvasInner({ onAddNodeRef, onInsertWorkflowRef, onReadinessChange, onR
     canvasId: string;
     message: string;
     recovery: api.CanvasDatabaseRecoveryPlan | null;
+    versionMismatch?: api.CanvasDatabaseVersionMismatch | null;
   } | null>(null);
   const [canvasLoadAttempt, setCanvasLoadAttempt] = useState(0);
   const [canvasDatabaseRecoveryRunning, setCanvasDatabaseRecoveryRunning] = useState(false);
@@ -5545,6 +5547,7 @@ function CanvasInner({ onAddNodeRef, onInsertWorkflowRef, onReadinessChange, onR
           canvasId: requestedCanvasId,
           message,
           recovery: api.canvasDatabaseRecoveryPlanFromError(e),
+          versionMismatch: api.canvasDatabaseVersionMismatchFromError(e),
         });
         setActiveProjectId(null);
         setActiveCanvasRevision(0);
@@ -14483,6 +14486,7 @@ function CanvasInner({ onAddNodeRef, onInsertWorkflowRef, onReadinessChange, onR
         revision: activeCanvasRevision,
         flowCanvasId: initializedFlowCanvasId,
         error: loadFailure.message,
+        versionMismatch: loadFailure.versionMismatch,
       };
     }
     if (!loaded
@@ -14544,7 +14548,7 @@ function CanvasInner({ onAddNodeRef, onInsertWorkflowRef, onReadinessChange, onR
   const restoreCanonicalBackup = useCallback(async (
     failure: NonNullable<typeof canvasLoadFailure>,
   ) => {
-    if (!failure.recovery || canvasDatabaseRecoveryRunning) return;
+    if (failure.versionMismatch || !failure.recovery || canvasDatabaseRecoveryRunning) return;
     const confirmed = window.confirm(t('canvas:state.restoreBackupConfirm', {
       count: failure.recovery.potentiallyDiscardedWriteCount,
     }));
@@ -14559,7 +14563,7 @@ function CanvasInner({ onAddNodeRef, onInsertWorkflowRef, onReadinessChange, onR
       setCanvasLoadAttempt((attempt) => attempt + 1);
     } catch (error) {
       const message = error instanceof Error ? error.message : t('canvas:state.restoreBackupFailed');
-      setCanvasLoadFailure({ canvasId: failure.canvasId, message, recovery: null });
+      setCanvasLoadFailure({ canvasId: failure.canvasId, message, recovery: null, versionMismatch: api.canvasDatabaseVersionMismatchFromError(error) });
       logBus.warn(t('canvas:state.restoreBackupFailed') + '：' + message, '画布恢复');
     } finally {
       setCanvasDatabaseRecoveryRunning(false);
@@ -14596,40 +14600,46 @@ function CanvasInner({ onAddNodeRef, onInsertWorkflowRef, onReadinessChange, onR
           <div role="alert" className="max-w-lg rounded-2xl border border-red-500/40 bg-[var(--bg-secondary)]/95 p-6 text-center shadow-2xl">
             <LucideIcons.AlertTriangle className="mx-auto mb-3 text-red-500" size={30} aria-hidden="true" />
             <h2 className="text-base font-bold text-[var(--text-primary)]">{t('canvas:state.loadFailed')}</h2>
-            <p className="mt-2 break-words text-sm leading-6 text-[var(--text-secondary)]">{loadFailure.message}</p>
+            {!loadFailure.versionMismatch && (
+              <p className="mt-2 break-words text-sm leading-6 text-[var(--text-secondary)]">{loadFailure.message}</p>
+            )}
             <p className="mt-3 text-xs leading-5 text-[var(--text-secondary)]">{t('canvas:state.readOnlyUntilLoaded')}</p>
-            <DesktopDataStorage />
-            {loadFailure.recovery ? (
+            {loadFailure.versionMismatch
+              ? <CanvasDatabaseUpgradeHelp mismatch={loadFailure.versionMismatch} />
+              : <DesktopDataStorage />}
+            {!loadFailure.versionMismatch && loadFailure.recovery ? (
               <p className="mt-3 rounded-lg border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-xs leading-5 text-amber-700 dark:text-amber-300">
                 {t('canvas:state.restoreBackupAvailable', {
                   count: loadFailure.recovery.potentiallyDiscardedWriteCount,
                 })}
               </p>
             ) : null}
-            <div className="mt-5 flex flex-wrap items-center justify-center gap-3">
-              <button
-                type="button"
-                className="flex h-10 items-center gap-2 rounded-lg bg-[var(--accent-primary)] px-5 text-sm font-bold text-white"
-                onClick={() => setCanvasLoadAttempt((attempt) => attempt + 1)}
-                disabled={canvasDatabaseRecoveryRunning}
-              >
-                <LucideIcons.RefreshCw size={16} aria-hidden="true" />
-                {t('canvas:state.retryLoad')}
-              </button>
-              {loadFailure.recovery ? (
+            {!loadFailure.versionMismatch && (
+              <div className="mt-5 flex flex-wrap items-center justify-center gap-3">
                 <button
                   type="button"
-                  className="flex h-10 items-center gap-2 rounded-lg bg-amber-600 px-5 text-sm font-bold text-white disabled:cursor-wait disabled:opacity-60"
-                  onClick={() => void restoreCanonicalBackup(loadFailure)}
+                  className="flex h-10 items-center gap-2 rounded-lg bg-[var(--accent-primary)] px-5 text-sm font-bold text-white"
+                  onClick={() => setCanvasLoadAttempt((attempt) => attempt + 1)}
                   disabled={canvasDatabaseRecoveryRunning}
                 >
-                  <LucideIcons.DatabaseBackup size={16} aria-hidden="true" />
-                  {canvasDatabaseRecoveryRunning
-                    ? t('canvas:state.restoringBackup')
-                    : t('canvas:state.restoreBackup')}
+                  <LucideIcons.RefreshCw size={16} aria-hidden="true" />
+                  {t('canvas:state.retryLoad')}
                 </button>
-              ) : null}
-            </div>
+                {loadFailure.recovery ? (
+                  <button
+                    type="button"
+                    className="flex h-10 items-center gap-2 rounded-lg bg-amber-600 px-5 text-sm font-bold text-white disabled:cursor-wait disabled:opacity-60"
+                    onClick={() => void restoreCanonicalBackup(loadFailure)}
+                    disabled={canvasDatabaseRecoveryRunning}
+                  >
+                    <LucideIcons.DatabaseBackup size={16} aria-hidden="true" />
+                    {canvasDatabaseRecoveryRunning
+                      ? t('canvas:state.restoringBackup')
+                      : t('canvas:state.restoreBackup')}
+                  </button>
+                ) : null}
+              </div>
+            )}
           </div>
         ) : (
           <div role="status" className="flex items-center gap-3 rounded-xl border border-[var(--border-primary)] bg-[var(--bg-secondary)]/90 px-5 py-4 text-sm">

@@ -10,7 +10,9 @@ https://www.runninghub.cn/?inviteCode=rh-v1121
 My favorite girl Go YounJung
 # 🐧 贞贞的无限画布（企鹅共创版） · T8-penguin-canvas
 
-> AI 节点画布工作流工具 · Web + Electron 桌面端｜v3.6.4
+> AI 节点画布工作流工具 · Web + Electron 桌面端｜v3.6.5
+>
+> 2026-12-09：v3.6.5 本地准备：新增 HappyWan 12 款视频模型及 18 份工作流，补画布版本不兼容的升级指引。[专题](docs/release-v3.6.5.md)
 >
 > 2026-12-07：v3.6.4 恢复平价小屋 Seedream 多图入口，并校准图像参考图限制和输出格式。[发布专题](docs/release-v3.6.4.md)
 >
@@ -68,6 +70,8 @@ My favorite girl Go YounJung
 
 > 2026-10-08：v3.2.9 针对用户启动日志修复重复全量校验及后台备份阻塞窗口问题，并从仍保留的旧目录补回活动画布缺失的名称，不覆盖现有名称或归档。完整安全检查仍保留；51 项限定回归通过，合成库重开耗时约减少 58%，不代表用户现场结果。安装升级与用户现场证据后补，见 [修复说明](docs/startup-history-fix-20261008.md)。
 
+遇到画布加载失败、更新后打不开或节点报错，可先看 [画布与节点排查指南](docs/troubleshooting.md)。
+
 > 2026-10-08：v3.2.8 新增右上角“设置 → 启动诊断 → 保存启动日志”，桌面版导出当前及上次启动的阶段计时，便于反馈启动卡顿。日志不包含密钥或画布内容；该版仅增加诊断，后续修复见 v3.2.9。见 [功能说明](docs/startup-diagnostics.md)。
 
 > 2026-10-07：v3.2.6 修复 RH 媒体字段被当成旧文件名枚举、导致参考素材无法上传的问题，保留真正选项的完整值校验；图像节点“香蕉2 → 贞贞的AI工坊”增加 `gemini-nano-banana-2.1`，旧默认模型及参数不变。真实 RH 上传/任务/结果和新模型文生图、图生图已验证；用户安装升级及 F8–F10 证据后补，启动慢仍待用户反馈。见 [RH 修复](docs/rh-media-field-validation-20261007.md)、[新模型验证](docs/nano-banana21-workshop.md)。
@@ -86,7 +90,7 @@ My favorite girl Go YounJung
 
 一个面向 AI 创作的 **节点式画布**：拖拽节点、连线编排、生成图像 / 视频 / 音频、调用 LLM、串接 RunningHub 工作流，叠加批量执行、智能对齐、打组、主题模板与终端日志。Web 浏览器和桌面端均可使用。
 
-![status](https://img.shields.io/badge/version-v3.6.4-brightgreen) ![node](https://img.shields.io/badge/node-85-blue) ![react](https://img.shields.io/badge/react-19-61dafb) ![electron](https://img.shields.io/badge/electron-33-47848f) ![license](https://img.shields.io/badge/license-MIT-yellow)
+![status](https://img.shields.io/badge/version-v3.6.5-brightgreen) ![node](https://img.shields.io/badge/node-85-blue) ![react](https://img.shields.io/badge/react-19-61dafb) ![electron](https://img.shields.io/badge/electron-33-47848f) ![license](https://img.shields.io/badge/license-MIT-yellow)
 
 ## 💻 桌面版下载
 

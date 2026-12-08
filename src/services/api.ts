@@ -158,8 +158,22 @@ export class ApiRequestError extends Error {
   }
 }
 
+export type CanvasDatabaseVersionMismatch = { foundVersion: number; supportedVersion: number } | { foundVersion: null; supportedVersion: null };
+
+export function canvasDatabaseVersionMismatchFromError(error: unknown): CanvasDatabaseVersionMismatch | null {
+  if (!(error instanceof ApiRequestError) || error.status !== 409 || error.code !== 'project_database_schema_too_new') return null;
+  const { foundVersion, supportedVersion } = error.params;
+  if (typeof foundVersion === 'number' && typeof supportedVersion === 'number'
+    && Number.isSafeInteger(foundVersion) && Number.isSafeInteger(supportedVersion)
+    && supportedVersion > 0 && foundVersion > supportedVersion) {
+    return { foundVersion, supportedVersion };
+  }
+  // Older backends can provide the stable code but not structured versions.
+  return { foundVersion: null, supportedVersion: null };
+}
+
 export function canvasDatabaseRecoveryPlanFromError(error: unknown): CanvasDatabaseRecoveryPlan | null {
-  return error instanceof ApiRequestError
+  return error instanceof ApiRequestError && !canvasDatabaseVersionMismatchFromError(error)
     ? canvasDatabaseRecoveryPlanFromPayload(error.data)
     : null;
 }

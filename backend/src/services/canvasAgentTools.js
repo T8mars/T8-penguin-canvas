@@ -939,6 +939,12 @@ function exactConnectionPortsForNode(node, options = {}) {
       return { inputs: proposalConnectionPorts(descriptor.inputs.map(port => ({ ...narrowedDescriptorPort(port, ['video']), maxConnections: 1 })), 'video input port'),
         outputs: proposalConnectionPorts(descriptor.outputs.map(port => narrowedDescriptorPort(port, ['video'])), 'video output port') };
     }
+    const happyWan = require('../shared/happyWanContract.json');
+    if (isBuiltIn && happyWan.models.includes(model)) {
+      const kinds = model.endsWith('-r2v') ? ['text','image','video','audio'] : model.endsWith('-i2v') ? ['text','image'] : ['text'];
+      return { inputs: proposalConnectionPorts(descriptor.inputs.map(port => narrowedDescriptorPort(port, kinds)), 'video input port'),
+        outputs: proposalConnectionPorts(descriptor.outputs, 'video output port') };
+    }
     const auxiliary = require('../shared/klingV4Contract.json').auxiliaryModels.includes(model) && (!data.providerSource || data.providerSource === 'zhenzhen');
     const kinds = auxiliary ? model.endsWith('voice') ? ['text', 'audio', 'metadata'] : ['text', 'metadata'] : ['video'];
     return { inputs: proposalConnectionPorts(descriptor.inputs, `${type} input port`),

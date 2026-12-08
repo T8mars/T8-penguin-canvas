@@ -4480,6 +4480,7 @@ router.get('/video/motion/status/:tid', async (req, res) => {
 for(const {family,provider,submit,query} of [
  {family:'h3-lowprice',provider:'h3-lowprice-nz',submit:seedanceNz.submitH3TurboVideoTask,query:seedanceNz.queryH3TurboVideoTask},
  {family:'heygen',provider:'heygen-nz',submit:seedanceNz.submitHeygenVideoTask,query:seedanceNz.queryHeygenVideoTask},
+ {family:'happywan',provider:'happywan-nz',submit:seedanceNz.submitHappyWanVideoTask,query:seedanceNz.queryHappyWanVideoTask},
  {family:'magi',provider:'magi-nz',submit:seedanceNz.submitMagi2VideoTask,query:seedanceNz.queryMagi2VideoTask},
  {family:'media-dec06',provider:'media-dec06-nz',submit:seedanceNz.submitDec06VideoTask,query:seedanceNz.queryDec06VideoTask},
 ]) {

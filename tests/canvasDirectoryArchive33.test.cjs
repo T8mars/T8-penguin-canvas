@@ -228,7 +228,17 @@ test('the frozen v3.2.4 program rejects a schema33 archive database without modi
     const old = new Module(`${sourceFilename}#frozen-v3.2.4`, module);
     old.filename = sourceFilename; old.paths = Module._nodeModulePaths(path.dirname(sourceFilename)); old._compile(source, sourceFilename);
     assert.equal(old.exports.PROJECT_DATABASE_SCHEMA_VERSION, 32);
-    assert.throws(() => new old.exports.ProjectDatabase(filename, { autoBackup: false }), (error) => error.code === 'project_database_schema_too_new' && error.foundVersion === 33 && error.supportedVersion === 32);
+    assert.throws(() => new old.exports.ProjectDatabase(filename, { autoBackup: false }), (error) => {
+      assert.equal(error.code, 'project_database_schema_too_new');
+      assert.equal(error.foundVersion, 33);
+      assert.equal(error.supportedVersion, 32);
+      const mapped = mapCanvasMutationError(error);
+      assert.equal(mapped.status, 409);
+      assert.equal(mapped.body.messageKey, 'canvas.state.schemaTooNewWithVersions');
+      assert.deepEqual(mapped.body.params, { foundVersion: 33, supportedVersion: 32 });
+      assert.equal(mapped.body.recovery, undefined);
+      return true;
+    });
     for (const prior of before) {
       assert.deepEqual(fs.readFileSync(prior.file), prior.bytes);
       assert.equal(fs.statSync(prior.file).mtimeMs, prior.modified);

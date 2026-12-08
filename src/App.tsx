@@ -379,6 +379,7 @@ function App() {
   const canvasCatalogBootstrapped = useCanvasStore((state) => state.bootstrapped);
   const canvasCatalogLoading = useCanvasStore((state) => state.loading);
   const canvasCatalogError = useCanvasStore((state) => state.error);
+  const catalogVersionMismatch = useCanvasStore((state) => state.catalogVersionMismatch);
   const activeCanvasId = useCanvasStore((state) => state.activeId);
   const shortcuts = useShortcutStore((s) => s.shortcuts);
   const currentTemplate = useMemo(
@@ -447,6 +448,7 @@ function App() {
     catalogBootstrapped: canvasCatalogBootstrapped,
     catalogLoading: canvasCatalogLoading,
     catalogError: canvasCatalogError,
+    catalogVersionMismatch,
     activeCanvasId,
     surface: canvasSurfaceReadiness,
   }), [
@@ -455,6 +457,7 @@ function App() {
     canvasCatalogBootstrapped,
     canvasCatalogError,
     canvasCatalogLoading,
+    catalogVersionMismatch,
     canvasSurfaceReadiness,
   ]);
 
