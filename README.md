@@ -12,7 +12,7 @@ My favorite girl Go YounJung
 
 > AI 节点画布工作流工具 · Web + Electron 桌面端｜v3.6.5
 >
-> 2026-12-09：v3.6.5 本地准备：新增 HappyWan 12 款视频模型及 18 份工作流，补画布版本不兼容的升级指引。[专题](docs/release-v3.6.5.md)
+> 2026-12-09：v3.6.5 双平台已发：新增 HappyWan 12 款视频模型及 18 份工作流，补画布版本不兼容的升级指引。[专题](docs/release-v3.6.5.md)
 >
 > 2026-12-07：v3.6.4 恢复平价小屋 Seedream 多图入口，并校准图像参考图限制和输出格式。[发布专题](docs/release-v3.6.4.md)
 >
