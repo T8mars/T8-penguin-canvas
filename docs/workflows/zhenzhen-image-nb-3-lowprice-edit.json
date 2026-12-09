@@ -1,0 +1,46 @@
+{
+  "schema": "t8-workflow-fragment",
+  "version": 1,
+  "nodes": [
+    {
+      "id": "input-image",
+      "type": "upload",
+      "position": {
+        "x": 0,
+        "y": 70
+      },
+      "data": {
+        "uploadType": "image",
+        "lockedUploadType": "image",
+        "label": "上传参考图"
+      }
+    },
+    {
+      "id": "generate",
+      "type": "image",
+      "position": {
+        "x": 420,
+        "y": 70
+      },
+      "data": {
+        "providerSource": "zhenzhen",
+        "imageBuiltinSource": "seedance-nz",
+        "model": "nano-banana-3",
+        "apiModel": "zhenzhen-image-nb-3-lowprice",
+        "prompt": "Change the red circle to orange. Preserve the blue square and cream background.",
+        "aspectRatio": "1:1",
+        "sizeLevel": "1K",
+        "status": "idle",
+        "reuseResult": false
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "source",
+      "source": "input-image",
+      "target": "generate"
+    }
+  ],
+  "title": "zhenzhen-image-nb-3-lowprice-edit"
+}

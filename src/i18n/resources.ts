@@ -268,6 +268,8 @@ export const zhCN = {
         language: '语言代码（可选）', maiSegments: '分段时间戳', maiWords: '逐词时间戳', maiDiarize: '标注说话人',
         transcribeInput: '请连接或上传一段待转写的音频或 MP4。',
       },
+      banana3: { tab: '香蕉3', hint: '贞贞的AI工坊 · 固定 {{size}}。不接参考图时文生图；接图后编辑，支持最多 {{count}} 张 PNG、JPEG 或 WebP。' },
+      banana3Budget: { fastSwap: '快速换角：一张单人角色图和一段单人 MP4；5–15 秒，不得超过源视频。不发送提示词。', invalid: '请检查香蕉3输入：低价版需提示词、最多14张参考图；图层拆分需一张图、3–6层，每条描述最多500字。', layersHint: '上传或连接一张图，返回背景和透明前景，按从底到顶排列。', count: '图层数（含背景）', descriptions: '可选：从背景起，每行描述一层（3–6行）', seed: '种子（-1 随机）' },
       newBudgetModels: {
         bananaDescription: 'Nano Banana 2.1：5–5000 字符，1K/2K/4K、auto/标准比例、最多 14 张有序参考图，单图输出。',
         nbLowpriceDescription: 'NB Pro / 2.1 Lowprice：1–5000 字符，1K/2K/4K，最多 14 张有序参考图，单图输出；Pro 不支持极端比例。',
@@ -997,6 +999,8 @@ export const enUS = {
         language: 'Language code (optional)', maiSegments: 'Segment timestamps', maiWords: 'Word timestamps', maiDiarize: 'Label speakers',
         transcribeInput: 'Connect or upload one audio clip or MP4 to transcribe.',
       },
+      banana3: { tab: 'Banana 3', hint: 'Zhenzhen AI Workshop · Fixed {{size}}. Generate from text, or connect up to {{count}} PNG, JPEG or WebP references to edit.' },
+      banana3Budget: { fastSwap: 'Fast character swap: one single-person image and one single-person MP4. Use 5–15 seconds, no longer than the source. No prompt is sent.', invalid: 'Check the Banana 3 inputs: Low Price needs a prompt and accepts up to 14 references. Decomposition needs one image and 3–6 layers; each description is limited to 500 characters.', layersHint: 'Connect or upload one image. Background and transparent foreground layers are returned bottom to top.', count: 'Layers (including background)', descriptions: 'Optional: one description per line, background first (3–6 lines)', seed: 'Seed (-1 random)' },
       newBudgetModels: {
         bananaDescription: 'Nano Banana 2.1: 5–5,000 characters, 1K/2K/4K, auto/standard ratios, up to 14 ordered references, one output.',
         nbLowpriceDescription: 'NB Pro / 2.1 Lowprice: 1–5,000 characters, 1K/2K/4K, up to 14 ordered references and one output. Pro excludes extreme ratios.',

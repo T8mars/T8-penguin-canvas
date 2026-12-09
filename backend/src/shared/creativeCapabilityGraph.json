@@ -55,16 +55,16 @@
     "canvasNodeSchema": "a83f8bbb4c067cf1667b02c84c4e5bd33f32a873509d24a00a0825c2f463c299",
     "canvasNodeSchemaFile": "0db22955693386f971e64d79554de8975586e1f24cf37dc66fd92734b669ed53",
     "i18nNodeCatalog": "fec04dd618a75492ca3a2d6e0d76b0a2a2b7e9f10cc5d008bdeedbf2a870c3d9",
-    "i18nRendererResources": "e4c739f4880a38167f0c16007d55d53a3420b80eec1218cc2260088b415fc7d8",
+    "i18nRendererResources": "04fe0de3b1f56c516a55f61c4dd92831400d60c02d95bcab7fb8f3fa8c102ee5",
     "i18nElectronCatalog": "bab981c4f10262117b0912e8be73c22b9a938b7fb232ba0f5b14b7efea0767ad",
-    "runtimeCatalogSources": "9296670a9e8a10e0f2e1ad48b3a0fda33076b3075485e03f847a168cc655bde1",
-    "runtimeCatalogArtifact": "dcf28869fc02360b16ed949775042c8574638ddb8d40803ce77c197d5f700413",
+    "runtimeCatalogSources": "e729cda9fb1b1811e4a52be5b07b61868a5da55523b75c89f99eb419452dfe85",
+    "runtimeCatalogArtifact": "e30e50a32ef2b1d17c32dff301b91524779be72c7aceea2e94bebe0e07791abb",
     "handlerBindings": "3cd8cde3c05d1642d72ce8cbfae2874d1bdf986592ae431ef7d66b043da257b5",
     "capabilityGraphCompiler": "a3716d239b91e1c4775f5996b3865ba3ab8fd652263138feef0a56de40851c24",
     "coverageReceiptCompiler": "68c02167cb5317107edd346223a5e5999168e447bacbb977ff8e9678e6753fe7",
     "canonicalTextDigestCompiler": "b0afcf28a257fbbd8f391edc117348f8f2ede1b4a039ae91bce25a8d563ac0cf"
   },
-  "aggregateDigest": "cdad150a6680533378bc9793928ca4e15fa19b1dab2583d572e42dee53615abe",
+  "aggregateDigest": "ae8673d656277c3668920a369169a489e9ffe72378e699dcdbd68fce38392341",
   "principles": {
     "oneSentenceStart": true,
     "directCanvasMutation": false,
@@ -88,18 +88,18 @@
     "accountedNodes": 85,
     "unexplainedNodes": 0,
     "fullyOperableNodes": 21,
-    "runtimeEntries": 452,
+    "runtimeEntries": 459,
     "runtimeByKind": {
       "llm": 34,
-      "image": 102,
-      "video": 190,
+      "image": 108,
+      "video": 191,
       "audio": 31,
       "actions": 95
     },
     "runtimeByProvider": {
       "grok-oauth": 2,
-      "seedance-nz": 379,
-      "zhenzhen": 64,
+      "seedance-nz": 382,
+      "zhenzhen": 68,
       "fal": 7
     },
     "operations": 196,
@@ -7535,7 +7535,7 @@
   ],
   "runtime": {
     "schema": "t8-creative-runtime-catalog-v1",
-    "sourceDigest": "9296670a9e8a10e0f2e1ad48b3a0fda33076b3075485e03f847a168cc655bde1",
+    "sourceDigest": "e729cda9fb1b1811e4a52be5b07b61868a5da55523b75c89f99eb419452dfe85",
     "platforms": [
       {
         "id": "zhenzhen",
@@ -10935,6 +10935,46 @@
         }
       },
       {
+        "id": "image:seedance-nz:zhenzhen-image-nb-3-layer-decomposition",
+        "kind": "image",
+        "provider": "seedance-nz",
+        "platformLabel": "贞贞的平价AI小屋",
+        "model": "zhenzhen-image-nb-3-layer-decomposition",
+        "label": "zhenzhen-image-nb-3-layer-decomposition",
+        "family": "nano-banana-3",
+        "available": true,
+        "catalogSection": "image",
+        "compatibility": {
+          "known": true,
+          "installed": true,
+          "credentialReady": null,
+          "regionReady": true,
+          "executable": false,
+          "available": true,
+          "requiresRuntimeCheck": true
+        }
+      },
+      {
+        "id": "image:seedance-nz:zhenzhen-image-nb-3-lowprice",
+        "kind": "image",
+        "provider": "seedance-nz",
+        "platformLabel": "贞贞的平价AI小屋",
+        "model": "zhenzhen-image-nb-3-lowprice",
+        "label": "zhenzhen-image-nb-3-lowprice",
+        "family": "nano-banana-3",
+        "available": true,
+        "catalogSection": "image",
+        "compatibility": {
+          "known": true,
+          "installed": true,
+          "credentialReady": null,
+          "regionReady": true,
+          "executable": false,
+          "available": true,
+          "requiresRuntimeCheck": true
+        }
+      },
+      {
         "id": "image:seedance-nz:zhenzhen-image-nb-pro",
         "kind": "image",
         "provider": "seedance-nz",
@@ -11042,6 +11082,86 @@
         "model": "gemini-nano-banana-2.1",
         "label": "gemini-nano-banana-2.1",
         "family": "nano-banana-2",
+        "available": true,
+        "catalogSection": "image",
+        "compatibility": {
+          "known": true,
+          "installed": true,
+          "credentialReady": null,
+          "regionReady": true,
+          "executable": false,
+          "available": true,
+          "requiresRuntimeCheck": true
+        }
+      },
+      {
+        "id": "image:zhenzhen:gemini-nano-banana-3",
+        "kind": "image",
+        "provider": "zhenzhen",
+        "platformLabel": "贞贞的AI工坊",
+        "model": "gemini-nano-banana-3",
+        "label": "gemini-nano-banana-3",
+        "family": "nano-banana-3",
+        "available": true,
+        "catalogSection": "image",
+        "compatibility": {
+          "known": true,
+          "installed": true,
+          "credentialReady": null,
+          "regionReady": true,
+          "executable": false,
+          "available": true,
+          "requiresRuntimeCheck": true
+        }
+      },
+      {
+        "id": "image:zhenzhen:gemini-nano-banana-3-2k",
+        "kind": "image",
+        "provider": "zhenzhen",
+        "platformLabel": "贞贞的AI工坊",
+        "model": "gemini-nano-banana-3-2k",
+        "label": "gemini-nano-banana-3-2k",
+        "family": "nano-banana-3",
+        "available": true,
+        "catalogSection": "image",
+        "compatibility": {
+          "known": true,
+          "installed": true,
+          "credentialReady": null,
+          "regionReady": true,
+          "executable": false,
+          "available": true,
+          "requiresRuntimeCheck": true
+        }
+      },
+      {
+        "id": "image:zhenzhen:gemini-nano-banana-3-4k",
+        "kind": "image",
+        "provider": "zhenzhen",
+        "platformLabel": "贞贞的AI工坊",
+        "model": "gemini-nano-banana-3-4k",
+        "label": "gemini-nano-banana-3-4k",
+        "family": "nano-banana-3",
+        "available": true,
+        "catalogSection": "image",
+        "compatibility": {
+          "known": true,
+          "installed": true,
+          "credentialReady": null,
+          "regionReady": true,
+          "executable": false,
+          "available": true,
+          "requiresRuntimeCheck": true
+        }
+      },
+      {
+        "id": "image:zhenzhen:gemini-nano-banana-3-8k",
+        "kind": "image",
+        "provider": "zhenzhen",
+        "platformLabel": "贞贞的AI工坊",
+        "model": "gemini-nano-banana-3-8k",
+        "label": "gemini-nano-banana-3-8k",
+        "family": "nano-banana-3",
         "available": true,
         "catalogSection": "image",
         "compatibility": {
@@ -14395,6 +14515,26 @@
         }
       },
       {
+        "id": "video:seedance-nz:minimax-h3-comfyui-charswap-fast-token",
+        "kind": "video",
+        "provider": "seedance-nz",
+        "platformLabel": "贞贞的平价AI小屋",
+        "model": "minimax-h3-comfyui-charswap-fast-token",
+        "label": "minimax-h3-comfyui-charswap-fast-token",
+        "family": "minimax-h3-comfyui-max",
+        "available": true,
+        "catalogSection": "video",
+        "compatibility": {
+          "known": true,
+          "installed": true,
+          "credentialReady": null,
+          "regionReady": true,
+          "executable": false,
+          "available": true,
+          "requiresRuntimeCheck": true
+        }
+      },
+      {
         "id": "video:seedance-nz:minimax-h3-comfyui-charswap-token",
         "kind": "video",
         "provider": "seedance-nz",
@@ -17072,12 +17212,18 @@
       "image:seedance-nz:zhenzhen-image-nb-2-lite",
       "image:seedance-nz:zhenzhen-image-nb-2.1",
       "image:seedance-nz:zhenzhen-image-nb-2.1-lowprice",
+      "image:seedance-nz:zhenzhen-image-nb-3-layer-decomposition",
+      "image:seedance-nz:zhenzhen-image-nb-3-lowprice",
       "image:seedance-nz:zhenzhen-image-nb-pro",
       "image:seedance-nz:zhenzhen-image-nb-pro-lowprice",
       "image:zhenzhen:gemini-3-pro-image",
       "image:zhenzhen:gemini-3.1-flash-image",
       "image:zhenzhen:gemini-3.1-flash-lite-image",
       "image:zhenzhen:gemini-nano-banana-2.1",
+      "image:zhenzhen:gemini-nano-banana-3",
+      "image:zhenzhen:gemini-nano-banana-3-2k",
+      "image:zhenzhen:gemini-nano-banana-3-4k",
+      "image:zhenzhen:gemini-nano-banana-3-8k",
       "image:zhenzhen:gpt-image-2",
       "image:zhenzhen:gpt-image-2-2K",
       "image:zhenzhen:gpt-image-2-4K",
@@ -17243,6 +17389,7 @@
       "video:seedance-nz:mini",
       "video:seedance-nz:MiniMax-H3",
       "video:seedance-nz:minimax-h3-comfyui-charswap",
+      "video:seedance-nz:minimax-h3-comfyui-charswap-fast-token",
       "video:seedance-nz:minimax-h3-comfyui-charswap-token",
       "video:seedance-nz:minimax-h3-comfyui-digital-human-token",
       "video:seedance-nz:minimax-h3-comfyui-max",
@@ -17365,7 +17512,7 @@
     "sourceDigests": {
       "capabilityManifest": "35bb3f4a925c60886c9e10e739c340218c9b1abceb4c40a738cc73cec33c5948",
       "nodeSchema": "a83f8bbb4c067cf1667b02c84c4e5bd33f32a873509d24a00a0825c2f463c299",
-      "runtimeCatalog": "9296670a9e8a10e0f2e1ad48b3a0fda33076b3075485e03f847a168cc655bde1",
+      "runtimeCatalog": "e729cda9fb1b1811e4a52be5b07b61868a5da55523b75c89f99eb419452dfe85",
       "handlerBindings": "3cd8cde3c05d1642d72ce8cbfae2874d1bdf986592ae431ef7d66b043da257b5",
       "receiptCompiler": "68c02167cb5317107edd346223a5e5999168e447bacbb977ff8e9678e6753fe7"
     },
@@ -17377,8 +17524,8 @@
       },
       "runtime": {
         "llm": 34,
-        "image": 102,
-        "video": 190,
+        "image": 108,
+        "video": 191,
         "audio": 31,
         "actions": 95
       },
@@ -17394,6 +17541,6 @@
       "missingCompatibilityEdges": []
     },
     "complete": true,
-    "digest": "729b61c2ad219fc77c8d1e57fbb0e2b8da06376539b18cacd5460b7d604cd85b"
+    "digest": "e05522120ace6d036d2dc9d4e4e0fe2ce820d67b915d50fc1328574035fe1cff"
   }
 }

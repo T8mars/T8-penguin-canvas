@@ -17,6 +17,14 @@ import relayBen from '../../backend/src/shared/relayBenContract.json';
 import DEC06 from '../../backend/src/shared/dec06MediaContract.json';
 import MAGI2 from '../../backend/src/shared/magi2Contract.json';
 import HAPPYWAN from '../../backend/src/shared/happyWanContract.json';
+import BANANA3_WORKSHOP from '../../backend/src/shared/banana3WorkshopContract.json';
+import BANANA3_BUDGET from '../../backend/src/shared/banana3BudgetContract.json';
+export { BANANA3_WORKSHOP };
+export { BANANA3_BUDGET };
+export const BANANA3_BUDGET_OPTIONS = [
+  { value: BANANA3_BUDGET.lowprice, label: BANANA3_BUDGET.lowprice, sizes: BANANA3_BUDGET.resolutions },
+  { value: BANANA3_BUDGET.layers, label: BANANA3_BUDGET.layers, sizes: BANANA3_BUDGET.layerResolutions, maxReferenceImages: 1 },
+];
 import { happyWanProfile } from '../../backend/src/shared/happyWanContract.mjs';
 import NOV19 from '../../backend/src/shared/nov19ModelsContract.json';
 export const KLING_IMAGE_MODEL=NOV19.kling.model;
@@ -243,6 +251,7 @@ export const ZHENZHEN_APIMART_IMAGE_MODELS = [
 ] as const;
 export const VOSR2_IMAGE_UPSCALE_MODEL = 'vosr2-image-upscale';
 export const ZHENZHEN_BUDGET_IMAGE_MODELS = [
+  BANANA3_BUDGET.lowprice, BANANA3_BUDGET.layers,
   ...ZHENZHEN_IMAGE_G2_MODELS,
   ...ZHENZHEN_APIMART_IMAGE_MODELS,
   'qwen-image-global-2.1',
@@ -404,6 +413,22 @@ export const IMAGE_MODELS: ImageModelDef[] = [
     supportsReference: true,
     maxReferenceImages: 5,
     description: '高速生成,适合迭代',
+  },
+  {
+    id: BANANA3_WORKSHOP.family,
+    apiModel: BANANA3_WORKSHOP.models[0].id,
+    label: 'Nano Banana 3',
+    tabLabel: '香蕉3',
+    provider: 'zhenzhen',
+    paramKind: 'banana-ratio',
+    capabilities: ['t2i', 'i2i', 'edit'],
+    apiModelOptions: BANANA3_WORKSHOP.models.map(({ id, size }) => ({ value: id, label: id, sizes: [size] })),
+    aspectRatios: BANANA3_WORKSHOP.ratios,
+    defaultAspectRatio: BANANA3_WORKSHOP.defaultRatio,
+    sizes: BANANA3_WORKSHOP.models.map(({ size }) => size),
+    defaultSize: BANANA3_WORKSHOP.models[0].size,
+    supportsReference: true,
+    maxReferenceImages: BANANA3_WORKSHOP.maxReferences,
   },
   {
     id: 'nano-banana-pro',

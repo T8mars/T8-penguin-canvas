@@ -277,6 +277,24 @@
     "frames": true,
     "audioCoversDuration": false
   },
+  "charswapFastToken": {
+    "model": "minimax-h3-comfyui-charswap-fast-token",
+    "video": true,
+    "token": true,
+    "noPrompt": true,
+    "maxImages": 1,
+    "minImages": 1,
+    "maxAudios": 0,
+    "maxVideos": 1,
+    "minVideos": 1,
+    "imageBytes": 10485760,
+    "imagesBytes": 10485760,
+    "videoBytes": 52428800,
+    "ratios": ["auto"],
+    "resolutions": ["768p"],
+    "defaultResolution": "768p",
+    "minSeconds": 5
+  },
   "digitalToken": {
     "model": "minimax-h3-comfyui-digital-human-token",
     "video": true,

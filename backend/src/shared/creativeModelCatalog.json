@@ -1,6 +1,6 @@
 {
   "schema": "t8-creative-runtime-catalog-v1",
-  "sourceDigest": "9296670a9e8a10e0f2e1ad48b3a0fda33076b3075485e03f847a168cc655bde1",
+  "sourceDigest": "e729cda9fb1b1811e4a52be5b07b61868a5da55523b75c89f99eb419452dfe85",
   "generatedFrom": [
     "backend/src/shared/grok15ImageEditContract.json",
     "backend/src/shared/relayBenContract.json",
@@ -3255,6 +3255,115 @@
       }
     },
     {
+      "id": "image:seedance-nz:zhenzhen-image-nb-3-layer-decomposition",
+      "provider": "seedance-nz",
+      "platformLabel": "贞贞的平价AI小屋",
+      "model": "zhenzhen-image-nb-3-layer-decomposition",
+      "label": "zhenzhen-image-nb-3-layer-decomposition",
+      "family": "nano-banana-3",
+      "available": true,
+      "parameters": {
+        "label": "zhenzhen-image-nb-3-layer-decomposition",
+        "platformLabel": "贞贞的平价AI小屋",
+        "family": "nano-banana-3",
+        "available": true,
+        "tabLabel": "香蕉3",
+        "capabilities": [
+          "i2i"
+        ],
+        "endpoint": "/v1/image/generations",
+        "sharedParameterContract": "backend/src/shared/banana3BudgetContract.mjs",
+        "aspectRatios": [
+          "auto",
+          "1:1",
+          "1:4",
+          "1:8",
+          "2:3",
+          "3:2",
+          "3:4",
+          "4:1",
+          "4:3",
+          "4:5",
+          "5:4",
+          "8:1",
+          "9:16",
+          "16:9",
+          "21:9"
+        ],
+        "defaultAspectRatio": "auto",
+        "sizes": [
+          "1K",
+          "2K",
+          "4K"
+        ],
+        "defaultSize": "2K",
+        "supportsReference": true,
+        "maxReferenceImages": 1,
+        "exactReferenceImages": 1,
+        "outputFormat": "png",
+        "outputs": [
+          3,
+          6
+        ],
+        "preservesAllLayers": true,
+        "promptOptional": true
+      }
+    },
+    {
+      "id": "image:seedance-nz:zhenzhen-image-nb-3-lowprice",
+      "provider": "seedance-nz",
+      "platformLabel": "贞贞的平价AI小屋",
+      "model": "zhenzhen-image-nb-3-lowprice",
+      "label": "zhenzhen-image-nb-3-lowprice",
+      "family": "nano-banana-3",
+      "available": true,
+      "parameters": {
+        "label": "zhenzhen-image-nb-3-lowprice",
+        "platformLabel": "贞贞的平价AI小屋",
+        "family": "nano-banana-3",
+        "available": true,
+        "tabLabel": "香蕉3",
+        "capabilities": [
+          "t2i",
+          "i2i",
+          "edit"
+        ],
+        "endpoint": "/v1/image/generations",
+        "sharedParameterContract": "backend/src/shared/banana3BudgetContract.mjs",
+        "aspectRatios": [
+          "auto",
+          "1:1",
+          "1:4",
+          "1:8",
+          "2:3",
+          "3:2",
+          "3:4",
+          "4:1",
+          "4:3",
+          "4:5",
+          "5:4",
+          "8:1",
+          "9:16",
+          "16:9",
+          "21:9"
+        ],
+        "defaultAspectRatio": "auto",
+        "sizes": [
+          "1K",
+          "2K",
+          "4K",
+          "8K"
+        ],
+        "defaultSize": "1K",
+        "supportsReference": true,
+        "maxReferenceImages": 14,
+        "outputs": [
+          1,
+          1
+        ]
+      }
+    },
+    {
       "id": "image:seedance-nz:zhenzhen-image-nb-pro",
       "provider": "seedance-nz",
       "platformLabel": "贞贞的平价AI小屋",
@@ -3520,6 +3629,170 @@
         "supportsReference": true,
         "maxReferenceImages": 5,
         "description": "高速生成,适合迭代"
+      }
+    },
+    {
+      "id": "image:zhenzhen:gemini-nano-banana-3",
+      "provider": "zhenzhen",
+      "platformLabel": "贞贞的AI工坊",
+      "model": "gemini-nano-banana-3",
+      "label": "gemini-nano-banana-3",
+      "family": "nano-banana-3",
+      "available": true,
+      "parameters": {
+        "label": "gemini-nano-banana-3",
+        "platformLabel": "贞贞的AI工坊",
+        "family": "nano-banana-3",
+        "available": true,
+        "tabLabel": "香蕉3",
+        "capabilities": [
+          "t2i",
+          "i2i",
+          "edit"
+        ],
+        "parameterKind": "banana-ratio",
+        "aspectRatios": [
+          "1:1",
+          "16:9",
+          "9:16",
+          "3:2",
+          "2:3",
+          "4:3",
+          "3:4",
+          "4:5",
+          "5:4",
+          "21:9"
+        ],
+        "defaultAspectRatio": "1:1",
+        "sizes": [
+          "1K"
+        ],
+        "defaultSize": "1K",
+        "supportsReference": true,
+        "maxReferenceImages": 14
+      }
+    },
+    {
+      "id": "image:zhenzhen:gemini-nano-banana-3-2k",
+      "provider": "zhenzhen",
+      "platformLabel": "贞贞的AI工坊",
+      "model": "gemini-nano-banana-3-2k",
+      "label": "gemini-nano-banana-3-2k",
+      "family": "nano-banana-3",
+      "available": true,
+      "parameters": {
+        "label": "gemini-nano-banana-3-2k",
+        "platformLabel": "贞贞的AI工坊",
+        "family": "nano-banana-3",
+        "available": true,
+        "tabLabel": "香蕉3",
+        "capabilities": [
+          "t2i",
+          "i2i",
+          "edit"
+        ],
+        "parameterKind": "banana-ratio",
+        "aspectRatios": [
+          "1:1",
+          "16:9",
+          "9:16",
+          "3:2",
+          "2:3",
+          "4:3",
+          "3:4",
+          "4:5",
+          "5:4",
+          "21:9"
+        ],
+        "defaultAspectRatio": "1:1",
+        "sizes": [
+          "2K"
+        ],
+        "defaultSize": "2K",
+        "supportsReference": true,
+        "maxReferenceImages": 14
+      }
+    },
+    {
+      "id": "image:zhenzhen:gemini-nano-banana-3-4k",
+      "provider": "zhenzhen",
+      "platformLabel": "贞贞的AI工坊",
+      "model": "gemini-nano-banana-3-4k",
+      "label": "gemini-nano-banana-3-4k",
+      "family": "nano-banana-3",
+      "available": true,
+      "parameters": {
+        "label": "gemini-nano-banana-3-4k",
+        "platformLabel": "贞贞的AI工坊",
+        "family": "nano-banana-3",
+        "available": true,
+        "tabLabel": "香蕉3",
+        "capabilities": [
+          "t2i",
+          "i2i",
+          "edit"
+        ],
+        "parameterKind": "banana-ratio",
+        "aspectRatios": [
+          "1:1",
+          "16:9",
+          "9:16",
+          "3:2",
+          "2:3",
+          "4:3",
+          "3:4",
+          "4:5",
+          "5:4",
+          "21:9"
+        ],
+        "defaultAspectRatio": "1:1",
+        "sizes": [
+          "4K"
+        ],
+        "defaultSize": "4K",
+        "supportsReference": true,
+        "maxReferenceImages": 14
+      }
+    },
+    {
+      "id": "image:zhenzhen:gemini-nano-banana-3-8k",
+      "provider": "zhenzhen",
+      "platformLabel": "贞贞的AI工坊",
+      "model": "gemini-nano-banana-3-8k",
+      "label": "gemini-nano-banana-3-8k",
+      "family": "nano-banana-3",
+      "available": true,
+      "parameters": {
+        "label": "gemini-nano-banana-3-8k",
+        "platformLabel": "贞贞的AI工坊",
+        "family": "nano-banana-3",
+        "available": true,
+        "tabLabel": "香蕉3",
+        "capabilities": [
+          "t2i",
+          "i2i",
+          "edit"
+        ],
+        "parameterKind": "banana-ratio",
+        "aspectRatios": [
+          "1:1",
+          "16:9",
+          "9:16",
+          "3:2",
+          "2:3",
+          "4:3",
+          "3:4",
+          "4:5",
+          "5:4",
+          "21:9"
+        ],
+        "defaultAspectRatio": "1:1",
+        "sizes": [
+          "8K"
+        ],
+        "defaultSize": "8K",
+        "supportsReference": true,
+        "maxReferenceImages": 14
       }
     },
     {
@@ -8168,6 +8441,63 @@
           "max": 362,
           "step": 17
         }
+      }
+    },
+    {
+      "id": "video:seedance-nz:minimax-h3-comfyui-charswap-fast-token",
+      "provider": "seedance-nz",
+      "platformLabel": "贞贞的平价AI小屋",
+      "model": "minimax-h3-comfyui-charswap-fast-token",
+      "label": "minimax-h3-comfyui-charswap-fast-token",
+      "family": "minimax-h3-comfyui-max",
+      "available": true,
+      "parameters": {
+        "label": "minimax-h3-comfyui-charswap-fast-token",
+        "platformLabel": "贞贞的平价AI小屋",
+        "family": "minimax-h3-comfyui-max",
+        "available": true,
+        "nodeKind": "h3-lowprice",
+        "ratios": [
+          "auto"
+        ],
+        "defaultRatio": "auto",
+        "durations": [
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15
+        ],
+        "defaultDuration": 5,
+        "resolutions": [
+          "768p"
+        ],
+        "defaultResolution": "768p",
+        "supportsImages": true,
+        "supportsVideos": true,
+        "supportsAudios": false,
+        "maxReferenceImages": 1,
+        "maxReferenceVideos": 1,
+        "maxReferenceAudios": 0,
+        "sharedParameterContract": "backend/src/shared/h3TurboContract.mjs",
+        "nativeSeed": false,
+        "fixedResolution": "768p",
+        "minimumReferenceImages": 1,
+        "audioLimitPerFile": true,
+        "exactReferenceImages": 1,
+        "exactReferenceVideos": 1,
+        "inputKinds": [
+          "image",
+          "video"
+        ],
+        "prompt": false,
+        "durationLimitedBySource": true
       }
     },
     {
@@ -17391,8 +17721,8 @@
   ],
   "counts": {
     "llm": 34,
-    "image": 102,
-    "video": 190,
+    "image": 108,
+    "video": 191,
     "audio": 31,
     "actions": 95
   }

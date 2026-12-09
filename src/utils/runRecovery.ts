@@ -1,4 +1,5 @@
 import { dec06ImageModels, dec06VideoModels } from './dec06Media';
+import { isBanana3Budget } from '../../backend/src/shared/banana3BudgetContract.mjs';
 import happyWan from '../../backend/src/shared/happyWanContract.json';
 import magi2 from '../../backend/src/shared/magi2Contract.json';
 import nov21 from '../../backend/src/shared/nov21ModelsContract.json';
@@ -146,7 +147,7 @@ export function inferRunRecoveryDescriptor(payload: Record<string, unknown>): Ru
     if ([nov21.longImage.model,nov19.kling.model,...nov19.mai.models,h3Turbo.minimax.model,h3Turbo.qwen.model].includes(lowerModel) || isAnimaModel(model) || isNewImageModel(lowerModel) || isPreviewImage(lowerModel) || isFluxVariant(lowerModel) || lowerModel === mossImage.model || lowerModel === mossImage.jc.model || lowerModel.includes('seedream') || nbDoubao.banana.models.includes(lowerModel) || lowerModel === 'mai-image-2-6' || lowerModel === 'mai-image-2-6-flash' || lowerModel === 'vosr2-image-upscale' || lowerModel === 'flux-3-image' || lowerModel === 'zhenzhen-image-nb-2.1') {
       return { version: 1, kind: 'seedream-nz', taskId, model, pollIntervalMs, maxPolls };
     }
-    if (dec06ImageModels.includes(model)) return { version: 1, kind: 'seedream-nz', taskId, model, pollIntervalMs, maxPolls };
+    if (dec06ImageModels.includes(model) || isBanana3Budget(model)) return { version: 1, kind: 'seedream-nz', taskId, model, pollIntervalMs, maxPolls };
     if (dec06VideoModels.includes(model)) return { version: 1, kind: 'media-dec06', taskId, model, pollIntervalMs, maxPolls };
     if (happyWan.models.includes(model)) return { version: 1, kind: 'happywan', taskId, model, pollIntervalMs, maxPolls };
     if (magi2.models.includes(model)) return { version: 1, kind: 'magi', taskId, model, pollIntervalMs, maxPolls };

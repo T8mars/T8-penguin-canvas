@@ -1,0 +1,27 @@
+{
+  "schema": "t8-workflow-fragment",
+  "version": 1,
+  "nodes": [
+    {
+      "id": "generate",
+      "type": "image",
+      "position": {
+        "x": 420,
+        "y": 70
+      },
+      "data": {
+        "providerSource": "zhenzhen",
+        "imageBuiltinSource": "seedance-nz",
+        "model": "nano-banana-3",
+        "apiModel": "zhenzhen-image-nb-3-lowprice",
+        "prompt": "A teal lighthouse on a cream background, clean flat illustration.",
+        "aspectRatio": "1:1",
+        "sizeLevel": "1K",
+        "status": "idle",
+        "reuseResult": false
+      }
+    }
+  ],
+  "edges": [],
+  "title": "zhenzhen-image-nb-3-lowprice-text"
+}

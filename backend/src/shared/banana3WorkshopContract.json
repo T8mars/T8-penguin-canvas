@@ -1,0 +1,15 @@
+{
+  "family": "nano-banana-3",
+  "models": [
+    { "id": "gemini-nano-banana-3", "size": "1K" },
+    { "id": "gemini-nano-banana-3-2k", "size": "2K" },
+    { "id": "gemini-nano-banana-3-4k", "size": "4K" },
+    { "id": "gemini-nano-banana-3-8k", "size": "8K" }
+  ],
+  "generationsPath": "/v1/images/generations",
+  "nativePath": "/v1beta/models/gemini-nano-banana-3:generateContent",
+  "defaultRatio": "1:1",
+  "ratios": ["1:1", "16:9", "9:16", "3:2", "2:3", "4:3", "3:4", "4:5", "5:4", "21:9"],
+  "nativeExtraRatios": ["4:1", "1:4", "8:1", "1:8"],
+  "maxReferences": 14
+}

@@ -322,10 +322,13 @@ export async function queryImageStatus(taskId: string, apiModel?: string, transp
 }
 
 export interface SeedreamNzSubmitRequest {
+  num_layers?: number;
+  layer_descriptions?: string;
   watermark?: boolean; safety_identifier?: string; max_images?: number; text_recognition?: boolean;
   prompt?: string;
   images?: string[];
   model?:
+    | 'zhenzhen-image-nb-3-lowprice' | 'zhenzhen-image-nb-3-layer-decomposition'
     | 'seedream-v5.5-t2i' | 'seedream-v5.5-i2i' | 'dola-seedream-5.5-t2i' | 'dola-seedream-5.5-i2i' | 'seedream-v5.5-layer-decomposition' | 'dola-seedream-5.5-layer-decomposition'
     | 'zhenzhen-image-g2-t2i'
     | 'zhenzhen-image-g2-i2i'
@@ -373,7 +376,7 @@ export interface SeedreamNzSubmitRequest {
   sequential_image_generation?: 'disabled' | 'auto';
   sequential_image_generation_options?: {max_images:number};
   modelFamily?: 'domestic' | 'overseas' | 'domestic-flash' | 'overseas-flash' | 'domestic-55' | 'overseas-55';
-  resolution?: '720p' | 'auto' | '0.5k' | '768sq' | '1k' | '1.5k' | '2k' | '4k' | '1K' | '1.5K' | '2K' | '2.5K' | '3.5K' | '4K';
+  resolution?: '720p' | 'auto' | '0.5k' | '768sq' | '1k' | '1.5k' | '2k' | '4k' | '1K' | '1.5K' | '2K' | '2.5K' | '3.5K' | '4K' | '8K';
   ratio?: '1:3' | '3:1' | 'adaptive' | '16:9' | '4:3' | '1:1' | '3:4' | '9:16' | '21:9' | '2:3' | '3:2' | '4:5' | '5:4';
   size?: string;
   n?: number;
@@ -429,7 +432,7 @@ export async function submitSeedreamNz(
   return withProviderTransportTrace(data.data, r);
 }
 
-export async function querySeedreamNz(taskId: string, transport: ProviderSubmissionTransport = {}, model?: 'comfyui-ben3-background-removal'): Promise<ImageQueryResult> {
+export async function querySeedreamNz(taskId: string, transport: ProviderSubmissionTransport = {}, model?: 'comfyui-ben3-background-removal' | 'zhenzhen-image-nb-3-layer-decomposition'): Promise<ImageQueryResult> {
   const query = model ? '?model=' + encodeURIComponent(model) : '';
   const r = await fetch(`/api/proxy/image/seedance-nz/status/${encodeURIComponent(taskId)}${query}`, { signal: transport.signal });
   const data = await safeJsonResponse(r, '贞贞的平价AI小屋图像任务查询');
@@ -1788,7 +1791,7 @@ export async function queryDec06Video(
 
 export async function submitHeygenVideo(req: ReturnType<typeof import('../utils/nov21Models').buildHeygenRequest>, transport:ProviderSubmissionTransport={}){const r=await fetch('/api/proxy/video/heygen/submit',{method:'POST',headers:providerSubmissionHeaders(transport),body:JSON.stringify(req),signal:transport.signal});const data=await safeJsonResponse(r,'HeyGen submit');if(!r.ok||!data.success)throw providerResponseError(r,data);return withProviderTransportTrace(data.data,r);}
 export async function queryHeygenVideo(taskId:string,model:string,transport:ProviderSubmissionTransport={}):Promise<HappyHorseQueryResult>{const r=await fetch('/api/proxy/video/heygen/status/'+encodeURIComponent(taskId)+'?model='+encodeURIComponent(model),{signal:transport.signal});const data=await safeJsonResponse(r,'HeyGen query');if(!r.ok||!data.success)throw providerResponseError(r,data);return withProviderTransportTrace(data.data,r);}
-export async function submitH3TurboVideo(req: { model: string; prompt: string; images: string[]; audios: string[]; videos?: string[]; seconds?: string; frames?: number; seed?: number; resolution: string; ratio: string }, transport: ProviderSubmissionTransport = {}) {
+export async function submitH3TurboVideo(req: { model: string; prompt?: string; images: string[]; audios: string[]; videos?: string[]; seconds?: string; frames?: number; seed?: number; resolution: string; ratio: string; wuxia?: boolean }, transport: ProviderSubmissionTransport = {}) {
   const r = await fetch('/api/proxy/video/h3-lowprice/submit', {
     method: 'POST', headers: providerSubmissionHeaders(transport), body: JSON.stringify(req), signal: transport.signal,
   });

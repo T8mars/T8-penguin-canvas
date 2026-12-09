@@ -5,7 +5,7 @@ export default function H3ComfyControls({model,data,update}: {model:string;data:
   if (!spec?.video) return null;
   const style = {background:'var(--t8-bg-panel)',borderColor:'var(--t8-border)',color:'var(--t8-text-main)'};
   return <div className="nodrag nowheel space-y-2 text-xs" style={{color:'var(--t8-text-main)'}}>
-    <div>{t(spec.token?'nov21:h3TokenHint':`h3Turbo:${spec.comfyMultiReference?'comfyMultiHint':spec.frames?'charswapHint':spec.nativeSeed?'wuxiHint':spec.audioNeedsImage?'selfliftHint':'wfHint'}`, {
+    <div>{t(spec.noPrompt?'nodes:generation.banana3Budget.fastSwap':spec.token?'nov21:h3TokenHint':`h3Turbo:${spec.comfyMultiReference?'comfyMultiHint':spec.frames?'charswapHint':spec.nativeSeed?'wuxiHint':spec.audioNeedsImage?'selfliftHint':'wfHint'}`, {
       minImages: spec.minImages ?? 0,
       maxImages: spec.maxImages, charswapMaxImages: H3_TURBO.contract.charswapToken.maxImages,
     })}</div>

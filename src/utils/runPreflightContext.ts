@@ -1,4 +1,5 @@
 import { isPreviewImage, isFluxVariant } from './previewMuseFlux.ts';
+import { isBanana3Budget } from '../../backend/src/shared/banana3BudgetContract.mjs';
 import type { Edge, Node } from '@xyflow/react';
 import { readMotionPending, motionVersions } from './motionVideo.ts';
 import { IMAGE_MODELS, VIDEO_MODELS, isFalModel, isFalVideoModel, isMaiImageModel, MAI_IMAGE_TAB, ZHENZHEN_IMAGE_NB_21_MODEL, FLUX3_IMAGE_MODEL } from '../providers/models.ts';
@@ -369,7 +370,8 @@ function builtInCredentialNotice(node: Node, settings: ApiSettings): RunPrefligh
 
   if (node.type === 'image') {
     const { definition, apiModel } = imageModelSelection(data);
-    if (definition?.paramKind === 'mj' && data.imageBuiltinSource === 'seedance-nz') {
+    if ((definition?.paramKind === 'mj' || definition?.id === 'nano-banana-3') && data.imageBuiltinSource === 'seedance-nz'
+      || definition?.id === 'nano-banana-3' && isBanana3Budget(String(data.apiModel ?? ''))) {
       return configuredSecret(settings.zhenzhenSd2ApiKey) ? null
         : capabilityNotice(node, 'provider.seedance-nz-credential-missing', missingDomesticCredentialMessage());
     }

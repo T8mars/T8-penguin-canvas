@@ -11,6 +11,8 @@ const topazVideoContract = require('../shared/topazVideoContract.json');
 const { contract: dec06, imageModels: dec06Images, videoModels: dec06Videos, relay } = require('../providers/dec06Media');
 const magi2 = require('../shared/magi2Contract.json');
 const happyWan = require('../shared/happyWanContract.json');
+const banana3Workshop = require('../shared/banana3WorkshopContract.json');
+const banana3Budget = require('../shared/banana3BudgetContract.json');
 const nov21=require('../shared/nov21ModelsContract.json');
 const nov19=require('../shared/nov19ModelsContract.json');
 const maiImageContract = require('../shared/maiImageContract.json');
@@ -98,6 +100,7 @@ const IMAGE_RUNTIME_MODELS = Object.freeze({
       'nano-banana-pro-fal', 'zhenzhen-image-nb-pro',
     ],
   },
+  [banana3Workshop.family]: { defaultModel: banana3Workshop.models[0].id, models: banana3Workshop.models.map(({ id }) => id) },
   'grok-image': {
     defaultModel: 'grok-4.2-image',
     models: ['grok-4.2-image', 'zhenzhen-image-gk-v15', 'zhenzhen-image-gk-v15-edit'],
@@ -436,6 +439,13 @@ function providerDeclarationForNode(node, context = {}) {
 
   if (type === 'image') {
     const resolved = resolvedImageRuntimeModel(data);
+    if (resolved.familyId === banana3Workshop.family) {
+      const savedModel = boundedString(data.apiModel);
+      if (savedModel === banana3Budget.layers || savedModel === banana3Budget.lowprice || data.imageBuiltinSource === 'seedance-nz') {
+        return { provider: 'seedance-nz', model: savedModel === banana3Budget.layers ? savedModel : banana3Budget.lowprice };
+      }
+      return { provider: 'zhenzhen', model: resolved.model };
+    }
     const seedreamNz = resolved.familyId === 'seedream-v5-pro' && data.seedreamApiSource === 'seedance-nz';
     if (seedreamNz) {
       const hasReference = hasAuthoritativeImageReference(node, context);

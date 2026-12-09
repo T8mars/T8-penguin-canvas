@@ -6,7 +6,7 @@ test('encrypted shared ESM factories load through relative lazy imports without 
   const source = path.join(scratch, 'source'), output = path.join(scratch, 'encrypted');
   try {
     for (const dir of ['shared', 'providers']) fs.mkdirSync(path.join(source, dir), { recursive: true });
-    const factories = [['nov21ModelsContract','createNov21ModelsContract'], ['h3TurboContract','createH3TurboContract'], ['seedream55DraftContract','createSeedream55DraftContract'], ['tripo3dContract','createTripoContract'], ['nov19ModelsContract','createNov19ModelsContract'], ['magi2Contract','buildMagi2Payload'], ['happyWanContract','buildHappyWanPayload']];
+    const factories = [['nov21ModelsContract','createNov21ModelsContract'], ['h3TurboContract','createH3TurboContract'], ['seedream55DraftContract','createSeedream55DraftContract'], ['tripo3dContract','createTripoContract'], ['nov19ModelsContract','createNov19ModelsContract'], ['magi2Contract','buildMagi2Payload'], ['happyWanContract','buildHappyWanPayload'], ['banana3BudgetContract','buildBanana3Budget']];
     for (const [name] of factories) for (const extension of ['.mjs','.json']) {
       const input = path.join(source,'shared',name+extension);
       fs.copyFileSync(path.join(__dirname,'../backend/src/shared',name+extension),input);
@@ -14,10 +14,12 @@ test('encrypted shared ESM factories load through relative lazy imports without 
     }
     const voiceFile=path.join(source,'shared/qwenAudio31Voices.json');fs.copyFileSync(path.join(__dirname,'../backend/src/shared/qwenAudio31Voices.json'),voiceFile);encryptFile(voiceFile,source,output);
     const shim = path.join(source,'providers/probe.js');
-    fs.writeFileSync(shim, `module.exports = async () => Promise.all([${factories.map(([name,factory]) => `import('../shared/${name}.mjs').then(m => m.${factory}(require('../shared/${name}.json')${name==='nov19ModelsContract'?",require('../shared/qwenAudio31Voices.json')":name==='magi2Contract'?",{model:'magi-2',prompt:'probe',seed:0}":name==='happyWanContract'?",{model:'happywan-standard-t2v',prompt:'probe'}":''}))`)}]);`);
+    fs.writeFileSync(shim, `module.exports = async () => Promise.all([${factories.map(([name,factory]) => name==='banana3BudgetContract' ? "import('../shared/banana3BudgetContract.mjs').then(m => m.buildBanana3Budget({model:m.banana3Budget.layers,images:['fixture'],num_layers:3}))" : `import('../shared/${name}.mjs').then(m => m.${factory}(require('../shared/${name}.json')${name==='nov19ModelsContract'?",require('../shared/qwenAudio31Voices.json')":name==='magi2Contract'?",{model:'magi-2',prompt:'probe',seed:0}":name==='happyWanContract'?",{model:'happywan-standard-t2v',prompt:'probe'}":''}))`)}]);`);
     encryptFile(shim,source,output);
     require('../electron/loader.cjs');
-    const [nov21,h3,seedream,tripo,nov19,magi,happyWan] = await require(path.join(output,'providers/probe.t8c'))();
+    const [nov21,h3,seedream,tripo,nov19,magi,happyWan,banana3] = await require(path.join(output,'providers/probe.t8c'))();
+    assert.equal(banana3.payload.metadata.num_layers, 3);
+    assert.equal(h3.build({model:'minimax-h3-comfyui-charswap-fast-token',images:['fixture'],videos:['fixture'],seconds:'5'}).prompt, undefined);
     assert.equal(happyWan.payload.seconds, '5');
     assert.equal(magi.payload.metadata.seed, 0);
     assert.equal(h3.build({model:'minimax-h3-image',prompt:'probe',seed:0}).metadata.seed,0);

@@ -3,7 +3,7 @@ import { createH3TurboContract } from '../../backend/src/shared/h3TurboContract.
 export const H3_TURBO = createH3TurboContract(contract);
 export function buildH3VideoRequest(model: string, prompt: string, images: string[], audios: string[], videos: string[], data: any, seconds: number, resolution: string, ratio: string) {
   const spec = H3_TURBO.profile(model);
-  const request = {model,prompt,images,audios,videos,resolution,ratio,
+  const request = {model,...(!spec?.noPrompt ? {prompt} : {}),images,audios,videos,resolution,ratio,
     ...(spec?.frames && data.h3ComfyDurationMode === 'frames' ? {frames:data.h3ComfyFrames ?? 124} : {seconds:String(seconds)}),
     ...(spec?.nativeSeed ? {seed:data.h3ComfySeed ?? -1} : {}),
     ...(spec?.wuxiaToggle && data.h3ComfyWuxia === true ? {wuxia:true} : {})};

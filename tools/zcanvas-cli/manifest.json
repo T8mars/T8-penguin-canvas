@@ -7,7 +7,7 @@
   "responseSchema": "t8-agent-control-response-v1",
   "canvasPatchProtocol": "t8-canvas-patch-v1",
   "nodeSchemaDigest": "a83f8bbb4c067cf1667b02c84c4e5bd33f32a873509d24a00a0825c2f463c299",
-  "providerCatalogDigest": "dcf28869fc02360b16ed949775042c8574638ddb8d40803ce77c197d5f700413",
+  "providerCatalogDigest": "e30e50a32ef2b1d17c32dff301b91524779be72c7aceea2e94bebe0e07791abb",
   "minimumDesktopVersion": "2.6.4",
   "commandCatalog": "commandCatalog.json",
   "creativeCapabilityManifest": "creativeCapabilityManifest.json",

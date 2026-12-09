@@ -52,6 +52,7 @@ const NB_DOUBAO = require('../shared/nbLowpriceDoubaoContract.json');
 const SEED_TTS_3 = require('../shared/seedTts3Contract.json');
 const { isDoubaoVoiceModel, buildDoubaoVoicePayload } = require('./doubaoVoiceContract');
 const NB_LOWPRICE_MODELS = new Set(NB_DOUBAO.banana.models);
+const BANANA3_BUDGET = require('../shared/banana3BudgetContract.json');
 const MAI_IMAGE_MODELS = new Set([...MAI_IMAGE_CONTRACT.models,...NOV19_CONTRACT.mai.models]);
 const ZHENZHEN_IMAGE_NB_21_MODEL = NB_FLUX_VIDU.banana21.model;
 const FLUX3_IMAGE_MODEL = NB_FLUX_VIDU.flux.model;
@@ -155,6 +156,7 @@ const ZHENZHEN_IMAGE_NB_2_MODEL = 'zhenzhen-image-nb-2';
 const ZHENZHEN_IMAGE_NB_PRO_MODEL = 'zhenzhen-image-nb-pro';
 const ZHENZHEN_IMAGE_NB_MODELS = new Set([
   ...NB_LOWPRICE_MODELS,
+  BANANA3_BUDGET.lowprice, BANANA3_BUDGET.layers,
   ZHENZHEN_IMAGE_NB_21_MODEL,
   ZHENZHEN_IMAGE_NB_2_LITE_MODEL,
   ZHENZHEN_IMAGE_NB_2_MODEL,
@@ -3512,6 +3514,29 @@ async function buildSeedream55Payload(request, apiKey, options = {}) {
   return { payload, model: request.model, taskType: request.model.endsWith('layer-decomposition') ? 'layer-decomposition' : prepared.length ? 'i2i' : 't2i' };
 }
 async function buildImagePayload(request, apiKey, options = {}) {
+  const nb3 = await import('../shared/banana3BudgetContract.mjs');
+  if (nb3.isBanana3Budget(request.model)) {
+    const { payload, images } = nb3.buildBanana3Budget(request);
+    const prepared = [];
+    const allowedMimes = ['image/png', 'image/jpeg', 'image/webp'];
+    for (const source of images) {
+      const file = await mediaBuffer(source, 'image', nb3.banana3Budget.maxReferenceBytes, options);
+      const info = await sharp(file.buffer, { failOn: 'error' }).metadata();
+      const mime = info.format === 'jpeg' ? 'image/jpeg' : 'image/' + info.format;
+      if (!allowedMimes.includes(mime)) throw boundaryError('参考图仅支持 PNG、JPEG、WebP', 'NB3_IMAGE_FORMAT', 400);
+      prepared.push({ buffer: file.buffer, mime });
+    }
+    if (prepared.length) {
+      payload.images = [];
+      for (const { buffer, mime } of prepared) {
+        const url = await uploadMedia(`data:${mime};base64,${buffer.toString('base64')}`, 'image', apiKey,
+          { ...options, maxBytes: nb3.banana3Budget.maxReferenceBytes, allowedMimes, cacheVariant: 'banana3-budget' });
+        if (!/^https:\/\//i.test(url)) throw boundaryError('参考图上传未返回 HTTPS 地址', 'NB3_IMAGE_URL', 502);
+        payload.images.push(url);
+      }
+    }
+    return { payload, model: request.model, taskType: images.length ? 'i2i' : 't2i' };
+  }
   if (dec06.imageModels.includes(request.model)) {
     const { images, ...built } = dec06.buildImage(request);
     const prepared = [];
@@ -6453,7 +6478,8 @@ async function buildH3TurboPayload(request, apiKey, options = {}) {
   for (const source of request.videos || []) {
     const file = await mediaBuffer(source, 'video', spec.videoBytes, options);
     if (file.buffer.subarray(4,8).toString() !== 'ftyp') throw Object.assign(new Error('H3 video requires MP4'),{status:400});
-    await probeSeedance25ReferenceDuration(file.buffer,file,'video',{...options,requireAudioTrack:request.model === H3_TURBO_CONTRACT.charswap.model});
+    const sourceDuration = await probeSeedance25ReferenceDuration(file.buffer,file,'video',{...options,requireAudioTrack:request.model === H3_TURBO_CONTRACT.charswap.model});
+    if (spec.noPrompt && sourceDuration < Number(payload.seconds)) throw boundaryError('快速换角时长不得超过源视频', 'H3_FAST_SOURCE_TOO_SHORT', 400);
     preparedVideos.push({buffer:file.buffer,mime:'video/mp4'});
   }
   if (preparedVideos.reduce((sum,file)=>sum+file.buffer.length,0) > (spec.videoBytes || 0)) throw Object.assign(new Error('H3 video references exceed 50 MiB'),{status:400});
@@ -6821,9 +6847,17 @@ async function queryImageTask(taskId, apiKey, options = {}) {
   if (options.model === dec06.ben.model && [record?.model, nested?.model].filter(Boolean).some(model => model !== options.model)) {
     throw boundaryError('Provider returned a different image model', 'BEN3_MODEL_MISMATCH', 502);
   }
-  const imageUrls = status === 'succeeded' ? imageTaskResultUrls(record, nested) : [];
+  const nb3 = await import('../shared/banana3BudgetContract.mjs');
+  const layerModel = (options.model || record.model) === nb3.banana3Budget.layers;
+  if (layerModel && [record.model, nested.model].filter(Boolean).some(model => model !== nb3.banana3Budget.layers)) {
+    throw boundaryError('Provider returned a different image model', 'NB3_LAYER_MODEL_MISMATCH', 502);
+  }
+  const nb3LayerResults = layerModel && status === 'succeeded'
+    ? nb3.readBanana3Layers([nested.content, record.content].find(value => Array.isArray(value?.image_urls)))
+    : undefined;
+  const imageUrls = nb3LayerResults?.urls ?? (status === 'succeeded' ? imageTaskResultUrls(record, nested) : []);
   const rawLayers = nested?.content?.layers;
-  let layers;
+  let layers = nb3LayerResults?.layers;
   if (rawLayers !== undefined && require('../shared/seedream55DraftContract.json').layerModels.includes(record.model || options.model)) {
     if (!Array.isArray(rawLayers) || rawLayers.length !== imageUrls.length || rawLayers.some((layer, index) => !layer || layer.url !== imageUrls[index])) throw Object.assign(new Error('Seedream layer metadata does not match image order'), { status: 502 });
     layers = rawLayers.map(layer => Object.fromEntries(['url','outputType','size','text','zindex','boundingBox','description','name'].filter(key => layer[key] !== undefined && JSON.stringify(layer[key]).length <= 16384).map(key => [key, layer[key]])));

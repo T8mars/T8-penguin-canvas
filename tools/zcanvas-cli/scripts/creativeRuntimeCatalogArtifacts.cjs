@@ -286,9 +286,20 @@ function buildRuntimeCatalog() {
       ));
     }
   }
+  for (const option of models.BANANA3_BUDGET_OPTIONS) {
+    const layered = option.value === models.BANANA3_BUDGET.layers;
+    image.push(modelEntry('image', 'seedance-nz', option.value, option.label, models.BANANA3_WORKSHOP.family, {
+      tabLabel: '香蕉3', capabilities: layered ? ['i2i'] : ['t2i', 'i2i', 'edit'],
+      endpoint: '/v1/image/generations', sharedParameterContract: 'backend/src/shared/banana3BudgetContract.mjs',
+      aspectRatios: models.BANANA3_BUDGET.ratios, defaultAspectRatio: 'auto',
+      sizes: option.sizes, defaultSize: layered ? '2K' : '1K',
+      supportsReference: true, maxReferenceImages: layered ? 1 : 14,
+      ...(layered ? { exactReferenceImages: 1, outputFormat: 'png', outputs: [3, 6], preservesAllLayers: true, promptOptional: true } : { outputs: [1, 1] }),
+    }));
+  }
   for (const rawModel of seedanceNz.IMAGE_MODELS || []) {
     const model = String(rawModel || '').trim();
-    if (!model || dec06Images.includes(model)) continue;
+    if (!model || dec06Images.includes(model) || models.BANANA3_BUDGET_OPTIONS.some(option => option.value === model)) continue;
     if ([nov21.longImage.model,h3Turbo.minimax.model,h3Turbo.qwen.model,...newModels.imageModels,pmf.hy.model, pmf.muse.imageModel, ...pmf.flux.models].includes(model)) continue;
     const mossJc = model === seedanceNz.MOSS_IMAGE_CONTRACT.jc.model;
     const family = model === seedanceNz.NOV19_CONTRACT.kling.model ? model : mossJc || model === seedanceNz.MOSS_IMAGE_CONTRACT.model ? 'moss-image' : seedanceNz.MAI_IMAGE_MODELS?.has(model) ? 'mai-image-2-6' : model === seedanceNz.FLUX3_IMAGE_MODEL ? 'flux-3-image'
@@ -460,7 +471,8 @@ function buildRuntimeCatalog() {
           maxReferenceAudios: option.maxRefAudios ?? 0,
           description: option.description ?? family.description,
           ...(family.kind === 'h3-lowprice' ? {sharedParameterContract:'backend/src/shared/h3TurboContract.mjs',nativeSeed:['minimax-h3-comfyui-charswap','minimax-h3-comfyui-wuxi'].includes(option.value),seedField:'h3ComfySeed',...(option.value === 'minimax-h3-comfyui-charswap' ? {minimumReferenceImages:h3Turbo.charswap.minImages,exactReferenceVideos:h3Turbo.charswap.minVideos,framesField:'h3ComfyFrames',durationModeField:'h3ComfyDurationMode',framesRange:{min:22,max:362,step:17}} : {})} : {}),
-          ...(option.value.endsWith('-token')&&family.kind==='h3-lowprice'?{seedField:undefined,fixedResolution:'768p',minimumReferenceImages:1,audioLimitPerFile:true,...(option.value.includes('charswap')?{framesField:'h3ComfyFrames',durationModeField:'h3ComfyDurationMode',framesRange:{min:22,max:362,step:17},exactReferenceVideos:1}:{}),...(option.value.includes('digital-human')?{exactReferenceAudios:1,audioMustFitDuration:true}:{})}:{}),
+          ...(option.value.endsWith('-token')&&family.kind==='h3-lowprice'?{seedField:undefined,fixedResolution:'768p',minimumReferenceImages:1,audioLimitPerFile:true,...(option.value === h3Turbo.charswapToken.model?{framesField:'h3ComfyFrames',durationModeField:'h3ComfyDurationMode',framesRange:{min:22,max:362,step:17},exactReferenceVideos:1}:{}),...(option.value.includes('digital-human')?{exactReferenceAudios:1,audioMustFitDuration:true}:{})}:{}),
+          ...(option.value === h3Turbo.charswapFastToken.model ? { exactReferenceImages: 1, exactReferenceVideos: 1, inputKinds: ['image', 'video'], prompt: false, durationLimitedBySource: true } : {}),
           ...(h3Profile ? {
             seedField: undefined,
             endpoint: '/v1/video/generations',
