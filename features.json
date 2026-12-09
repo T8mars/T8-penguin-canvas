@@ -3498,13 +3498,53 @@
     ]
   },
   "release": {
-    "status": "release-source-prepared",
+    "status": "released-v3.6.7-dual-platform-verified",
     "version": "3.6.7",
     "tag": "v3.6.7",
     "date": "2026-12-10",
     "details": "docs/release-v3.6.7.md",
     "postReleaseEvidence": "owner-approved-post-release-v3.6.7",
-    "macBoundary": "ad-hoc unsigned-preview"
+    "macBoundary": "same-tag ad-hoc preview",
+    "latest": true,
+    "draft": false,
+    "prerelease": false,
+    "publishedAt": "2026-12-09T22:02:10Z",
+    "sourceCommit": "708feac3ad82106533025bc43d2190bb1ff1993b",
+    "assets": {
+      "windowsInstaller": {
+        "name": "T8-PenguinCanvas-Setup-3.6.7.exe",
+        "bytes": 1380107055,
+        "sha256": "599599c22552324e1a4f6c36ed513ca0dd1fb7cf7a64d057e395db7a42d6ea59"
+      },
+      "windowsBlockmap": {
+        "name": "T8-PenguinCanvas-Setup-3.6.7.exe.blockmap",
+        "bytes": 1439624,
+        "sha256": "13c65133c07e226a1a093de079bb9d108c420bda8e50686a1049aa3f4dcdd210"
+      },
+      "windowsUpdater": {
+        "name": "latest.yml",
+        "bytes": 362,
+        "sha256": "dcbf2d6141eefb8b7260deb27d0368c5ec90fea4ddf9e9d8aee80b74fe77b290"
+      },
+      "macDmg": {
+        "name": "T8-PenguinCanvas-3.6.7-mac-arm64.dmg",
+        "bytes": 520221883,
+        "sha256": "7eafd8a4b3672838fb37c1cba448f7243d4ceeb4dd8c1fdcadd503002bf6f0d8"
+      },
+      "macZip": {
+        "name": "T8-PenguinCanvas-3.6.7-mac-arm64.zip",
+        "bytes": 511861231,
+        "sha256": "aee22804e268794a6db5116537e8a4d52ce4ebf9ceab8bdb3710afbcd7b7be47"
+      },
+      "macUpdater": {
+        "name": "latest-mac.yml",
+        "bytes": 536,
+        "sha256": "260c684b2756be30c2514aee6e0135cd29fe0ce25e2dfde848b0d76714817af3"
+      }
+    },
+    "macWorkflow": "https://github.com/T8mars/T8-penguin-canvas/actions/runs/48415820174",
+    "macAttempt": 1,
+    "macWorkflowConclusion": "success"
   },
   "minimaxMusic3PromptEnhancer": {
     "status": "released-v2.9.3",
@@ -10853,8 +10893,8 @@
     "version": "3.6.7",
     "semverVersion": "3.6.7",
     "versionNumberPolicy": "T8 版本号仍采用 x.y.z 三段，但每一段只允许 0-9；任一段到 9 后下一次发布必须向左进位，禁止任一段出现两位数字。例：1.9.9 的下一版必须是 2.0.0。",
-    "versionNote": "v3.6.6 双平台已发，见 docs/release-v3.6.6.md。",
-    "installer": "T8-PenguinCanvas-Setup-3.6.6.exe，远端完整回下载已核对。",
+    "versionNote": "v3.6.7 双平台已发，见 docs/release-v3.6.7.md。",
+    "installer": "T8-PenguinCanvas-Setup-3.6.7.exe，远端完整回下载已核对。",
     "updaterInstallMode": "自动更新下载完成后不得静默安装：main.cjs 必须设置 autoInstallOnAppQuit=false，显式安装调用 quitAndInstall(false,true)；electron/build-resources/installer.nsh 通过 SetSilent normal 让新版 NSIS 安装器即使收到旧客户端传入的 /S 也尽量切回前台安装向导。",
     "installerShortcutPolicy": "安装完成后必须创建桌面和开始菜单快捷方式：package.json build.nsis.createDesktopShortcut 必须为 \"always\"，createStartMenuShortcut 必须为 true；electron/build-resources/installer.nsh 必须保留 customInstall 兜底 CreateShortCut \"$newStartMenuLink\" 与 \"$DESKTOP\\${SHORTCUT_NAME}.lnk\"，防止更新安装/keepShortcuts 路径遗漏入口。",
     "updaterEntryPolicy": "顶栏桌面更新入口不得只因 window.t8pc.updater 缺失就静默消失；Electron UA 或 t8pc.getInfo/openExternal 可用时必须显示诊断入口，提示重新安装完整桌面包，Web/纯浏览器环境才隐藏。状态为 not-available 时按钮仍保留“更新”字样，避免用户误以为自动更新入口被删除。",
@@ -18650,7 +18690,7 @@
     "version": "3.6.6",
     "tag": "v3.6.6",
     "date": "2026-12-10",
-    "latest": true,
+    "latest": false,
     "details": "docs/release-v3.6.6.md",
     "postReleaseEvidence": "owner-approved-post-release-v3.6.6",
     "macBoundary": "same-tag ad-hoc preview",
@@ -18712,18 +18752,71 @@
     "published": true
   },
   "flux31LtxVideo20261210": {
-    "status": "release-source-prepared",
+    "status": "released-v3.6.7",
     "models": 2,
     "workflows": 4,
     "flux31Live": "text/frame/image+video",
     "ltxVisualAcceptance": false,
     "details": "docs/flux31-ltx-video.md",
-    "releaseVersion": "3.6.7"
+    "releaseVersion": "3.6.7",
+    "releaseIncluded": true,
+    "published": true
   },
   "comfyuiLiveOptions20261210": {
-    "status": "release-source-prepared",
+    "status": "released-v3.6.7",
     "summary": "目标实例下拉参数与 ResolutionSelector 旧值兼容，不改保存工作流。",
     "details": "docs/comfyui-live-options-20261210.md",
-    "releaseVersion": "3.6.7"
+    "releaseVersion": "3.6.7",
+    "releaseIncluded": true,
+    "published": true
+  },
+  "electronReleaseV367": {
+    "status": "released-v3.6.7-dual-platform-verified",
+    "version": "3.6.7",
+    "tag": "v3.6.7",
+    "date": "2026-12-10",
+    "details": "docs/release-v3.6.7.md",
+    "postReleaseEvidence": "owner-approved-post-release-v3.6.7",
+    "macBoundary": "same-tag ad-hoc preview",
+    "latest": true,
+    "draft": false,
+    "prerelease": false,
+    "publishedAt": "2026-12-09T22:02:10Z",
+    "sourceCommit": "708feac3ad82106533025bc43d2190bb1ff1993b",
+    "assets": {
+      "windowsInstaller": {
+        "name": "T8-PenguinCanvas-Setup-3.6.7.exe",
+        "bytes": 1380107055,
+        "sha256": "599599c22552324e1a4f6c36ed513ca0dd1fb7cf7a64d057e395db7a42d6ea59"
+      },
+      "windowsBlockmap": {
+        "name": "T8-PenguinCanvas-Setup-3.6.7.exe.blockmap",
+        "bytes": 1439624,
+        "sha256": "13c65133c07e226a1a093de079bb9d108c420bda8e50686a1049aa3f4dcdd210"
+      },
+      "windowsUpdater": {
+        "name": "latest.yml",
+        "bytes": 362,
+        "sha256": "dcbf2d6141eefb8b7260deb27d0368c5ec90fea4ddf9e9d8aee80b74fe77b290"
+      },
+      "macDmg": {
+        "name": "T8-PenguinCanvas-3.6.7-mac-arm64.dmg",
+        "bytes": 520221883,
+        "sha256": "7eafd8a4b3672838fb37c1cba448f7243d4ceeb4dd8c1fdcadd503002bf6f0d8"
+      },
+      "macZip": {
+        "name": "T8-PenguinCanvas-3.6.7-mac-arm64.zip",
+        "bytes": 511861231,
+        "sha256": "aee22804e268794a6db5116537e8a4d52ce4ebf9ceab8bdb3710afbcd7b7be47"
+      },
+      "macUpdater": {
+        "name": "latest-mac.yml",
+        "bytes": 536,
+        "sha256": "260c684b2756be30c2514aee6e0135cd29fe0ce25e2dfde848b0d76714817af3"
+      }
+    },
+    "macWorkflow": "https://github.com/T8mars/T8-penguin-canvas/actions/runs/48415820174",
+    "macAttempt": 1,
+    "macWorkflowConclusion": "success"
   }
 }

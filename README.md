@@ -12,7 +12,7 @@ My favorite girl Go YounJung
 
 > AI 节点画布工作流工具 · Web + Electron 桌面端｜v3.6.7
 >
-> 2026-12-10：v3.6.7 新增 FLUX 3.1 视频、实验性去字幕节点，并修复 ComfyUI 比例选项兼容。[专题](docs/release-v3.6.7.md)
+> 2026-12-10：v3.6.7 双平台已发：新增 FLUX 3.1 视频、实验性去字幕节点，并修复 ComfyUI 比例选项兼容。[专题](docs/release-v3.6.7.md)
 >
 > 2026-12-09：v3.6.5 双平台已发：新增 HappyWan 12 款视频模型及 18 份工作流，补画布版本不兼容的升级指引。[专题](docs/release-v3.6.5.md)
 >
