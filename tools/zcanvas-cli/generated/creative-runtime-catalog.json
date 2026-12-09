@@ -1,6 +1,6 @@
 {
   "schema": "t8-creative-runtime-catalog-v1",
-  "sourceDigest": "e729cda9fb1b1811e4a52be5b07b61868a5da55523b75c89f99eb419452dfe85",
+  "sourceDigest": "3136013596e7e5c92da5ea541ad6ab394b31212932de4dc310f245be4b098ff7",
   "generatedFrom": [
     "backend/src/shared/grok15ImageEditContract.json",
     "backend/src/shared/relayBenContract.json",
@@ -4857,6 +4857,93 @@
       }
     },
     {
+      "id": "video:seedance-nz:flux-3.1-video",
+      "provider": "seedance-nz",
+      "platformLabel": "贞贞的平价AI小屋",
+      "model": "flux-3.1-video",
+      "label": "flux-3.1-video",
+      "family": "flux-3-video",
+      "available": true,
+      "parameters": {
+        "label": "flux-3.1-video",
+        "platformLabel": "贞贞的平价AI小屋",
+        "family": "flux-3-video",
+        "available": true,
+        "nodeKind": "flux3",
+        "ratios": [
+          "auto",
+          "21:9",
+          "16:9",
+          "4:3",
+          "1:1",
+          "3:4",
+          "9:16",
+          "2:1",
+          "9:21"
+        ],
+        "defaultRatio": "auto",
+        "durations": [
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20
+        ],
+        "defaultDuration": 5,
+        "resolutions": [
+          "720p",
+          "1080p",
+          "2K",
+          "4K"
+        ],
+        "defaultResolution": "720p",
+        "supportsImages": true,
+        "supportsVideos": true,
+        "supportsAudios": true,
+        "maxReferenceImages": 8,
+        "maxReferenceVideos": 8,
+        "maxReferenceAudios": 8,
+        "description": "FLUX 3.1 Video · 文生／首帧／多模态参考；保留旧版 FLUX 3 模型",
+        "sharedParameterContract": "backend/src/shared/dec06MediaContract.json",
+        "endpoint": "/v1/video/generations",
+        "inputKinds": [
+          "text",
+          "image",
+          "video",
+          "audio"
+        ],
+        "outputKinds": [
+          "video"
+        ],
+        "modes": [
+          "auto",
+          "text",
+          "frame",
+          "reference"
+        ],
+        "modeField": "flux31Mode",
+        "qualityField": "flux31Quality",
+        "qualities": [
+          "low",
+          "high"
+        ],
+        "maxTotalReferences": 8,
+        "promptMaxLength": 10000,
+        "audioAlwaysOn": true
+      }
+    },
+    {
       "id": "video:seedance-nz:global-fast",
       "provider": "seedance-nz",
       "platformLabel": "贞贞的平价AI小屋",
@@ -8088,6 +8175,45 @@
         "maxReferenceVideos": 0,
         "maxReferenceAudios": 0,
         "description": "Kling · 文生/图生/首尾帧/O3 参考生视频与视频编辑"
+      }
+    },
+    {
+      "id": "video:seedance-nz:ltx-subtitle-watermark-remove",
+      "provider": "seedance-nz",
+      "platformLabel": "贞贞的平价AI小屋",
+      "model": "ltx-subtitle-watermark-remove",
+      "label": "ltx-subtitle-watermark-remove",
+      "family": "video-subtitle-removal",
+      "available": true,
+      "parameters": {
+        "label": "ltx-subtitle-watermark-remove",
+        "platformLabel": "贞贞的平价AI小屋",
+        "family": "video-subtitle-removal",
+        "available": true,
+        "nodeKind": "upscaler",
+        "ratios": [],
+        "defaultRatio": "",
+        "supportsImages": false,
+        "supportsVideos": true,
+        "supportsAudios": false,
+        "maxReferenceImages": 0,
+        "maxReferenceVideos": 1,
+        "maxReferenceAudios": 0,
+        "sharedParameterContract": "backend/src/shared/dec06MediaContract.json",
+        "endpoint": "/v1/video/generations",
+        "inputKinds": [
+          "video"
+        ],
+        "outputKinds": [
+          "video"
+        ],
+        "exactReferenceVideos": 1,
+        "inputFormats": [
+          "mp4",
+          "mov"
+        ],
+        "minimumInputSeconds": 5,
+        "maximumInputSeconds": 20
       }
     },
     {
@@ -17722,7 +17848,7 @@
   "counts": {
     "llm": 34,
     "image": 108,
-    "video": 191,
+    "video": 193,
     "audio": 31,
     "actions": 95
   }

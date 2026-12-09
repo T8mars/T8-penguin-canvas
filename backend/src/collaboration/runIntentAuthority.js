@@ -177,6 +177,12 @@ const VIDEO_RUNTIME_MODELS = Object.freeze({
   'magi-2': magi2.models,
   [happyWan.family]: happyWan.models,
   [relay.family]: [relay.model],
+  [dec06.video.ltxSubtitle.family]: [dec06.video.ltxSubtitle.model],
+  'flux-3-video': [
+    ...require('../shared/creativeModelCatalog.json').video.filter(entry => entry.family === 'flux-3-video' && entry.model !== dec06.video.flux31.model)
+      .map(entry => entry.model).sort((a, b) => Number(b === 'flux-3-video-t2v') - Number(a === 'flux-3-video-t2v')),
+    dec06.video.flux31.model,
+  ],
   vivix: dec06.video.vivix,
   pixverse: [dec06.video.pixverse[1], dec06.video.pixverse[0], ...dec06.video.pixverse.slice(2)],
   'fashvsr-video-upscale': ['FlashVSR_video_upscale', 'FashVSR_video_upscale', dec06.video.flash],
@@ -217,6 +223,7 @@ const SEEDANCE_NZ_IMAGE_RUNTIME_MODELS = new Set([
   'qwen-image-global-2.1',
 ]);
 const SEEDANCE_NZ_VIDEO_RUNTIME_MODELS = new Set([
+  ...VIDEO_RUNTIME_MODELS['flux-3-video'],
   ...dec06Videos, 'FlashVSR_video_upscale',
   ...magi2.models, ...happyWan.models, ...nov21.heygen.models, ...VIDEO_RUNTIME_MODELS[h3Turbo.video.model],
   ...VIDEO_RUNTIME_MODELS['seedance-2.5'],

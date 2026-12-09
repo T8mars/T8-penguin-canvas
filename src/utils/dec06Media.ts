@@ -3,7 +3,7 @@ import contract from '../../backend/src/shared/dec06MediaContract.json';
 import type { SeedreamNzSubmitRequest } from '../services/generation';
 
 export const dec06ImageModels = [contract.image.rmbg, contract.image.kandinsky, contract.image.flux, contract.image.recraft, ben.model];
-export const dec06VideoModels = [contract.video.flash, ...contract.video.vivix, ...contract.video.pixverse, relay.model];
+export const dec06VideoModels = [contract.video.flash, ...contract.video.vivix, ...contract.video.pixverse, relay.model, contract.video.ltxSubtitle.model, contract.video.flux31.model];
 export const dec06ImageMaxRefs = (model: string) => model === contract.image.flux ? 10 : model === contract.image.recraft ? 0 : 1;
 
 const selected = <T extends string>(options: readonly T[], value: unknown, fallback: T) =>
@@ -32,7 +32,7 @@ export function buildDec06ImageRequest(model: string, prompt: string, images: st
 
 export interface Dec06VideoRequest {
   model: string; prompt?: string; images: string[]; videos: string[]; audios: string[];
-  detail?: number; seconds?: number; resolution?: string; ratio?: string;
+  detail?: number; seconds?: number; resolution?: string; ratio?: string; quality?: string;
   generation_type?: 'text' | 'frame' | 'reference'; peMode?: 'standard' | 'enhanced';
   seed?: number; generate_audio?: boolean;
 }
@@ -43,6 +43,14 @@ export function buildDec06VideoRequest(
 ): Dec06VideoRequest {
   const { video: V } = contract;
   const request = { model, ...media };
+  if (model === V.ltxSubtitle.model) return request;
+  if (model === V.flux31.model) {
+    const mode = selected(['auto', 'text', 'frame', 'reference'] as const, data.flux31Mode, 'auto');
+    return { ...request, prompt, seconds: duration,
+      ratio: ratio === 'auto' ? undefined : ratio,
+      resolution, quality: selected(V.flux31.qualities, data.flux31Quality, 'high'),
+      generation_type: mode === 'auto' ? undefined : mode };
+  }
   if (model === relay.model) return { ...request, detail: typeof data.relayVsrDetail === 'number' && data.relayVsrDetail !== relay.detail.default ? data.relayVsrDetail : undefined };
   if (model === V.flash) return request;
   if (V.vivix.includes(model)) {

@@ -1520,12 +1520,12 @@ export const VIDEO_MODELS: VideoModelDef[] = [
   },
   {
     id: 'flux-3-video',
-    label: 'Flux3',
+    label: 'Flux3.1',
     kind: 'flux3',
     provider: 'zhenzhen',
     builtinSource: 'seedance-nz',
-    description: 'FLUX 3 Video · 国内/海外文生、关键帧图生、视频编辑与草稿增强',
-    apiModelOptions: FLUX3_VIDEO_MODELS.map((value) => {
+    description: 'FLUX 3.1 Video · 文生／首帧／多模态参考；保留旧版 FLUX 3 模型',
+    apiModelOptions: [...FLUX3_VIDEO_MODELS.map((value) => {
       const mode = value.endsWith('-draft-enhance')
         ? 'draft-enhance'
         : value.endsWith('-v2v') ? 'v2v' : value.endsWith('-i2v') ? 'i2v' : 't2v';
@@ -1552,7 +1552,15 @@ export const VIDEO_MODELS: VideoModelDef[] = [
         maxRefVideos: mode === 'v2v' ? 1 : 0,
         maxRefAudios: 0,
       };
-    }),
+    }), {
+      value: DEC06.video.flux31.model, label: DEC06.video.flux31.model,
+      ratios: ['auto', ...DEC06.video.flux31.ratios], defaultRatio: 'auto',
+      durations: FLUX3_VIDEO_DURATIONS, defaultDuration: 5,
+      resolutions: DEC06.video.flux31.resolutions, defaultResolution: '720p',
+      supportImages: true, supportVideos: true, supportAudios: true,
+      maxRefImages: DEC06.video.flux31.maxReferences, maxRefVideos: DEC06.video.flux31.maxReferences,
+      maxRefAudios: DEC06.video.flux31.maxReferences,
+    }],
     ratios: [...FLUX3_VIDEO_RATIOS],
     defaultRatio: 'auto',
     durations: FLUX3_VIDEO_DURATIONS,
@@ -1705,6 +1713,11 @@ export const VIDEO_MODELS: VideoModelDef[] = [
   {
     id: relayBen.relay.family, label: 'RelayVSR', kind: 'upscaler', provider: 'zhenzhen', builtinSource: 'seedance-nz',
     apiModelOptions: [{ value: relayBen.relay.model, label: relayBen.relay.model }],
+    ratios: [], defaultRatio: '', supportImages: false, supportVideos: true, maxRefImages: 0,
+  },
+  {
+    id: DEC06.video.ltxSubtitle.family, label: '视频去字幕', kind: 'upscaler', provider: 'zhenzhen', builtinSource: 'seedance-nz',
+    apiModelOptions: [{ value: DEC06.video.ltxSubtitle.model, label: DEC06.video.ltxSubtitle.model, supportVideos: true, maxRefVideos: 1 }],
     ratios: [], defaultRatio: '', supportImages: false, supportVideos: true, maxRefImages: 0,
   },
   {

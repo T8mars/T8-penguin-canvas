@@ -438,7 +438,7 @@
     "details": "docs/zcanvas-saved-media-transfer.md"
   },
   "$schema": "本文件为 T8-penguin-canvas 节点清单防丢失锁,任何节点删减都需要在 roadmap.md 中说明并更新本文件。",
-  "version": "3.6.6",
+  "version": "3.6.7",
   "zcanvasRunApprovalRecovery20261020": {
     "status": "released-v3.3.7-local-verified",
     "summary": "原生运行计划单次操作绑定、同作用域GET恢复；20项限定回归与全新TEMP实际路由/账本通过，未运行Provider，真实窗口/生产版待验。",
@@ -3498,53 +3498,13 @@
     ]
   },
   "release": {
-    "status": "released-v3.6.6-dual-platform-verified",
-    "version": "3.6.6",
-    "tag": "v3.6.6",
+    "status": "release-source-prepared",
+    "version": "3.6.7",
+    "tag": "v3.6.7",
     "date": "2026-12-10",
-    "latest": true,
-    "details": "docs/release-v3.6.6.md",
-    "postReleaseEvidence": "owner-approved-post-release-v3.6.6",
-    "macBoundary": "same-tag ad-hoc preview",
-    "draft": false,
-    "prerelease": false,
-    "publishedAt": "2026-12-09T17:26:27Z",
-    "sourceCommit": "25e6b07fb8f73e56493d91a3e220254f93380644",
-    "assets": {
-      "windowsInstaller": {
-        "name": "T8-PenguinCanvas-Setup-3.6.6.exe",
-        "bytes": 1380079654,
-        "sha256": "0e30e5fe1afc0272d6b5db8c22a6abb66258f41613d7e8f84ba303d0229c6cd4"
-      },
-      "windowsBlockmap": {
-        "name": "T8-PenguinCanvas-Setup-3.6.6.exe.blockmap",
-        "bytes": 1439204,
-        "sha256": "37cda0c77a10f7f7ec04957e0f296987ad44f51b601bc67b2ce80db449b1a855"
-      },
-      "windowsUpdater": {
-        "name": "latest.yml",
-        "bytes": 362,
-        "sha256": "2fdd04305149567a7383de4126441820ac55d3fdbeb6afddcb514b562cb7ebc5"
-      },
-      "macDmg": {
-        "name": "T8-PenguinCanvas-3.6.6-mac-arm64.dmg",
-        "bytes": 520178443,
-        "sha256": "88be2e8ac31bfe2392172690b1a0b90d4dd03f89e90398c2f7204d458bc05a58"
-      },
-      "macZip": {
-        "name": "T8-PenguinCanvas-3.6.6-mac-arm64.zip",
-        "bytes": 511833492,
-        "sha256": "5d9422e3083228acf485377c1c10348c68e5bf9e419f2a832988b1c0506fd4b3"
-      },
-      "macUpdater": {
-        "name": "latest-mac.yml",
-        "bytes": 536,
-        "sha256": "8daca99148eab5444068493f05cd4d243b084da8f04558eb1fcd2f159a933ee7"
-      }
-    },
-    "macWorkflow": "https://github.com/T8mars/T8-penguin-canvas/actions/runs/48361706078",
-    "macAttempt": 1,
-    "macWorkflowConclusion": "success"
+    "details": "docs/release-v3.6.7.md",
+    "postReleaseEvidence": "owner-approved-post-release-v3.6.7",
+    "macBoundary": "ad-hoc unsigned-preview"
   },
   "minimaxMusic3PromptEnhancer": {
     "status": "released-v2.9.3",
@@ -4539,7 +4499,7 @@
   "versionSequencePolicy": {
     "status": "active",
     "date": "2026-07-30",
-    "currentVersion": "3.6.6",
+    "currentVersion": "3.6.7",
     "rules": [
       "版本号每一段只使用 0-9；v2.6.9 的下一正式版本固定为 v2.7.0。",
       "禁止创建、打包、推送、打 tag、发布或写入自动更新元数据为 v2.6.10。",
@@ -10890,8 +10850,8 @@
       "T8_ENABLE_LOCAL_PRIVATE": "开发环境和普通本机构建可选；0=关闭本机 local-private/extensions 私有扩展。正式 dist:release 固定为 1，不能被父环境降级。GitHub/clean clone 因为没有 local-private 目录，不包含充值实现。",
       "T8_DISABLE_LOCAL_EXTENSIONS": "开发环境可选；1=关闭本地扩展。正式 dist:release 固定为 0，确保本机私有 sidecar 参与加密打包与后置校验。"
     },
-    "version": "3.6.6",
-    "semverVersion": "3.6.6",
+    "version": "3.6.7",
+    "semverVersion": "3.6.7",
     "versionNumberPolicy": "T8 版本号仍采用 x.y.z 三段，但每一段只允许 0-9；任一段到 9 后下一次发布必须向左进位，禁止任一段出现两位数字。例：1.9.9 的下一版必须是 2.0.0。",
     "versionNote": "v3.6.6 双平台已发，见 docs/release-v3.6.6.md。",
     "installer": "T8-PenguinCanvas-Setup-3.6.6.exe，远端完整回下载已核对。",
@@ -18750,5 +18710,20 @@
     "releaseIncluded": true,
     "releaseVersion": "3.6.6",
     "published": true
+  },
+  "flux31LtxVideo20261210": {
+    "status": "release-source-prepared",
+    "models": 2,
+    "workflows": 4,
+    "flux31Live": "text/frame/image+video",
+    "ltxVisualAcceptance": false,
+    "details": "docs/flux31-ltx-video.md",
+    "releaseVersion": "3.6.7"
+  },
+  "comfyuiLiveOptions20261210": {
+    "status": "release-source-prepared",
+    "summary": "目标实例下拉参数与 ResolutionSelector 旧值兼容，不改保存工作流。",
+    "details": "docs/comfyui-live-options-20261210.md",
+    "releaseVersion": "3.6.7"
   }
 }

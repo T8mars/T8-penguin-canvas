@@ -67,6 +67,21 @@ export function Dec06VideoControls({ vivix, data, update }: Controls & { vivix: 
   </div>;
 }
 
+export function Flux31VideoControls({ data, update }: Controls) {
+  const { t } = useTranslation('nodes');
+  const spec = contract.video.flux31;
+  return <div className="space-y-1">
+    <div className="text-[10px] text-white/55">{t('generation.dec06.flux31Hint')}</div>
+    <div className="grid grid-cols-2 gap-2">
+      <Choice label={t('generation.dec06.mode')} choices={['auto', ...spec.modes]}
+        value={spec.modes.includes(String(data.flux31Mode)) ? String(data.flux31Mode) : 'auto'}
+        change={value => update({ flux31Mode: value })} />
+      <Choice label={t('generation.dec06.quality')} choices={spec.qualities}
+        value={data.flux31Quality === 'low' ? 'low' : 'high'} change={value => update({ flux31Quality: value })} />
+    </div>
+  </div>;
+}
+
 export function MaiTranscribeControls({ data, update }: Controls) {
   const { t } = useTranslation('nodes');
   const languageId = useId();

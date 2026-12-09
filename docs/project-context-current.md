@@ -3,8 +3,8 @@
 更新：2026-12-10。仅维护当前事实；规则见根 `SKILL.md` 和 `AGENTS.md`。预算80行/8 KiB，历史见专题。
 
 - 默认目录 `E:\PenguinPravite\T8-penguin-canvas`；branch `codex/release-v3.0.8-volcengine-assets-ux`，common dir `.git`。开工以git/worktree门为准；正式源码/Tag固定后记录在发布专题，不移动。
-- `3.6.6` 双平台已发，见[专题](release-v3.6.6.md)。
-- 本版现场/安装升级/F8–F10按 `owner-approved-post-release-v3.6.6` 后补；Mac同Tag未公证预览。
+- `3.6.7` 发布准备中，见[专题](release-v3.6.7.md)。
+- 本版现场/安装升级/F8–F10按 `owner-approved-post-release-v3.6.7` 后补；Mac同Tag未公证预览。
 
 ## 当前检查点
 
@@ -12,6 +12,8 @@
 
 | 事项 | 当前事实与下一步 |
 | --- | --- |
+| ComfyUI 参数选项 | 开发版改为按目标实例同步，兼容 ResolutionSelector 旧比例值；隔离 HTTP/控件已验，用户现场与安装版待验，未发布。见[专题](comfyui-live-options-20261210.md)。 |
+| FLUX 3.1 / 去字幕 | 开发版接入；FLUX 三模式实网解码，LTX 两个样片的去字幕效果未通过。见[合同与工作流](flux31-ltx-video.md)。 |
 | H3 / GK | [H3 三模型与工作流](h3-comfy-20261129.md)；H3 换角 3 图、GK 编辑 5 图。 |
 | 新模型 | [香蕉3平价版 / H3快速换角](banana3-budget-h3-fast.md)、[工坊香蕉3](banana3-workshop.md) 随 v3.6.6 发布；[HappyWan](happywan.md) 随 v3.6.5 已发；[图像审计](image-model-contract-audit-20261207.md)。 |
 | G2.6/Krea/Z-image/3D | Meshy文生v3.4.8已发；LowPrice十图实测通过、v3.4.9已发，见[专题](g26-krea-hitem-meshy.md)。 |
@@ -47,11 +49,7 @@
 ## 按需取上下文
 
 ```powershell
-node scripts/read-project-context.cjs find history
-node scripts/read-project-context.cjs feature generationHistoryRecovery20260910 status
-node scripts/read-project-context.cjs feature sunoWorkshopV620260912
-node scripts/read-project-context.cjs roadmap 生成历史
-node scripts/read-project-context.cjs find 打包
+node scripts/read-project-context.cjs find <关键词>
 ```
 
-工具只读取项目文档；默认输出有限页，显示总行数与后续页命令。需要详细规则时继续翻页，禁止将截断页面当全文已读。完整 features 仍是原路径原结构，无需改现有消费者。
+查询方式见 SKILL.md，命中分页时继续读取所需规则。

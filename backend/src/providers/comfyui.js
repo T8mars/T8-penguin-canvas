@@ -5,6 +5,7 @@ const {
   resolveMediaRef,
 } = require('./mediaResolver');
 const { isAllowedComfyuiUrl } = require('./comfyuiAccess');
+const { readComfyuiCombos, applyComfyuiCombos } = require('./comfyuiDefinitions');
 const { mergeProviderTrace, providerTrace } = require('./providerTrace');
 const { providerIdempotencyHeadersLike } = require('../services/providerSubmissionContext');
 const { normalizeProviderMediaTimeoutMs } = require('./providerTimeoutPolicy');
@@ -135,10 +136,16 @@ function classifyComfyUiError(raw, fallback = 'ComfyUI 调用失败。') {
       error: withDetail('ComfyUI 缺少这个 workflow 需要的自定义节点。请在 ComfyUI Manager 安装对应节点包，重启 ComfyUI 后再运行。'),
     };
   }
-  if (/(ckpt_name|checkpoint|model_name|lora_name|vae_name|clip_name|control_net_name|unet_name).*(not in list|not found|does not exist|missing|no such file)|value not in list|not in list.*(safetensors|ckpt|vae|lora|clip)|model.*(not found|does not exist|missing)/.test(low)) {
+  if (/(ckpt_name|checkpoint|model_name|lora_name|vae_name|clip_name|control_net_name|unet_name).*(not in list|not found|does not exist|missing|no such file)|not in list.*(safetensors|ckpt|vae|lora|clip)|model.*(not found|does not exist|missing)/.test(low)) {
     return {
       code: 'missing_model',
       error: withDetail('ComfyUI 缺少模型或模型名不匹配。请把 Checkpoint / LoRA / VAE / CLIP 等参数改成目标 ComfyUI 已安装的文件名。'),
+    };
+  }
+  if (/value[ _]not[ _]in[ _]list/.test(low)) {
+    return {
+      code: 'comfyui_invalid_option',
+      error: withDetail('ComfyUI 参数不在目标实例的选项中。请刷新节点参数并重新选择。'),
     };
   }
   if (/invalid prompt|prompt outputs failed validation|node_errors|validation/.test(low)) {
@@ -886,6 +893,10 @@ async function pollHistory(baseUrl, promptId, options = {}) {
   throw error;
 }
 
+function readProviderCombos(provider, targets, options = {}) {
+  return readComfyuiCombos(cleanBaseUrl(provider?.baseUrl || provider?.comfyuiConfig?.instances?.[0]), provider, targets, options);
+}
+
 async function generateImage(provider, input = {}, options = {}) {
   const baseUrl = cleanBaseUrl(provider?.baseUrl || provider?.comfyuiConfig?.instances?.[0]);
   if (!isAllowedComfyuiUrl(baseUrl, { allowRemote: !!provider?.allowRemote })) {
@@ -912,6 +923,8 @@ async function generateImage(provider, input = {}, options = {}) {
 
   let trace = {};
   try {
+    await applyComfyuiCombos(prompt, baseUrl, provider, options);
+    options.signal?.throwIfAborted();
     const res = await fetchWithTimeout(`${baseUrl}/prompt`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -1021,6 +1034,7 @@ module.exports = {
   classifyComfyUiError,
   collectComfyOutputs,
   generateImage,
+  readProviderCombos,
   outputKindsForResult,
   testProvider,
 };

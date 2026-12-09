@@ -52,8 +52,8 @@ test('ComfyUI store renders and propagates all output kinds through one aggregat
   assert.match(store, /audioUrls/);
   assert.match(store, /outputKinds/);
   assert.match(store, /primaryKind/);
-  assert.match(store, /<video[\s\S]*controls/);
-  assert.match(store, /<audio[\s\S]*controls/);
+  assert.match(store, /<LazyVideo[^>]*\bcontrols\b/);
+  assert.match(store, /<LazyAudio[^>]*\bcontrols\b/);
   assert.match(store, /ComfyUI 应用完成:[\s\S]*视频/);
 
   const canvas = fs.readFileSync('src/components/Canvas.tsx', 'utf8');

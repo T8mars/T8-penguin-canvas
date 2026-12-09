@@ -171,6 +171,8 @@ import {
 } from '../../utils/materialExclusion';
 import { COMFY_APP_SOURCE_LABELS } from '../../utils/comfyuiApps';
 import { canonicalizeComfyFieldsByWorkflow, comfyFieldInputValue } from '../../utils/comfyuiWorkflow';
+import { comfyComboClass, useComfyuiCombos } from '../../hooks/useComfyuiCombos';
+import { ComfyuiComboSelect, ComfyuiComboStatus } from './ComfyuiComboSelect';
 import { LocalNodeAddonSlot } from 'virtual:t8-local-extensions';
 import type { RunNodeLifecycleReporter } from '../../types/project';
 import JimengCliHelpButton from './JimengCliHelpButton';
@@ -345,6 +347,7 @@ const ImageNode = ({ id, data, selected }: NodeProps) => {
     () => comfyParamFields.some((field: any) => ['prompt', 'positive'].includes(comfyFieldSource(field))),
     [comfyParamFields],
   );
+  const comfyCombos = useComfyuiCombos(isComfyExternal ? providerSelection.provider : undefined, comfyWorkflow?.workflowJson, comfyParamFields);
   const comfyImageInputFields = useMemo(
     () => comfyParamFields.filter((field: any) => COMFY_IMAGE_SOURCE_RE.test(comfyFieldSource(field))),
     [comfyParamFields],
@@ -3182,6 +3185,7 @@ const ImageNode = ({ id, data, selected }: NodeProps) => {
                       <div className="text-[10px] font-semibold text-white/80">ComfyUI 工作流参数</div>
                       <span className="text-[10px] text-cyan-200/80">{comfyParamFields.length} 项</span>
                     </div>
+                    <ComfyuiComboStatus status={comfyCombos.status} refresh={comfyCombos.refresh} />
                     <div className="text-[10px] leading-relaxed text-white/45">
                       {[
                         comfyHasPromptField ? 'Prompt 会按此处字段注入到 workflow' : '此工作流未声明 Prompt 字段',
@@ -3202,7 +3206,10 @@ const ImageNode = ({ id, data, selected }: NodeProps) => {
                           const label = COMFY_APP_SOURCE_LABELS[source] || source;
                           const target = field?.nodeId && field?.fieldName ? `#${field.nodeId}.${field.fieldName}` : '';
                           const value = providerParams[source] ?? comfyFieldDefault(field);
-                          const selectOptions = Array.isArray(field?.options) ? field.options : [];
+                          const liveOptions = comfyCombos.optionsFor(field.nodeId, field.fieldName);
+                          const selectOptions: Array<string | number> | undefined = Array.isArray(liveOptions)
+                            ? liveOptions
+                            : liveOptions === undefined && field.options?.length ? field.options : undefined;
                           const isNumber = COMFY_NUMERIC_FIELD_SOURCES.has(source);
                           if (source === 'prompt' || source === 'positive') {
                             const promptValue = localPrompt || String(providerParams[source] ?? providerParams.prompt ?? '');
@@ -3298,19 +3305,16 @@ const ImageNode = ({ id, data, selected }: NodeProps) => {
                                 <span>{label}</span>
                                 {target && <span className="text-cyan-100/80">{target}</span>}
                               </span>
-                              {selectOptions.length > 0 ? (
-                                <select
-                                  value={String(value ?? selectOptions[0] ?? '')}
-                                  onChange={(e) => patchProviderParams({ [source]: e.target.value })}
+                              {selectOptions ? (
+                                <ComfyuiComboSelect
+                                  classType={comfyComboClass(comfyWorkflow?.workflowJson, field.nodeId)}
+                                  fieldName={field.fieldName}
+                                  value={value}
+                                  options={selectOptions}
+                                  onChange={(option) => patchProviderParams({ [source]: option })}
                                   style={{ background: '#18181b', color: '#ffffff' }}
                                   className="nodrag nowheel w-full rounded border border-white/10 px-2 py-1 text-xs outline-none focus:border-cyan-300/60"
-                                >
-                                  {selectOptions.map((option: string | number) => (
-                                    <option key={String(option)} value={String(option)} style={{ background: '#18181b', color: '#ffffff' }}>
-                                      {String(option)}
-                                    </option>
-                                  ))}
-                                </select>
+                                />
                               ) : (
                                 <input
                                   type={isNumber ? 'number' : 'text'}

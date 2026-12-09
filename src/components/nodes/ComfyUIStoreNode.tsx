@@ -5,6 +5,8 @@ import { COMFYUI_APP_MANIFEST } from '../../data/comfyuiAppManifest';
 import { useRunTrigger } from '../../hooks/useRunTrigger';
 import { requestCanvasNodeRun } from '../../utils/canvasRunRequest';
 import { runComfyuiApp } from '../../services/comfyuiApps';
+import { comfyComboClass, useComfyuiCombos } from '../../hooks/useComfyuiCombos';
+import { ComfyuiComboSelect, ComfyuiComboStatus } from './ComfyuiComboSelect';
 import { useApiKeysStore } from '../../stores/apiKeys';
 import { logBus } from '../../stores/logs';
 import { taskCompletionSound } from '../../stores/taskCompletionSound';
@@ -101,6 +103,7 @@ const ComfyUIStoreNode = ({ id, data, selected }: NodeProps) => {
   const userCategoryIds = useMemo(() => new Set(userManifest.categories.map((category) => category.id)), [userManifest]);
   const activeAppId = String(d.comfyuiStoreActiveAppId || '');
   const activeApp = activeAppId ? (manifest.apps.find((app) => app.id === activeAppId) || null) : null;
+  const comfyCombos = useComfyuiCombos(provider, activeApp?.workflowJson, activeApp?.userParams || []);
   const paramValues = {
     ...defaultComfyAppParamValues(activeApp),
     ...(d.comfyuiStoreParamValues || {}),
@@ -287,7 +290,12 @@ const ComfyUIStoreNode = ({ id, data, selected }: NodeProps) => {
     try {
       const result = await runComfyuiApp({
         provider,
-        app: activeApp,
+        app: {
+          ...activeApp,
+          userParams: activeApp.userParams.map((param) =>
+            Array.isArray(comfyCombos.optionsFor(param.nodeId, param.fieldName))
+              ? { ...param, kind: 'select' as const } : param),
+        },
         userParams: paramValues,
         inputs: {
           texts: orderedTexts.map((item) => item.url),
@@ -621,7 +629,12 @@ const ComfyUIStoreNode = ({ id, data, selected }: NodeProps) => {
 
             <div className="space-y-2">
               <div className="text-xs font-black">参数</div>
-              {activeApp.userParams.map((param) => (
+              <ComfyuiComboStatus status={comfyCombos.status} refresh={comfyCombos.refresh} />
+              {activeApp.userParams.map((param) => {
+                const liveOptions = comfyCombos.optionsFor(param.nodeId, param.fieldName);
+                const selectOptions = Array.isArray(liveOptions) ? liveOptions
+                  : liveOptions === undefined && param.kind === 'select' && param.options?.length ? param.options : undefined;
+                return (
                 <label key={param.key} className="block space-y-1">
                   <span className="flex items-center justify-between gap-2 text-[11px] font-bold" style={{ color: sub }}>
                     <span className="min-w-0 truncate">{param.label}</span>
@@ -631,7 +644,17 @@ const ComfyUIStoreNode = ({ id, data, selected }: NodeProps) => {
                       </span>
                     )}
                   </span>
-                  {param.kind === 'textarea' ? (
+                  {selectOptions ? (
+                    <ComfyuiComboSelect
+                      classType={comfyComboClass(activeApp.workflowJson, param.nodeId)}
+                      fieldName={param.fieldName || ''}
+                      value={paramValues[param.key]}
+                      options={selectOptions}
+                      onChange={(value) => setParam(param.key, value)}
+                      className={inputCls}
+                      style={inputStyle}
+                    />
+                  ) : param.kind === 'textarea' ? (
                     <PromptTextarea
                       title={`ComfyUI 参数 · ${param.label}`}
                       value={String(paramValues[param.key] ?? '')}
@@ -649,19 +672,6 @@ const ComfyUIStoreNode = ({ id, data, selected }: NodeProps) => {
                       checked={!!paramValues[param.key]}
                       onChange={(e) => setParam(param.key, e.target.checked)}
                     />
-                  ) : param.kind === 'select' && param.options?.length ? (
-                    <select
-                      value={String(paramValues[param.key] ?? param.defaultValue ?? param.options[0] ?? '')}
-                      onChange={(e) => setParam(param.key, e.target.value)}
-                      className={inputCls}
-                      style={inputStyle}
-                    >
-                      {param.options.map((option) => (
-                        <option key={String(option)} value={String(option)}>
-                          {String(option)}
-                        </option>
-                      ))}
-                    </select>
                   ) : (
                     <div className="flex items-center gap-1">
                       <input
@@ -694,7 +704,8 @@ const ComfyUIStoreNode = ({ id, data, selected }: NodeProps) => {
                     </div>
                   )}
                 </label>
-              ))}
+                );
+              })}
             </div>
 
             <button type="button" className={`${buttonCls} w-full py-2 text-sm font-black`} style={{ ...inputStyle, borderColor: accent, color: accent }} disabled={isBusy} onClick={() => requestCanvasNodeRun(id)}>

@@ -10,6 +10,23 @@
     "recraftRatios": ["1:1", "2:1", "1:2", "3:2", "2:3", "4:3", "3:4", "5:4", "4:5", "16:9", "9:16"]
   },
   "video": {
+    "ltxSubtitle": {
+      "model": "ltx-subtitle-watermark-remove",
+      "family": "video-subtitle-removal",
+      "minSeconds": 5,
+      "maxSeconds": 20
+    },
+    "flux31": {
+      "model": "flux-3.1-video",
+      "modes": ["text", "frame", "reference"],
+      "resolutions": ["720p", "1080p", "2K", "4K"],
+      "qualities": ["low", "high"],
+      "ratios": ["21:9", "16:9", "4:3", "1:1", "3:4", "9:16", "2:1", "9:21"],
+      "minSeconds": 5,
+      "maxSeconds": 20,
+      "maxPrompt": 10000,
+      "maxReferences": 8
+    },
     "flash": "comfyui-flashvsr-plus-2k",
     "vivix": ["vivix-w1.2-global", "vivix-w1.2-global-auto", "vivix-w1.2-global-fast", "vivix-w1.2-global-ultrafast"],
     "pixverse": ["pixverse-v6-max-global-i2v", "pixverse-v6-max-global-t2v", "pixverse-v6-max-i2v", "pixverse-v6-max-t2v"],

@@ -1,0 +1,180 @@
+{
+  "schema": "t8-workflow-fragment",
+  "version": 1,
+  "title": "FLUX 3.1 · 混合参考",
+  "nodes": [
+    {
+      "id": "source-image",
+      "type": "upload",
+      "position": {
+        "x": 0,
+        "y": 50
+      },
+      "data": {
+        "label": "参考图",
+        "uploadType": "image",
+        "lockedUploadType": "image"
+      },
+      "selected": false,
+      "dragging": false
+    },
+    {
+      "id": "source-video",
+      "type": "upload",
+      "position": {
+        "x": 0,
+        "y": 280
+      },
+      "data": {
+        "label": "源视频",
+        "uploadType": "video",
+        "lockedUploadType": "video"
+      },
+      "selected": false,
+      "dragging": false
+    },
+    {
+      "id": "source-audio",
+      "type": "upload",
+      "position": {
+        "x": 0,
+        "y": 510
+      },
+      "data": {
+        "label": "参考音频",
+        "uploadType": "audio",
+        "lockedUploadType": "audio"
+      },
+      "selected": false,
+      "dragging": false
+    },
+    {
+      "id": "generation",
+      "type": "video",
+      "position": {
+        "x": 400,
+        "y": 80
+      },
+      "data": {
+        "label": "FLUX 3.1 · 混合参考",
+        "mainId": "flux-3-video",
+        "model": "flux-3.1-video",
+        "providerSource": "zhenzhen",
+        "videoBuiltinSource": "seedance-nz",
+        "reuseResult": false,
+        "flux31Mode": "reference",
+        "flux31Quality": "low",
+        "duration": 5,
+        "resolution": "720p",
+        "ratio": "16:9",
+        "prompt": "以图片的纸雕造型、视频的运镜和音频的节奏为参考，生成一个连贯的短镜头。"
+      },
+      "selected": false,
+      "dragging": false
+    },
+    {
+      "id": "output",
+      "type": "output",
+      "position": {
+        "x": 850,
+        "y": 80
+      },
+      "data": {
+        "label": "视频结果"
+      },
+      "selected": false,
+      "dragging": false
+    }
+  ],
+  "edges": [
+    {
+      "id": "source-image-generation",
+      "source": "source-image",
+      "target": "generation",
+      "selected": false
+    },
+    {
+      "id": "source-video-generation",
+      "source": "source-video",
+      "target": "generation",
+      "selected": false
+    },
+    {
+      "id": "source-audio-generation",
+      "source": "source-audio",
+      "target": "generation",
+      "selected": false
+    },
+    {
+      "id": "generation-output",
+      "source": "generation",
+      "target": "output",
+      "selected": false
+    }
+  ],
+  "nodeCount": 5,
+  "edgeCount": 4,
+  "nodeTypes": [
+    "upload",
+    "video",
+    "output"
+  ],
+  "topologyPreview": {
+    "nodes": [
+      {
+        "id": "source-image",
+        "type": "upload",
+        "label": "参考图",
+        "x": 8,
+        "y": 12
+      },
+      {
+        "id": "source-video",
+        "type": "upload",
+        "label": "源视频",
+        "x": 8,
+        "y": 50
+      },
+      {
+        "id": "source-audio",
+        "type": "upload",
+        "label": "参考音频",
+        "x": 8,
+        "y": 88
+      },
+      {
+        "id": "generation",
+        "type": "video",
+        "label": "FLUX 3.1 · 混合参考",
+        "x": 47.5,
+        "y": 17
+      },
+      {
+        "id": "output",
+        "type": "output",
+        "label": "视频结果",
+        "x": 92,
+        "y": 17
+      }
+    ],
+    "edges": [
+      {
+        "source": "source-image",
+        "target": "generation"
+      },
+      {
+        "source": "source-video",
+        "target": "generation"
+      },
+      {
+        "source": "source-audio",
+        "target": "generation"
+      },
+      {
+        "source": "generation",
+        "target": "output"
+      }
+    ]
+  },
+  "savedAt": "2026-12-10T00:00:00+08:00"
+}

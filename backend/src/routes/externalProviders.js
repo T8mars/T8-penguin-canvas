@@ -18,6 +18,7 @@ const {
 } = require('../providers/mediaResolver');
 const { isLoopbackAddress, safeRemoteMediaFetch } = require('../utils/safeRemoteMediaFetch');
 const { MIN_PROVIDER_MEDIA_TIMEOUT_MS } = require('../providers/providerTimeoutPolicy');
+const { readProviderCombos } = require('../providers/comfyui');
 
 const router = express.Router();
 router.use((req, res, next) => {
@@ -453,6 +454,23 @@ router.post('/test-provider', async (req, res) => {
       code: 'provider_test_failed',
       error: e?.message || String(e),
     });
+  }
+});
+
+router.post('/comfyui/combos', async (req, res) => {
+  try {
+    const settings = settingsRouter.loadSettings({ persistMigrations: false });
+    const currentProviders = normalizeAdvancedProviders(settings.advancedProviders);
+    // Only an enabled saved ComfyUI instance; never proxy an arbitrary request-supplied URL.
+    const resolved = resolveRunnableProvider({ providerId: req.body?.providerId }, currentProviders);
+    res.set('Cache-Control', 'no-store');
+    if (!resolved.ok || resolved.provider.protocol !== 'comfyui') {
+      return res.status(404).json({ success: false, code: 'comfyui_provider_not_found' });
+    }
+    const data = await readProviderCombos(resolved.provider, req.body?.targets, { signal: req.t8AbortSignal });
+    return res.json({ success: true, data });
+  } catch {
+    return res.status(502).json({ success: false, code: 'comfyui_definitions_unavailable' });
   }
 });
 

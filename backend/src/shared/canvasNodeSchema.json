@@ -4612,6 +4612,8 @@
               "minimax-h3-comfyui-max",
               "comfyui-flashvsr-plus-2k",
               "comfyui-relayvsr-x2",
+              "ltx-subtitle-watermark-remove",
+              "flux-3.1-video",
               "vivix-w1.2-global",
               "vivix-w1.2-global-auto",
               "vivix-w1.2-global-fast",
@@ -4622,6 +4624,14 @@
               "pixverse-v6-max-t2v"
             ]
           },
+          "flux31Mode": {
+            "type": "string",
+            "enum": ["auto", "text", "frame", "reference"]
+          },
+          "flux31Quality": {
+            "type": "string",
+            "enum": ["low", "high"]
+          },
           "ratio": {
             "type": "string",
             "enum": [
@@ -4631,6 +4641,8 @@
               "9:16",
               "adaptive",
               "auto",
+              "2:1",
+              "9:21",
               "4:3",
               "3:4",
               "3:2",
@@ -4648,6 +4660,8 @@
               "720P",
               "720p",
               "1080p",
+              "2K",
+              "4K",
               "480p",
               "608p",
               "768p",

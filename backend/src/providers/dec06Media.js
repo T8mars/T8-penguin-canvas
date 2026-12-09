@@ -5,7 +5,7 @@ const { relay, ben } = require('../shared/relayBenContract.json');
 const I = contract.image;
 const V = contract.video;
 const imageModels = [I.rmbg, I.kandinsky, I.flux, I.recraft, ben.model];
-const videoModels = [V.flash, ...V.vivix, ...V.pixverse, relay.model];
+const videoModels = [V.flash, ...V.vivix, ...V.pixverse, relay.model, V.ltxSubtitle.model, V.flux31.model];
 const fail = message => { throw Object.assign(new Error(message), { status: 400 }); };
 const list = (value, label) => {
   if (value == null) return [];
@@ -72,6 +72,33 @@ function buildVideo(r) {
   const videos = list(r.videos ?? r.metadata?.video_url, 'video_url');
   const audios = list(r.audios ?? r.metadata?.audio_urls, 'audio_urls');
   const payload = { model, metadata: {} };
+  if (model === V.ltxSubtitle.model) {
+    if (videos.length !== 1 || images.length || audios.length) fail('LTX subtitle removal requires exactly one source video (5–20 seconds)');
+    if (Object.keys(r).some(key => !['model', 'videos', 'images', 'audios', 'metadata'].includes(key) && r[key] != null)
+      || Object.keys(r.metadata ?? {}).some(key => key !== 'video_url')) fail('LTX subtitle removal only accepts a source video');
+    return { payload, model, images, videos, audios, taskType: 'v2v' };
+  }
+  if (model === V.flux31.model) {
+    const spec = V.flux31;
+    const count = images.length + videos.length + audios.length;
+    if (count > spec.maxReferences) fail('FLUX 3.1 accepts at most 8 references in total');
+    const inferred = videos.length || audios.length || images.length > 1 ? 'reference' : images.length ? 'frame' : 'text';
+    const mode = choice(setting(r, 'generation_type'), spec.modes, inferred, 'generation_type');
+    if (mode === 'text' && count || mode === 'frame' && (images.length !== 1 || count !== 1) || mode === 'reference' && !count) {
+      fail('FLUX 3.1 text uses no references, frame needs one image, and reference needs at least one asset');
+    }
+    if (['seed', 'negative_prompt', 'last_frame', 'last_frame_url', 'end_image', 'end_image_url', 'draft', 'draft_cache', 'safety_tolerance']
+      .some(key => setting(r, key) != null) || (setting(r, 'generate_audio') != null && setting(r, 'generate_audio') !== true)) {
+      fail('FLUX 3.1 always generates audio and does not support seed, negative prompt, end frame or legacy draft options');
+    }
+    payload.prompt = prompt(r.prompt, 1, spec.maxPrompt);
+    payload.seconds = String(integer(r.seconds ?? spec.minSeconds, spec.minSeconds, spec.maxSeconds, 'seconds'));
+    payload.metadata.generation_type = mode;
+    payload.metadata.resolution = choice(setting(r, 'resolution'), spec.resolutions, '720p', 'resolution');
+    payload.metadata.quality = choice(setting(r, 'quality'), spec.qualities, 'high', 'quality');
+    if (setting(r, 'ratio') != null) payload.metadata.ratio = choice(setting(r, 'ratio'), spec.ratios, '16:9', 'ratio');
+    return { payload, model, images, videos, audios, taskType: ({ text: 't2v', frame: 'i2v', reference: 'r2v' })[mode] };
+  }
   if (model === relay.model) {
     if (videos.length !== 1 || images.length || audios.length) fail('RelayVSR requires exactly one MP4 or MOV');
     if (Object.keys(r).some(key => !['model', 'videos', 'images', 'audios', 'detail', 'metadata'].includes(key) && r[key] != null)

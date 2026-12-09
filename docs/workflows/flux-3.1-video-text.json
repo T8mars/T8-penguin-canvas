@@ -1,0 +1,83 @@
+{
+  "schema": "t8-workflow-fragment",
+  "version": 1,
+  "title": "FLUX 3.1 · 文生视频",
+  "nodes": [
+    {
+      "id": "generation",
+      "type": "video",
+      "position": {
+        "x": 400,
+        "y": 80
+      },
+      "data": {
+        "label": "FLUX 3.1 · 文生视频",
+        "mainId": "flux-3-video",
+        "model": "flux-3.1-video",
+        "providerSource": "zhenzhen",
+        "videoBuiltinSource": "seedance-nz",
+        "reuseResult": false,
+        "flux31Mode": "text",
+        "flux31Quality": "low",
+        "duration": 5,
+        "resolution": "720p",
+        "ratio": "16:9",
+        "prompt": "蓝色摄影棚内，纸雕主体缓慢旋转，灯光柔和，自然环境音。"
+      },
+      "selected": false,
+      "dragging": false
+    },
+    {
+      "id": "output",
+      "type": "output",
+      "position": {
+        "x": 850,
+        "y": 80
+      },
+      "data": {
+        "label": "视频结果"
+      },
+      "selected": false,
+      "dragging": false
+    }
+  ],
+  "edges": [
+    {
+      "id": "generation-output",
+      "source": "generation",
+      "target": "output",
+      "selected": false
+    }
+  ],
+  "nodeCount": 2,
+  "edgeCount": 1,
+  "nodeTypes": [
+    "video",
+    "output"
+  ],
+  "topologyPreview": {
+    "nodes": [
+      {
+        "id": "generation",
+        "type": "video",
+        "label": "FLUX 3.1 · 文生视频",
+        "x": 8,
+        "y": 50
+      },
+      {
+        "id": "output",
+        "type": "output",
+        "label": "视频结果",
+        "x": 92,
+        "y": 50
+      }
+    ],
+    "edges": [
+      {
+        "source": "generation",
+        "target": "output"
+      }
+    ]
+  },
+  "savedAt": "2026-12-10T00:00:00+08:00"
+}

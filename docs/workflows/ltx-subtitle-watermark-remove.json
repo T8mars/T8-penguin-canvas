@@ -1,0 +1,110 @@
+{
+  "schema": "t8-workflow-fragment",
+  "version": 1,
+  "title": "视频去字幕 · LTX",
+  "nodes": [
+    {
+      "id": "source-video",
+      "type": "upload",
+      "position": {
+        "x": 0,
+        "y": 50
+      },
+      "data": {
+        "label": "源视频",
+        "uploadType": "video",
+        "lockedUploadType": "video"
+      },
+      "selected": false,
+      "dragging": false
+    },
+    {
+      "id": "generation",
+      "type": "video",
+      "position": {
+        "x": 400,
+        "y": 80
+      },
+      "data": {
+        "label": "视频去字幕 · LTX",
+        "mainId": "video-subtitle-removal",
+        "model": "ltx-subtitle-watermark-remove",
+        "providerSource": "zhenzhen",
+        "videoBuiltinSource": "seedance-nz",
+        "reuseResult": false
+      },
+      "selected": false,
+      "dragging": false
+    },
+    {
+      "id": "output",
+      "type": "output",
+      "position": {
+        "x": 850,
+        "y": 80
+      },
+      "data": {
+        "label": "视频结果"
+      },
+      "selected": false,
+      "dragging": false
+    }
+  ],
+  "edges": [
+    {
+      "id": "source-video-generation",
+      "source": "source-video",
+      "target": "generation",
+      "selected": false
+    },
+    {
+      "id": "generation-output",
+      "source": "generation",
+      "target": "output",
+      "selected": false
+    }
+  ],
+  "nodeCount": 3,
+  "edgeCount": 2,
+  "nodeTypes": [
+    "upload",
+    "video",
+    "output"
+  ],
+  "topologyPreview": {
+    "nodes": [
+      {
+        "id": "source-video",
+        "type": "upload",
+        "label": "源视频",
+        "x": 8,
+        "y": 12
+      },
+      {
+        "id": "generation",
+        "type": "video",
+        "label": "视频去字幕 · LTX",
+        "x": 47.5,
+        "y": 88
+      },
+      {
+        "id": "output",
+        "type": "output",
+        "label": "视频结果",
+        "x": 92,
+        "y": 88
+      }
+    ],
+    "edges": [
+      {
+        "source": "source-video",
+        "target": "generation"
+      },
+      {
+        "source": "generation",
+        "target": "output"
+      }
+    ]
+  },
+  "savedAt": "2026-12-10T00:00:00+08:00"
+}

@@ -20,7 +20,7 @@ test('ImageNode exposes ComfyUI prompt and image mapped fields in the ComfyUI pa
 
 test('ImageNode hides default image prompt and reference UI when ComfyUI is selected', () => {
   assert.match(imageNodeSource, /\(!isComfyExternal && \(isExternalSelected \|\| modelDef\.supportsReference\)\)/);
-  assert.match(imageNodeSource, /\{!isComfyExternal && <div>[\s\S]*本地 Prompt\(可选,优先取上游 text\)/);
+  assert.match(imageNodeSource, /\{[^\r\n]*!isComfyExternal[^\r\n]*&& <div>\s*<label[^\r\n]*translate\('nodes:generation\.localPrompt'\)/);
 });
 
 test('ComfyUI source labels include positive prompt and media inputs', () => {

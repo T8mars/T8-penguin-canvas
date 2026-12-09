@@ -53,9 +53,9 @@ test('Video catalog exposes the exact official Hailuo H3 global and FLUX 3 model
   const flux3 = VIDEO_MODELS.find((item) => item.id === 'flux-3-video');
   assert.ok(hailuo);
   assert.ok(flux3);
-  assert.equal(flux3.label, 'Flux3');
+  assert.equal(flux3.label, 'Flux3.1');
   assert.equal(flux3.kind, 'flux3');
-  assert.deepEqual(videoModelOptionsForSource(flux3, 'seedance-nz').map((item) => item.value), FLUX3_VIDEO_MODELS);
+  assert.deepEqual(videoModelOptionsForSource(flux3, 'seedance-nz').map((item) => item.value), [...FLUX3_VIDEO_MODELS, 'flux-3.1-video']);
   for (const model of HAILUO_H3_GLOBAL_VIDEO_MODELS) {
     const option = videoModelOptionsForSource(hailuo, 'seedance-nz').find((item) => item.value === model);
     assert.ok(option, model);

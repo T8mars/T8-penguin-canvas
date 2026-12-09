@@ -50,8 +50,8 @@ test('ComfyUI exclude rules expose import and export in settings and maker', () 
   assert.match(workflow, /autoMappingExcludeRules/);
   assert.match(apiSettings, /exportComfyExcludeRules/);
   assert.match(apiSettings, /handleComfyExcludeRulesFile/);
-  assert.match(apiSettings, /导出规则/);
-  assert.match(apiSettings, /导入规则/);
+  assert.match(apiSettings, /t\('comfy\.exportRules'\)/);
+  assert.match(apiSettings, /t\('comfy\.importRules'\)/);
   assert.match(maker, /exportExcludeRules/);
   assert.match(maker, /importExcludeRulesFile/);
   assert.match(maker, /导出规则/);

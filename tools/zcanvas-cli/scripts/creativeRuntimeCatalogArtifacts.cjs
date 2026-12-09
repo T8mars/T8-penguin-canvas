@@ -200,6 +200,7 @@ function buildRuntimeCatalog() {
   ].map(String));
   const budgetVideoModels = new Set([
     ...(seedanceNz.ZHENZHEN_APIMART_VIDEO_MODELS || []),
+    dec06.video.flux31.model,
   ].map(String));
   const seedanceNzVideoKinds = new Set(['wan', 'happyhorse', 'hailuo', 'vidu', 'kling', 'upscaler', 'seedance25', 'h3-lowprice', 'heygen', 'magi', 'muse', 'vivix', 'pixverse', 'happywan']);
 
@@ -489,7 +490,15 @@ function buildRuntimeCatalog() {
           } : {}),
           ...(dec06Videos.includes(option.value) && option.value !== relay.model ? {
             sharedParameterContract: 'backend/src/shared/dec06MediaContract.json', endpoint: '/v1/video/generations',
-            ...(option.value === dec06.video.flash ? {
+            ...(option.value === dec06.video.ltxSubtitle.model ? {
+              inputKinds: ['video'], outputKinds: ['video'], exactReferenceVideos: 1, inputFormats: ['mp4', 'mov'],
+              minimumInputSeconds: dec06.video.ltxSubtitle.minSeconds, maximumInputSeconds: dec06.video.ltxSubtitle.maxSeconds,
+            } : option.value === dec06.video.flux31.model ? {
+              inputKinds: ['text', 'image', 'video', 'audio'], outputKinds: ['video'],
+              modes: ['auto', ...dec06.video.flux31.modes], modeField: 'flux31Mode',
+              qualityField: 'flux31Quality', qualities: dec06.video.flux31.qualities,
+              maxTotalReferences: dec06.video.flux31.maxReferences, promptMaxLength: dec06.video.flux31.maxPrompt, audioAlwaysOn: true,
+            } : option.value === dec06.video.flash ? {
               exactReferenceVideos: 1, inputFormats: ['mp4', 'mov'], maximumInputSeconds: 60, inputLongEdgeExclusiveMax: 2560, outputLongEdge: 2560,
             } : family.kind === 'vivix' ? { modeField: 'vivixMode', modes: ['auto', 'text', 'frame', 'reference'], seedField: 'vivixSeed' }
               : { exactReferenceImages: option.value.endsWith('-i2v') ? 1 : 0, audioField: 'pixverseGenerateAudio' }),

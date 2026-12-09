@@ -6677,13 +6677,20 @@ async function buildDec06VideoPayload(request, apiKey, options = {}) {
   const { images, videos, audios, ...built } = dec06.buildVideo(request);
   const { payload } = built;
   const isRelay = built.model === dec06.relay.model;
-  if (isRelay || built.model === dec06.contract.video.flash) {
+  const ltx = dec06.contract.video.ltxSubtitle;
+  const isSubtitle = built.model === ltx.model;
+  if (isRelay || isSubtitle || built.model === dec06.contract.video.flash) {
     const file = await mediaBuffer(videos[0], 'video', undefined, options);
     const mime = String(file.mime || '').split(';')[0];
-    if (!['video/mp4', 'video/quicktime'].includes(mime) || file.buffer.subarray(4, 8).toString() !== 'ftyp') throw boundaryError(isRelay ? 'RelayVSR requires an MP4 or MOV file' : 'FlashVSR+ requires an MP4 or MOV file', isRelay ? 'RELAYVSR_FORMAT' : 'FLASHVSR_PLUS_FORMAT', 400);
+    if (!['video/mp4', 'video/quicktime'].includes(mime) || file.buffer.subarray(4, 8).toString() !== 'ftyp') throw boundaryError(isSubtitle ? 'LTX subtitle removal requires an MP4 or MOV file' : isRelay ? 'RelayVSR requires an MP4 or MOV file' : 'FlashVSR+ requires an MP4 or MOV file', isSubtitle ? 'LTX_SUBTITLE_FORMAT' : isRelay ? 'RELAYVSR_FORMAT' : 'FLASHVSR_PLUS_FORMAT', 400);
     const probe = await probeFashVsrInput(file.buffer, file, isRelay ? { ...options, readFrameRate: true } : options);
     const { width, height, duration } = probe;
     if (isRelay) dec06.validateRelayProbe(probe);
+    else if (isSubtitle) {
+      if (!(width > 0 && height > 0 && duration >= ltx.minSeconds && duration <= ltx.maxSeconds)) {
+        throw boundaryError('视频去字幕需要一段 5–20 秒的视频', 'LTX_SUBTITLE_DURATION', 400);
+      }
+    }
     else if (!(duration > 0 && duration <= 60) || !(Math.max(width, height) < 2560 && Math.min(width, height) > 0)) throw boundaryError('FlashVSR+ requires a video ≤60 seconds with long edge under 2560 pixels', 'FLASHVSR_PLUS_LIMIT', 400);
     payload.metadata.video_url = [await uploadMedia(`data:${mime};base64,${file.buffer.toString('base64')}`, 'video', apiKey, options)];
     return built;
@@ -6712,7 +6719,7 @@ async function submitDec06VideoTask(request, apiKey, options = {}) {
 
 async function queryDec06VideoTask(taskId, apiKey, options = {}) {
   if (!dec06.videoModels.includes(options.model)) throw boundaryError('Unknown video model for this task', 'DEC06_VIDEO_MODEL', 400);
-  const result = await queryLegacyVideoTask(taskId, apiKey, { ...options, preserveVideoUrls: true, expectedModel: options.model }, options.model === dec06.relay.model ? 'RelayVSR' : 'Vivix / PixVerse / FlashVSR+');
+  const result = await queryLegacyVideoTask(taskId, apiKey, { ...options, preserveVideoUrls: true, expectedModel: options.model }, options.model);
   return { ...result, taskId, model: options.model };
 }
 

@@ -108,7 +108,7 @@ test('MAI multipart forwards verbose flags and bounds returned text, speakers an
   }, fixture, { fetchImpl: () => assert.fail('must not submit invalid parameters') }), { status: 400 });
 });
 
-test('authoritative runtime identifiers map all fourteen models to the budget-house credential', () => {
+test('authoritative runtime identifiers map every media model to the budget-house credential', () => {
   const image = (model, apiModel = model) => ({ type: 'image', id: 'n', data: { model, apiModel } });
   for (const model of [I.rmbg, I.kandinsky, I.recraft, I.flux]) {
     assert.deepEqual(providerDeclarationForNode(image(model === I.flux ? 'flux-3-image' : model, model)), { provider: 'seedance-nz', model });

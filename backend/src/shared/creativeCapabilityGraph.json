@@ -52,19 +52,19 @@
   },
   "sourceDigests": {
     "creativeCapabilityManifest": "35bb3f4a925c60886c9e10e739c340218c9b1abceb4c40a738cc73cec33c5948",
-    "canvasNodeSchema": "a83f8bbb4c067cf1667b02c84c4e5bd33f32a873509d24a00a0825c2f463c299",
-    "canvasNodeSchemaFile": "0db22955693386f971e64d79554de8975586e1f24cf37dc66fd92734b669ed53",
+    "canvasNodeSchema": "952e61d9dda38596445b4a227aa44edf914815d12de37b347557dcdb4f2bf2e8",
+    "canvasNodeSchemaFile": "ffa14479ff769edecd23df440299ca372bb1ac2fa469d66714626d56d63efa6e",
     "i18nNodeCatalog": "fec04dd618a75492ca3a2d6e0d76b0a2a2b7e9f10cc5d008bdeedbf2a870c3d9",
-    "i18nRendererResources": "04fe0de3b1f56c516a55f61c4dd92831400d60c02d95bcab7fb8f3fa8c102ee5",
+    "i18nRendererResources": "c6f4fab39876160b0914541b17a4c686078986a6419b1bca92e8ca082bf54617",
     "i18nElectronCatalog": "bab981c4f10262117b0912e8be73c22b9a938b7fb232ba0f5b14b7efea0767ad",
-    "runtimeCatalogSources": "e729cda9fb1b1811e4a52be5b07b61868a5da55523b75c89f99eb419452dfe85",
-    "runtimeCatalogArtifact": "e30e50a32ef2b1d17c32dff301b91524779be72c7aceea2e94bebe0e07791abb",
+    "runtimeCatalogSources": "3136013596e7e5c92da5ea541ad6ab394b31212932de4dc310f245be4b098ff7",
+    "runtimeCatalogArtifact": "7b942f91ec7a2bc2390d9662228c4e5814683c16462a4b1b94866f8f9f88b414",
     "handlerBindings": "3cd8cde3c05d1642d72ce8cbfae2874d1bdf986592ae431ef7d66b043da257b5",
     "capabilityGraphCompiler": "a3716d239b91e1c4775f5996b3865ba3ab8fd652263138feef0a56de40851c24",
     "coverageReceiptCompiler": "68c02167cb5317107edd346223a5e5999168e447bacbb977ff8e9678e6753fe7",
     "canonicalTextDigestCompiler": "b0afcf28a257fbbd8f391edc117348f8f2ede1b4a039ae91bce25a8d563ac0cf"
   },
-  "aggregateDigest": "ae8673d656277c3668920a369169a489e9ffe72378e699dcdbd68fce38392341",
+  "aggregateDigest": "abb866f84b5bd03985063fd1ac457b6a49cbdbcad3daa663758671c892ba9993",
   "principles": {
     "oneSentenceStart": true,
     "directCanvasMutation": false,
@@ -88,17 +88,17 @@
     "accountedNodes": 85,
     "unexplainedNodes": 0,
     "fullyOperableNodes": 21,
-    "runtimeEntries": 459,
+    "runtimeEntries": 461,
     "runtimeByKind": {
       "llm": 34,
       "image": 108,
-      "video": 191,
+      "video": 193,
       "audio": 31,
       "actions": 95
     },
     "runtimeByProvider": {
       "grok-oauth": 2,
-      "seedance-nz": 382,
+      "seedance-nz": 384,
       "zhenzhen": 68,
       "fal": 7
     },
@@ -7535,7 +7535,7 @@
   ],
   "runtime": {
     "schema": "t8-creative-runtime-catalog-v1",
-    "sourceDigest": "e729cda9fb1b1811e4a52be5b07b61868a5da55523b75c89f99eb419452dfe85",
+    "sourceDigest": "3136013596e7e5c92da5ea541ad6ab394b31212932de4dc310f245be4b098ff7",
     "platforms": [
       {
         "id": "zhenzhen",
@@ -13154,6 +13154,26 @@
         }
       },
       {
+        "id": "video:seedance-nz:flux-3.1-video",
+        "kind": "video",
+        "provider": "seedance-nz",
+        "platformLabel": "贞贞的平价AI小屋",
+        "model": "flux-3.1-video",
+        "label": "flux-3.1-video",
+        "family": "flux-3-video",
+        "available": true,
+        "catalogSection": "video",
+        "compatibility": {
+          "known": true,
+          "installed": true,
+          "credentialReady": null,
+          "regionReady": true,
+          "executable": false,
+          "available": true,
+          "requiresRuntimeCheck": true
+        }
+      },
+      {
         "id": "video:seedance-nz:global-fast",
         "kind": "video",
         "provider": "seedance-nz",
@@ -14381,6 +14401,26 @@
         "model": "kling-v4-t2v",
         "label": "kling-v4-t2v",
         "family": "kling-v3.0",
+        "available": true,
+        "catalogSection": "video",
+        "compatibility": {
+          "known": true,
+          "installed": true,
+          "credentialReady": null,
+          "regionReady": true,
+          "executable": false,
+          "available": true,
+          "requiresRuntimeCheck": true
+        }
+      },
+      {
+        "id": "video:seedance-nz:ltx-subtitle-watermark-remove",
+        "kind": "video",
+        "provider": "seedance-nz",
+        "platformLabel": "贞贞的平价AI小屋",
+        "model": "ltx-subtitle-watermark-remove",
+        "label": "ltx-subtitle-watermark-remove",
+        "family": "video-subtitle-removal",
         "available": true,
         "catalogSection": "video",
         "compatibility": {
@@ -17321,6 +17361,7 @@
       "video:seedance-nz:fast",
       "video:seedance-nz:FlashVSR_video_upscale",
       "video:seedance-nz:flowmusic-video-clip",
+      "video:seedance-nz:flux-3.1-video",
       "video:seedance-nz:global-fast",
       "video:seedance-nz:global-mini",
       "video:seedance-nz:global-standard",
@@ -17383,6 +17424,7 @@
       "video:seedance-nz:kling-v4-i2v",
       "video:seedance-nz:kling-v4-omni",
       "video:seedance-nz:kling-v4-t2v",
+      "video:seedance-nz:ltx-subtitle-watermark-remove",
       "video:seedance-nz:magi-2",
       "video:seedance-nz:magi-2-global",
       "video:seedance-nz:midjourney-video",
@@ -17511,8 +17553,8 @@
     "schema": "t8-creative-capability-coverage-receipt-v1",
     "sourceDigests": {
       "capabilityManifest": "35bb3f4a925c60886c9e10e739c340218c9b1abceb4c40a738cc73cec33c5948",
-      "nodeSchema": "a83f8bbb4c067cf1667b02c84c4e5bd33f32a873509d24a00a0825c2f463c299",
-      "runtimeCatalog": "e729cda9fb1b1811e4a52be5b07b61868a5da55523b75c89f99eb419452dfe85",
+      "nodeSchema": "952e61d9dda38596445b4a227aa44edf914815d12de37b347557dcdb4f2bf2e8",
+      "runtimeCatalog": "3136013596e7e5c92da5ea541ad6ab394b31212932de4dc310f245be4b098ff7",
       "handlerBindings": "3cd8cde3c05d1642d72ce8cbfae2874d1bdf986592ae431ef7d66b043da257b5",
       "receiptCompiler": "68c02167cb5317107edd346223a5e5999168e447bacbb977ff8e9678e6753fe7"
     },
@@ -17525,7 +17567,7 @@
       "runtime": {
         "llm": 34,
         "image": 108,
-        "video": 191,
+        "video": 193,
         "audio": 31,
         "actions": 95
       },
@@ -17541,6 +17583,6 @@
       "missingCompatibilityEdges": []
     },
     "complete": true,
-    "digest": "e05522120ace6d036d2dc9d4e4e0fe2ce820d67b915d50fc1328574035fe1cff"
+    "digest": "1128f8c01d436b29e6af42724ce3ad3b0293a6d43ca43755c253f6d6ebf0f118"
   }
 }

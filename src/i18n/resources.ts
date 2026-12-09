@@ -39,6 +39,11 @@ export const zhCN = {
     inspiration: INSPIRATION_VISIBLE_CATALOG.zh,
   },
   common: {
+    comfyLive: {
+      loading: '正在读取目标 ComfyUI 的参数选项…', ready: '参数已同步自目标 ComfyUI',
+      partial: '部分节点未返回定义，未同步项显示工作流保存值', unavailable: '未能获取实时参数，暂显示工作流保存值',
+      refresh: '刷新参数', choose: '请选择', reselect: '当前值不可用：{{value}}，请选择', empty: '目标实例没有可用选项',
+    },
     actions: {
       cancel: '取消', save: '保存', close: '关闭', retry: '重试', download: '下载', edit: '编辑', restore: '恢复', delete: '删除', disconnect: '断开连线', disconnectHint: '点击断开连线',
     },
@@ -247,6 +252,9 @@ export const zhCN = {
         detail: '细节强度', downloadRelay: '下载原始 HEVC 10 位视频',
       },
       dec06: {
+        ltxTab: '视频去字幕', ltxRun: '开始去字幕', ltxHint: '连接或拖入一段 5–20 秒的 MP4/MOV 视频，无需提示词。',
+        flux31Hint: '自动：无素材为文生，单张图为首帧，两张以上图或有音视频为参考生。单图也可手动选参考模式。始终生成音轨。',
+        flux31Invalid: '请检查 FLUX 3.1 模式和输入：提示词最多 10,000 字符，图片、视频和音频合计最多 8 个。',
         quality: '质量', seed: '随机种子（可选）', mode: '生成模式', enhancement: '提示词增强', audio: '生成原生音轨',
         rmbg: '提供一张原图；输出保留原尺寸的透明 PNG，可填写要保留的主体。',
         kandinsky: '提供一张原图，选择 2K 或 4K；原图长边必须小于目标。',
@@ -770,6 +778,11 @@ export const enUS = {
     inspiration: INSPIRATION_VISIBLE_CATALOG.en,
   },
   common: {
+    comfyLive: {
+      loading: 'Reading options from the target ComfyUI instance…', ready: 'Options synced from the target ComfyUI instance',
+      partial: 'Some node definitions are unavailable; unsynced fields show saved values', unavailable: 'Live options are unavailable; showing saved values',
+      refresh: 'Refresh options', choose: 'Choose an option', reselect: 'Unavailable value: {{value}}. Choose another.', empty: 'No available options on the target instance',
+    },
     actions: {
       cancel: 'Cancel', save: 'Save', close: 'Close', retry: 'Retry', download: 'Download', edit: 'Edit', restore: 'Restore', delete: 'Delete', disconnect: 'Disconnect edge', disconnectHint: 'Click to disconnect edge',
     },
@@ -978,6 +991,9 @@ export const enUS = {
         detail: 'Detail strength', downloadRelay: 'Download original 10-bit HEVC video',
       },
       dec06: {
+        ltxTab: 'Subtitle Removal', ltxRun: 'Remove subtitles', ltxHint: 'Connect or drop one 5–20 second MP4/MOV video. No prompt is needed.',
+        flux31Hint: 'Auto uses text with no media, first frame with one image, or reference mode with multiple images or audio/video. Choose reference explicitly for one reference image. Audio is always generated.',
+        flux31Invalid: 'Check the FLUX 3.1 mode and inputs. The prompt supports up to 10,000 characters and the combined reference limit is 8.',
         quality: 'Quality', seed: 'Seed (optional)', mode: 'Generation mode', enhancement: 'Prompt enhancement', audio: 'Generate native audio',
         rmbg: 'Provide one source image. The transparent PNG keeps its original dimensions. A subject is optional.',
         kandinsky: 'Provide one image and select 2K or 4K. The input long edge must be smaller than the target.',

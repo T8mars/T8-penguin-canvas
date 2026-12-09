@@ -1,4 +1,5 @@
 const pmf = require('../shared/previewMuseFluxContract.json');
+const { video: { ltxSubtitle, flux31 } } = require('../shared/dec06MediaContract.json');
 const newModels=require('../providers/g26Krea3d');
 'use strict';
 
@@ -1025,6 +1026,19 @@ class CreatorActionExecutor {
       }, apiKey, { baseUrl });
     }
     const modelId = action.modelSnapshot.modelId;
+    if (modelId === ltxSubtitle.model) {
+      return this.provider.submitDec06VideoTask({ model: modelId, videos: grouped.videos, images: grouped.images, audios: grouped.audios }, apiKey, { baseUrl });
+    }
+    if (modelId === flux31.model) {
+      const mode = action.parameters.flux31Mode;
+      return this.provider.submitDec06VideoTask({
+        model: modelId, prompt: action.prompt, seconds: action.parameters.duration ?? flux31.minSeconds,
+        resolution: action.parameters.resolution || '720p', quality: action.parameters.flux31Quality || 'high',
+        ratio: action.parameters.ratio === 'auto' ? undefined : action.parameters.ratio,
+        generation_type: mode === 'auto' ? undefined : mode,
+        images: grouped.images, videos: grouped.videos, audios: grouped.audios,
+      }, apiKey, { baseUrl });
+    }
     if (modelId === seedanceNz.TOPAZ_VIDEO_CONTRACT.model) {
       return this.provider.submitTopazVideoTask({ model: modelId, videos: grouped.videos,
         resolution: action.parameters.resolution || seedanceNz.TOPAZ_VIDEO_CONTRACT.defaultResolution,
@@ -1115,6 +1129,8 @@ class CreatorActionExecutor {
       const result = action.type === 'image'
         ? await this.provider.queryImageTask(taskId, apiKey, { baseUrl })
         : modelId === pmf.muse.videoModel ? await this.provider.queryMuseVideoTask(taskId,apiKey,{baseUrl})
+        : modelId === ltxSubtitle.model || modelId === flux31.model
+          ? await this.provider.queryDec06VideoTask(taskId, apiKey, { baseUrl, model: modelId })
         : modelId === seedanceNz.TOPAZ_VIDEO_CONTRACT.model
           ? await this.provider.queryTopazVideoTask(taskId, apiKey, { baseUrl })
         : modelId === 'MiniMax-H3'
