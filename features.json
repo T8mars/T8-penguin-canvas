@@ -3498,14 +3498,53 @@
     ]
   },
   "release": {
-    "status": "prepared-v3.6.6-pending-build",
+    "status": "released-v3.6.6-dual-platform-verified",
     "version": "3.6.6",
     "tag": "v3.6.6",
     "date": "2026-12-10",
-    "latest": false,
+    "latest": true,
     "details": "docs/release-v3.6.6.md",
     "postReleaseEvidence": "owner-approved-post-release-v3.6.6",
-    "macBoundary": "same-tag ad-hoc preview"
+    "macBoundary": "same-tag ad-hoc preview",
+    "draft": false,
+    "prerelease": false,
+    "publishedAt": "2026-12-09T17:26:27Z",
+    "sourceCommit": "25e6b07fb8f73e56493d91a3e220254f93380644",
+    "assets": {
+      "windowsInstaller": {
+        "name": "T8-PenguinCanvas-Setup-3.6.6.exe",
+        "bytes": 1380079654,
+        "sha256": "0e30e5fe1afc0272d6b5db8c22a6abb66258f41613d7e8f84ba303d0229c6cd4"
+      },
+      "windowsBlockmap": {
+        "name": "T8-PenguinCanvas-Setup-3.6.6.exe.blockmap",
+        "bytes": 1439204,
+        "sha256": "37cda0c77a10f7f7ec04957e0f296987ad44f51b601bc67b2ce80db449b1a855"
+      },
+      "windowsUpdater": {
+        "name": "latest.yml",
+        "bytes": 362,
+        "sha256": "2fdd04305149567a7383de4126441820ac55d3fdbeb6afddcb514b562cb7ebc5"
+      },
+      "macDmg": {
+        "name": "T8-PenguinCanvas-3.6.6-mac-arm64.dmg",
+        "bytes": 520178443,
+        "sha256": "88be2e8ac31bfe2392172690b1a0b90d4dd03f89e90398c2f7204d458bc05a58"
+      },
+      "macZip": {
+        "name": "T8-PenguinCanvas-3.6.6-mac-arm64.zip",
+        "bytes": 511833492,
+        "sha256": "5d9422e3083228acf485377c1c10348c68e5bf9e419f2a832988b1c0506fd4b3"
+      },
+      "macUpdater": {
+        "name": "latest-mac.yml",
+        "bytes": 536,
+        "sha256": "8daca99148eab5444068493f05cd4d243b084da8f04558eb1fcd2f159a933ee7"
+      }
+    },
+    "macWorkflow": "https://github.com/T8mars/T8-penguin-canvas/actions/runs/48361706078",
+    "macAttempt": 1,
+    "macWorkflowConclusion": "success"
   },
   "minimaxMusic3PromptEnhancer": {
     "status": "released-v2.9.3",
@@ -10854,8 +10893,8 @@
     "version": "3.6.6",
     "semverVersion": "3.6.6",
     "versionNumberPolicy": "T8 版本号仍采用 x.y.z 三段，但每一段只允许 0-9；任一段到 9 后下一次发布必须向左进位，禁止任一段出现两位数字。例：1.9.9 的下一版必须是 2.0.0。",
-    "versionNote": "v3.6.6 准备发布，见 docs/release-v3.6.6.md。",
-    "installer": "T8-PenguinCanvas-Setup-3.6.6.exe（待构建和校验）",
+    "versionNote": "v3.6.6 双平台已发，见 docs/release-v3.6.6.md。",
+    "installer": "T8-PenguinCanvas-Setup-3.6.6.exe，远端完整回下载已核对。",
     "updaterInstallMode": "自动更新下载完成后不得静默安装：main.cjs 必须设置 autoInstallOnAppQuit=false，显式安装调用 quitAndInstall(false,true)；electron/build-resources/installer.nsh 通过 SetSilent normal 让新版 NSIS 安装器即使收到旧客户端传入的 /S 也尽量切回前台安装向导。",
     "installerShortcutPolicy": "安装完成后必须创建桌面和开始菜单快捷方式：package.json build.nsis.createDesktopShortcut 必须为 \"always\"，createStartMenuShortcut 必须为 true；electron/build-resources/installer.nsh 必须保留 customInstall 兜底 CreateShortCut \"$newStartMenuLink\" 与 \"$DESKTOP\\${SHORTCUT_NAME}.lnk\"，防止更新安装/keepShortcuts 路径遗漏入口。",
     "updaterEntryPolicy": "顶栏桌面更新入口不得只因 window.t8pc.updater 缺失就静默消失；Electron UA 或 t8pc.getInfo/openExternal 可用时必须显示诊断入口，提示重新安装完整桌面包，Web/纯浏览器环境才隐藏。状态为 not-available 时按钮仍保留“更新”字样，避免用户误以为自动更新入口被删除。",
@@ -18602,7 +18641,7 @@
     "version": "3.6.5",
     "tag": "v3.6.5",
     "date": "2026-12-09",
-    "latest": true,
+    "latest": false,
     "details": "docs/release-v3.6.5.md",
     "postReleaseEvidence": "owner-approved-post-release-v3.6.5",
     "macBoundary": "same-tag ad-hoc preview",
@@ -18647,24 +18686,69 @@
     "macWorkflowConclusion": "success"
   },
   "electronReleaseV366": {
-    "status": "prepared-v3.6.6-pending-build",
+    "status": "released-v3.6.6-dual-platform-verified",
     "version": "3.6.6",
     "tag": "v3.6.6",
     "date": "2026-12-10",
-    "latest": false,
+    "latest": true,
     "details": "docs/release-v3.6.6.md",
     "postReleaseEvidence": "owner-approved-post-release-v3.6.6",
-    "macBoundary": "same-tag ad-hoc preview"
+    "macBoundary": "same-tag ad-hoc preview",
+    "draft": false,
+    "prerelease": false,
+    "publishedAt": "2026-12-09T17:26:27Z",
+    "sourceCommit": "25e6b07fb8f73e56493d91a3e220254f93380644",
+    "assets": {
+      "windowsInstaller": {
+        "name": "T8-PenguinCanvas-Setup-3.6.6.exe",
+        "bytes": 1380079654,
+        "sha256": "0e30e5fe1afc0272d6b5db8c22a6abb66258f41613d7e8f84ba303d0229c6cd4"
+      },
+      "windowsBlockmap": {
+        "name": "T8-PenguinCanvas-Setup-3.6.6.exe.blockmap",
+        "bytes": 1439204,
+        "sha256": "37cda0c77a10f7f7ec04957e0f296987ad44f51b601bc67b2ce80db449b1a855"
+      },
+      "windowsUpdater": {
+        "name": "latest.yml",
+        "bytes": 362,
+        "sha256": "2fdd04305149567a7383de4126441820ac55d3fdbeb6afddcb514b562cb7ebc5"
+      },
+      "macDmg": {
+        "name": "T8-PenguinCanvas-3.6.6-mac-arm64.dmg",
+        "bytes": 520178443,
+        "sha256": "88be2e8ac31bfe2392172690b1a0b90d4dd03f89e90398c2f7204d458bc05a58"
+      },
+      "macZip": {
+        "name": "T8-PenguinCanvas-3.6.6-mac-arm64.zip",
+        "bytes": 511833492,
+        "sha256": "5d9422e3083228acf485377c1c10348c68e5bf9e419f2a832988b1c0506fd4b3"
+      },
+      "macUpdater": {
+        "name": "latest-mac.yml",
+        "bytes": 536,
+        "sha256": "8daca99148eab5444068493f05cd4d243b084da8f04558eb1fcd2f159a933ee7"
+      }
+    },
+    "macWorkflow": "https://github.com/T8mars/T8-penguin-canvas/actions/runs/48361706078",
+    "macAttempt": 1,
+    "macWorkflowConclusion": "success"
   },
   "banana3Workshop20261209": {
-    "status": "release-prepared-v3.6.6",
+    "status": "released-v3.6.6",
     "details": "docs/banana3-workshop.md",
-    "models": 4
+    "models": 4,
+    "releaseIncluded": true,
+    "releaseVersion": "3.6.6",
+    "published": true
   },
   "banana3BudgetH3Fast20261210": {
-    "status": "release-prepared-v3.6.6",
+    "status": "released-v3.6.6",
     "details": "docs/banana3-budget-h3-fast.md",
     "models": 3,
-    "workflows": 4
+    "workflows": 4,
+    "releaseIncluded": true,
+    "releaseVersion": "3.6.6",
+    "published": true
   }
 }
