@@ -10,6 +10,10 @@
 - Windows 专用 `remove-ai-watermarks` / ParseHub Python 离线归档不会塞进 Mac 包；相关本地工具需要用户自行安装兼容 Python 环境。其缺失不得影响普通画布和云端节点启动。
 - 首个未公证预览升级到未来 Developer ID 正式版时，按手动覆盖安装处理；配置正式签名后，后续版本才把 `latest-mac.yml` + ZIP 视为可交付的 Mac 自动更新链路。
 
+## v3.6.8 Mac 待发布
+
+Mac 未发布：同 Tag 的两次 GitHub Actions 尝试均在执行步骤前等待 arm64 runner 超时，未分配构建机、未生成产物。没有额度或计费拒绝证据。后续从同一 Tag 续发。 [构建记录](https://github.com/T8mars/T8-penguin-canvas/actions/runs/48653053520) [发布专题](release-v3.6.8.md)
+
 ## v3.6.7 已发布结果
 
 同 Tag 的 Apple Silicon DMG、ZIP 和更新清单已由 runner 与本机独立完整回下载校验；仍是未公证技术预览。 [构建记录](https://github.com/T8mars/T8-penguin-canvas/actions/runs/48415820174) [发布专题](release-v3.6.7.md)

@@ -12,7 +12,7 @@ My favorite girl Go YounJung
 
 > AI 节点画布工作流工具 · Web + Electron 桌面端｜v3.6.8
 >
-> 2026-12-11：v3.6.8 新增 Seedance 2.0／2.5 折扣版和香蕉3低价分层，附 13 份工作流。[专题](docs/release-v3.6.8.md)
+> 2026-12-11：v3.6.8 Windows 已发，Mac 待构建机。新增 Seedance 2.0／2.5 折扣版和香蕉3低价分层，附 13 份工作流。[专题](docs/release-v3.6.8.md)
 >
 > 2026-12-09：v3.6.5 双平台已发：新增 HappyWan 12 款视频模型及 18 份工作流，补画布版本不兼容的升级指引。[专题](docs/release-v3.6.5.md)
 >

@@ -2,9 +2,9 @@
 
 更新：2026-12-11。仅维护当前事实；规则见根 `SKILL.md` 和 `AGENTS.md`。预算80行/8 KiB，历史见专题。
 
-- 默认目录 `E:\PenguinPravite\T8-penguin-canvas`；branch `codex/release-v3.0.8-volcengine-assets-ux`，common dir `.git`。开工以git/worktree门为准；正式源码/Tag固定后记录在发布专题，不移动。
-- `3.6.8` 发布准备中，[专题](release-v3.6.8.md)。
-- 本版现场/安装升级/F8–F10按 `owner-approved-post-release-v3.6.8` 后补；Mac同Tag未公证预览。
+- 默认目录 `E:\PenguinPravite\T8-penguin-canvas`；branch `codex/release-v3.0.8-volcengine-assets-ux`，common dir `.git`。开工以git/worktree门为准；源码/Tag见发布专题，不移动。
+- `3.6.8` Windows 已发，Mac 待 runner，[专题](release-v3.6.8.md)。
+- 本版现场/安装升级/F8–F10按 `owner-approved-post-release-v3.6.8` 后补。
 
 ## 当前检查点
 
@@ -14,7 +14,7 @@
 | --- | --- |
 | ComfyUI 参数选项 | 按目标实例同步，兼容 ResolutionSelector 旧比例值；隔离 HTTP/控件已验，用户现场待验。见[专题](comfyui-live-options-20261210.md)。 |
 | FLUX 3.1 / 去字幕 | v3.6.7 接入；FLUX 三模式实网解码，LTX 两个样片的去字幕效果未通过。见[合同与工作流](flux31-ltx-video.md)。 |
-| Seedance 折扣／香蕉3低价分层 | 七模型实网解码、13份工作流，未发布。[专题](seedance-discount-20261211.md)。 |
+| Seedance 折扣／香蕉3低价分层 | 七模型实网解码、13份工作流，Windows已发。[专题](seedance-discount-20261211.md)。 |
 | H3 / GK | [H3 三模型与工作流](h3-comfy-20261129.md)；H3 换角 3 图、GK 编辑 5 图。 |
 | 新模型 | [香蕉3平价版 / H3快速换角](banana3-budget-h3-fast.md)、[工坊香蕉3](banana3-workshop.md) 随 v3.6.6 发布；[HappyWan](happywan.md) 随 v3.6.5 已发；[图像审计](image-model-contract-audit-20261207.md)。 |
 | G2.6/Krea/Z-image/3D | Meshy文生v3.4.8已发；LowPrice十图实测通过、v3.4.9已发，见[专题](g26-krea-hitem-meshy.md)。 |
