@@ -1,11 +1,12 @@
 import spec from './banana3BudgetContract.json' with { type: 'json' };
 export const banana3Budget = spec;
-export const isBanana3Budget = (model) => model === spec.lowprice || model === spec.layers;
+export const isBanana3Layers = (model) => model === spec.layers || model === spec.layersLowprice;
+export const isBanana3Budget = (model) => model === spec.lowprice || isBanana3Layers(model);
 export function buildBanana3Budget(request) {
   const fail = () => { throw Object.assign(new Error('nodes:generation.banana3Budget.invalid'), { status: 400 }); };
   const { model, images = [] } = request;
   if (!isBanana3Budget(model) || !Array.isArray(images) || images.some(v => typeof v !== 'string' || !v.trim())) fail();
-  const layered = model === spec.layers;
+  const layered = isBanana3Layers(model);
   const prompt = String(request.prompt ?? '').trim();
   const ratio = request.aspect_ratio ?? 'auto';
   const resolution = String(request.resolution ?? (layered ? '2K' : '1K')).toUpperCase();
@@ -20,6 +21,7 @@ export function buildBanana3Budget(request) {
   const descriptions = (request.layer_descriptions ?? '').split(/\r?\n/).map(s => s.trim()).filter(Boolean);
   const count = descriptions.length || (request.num_layers ?? 4);
   if (!Number.isInteger(count) || count < 3 || count > 6 || descriptions.some(s => [...s].length > 500)) fail();
+  if (model === spec.layersLowprice && request.seed !== undefined) fail();
   const seed = request.seed ?? -1;
   if (!Number.isSafeInteger(seed) || seed < -1) fail();
   const metadata = { resolution, aspect_ratio: ratio, ...(descriptions.length ? { layers: descriptions } : { num_layers: count }) };

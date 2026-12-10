@@ -26,7 +26,7 @@ test('Fast Swap uses exactly a photo and a source MP4; stale frontend prompt nev
 test('Budget Banana 3 validates distinct Low Price and Decomposition contracts', () => {
   const L = banana3Budget.lowprice;
   const D = banana3Budget.layers;
-  assert.deepEqual(BANANA3_BUDGET_OPTIONS.map(o => o.value), [L, D]);
+  assert.deepEqual(BANANA3_BUDGET_OPTIONS.map(o => o.value), [L, D, banana3Budget.layersLowprice]);
   const low = buildBanana3Budget({ model: L, prompt: 'lighthouse', images: Array(14).fill('same-file'), resolution: '8k' });
   assert.equal(low.payload.resolution, '8K'); assert.equal(low.images.length, 14); assert.equal(low.payload.aspect_ratio, 'auto');
   assert.throws(() => buildBanana3Budget({ model: L, prompt: '', images: [] }));

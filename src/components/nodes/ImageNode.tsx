@@ -1,5 +1,5 @@
 import { ben } from '../../../backend/src/shared/relayBenContract.json';
-import { banana3Budget, buildBanana3Budget } from '../../../backend/src/shared/banana3BudgetContract.mjs';
+import { banana3Budget, buildBanana3Budget, isBanana3Layers as isBanana3LayerModel } from '../../../backend/src/shared/banana3BudgetContract.mjs';
 import dec06 from '../../../backend/src/shared/dec06MediaContract.json';
 import { buildDec06ImageRequest, dec06ImageMaxRefs, dec06ImageSettings } from '../../utils/dec06Media';
 import { Dec06ImageControls } from './Dec06Controls';
@@ -552,7 +552,7 @@ const ImageNode = ({ id, data, selected }: NodeProps) => {
     ? savedApiModel
     : (isZhenzhenBudgetImageSelected ? budgetDefaultApiModel : modelDef.apiModel);
   const isBanana3Budget = isZhenzhenBudgetImageSelected && modelDef.id === BANANA3_WORKSHOP.family;
-  const isBanana3Layers = isBanana3Budget && apiModel === banana3Budget.layers;
+  const isBanana3Layers = isBanana3Budget && isBanana3LayerModel(apiModel);
   const banana3Tier = !isExternalSelected && !isBanana3Budget && modelDef.id === BANANA3_WORKSHOP.family
     ? BANANA3_WORKSHOP.models.find(({ id }) => id === apiModel)
     : undefined;
@@ -1063,7 +1063,7 @@ const ImageNode = ({ id, data, selected }: NodeProps) => {
 
   const switchApiModel = (nextApiModel: string) => {
     if (BANANA3_BUDGET_OPTIONS.some(({ value }) => value === nextApiModel)) {
-      update({ model: BANANA3_WORKSHOP.family, apiModel: nextApiModel, imageBuiltinSource: 'seedance-nz', sizeLevel: nextApiModel === banana3Budget.layers ? '2K' : '1K' });
+      update({ model: BANANA3_WORKSHOP.family, apiModel: nextApiModel, imageBuiltinSource: 'seedance-nz', sizeLevel: isBanana3LayerModel(nextApiModel) ? '2K' : '1K' });
       return;
     }
     const nextBanana3Tier = BANANA3_WORKSHOP.models.find(({ id }) => id === nextApiModel);
@@ -1343,7 +1343,7 @@ const ImageNode = ({ id, data, selected }: NodeProps) => {
     const banana3BudgetRequest = isBanana3Budget ? {
       model: apiModel as 'zhenzhen-image-nb-3-lowprice' | 'zhenzhen-image-nb-3-layer-decomposition',
       images: upstreamImages, prompt: finalPrompt, aspect_ratio: effectiveAspectRatio, resolution: effectiveSizeLevel as '1K' | '2K' | '4K' | '8K',
-      ...(isBanana3Layers ? { num_layers: d?.banana3LayerCount ?? 4, layer_descriptions: d?.banana3LayerDescriptions ?? '', seed: d?.banana3LayerSeed ?? -1 } : {}),
+      ...(isBanana3Layers ? { num_layers: d?.banana3LayerCount ?? 4, layer_descriptions: d?.banana3LayerDescriptions ?? '', ...(apiModel === banana3Budget.layers ? { seed: d?.banana3LayerSeed ?? -1 } : {}) } : {}),
     } : undefined;
     if (banana3BudgetRequest) {
       try { buildBanana3Budget(banana3BudgetRequest); }
@@ -2415,7 +2415,7 @@ const ImageNode = ({ id, data, selected }: NodeProps) => {
           await new Promise((resolve) => setTimeout(resolve, interval));
           if (!generationActive()) return;
           const query = isBanana3Layers || isBen
-            ? await querySeedreamNz(taskId, { signal: reporter?.signal }, isBanana3Layers ? 'zhenzhen-image-nb-3-layer-decomposition' : 'comfyui-ben3-background-removal')
+            ? await querySeedreamNz(taskId, { signal: reporter?.signal }, isBanana3Layers ? apiModel : 'comfyui-ben3-background-removal')
             : await querySeedreamNz(taskId);
           if (!generationActive()) return;
           await reporter?.polling({
@@ -3495,11 +3495,11 @@ const ImageNode = ({ id, data, selected }: NodeProps) => {
               aria-label={translate('nodes:generation.banana3Budget.descriptions')}
               placeholder={translate('nodes:generation.banana3Budget.descriptions')}
               value={d?.banana3LayerDescriptions ?? ''} onChange={event => update({ banana3LayerDescriptions: event.currentTarget.value })} />
-            <label className="block">
+            {apiModel === banana3Budget.layers && <label className="block">
               {translate('nodes:generation.banana3Budget.seed')}
               <input type="number" min={-1} step={1} className="ml-2 w-24 bg-white/10" value={d?.banana3LayerSeed ?? -1}
                 onChange={event => update({ banana3LayerSeed: event.currentTarget.value === '' ? -1 : Number(event.currentTarget.value) })} />
-            </label>
+            </label>}
           </div>
         )}
 

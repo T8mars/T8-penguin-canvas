@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next';
+import { SEEDANCE_DISCOUNT, seedanceDiscountSelection } from '../../utils/seedanceDiscount';
 import { SD25_FLASH, seedance25Limits } from '../../utils/seedance25Flash';
 import Seedance25ReferenceControls from './Seedance25ReferenceControls';
 import { memo, useEffect, useMemo, useRef, useState } from 'react';
@@ -179,25 +180,26 @@ const SeedanceNode = ({ id, data, selected }: NodeProps) => {
     (!isJimengCliSelected || isJimengSeedance25) && frameMode === 'multiframe'
   ) ? 'auto' : frameMode;
   const builtinModel = isSeedanceNzSelected ? seedanceNzModel : model;
-  const seedance25Mode = seedance25TaskType(builtinModel);
+  const discount = isSeedanceNzSelected ? SEEDANCE_DISCOUNT.profile(builtinModel) : undefined;
+  const seedance25Mode = discount?.mode ?? seedance25TaskType(builtinModel);
   const {t:translate} = useTranslation();
   const isSeedance25Flash = isSeedance25 && SD25_FLASH.isFlash(builtinModel);
   const sd25Limits = seedance25Limits(builtinModel);
-  const activeRatioOptions = isSeedance25Flash && seedance25Mode === 'i2v' ? ['adaptive'] : isSeedance25 ? SEEDANCE25_RATIO_OPTIONS : isSeedanceNzSelected ? SEEDANCE_NZ_RATIO_OPTIONS : RATIO_OPTIONS;
-  const activeDurationOptions = isSeedance25
+  const activeRatioOptions = discount?.ratios ?? (isSeedance25Flash && seedance25Mode === 'i2v' ? ['adaptive'] : isSeedance25 ? SEEDANCE25_RATIO_OPTIONS : isSeedanceNzSelected ? SEEDANCE_NZ_RATIO_OPTIONS : RATIO_OPTIONS);
+  const activeDurationOptions = discount?.durations ?? (isSeedance25
     ? SEEDANCE25_DURATION_OPTIONS
     : isJimengCliSelected
       ? jimengSeedanceDurationOptions(externalProviderModel)
-      : isSeedanceNzSelected ? SEEDANCE_NZ_DURATION_OPTIONS : DURATION_OPTIONS;
+      : isSeedanceNzSelected ? SEEDANCE_NZ_DURATION_OPTIONS : DURATION_OPTIONS);
   const seedanceNzIsStandard = isSeedanceNzStandardModel(seedanceNzModel);
-  const activeResolutionOptions: readonly string[] = isSeedance25
+  const activeResolutionOptions: readonly string[] = discount?.resolutions ?? (isSeedance25
     ? isSeedance25Flash ? SD25_FLASH.contract.resolutions : SEEDANCE25_RESOLUTION_OPTIONS
     : isJimengCliSelected
     ? jimengSeedanceResolutionOptions(externalProviderModel, activeFrameMode === 'multiframe')
     : isSeedanceNzSelected
       ? (seedanceNzIsStandard ? SEEDANCE_NZ_NATIVE_RESOLUTION_OPTIONS : SEEDANCE_NZ_RESOLUTION_OPTIONS)
-      : RESOLUTION_OPTIONS;
-  const builtinRatio = activeRatioOptions.includes(ratio as any) ? ratio : isSeedance25 ? 'adaptive' : '16:9';
+      : RESOLUTION_OPTIONS);
+  const builtinRatio = activeRatioOptions.includes(ratio as any) ? ratio : discount?.defaultRatio ?? (isSeedance25 ? 'adaptive' : '16:9');
   const builtinResolution = activeResolutionOptions.includes(resolution as any) ? resolution : '720p';
   const status: 'idle' | 'submitting' | 'polling' | 'success' | 'error' = d.status || 'idle';
   const taskId: string | undefined = d.taskId;
@@ -303,9 +305,9 @@ const SeedanceNode = ({ id, data, selected }: NodeProps) => {
     };
     return {
       prompt: prompts.join('\n').trim(),
-      imageUrls: isSeedance25Flash ? [...upImg, ...localRefImages] : dedupe([...upImg, ...localRefImages]),
-      videoUrls: isSeedance25Flash ? [...upVid, ...localRefVideos] : dedupe([...upVid, ...localRefVideos]),
-      audioUrls: isSeedance25Flash ? [...upAud, ...localRefAudios] : dedupe([...upAud, ...localRefAudios]),
+      imageUrls: (isSeedance25Flash || discount) ? [...upImg, ...localRefImages] : dedupe([...upImg, ...localRefImages]),
+      videoUrls: (isSeedance25Flash || discount) ? [...upVid, ...localRefVideos] : dedupe([...upVid, ...localRefVideos]),
+      audioUrls: (isSeedance25Flash || discount) ? [...upAud, ...localRefAudios] : dedupe([...upAud, ...localRefAudios]),
     };
   };
 
@@ -503,7 +505,7 @@ const SeedanceNode = ({ id, data, selected }: NodeProps) => {
     const resolvedLocalPrompt = resolveMediaMentions(localPrompt, promptMentions, mentionMaterials);
     const finalPrompt = (upstreamPrompt || resolvedLocalPrompt || '').trim();
     if (!finalPrompt
-      && !(isSeedance25 && seedance25Mode === 'i2v')
+      && !(isSeedance25 && !discount && seedance25Mode === 'i2v')
       && !(isJimengCliSelected
         && activeFrameMode === 'auto'
         && (imageUrls.length > 0 || videoUrls.length > 0 || audioUrls.length > 0))) {
@@ -536,15 +538,19 @@ const SeedanceNode = ({ id, data, selected }: NodeProps) => {
         return;
       }
     }
-    if (isSeedance25) {
+    if (discount) {
+      try { SEEDANCE_DISCOUNT.build({ model: builtinModel, prompt: finalPrompt, duration, resolution: builtinResolution, ratio: builtinRatio, refImages: imageUrls, videos: videoUrls, audios: audioUrls }); }
+      catch { setError(translate('nodes:generation.seedanceDiscount.invalid')); return; }
+    }
+    if (isSeedance25 && !discount) {
       try { SD25_FLASH.validate({model:builtinModel,refImages:imageUrls,videos:videoUrls,audios:audioUrls,duration,resolution:builtinResolution,ratio:builtinRatio,omni_reference_task_type:seedance25Mode === 'multi' ? d.seedance25ReferenceTaskType || 'auto' : 'auto'}); } catch { setError(translate('h3Turbo:invalid')); return; }
     }
-    if (isSeedance25 && seedance25Mode === 't2v'
+    if (isSeedance25 && !discount && seedance25Mode === 't2v'
       && (imageUrls.length > 0 || videoUrls.length > 0 || audioUrls.length > 0)) {
       setError('Seedance 2.5 文生视频不接受参考素材');
       return;
     }
-    if (isSeedance25 && seedance25Mode === 'i2v') {
+    if (isSeedance25 && !discount && seedance25Mode === 'i2v') {
       if (imageUrls.length < 1 || imageUrls.length > 2) {
         setError('Seedance 2.5 图生视频必须提供 1-2 张图片（首帧/可选尾帧）');
         return;
@@ -554,12 +560,12 @@ const SeedanceNode = ({ id, data, selected }: NodeProps) => {
         return;
       }
     }
-    if (isSeedance25 && seedance25Mode === 'multi'
+    if (isSeedance25 && !discount && seedance25Mode === 'multi'
       && imageUrls.length === 0 && videoUrls.length === 0 && audioUrls.length === 0) {
       setError('Seedance 2.5 多模态参考至少需要 1 个图片、视频或音频素材');
       return;
     }
-    if (isSeedance25 && seedance25Mode === 'multi') {
+    if (isSeedance25 && !discount && seedance25Mode === 'multi') {
       const total = imageUrls.length + videoUrls.length + audioUrls.length;
       if (imageUrls.length > sd25Limits.images) {
         setError(`Seedance 2.5 多模态参考最多支持 ${sd25Limits.images} 张图片`);
@@ -673,15 +679,15 @@ const SeedanceNode = ({ id, data, selected }: NodeProps) => {
       let firstFrame: string | undefined;
       let lastFrame: string | undefined;
       let refImages: string[] = [];
-      if (isSeedance25 && seedance25Mode === 'i2v') {
+      if ((isSeedance25 || discount) && seedance25Mode === 'i2v') {
         firstFrame = imageUrls[0];
         lastFrame = imageUrls[1];
-      } else if (isSeedance25 && seedance25Mode === 'multi') {
+      } else if ((isSeedance25 || discount) && seedance25Mode === 'multi') {
         refImages = imageUrls;
-      } else if (activeFrameMode === 'first' && imageUrls.length >= 1) {
+      } else if (!discount && activeFrameMode === 'first' && imageUrls.length >= 1) {
         firstFrame = imageUrls[0];
         refImages = imageUrls.slice(1);
-      } else if (activeFrameMode === 'firstlast' && imageUrls.length >= 1) {
+      } else if (!discount && activeFrameMode === 'firstlast' && imageUrls.length >= 1) {
         firstFrame = imageUrls[0];
         if (imageUrls.length >= 2) lastFrame = imageUrls[1];
         refImages = imageUrls.slice(2);
@@ -689,30 +695,27 @@ const SeedanceNode = ({ id, data, selected }: NodeProps) => {
         refImages = imageUrls;
       }
 
-      if (!isSeedance25 && isSeedanceNzSelected && activeFrameMode === 'first'
+      if (!discount && !isSeedance25 && isSeedanceNzSelected && activeFrameMode === 'first'
         && (imageUrls.length !== 1 || videoUrls.length > 0 || audioUrls.length > 0)) {
         throw new Error('贞贞的平价AI小屋的首帧模式只接受 1 张图片；混合素材请改为“自动/多参”');
       }
-      if (!isSeedance25 && isSeedanceNzSelected && activeFrameMode === 'firstlast'
+      if (!discount && !isSeedance25 && isSeedanceNzSelected && activeFrameMode === 'firstlast'
         && (imageUrls.length !== 2 || videoUrls.length > 0 || audioUrls.length > 0)) {
         throw new Error('贞贞的平价AI小屋的首尾帧模式只接受 2 张图片；混合素材请改为“自动/多参”');
       }
 
       const payload: SeedanceSubmitRequest = {
         model: builtinModel,
-        omni_reference_task_type: isSeedance25 && seedance25Mode === 'multi' ? d.seedance25ReferenceTaskType || 'auto' : 'auto',
+        omni_reference_task_type: !discount && isSeedance25 && seedance25Mode === 'multi' ? d.seedance25ReferenceTaskType || 'auto' : 'auto',
         prompt: finalPrompt,
         duration,
         ratio: builtinRatio,
         resolution: builtinResolution,
-        generate_audio: generateAudio,
-        return_last_frame: returnLastFrame,
-        watermark,
-        web_search: webSearch,
+        ...(!discount ? { generate_audio: generateAudio, return_last_frame: returnLastFrame, watermark, web_search: webSearch } : {}),
         taskProvider: isSeedance25 ? 'seedance-nz' : builtinSource,
-        providerParams,
+        ...(!discount ? { providerParams } : {}),
       };
-      if (seed !== -1) payload.seed = seed;
+      if (!discount && seed !== -1) payload.seed = seed;
       if (firstFrame) payload.firstFrame = firstFrame;
       if (lastFrame) payload.lastFrame = lastFrame;
       if (refImages.length) payload.refImages = refImages;
@@ -805,8 +808,8 @@ const SeedanceNode = ({ id, data, selected }: NodeProps) => {
       providerSource: isExternalSelected ? providerSelection.providerSource : 'zhenzhen',
       ...(isExternalSelected ? { providerId: providerSelection.provider!.id, providerModel: externalProviderModel } : {}),
       duration, ratio: isExternalSelected ? ratio : builtinRatio, resolution: isExternalSelected ? resolution : builtinResolution,
-      generateAudio, returnLastFrame, watermark, webSearch, seed, maxPoll, pollInt, frameMode: activeFrameMode,
-      ...(isSeedance25 ? {seedance25ReferenceTaskType:d.seedance25ReferenceTaskType || 'auto'} : {}),
+      generateAudio: discount ? true : generateAudio, returnLastFrame: discount ? false : returnLastFrame, watermark, webSearch, seed: discount ? -1 : seed, maxPoll, pollInt, frameMode: discount ? 'auto' : activeFrameMode,
+      ...(isSeedance25 && !discount ? {seedance25ReferenceTaskType:d.seedance25ReferenceTaskType || 'auto'} : {}),
       localRefImages: imageUrls, localRefVideos: videoUrls, localRefAudios: audioUrls,
       providerParams: !isExternalSelected ? providerParams : isJimengCliSelected
         ? { ...(d?.providerParams || {}), frameMode: activeFrameMode }
@@ -1012,7 +1015,7 @@ const SeedanceNode = ({ id, data, selected }: NodeProps) => {
           </div>
         ) : (
           <div className="rounded border border-fuchsia-300/20 bg-fuchsia-400/[0.06] px-2 py-1.5 text-[10px] text-white/60">
-            固定渠道：贞贞的平价AI小屋 · Seedance 2.5 Standard
+            {discount ? translate('nodes:generation.seedanceDiscount.channel') : '固定渠道：贞贞的平价AI小屋 · Seedance 2.5 Standard'}
           </div>
         )}
 
@@ -1042,6 +1045,7 @@ const SeedanceNode = ({ id, data, selected }: NodeProps) => {
                     resolution: SEEDANCE25_DEFAULT_RESOLUTION,
                     ratio: nextModel.endsWith('-i2v') ? 'adaptive' : '16:9',
                     seedance25ReferenceTaskType:'auto',
+                    ...(SEEDANCE_DISCOUNT.profile(nextModel) ? seedanceDiscountSelection(nextModel) : {}),
                   });
                 }}
                 className="w-full rounded bg-white/5 border border-white/10 px-2 py-1 text-xs text-white outline-none focus:border-white/30"
@@ -1059,6 +1063,7 @@ const SeedanceNode = ({ id, data, selected }: NodeProps) => {
                   update({
                     seedanceNzModel: nextModel,
                     resolution: !nextStandard && String(resolution).startsWith('native') ? '720p' : resolution,
+                    ...(SEEDANCE_DISCOUNT.profile(nextModel) ? { ...seedanceDiscountSelection(nextModel), seedanceApiSource: 'seedance-nz' } : {}),
                   });
                 }}
                 className="w-full rounded bg-white/5 border border-white/10 px-2 py-1 text-xs text-white outline-none focus:border-white/30"
@@ -1143,7 +1148,7 @@ const SeedanceNode = ({ id, data, selected }: NodeProps) => {
               ))}
             </select>
           </div>
-          <div>
+          {!discount && <div>
             <label className="text-[10px] text-white/50 block mb-1">Seed (-1=随机)</label>
             <input
               type="number"
@@ -1153,11 +1158,11 @@ const SeedanceNode = ({ id, data, selected }: NodeProps) => {
               onChange={(e) => update({ seed: isSeedance25Flash ? e.target.value === '' ? -1 : Number(e.target.value) : Number(e.target.value) || -1 })}
               className="w-full rounded bg-white/5 border border-white/10 px-2 py-1 text-xs text-white outline-none focus:border-white/30"
             />
-          </div>
+          </div>}
         </div>
 
         {/* 帧使用模式 */}
-        {!isSeedance25 && <div>
+        {!discount && !isSeedance25 && <div>
           <label className="text-[10px] text-white/50 block mb-1">参考图模式</label>
           <select
             value={activeFrameMode}
@@ -1181,9 +1186,10 @@ const SeedanceNode = ({ id, data, selected }: NodeProps) => {
           </select>
         </div>}
 
-        {isSeedance25 && seedance25Mode === 'multi' && <Seedance25ReferenceControls data={d} update={update}/>}
+        {isSeedance25 && !discount && seedance25Mode === 'multi' && <Seedance25ReferenceControls data={d} update={update}/>}
         {isSeedance25Flash && <div className="text-xs">{translate('h3Turbo:flashHint')}</div>}
-        {isSeedance25 && !isSeedance25Flash && (
+        {discount && <div className="text-xs">{translate('nodes:generation.seedanceDiscount.hint')}</div>}
+        {isSeedance25 && !discount && !isSeedance25Flash && (
           <div className="rounded border border-white/10 bg-white/5 px-2 py-1.5 text-[10px] leading-relaxed text-white/55">
             {seedance25Mode === 't2v'
               ? '文生视频：只提交提示词，不接受参考素材。'
@@ -1197,7 +1203,7 @@ const SeedanceNode = ({ id, data, selected }: NodeProps) => {
         )}
 
         {/* 开关组 */}
-        {!isExternalSelected && <div className="grid grid-cols-2 gap-1.5">
+        {!isExternalSelected && !discount && <div className="grid grid-cols-2 gap-1.5">
           <label className="flex items-center gap-1 text-[10px] text-white/60 cursor-pointer">
             <input
               type="checkbox"

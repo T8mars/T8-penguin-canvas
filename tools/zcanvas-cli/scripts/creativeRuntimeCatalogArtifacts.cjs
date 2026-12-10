@@ -57,6 +57,8 @@ const SOURCE_PATHS = [
   path.join(ROOT,'backend','src','shared','h3TurboContract.mjs'),
   path.join(ROOT,'backend','src','shared','seedance25FlashContract.json'),
   path.join(ROOT,'backend','src','shared','seedance25FlashContract.mjs'),
+  path.join(ROOT,'backend','src','shared','seedanceDiscountContract.json'),
+  path.join(ROOT,'backend','src','shared','seedanceDiscountContract.mjs'),
   path.join(ROOT,'backend','src','shared','tripo3dContract.mjs'),
   path.join(ROOT,'backend','src','providers','tripo3d.js'),
   path.join(ROOT,'backend','src','shared','flashVideoContract.json'),
@@ -288,14 +290,14 @@ function buildRuntimeCatalog() {
     }
   }
   for (const option of models.BANANA3_BUDGET_OPTIONS) {
-    const layered = option.value === models.BANANA3_BUDGET.layers;
+    const layered = [models.BANANA3_BUDGET.layers, models.BANANA3_BUDGET.layersLowprice].includes(option.value);
     image.push(modelEntry('image', 'seedance-nz', option.value, option.label, models.BANANA3_WORKSHOP.family, {
       tabLabel: '香蕉3', capabilities: layered ? ['i2i'] : ['t2i', 'i2i', 'edit'],
       endpoint: '/v1/image/generations', sharedParameterContract: 'backend/src/shared/banana3BudgetContract.mjs',
       aspectRatios: models.BANANA3_BUDGET.ratios, defaultAspectRatio: 'auto',
       sizes: option.sizes, defaultSize: layered ? '2K' : '1K',
       supportsReference: true, maxReferenceImages: layered ? 1 : 14,
-      ...(layered ? { exactReferenceImages: 1, outputFormat: 'png', outputs: [3, 6], preservesAllLayers: true, promptOptional: true } : { outputs: [1, 1] }),
+      ...(layered ? { exactReferenceImages: 1, outputFormat: 'png', outputs: [3, 6], preservesAllLayers: true, promptOptional: true, nativeSeed: option.value !== models.BANANA3_BUDGET.layersLowprice } : { outputs: [1, 1] }),
     }));
   }
   for (const rawModel of seedanceNz.IMAGE_MODELS || []) {
@@ -523,6 +525,7 @@ function buildRuntimeCatalog() {
             maxReferenceSecondsPerKind: magi2.reference.totalSecondsPerKind,
           } : {}),
           ...(family.kind==='heygen'?{sharedParameterContract:'backend/src/shared/nov21ModelsContract.mjs',endpoint:'/v1/video/generations',durationFromInput:true,defaultDuration:undefined,promptMaxCharacters:5000,avatarField:'heygenAvatar',voiceField:'heygenVoice',motionField:'heygenMotionPrompt',audioExcludesPromptAndVoice:true}:{}),
+          ...(String(option.value).includes('-discount-') && family.kind === 'seedance25' ? { sharedParameterContract: 'backend/src/shared/seedanceDiscountContract.mjs', endpoint: '/v1/videos', supportsDraft: false, audioAlwaysOn: true, supportsLastFrameOutput: false, referenceTaskTypes: option.value.endsWith('-multi') ? ['reference'] : [] } : {}),
           ...(String(option.value).includes('-flash-') && family.kind === 'seedance25' ? {sharedParameterContract:'backend/src/shared/seedance25FlashContract.mjs',supportsDraft:false,referenceTaskTypes:['auto','reference','edit','extend'],referenceTaskTypeField:'seedance25ReferenceTaskType',referenceDuration:{min:2,max:30,totalMax:30}} : {}),
           ...(String(option.value).endsWith('-draft-to-video') ? { noPrompt: true, inputMode: 'completed-draft-task-id', draftTaskIdField: 'seedance25DraftTaskId', outputFormats: ['mp4','mov'], outputResolution: 'native1080p', sharedParameterContract: 'backend/src/shared/seedream55DraftContract.mjs' } : {}),
           ...(option.value === models.TOPAZ_VIDEO_UPSCALE_MODEL ? {
@@ -542,6 +545,7 @@ function buildRuntimeCatalog() {
     }));
   }
   for (const option of seedance.SEEDANCE_NZ_MODEL_OPTIONS || []) {
+    if (option.value.includes('-discount-')) continue; // Already present via the Video node family.
     video.push(modelEntry('video', 'seedance-nz', option.value, option.label, 'seedance-2.0', {
       apiSource: 'seedance-nz',
     }));

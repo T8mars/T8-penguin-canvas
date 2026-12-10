@@ -3860,7 +3860,8 @@
               "comfyui-ben3-background-removal",
               "comfyui-kandinsky-imagesr-2",
               "flux-3.1-image",
-              "recraft-v2"
+              "recraft-v2",
+              "zhenzhen-image-nb-3-layer-decomposition-lowprice"
             ]
           },
           "mjNzVersion": {
@@ -4601,6 +4602,12 @@
               "kling-v4-t2v",
               "zhenzhen-video-muse",
               "seedance-2.5",
+              "seedance-2.0-discount-i2v",
+              "seedance-2.0-discount-multi",
+              "seedance-2.0-discount-t2v",
+              "seedance-2.5-discount-i2v",
+              "seedance-2.5-discount-multi",
+              "seedance-2.5-discount-t2v",
               "seedance-2.5-standard-draft-to-video",
               "seedance-2.5-global-standard-draft-to-video",
               "seedance-2.5-standard-t2v",
@@ -4927,6 +4934,14 @@
       "generatable": false,
       "generation": {
         "allowedDataFields": {
+          "seedanceNzModel": {
+            "type": "string",
+            "enum": ["seedance-2.0-discount-i2v", "seedance-2.0-discount-multi", "seedance-2.0-discount-t2v"]
+          },
+          "seedanceApiSource": {
+            "type": "string",
+            "enum": ["seedance-nz"]
+          },
           "reuseResult": {
             "type": "boolean"
           }
@@ -4972,7 +4987,10 @@
               "seedance-2.5-global-flash-t2v",
               "seedance-2.5-flash-i2v",
               "seedance-2.5-flash-multi",
-              "seedance-2.5-flash-t2v"
+              "seedance-2.5-flash-t2v",
+              "seedance-2.5-discount-i2v",
+              "seedance-2.5-discount-multi",
+              "seedance-2.5-discount-t2v"
             ]
           },
           "duration": {

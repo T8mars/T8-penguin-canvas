@@ -399,7 +399,7 @@ function builtInCredentialNotice(node: Node, settings: ApiSettings): RunPrefligh
 
   if (node.type === 'video') {
     const { definition, apiModel } = videoModelSelection(data);
-    if (definition?.kind === 'vivix' || definition?.kind === 'pixverse' || definition?.kind === 'magi' || definition?.kind === 'happywan' || definition?.kind === 'heygen' || definition?.kind === 'h3-lowprice' || definition?.kind === 'muse' || definition?.kind === 'happyhorse' || definition?.kind === 'hailuo' || definition?.kind === 'kling' || definition?.kind === 'upscaler' || definition?.kind === 'vidu' || definition?.kind === 'wan') {
+    if (definition?.kind === 'seedance25' || definition?.kind === 'vivix' || definition?.kind === 'pixverse' || definition?.kind === 'magi' || definition?.kind === 'happywan' || definition?.kind === 'heygen' || definition?.kind === 'h3-lowprice' || definition?.kind === 'muse' || definition?.kind === 'happyhorse' || definition?.kind === 'hailuo' || definition?.kind === 'kling' || definition?.kind === 'upscaler' || definition?.kind === 'vidu' || definition?.kind === 'wan') {
       return configuredSecret(settings.zhenzhenSd2ApiKey)
         ? null
         : capabilityNotice(node, 'provider.seedance-nz-credential-missing', missingDomesticCredentialMessage());
@@ -416,8 +416,8 @@ function builtInCredentialNotice(node: Node, settings: ApiSettings): RunPrefligh
     return capabilityNotice(node, 'provider.zhenzhen-credential-missing', missingOverseasCredentialMessage('视频模型', apiModel));
   }
 
-  if (node.type === 'seedance') {
-    const selected = String(data.seedanceApiSource || 'zhenzhen-legacy');
+  if (node.type === 'seedance' || node.type === 'seedance25') {
+    const selected = node.type === 'seedance25' ? 'seedance-nz' : String(data.seedanceApiSource || 'zhenzhen-legacy');
     if (selected === 'seedance-nz' || (selected === 'auto' && configuredSecret(settings.zhenzhenSd2ApiKey))) {
       return configuredSecret(settings.zhenzhenSd2ApiKey)
         ? null

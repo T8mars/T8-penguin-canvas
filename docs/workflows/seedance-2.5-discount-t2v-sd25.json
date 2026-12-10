@@ -1,0 +1,47 @@
+{
+  "schema": "t8-workflow-fragment",
+  "version": 1,
+  "title": "seedance-2.5-discount-t2v-sd25",
+  "nodes": [
+    {
+      "id": "generate",
+      "type": "seedance25",
+      "position": {
+        "x": 425,
+        "y": 30
+      },
+      "data": {
+        "providerSource": "zhenzhen",
+        "reuseResult": false,
+        "prompt": "Slow cinematic pan across a small paper sculpture on a desk.",
+        "duration": 4,
+        "resolution": "480p",
+        "ratio": "16:9",
+        "model": "seedance-2.5-discount-t2v",
+        "seedanceApiSource": "seedance-nz"
+      }
+    },
+    {
+      "id": "output",
+      "type": "output",
+      "position": {
+        "x": 880,
+        "y": 30
+      },
+      "data": {}
+    }
+  ],
+  "edges": [
+    {
+      "id": "video-output",
+      "source": "generate",
+      "target": "output"
+    }
+  ],
+  "nodeCount": 2,
+  "edgeCount": 1,
+  "nodeTypes": [
+    "seedance25",
+    "output"
+  ]
+}

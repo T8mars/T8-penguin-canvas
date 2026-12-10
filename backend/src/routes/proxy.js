@@ -3524,7 +3524,7 @@ router.get('/image/seedance-nz/status/:tid', async (req, res) => {
   const settings = loadRawSettings();
   const remembered = recallTaskMeta(req.params.tid, 'seedance-nz-image');
   const benModel = require('../shared/relayBenContract.json').ben.model;
-  const explicitModel = [benModel, banana3Budget.layers].includes(req.query.model) ? req.query.model : undefined;
+  const explicitModel = [benModel, banana3Budget.layers, banana3Budget.layersLowprice].includes(req.query.model) ? req.query.model : undefined;
   if (explicitModel && remembered?.model && remembered.model !== explicitModel) {
     return res.status(400).json({ success: false, error: '图像任务模型不匹配' });
   }
@@ -3562,7 +3562,7 @@ router.get('/image/seedance-nz/status/:tid', async (req, res) => {
       }
       const urls = [];
       const failures = [];
-      const layerDimensions = resultModel === banana3Budget.layers ? {} : undefined;
+      const layerDimensions = [banana3Budget.layers, banana3Budget.layersLowprice].includes(resultModel) ? {} : undefined;
       for (const [index, remoteUrl] of remoteImageUrls.entries()) {
         const saved = await saveRemoteImageDetailed(
           remoteUrl,

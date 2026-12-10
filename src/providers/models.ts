@@ -1,4 +1,6 @@
 import SD25_FLASH from '../../backend/src/shared/seedance25FlashContract.json';
+import SD_DISCOUNT from '../../backend/src/shared/seedanceDiscountContract.json';
+import { createSeedanceDiscountContract } from '../../backend/src/shared/seedanceDiscountContract.mjs';
 import H3_TURBO_CONTRACT from '../../backend/src/shared/h3TurboContract.json';
 import PREVIEW_MUSE_FLUX from '../../backend/src/shared/previewMuseFluxContract.json';
 import G26_KREA_3D from '../../backend/src/shared/g26Krea3dContract.json';
@@ -24,6 +26,7 @@ export { BANANA3_BUDGET };
 export const BANANA3_BUDGET_OPTIONS = [
   { value: BANANA3_BUDGET.lowprice, label: BANANA3_BUDGET.lowprice, sizes: BANANA3_BUDGET.resolutions },
   { value: BANANA3_BUDGET.layers, label: BANANA3_BUDGET.layers, sizes: BANANA3_BUDGET.layerResolutions, maxReferenceImages: 1 },
+  { value: BANANA3_BUDGET.layersLowprice, label: BANANA3_BUDGET.layersLowprice, sizes: BANANA3_BUDGET.layerResolutions, maxReferenceImages: 1 },
 ];
 import { happyWanProfile } from '../../backend/src/shared/happyWanContract.mjs';
 import NOV19 from '../../backend/src/shared/nov19ModelsContract.json';
@@ -251,7 +254,7 @@ export const ZHENZHEN_APIMART_IMAGE_MODELS = [
 ] as const;
 export const VOSR2_IMAGE_UPSCALE_MODEL = 'vosr2-image-upscale';
 export const ZHENZHEN_BUDGET_IMAGE_MODELS = [
-  BANANA3_BUDGET.lowprice, BANANA3_BUDGET.layers,
+  BANANA3_BUDGET.lowprice, BANANA3_BUDGET.layers, BANANA3_BUDGET.layersLowprice,
   ...ZHENZHEN_IMAGE_G2_MODELS,
   ...ZHENZHEN_APIMART_IMAGE_MODELS,
   'qwen-image-global-2.1',
@@ -981,6 +984,7 @@ export const SEEDANCE25_VIDEO_MODELS = [
   'seedance-2.5-standard-draft-to-video',
   'seedance-2.5-global-standard-draft-to-video',
   ...SD25_FLASH.models,
+  ...SD_DISCOUNT.models.filter(model => model.startsWith("seedance-2.5-")),
 ] as const;
 export const HAILUO_H3_GLOBAL_VIDEO_MODELS = [
   'hailuo-h3-global-t2v',
@@ -1106,6 +1110,20 @@ const VEO_MODELS = [
   // FAL 渠道
   { value: 'veo3.1-fal', label: 'veo3.1-fal (FAL)' },
 ];
+
+const SEEDANCE_DISCOUNT = createSeedanceDiscountContract(SD_DISCOUNT);
+
+function discountVideoOption(value: string): VideoModelOption | undefined {
+  const profile = SEEDANCE_DISCOUNT.profile(value);
+  if (!profile) return undefined;
+  return {
+    value, label: value, ratios: profile.ratios, durations: profile.durations,
+    resolutions: profile.resolutions, defaultRatio: profile.defaultRatio,
+    defaultDuration: SD_DISCOUNT.defaults.duration, defaultResolution: SD_DISCOUNT.defaults.resolution,
+    supportImages: profile.mode !== 't2v', supportVideos: profile.mode === 'multi', supportAudios: profile.mode === 'multi',
+    maxRefImages: profile.limits.images, maxRefVideos: profile.limits.videos, maxRefAudios: profile.limits.audios,
+  };
+}
 
 export const VIDEO_MODELS: VideoModelDef[] = [
   {
@@ -1806,6 +1824,13 @@ export const VIDEO_MODELS: VideoModelDef[] = [
     maxRefImages: 1,
   },
   {
+    id: 'seedance-2.0-discount', label: 'Seedance 2.0', kind: 'seedance25',
+    provider: 'zhenzhen', builtinSource: 'seedance-nz',
+    apiModelOptions: SD_DISCOUNT.models.filter(model => model.startsWith('seedance-2.0-')).map(model => discountVideoOption(model)!),
+    ratios: SD_DISCOUNT.ratios, defaultRatio: 'adaptive', defaultDuration: 5, defaultResolution: '720p',
+    supportImages: true, supportVideos: true, maxRefImages: SD_DISCOUNT.limits20.images,
+  },
+  {
     id: 'seedance-2.5',
     label: 'Seedance 2.5',
     kind: 'seedance25',
@@ -1813,6 +1838,8 @@ export const VIDEO_MODELS: VideoModelDef[] = [
     builtinSource: 'seedance-nz',
     description: 'Seedance 2.5 Standard / Flash · 文生、首尾帧与多模态参考视频',
     apiModelOptions: SEEDANCE25_VIDEO_MODELS.map((value) => {
+      const discount = discountVideoOption(value);
+      if (discount) return discount;
       const mode = value.endsWith('-draft-to-video') ? 'draft' : value.endsWith('-t2v') ? 't2v' : value.endsWith('-i2v') ? 'i2v' : 'multi';
       if (mode === 'draft') return { value, label: value, description: '480P draft → native1080p', ratios: [], durations: [], resolutions: [], supportImages: false, supportVideos: true, supportAudios: false, maxRefImages: 0, maxRefVideos: 1, maxRefAudios: 0 };
       return {

@@ -277,6 +277,7 @@ export const zhCN = {
         transcribeInput: '请连接或上传一段待转写的音频或 MP4。',
       },
       banana3: { tab: '香蕉3', hint: '贞贞的AI工坊 · 固定 {{size}}。不接参考图时文生图；接图后编辑，支持最多 {{count}} 张 PNG、JPEG 或 WebP。' },
+      seedanceDiscount: { channel: '固定渠道：贞贞的平价AI小屋 · Seedance 2.5', hint: '折扣版必须填写提示词并始终生成音频；图生视频随首帧比例。不支持末帧输出、草稿、编辑或续写。', invalid: '请检查折扣版提示词、档位与参考素材：文生不接素材，图生使用 1–2 张首尾帧，多模态至少提供一项素材。' },
       banana3Budget: { fastSwap: '快速换角：一张单人角色图和一段单人 MP4；5–15 秒，不得超过源视频。不发送提示词。', invalid: '请检查香蕉3输入：低价版需提示词、最多14张参考图；图层拆分需一张图、3–6层，每条描述最多500字。', layersHint: '上传或连接一张图，返回背景和透明前景，按从底到顶排列。', count: '图层数（含背景）', descriptions: '可选：从背景起，每行描述一层（3–6行）', seed: '种子（-1 随机）' },
       newBudgetModels: {
         bananaDescription: 'Nano Banana 2.1：5–5000 字符，1K/2K/4K、auto/标准比例、最多 14 张有序参考图，单图输出。',
@@ -1016,6 +1017,7 @@ export const enUS = {
         transcribeInput: 'Connect or upload one audio clip or MP4 to transcribe.',
       },
       banana3: { tab: 'Banana 3', hint: 'Zhenzhen AI Workshop · Fixed {{size}}. Generate from text, or connect up to {{count}} PNG, JPEG or WebP references to edit.' },
+      seedanceDiscount: { channel: 'Fixed channel: Budget AI House · Seedance 2.5', hint: 'Discount requires a prompt and always generates audio. Image-to-video follows the first frame. No last-frame output, draft, edit or extension.', invalid: 'Check the prompt, settings and references: text mode takes no references, frame mode takes 1–2 images, and reference mode needs at least one asset.' },
       banana3Budget: { fastSwap: 'Fast character swap: one single-person image and one single-person MP4. Use 5–15 seconds, no longer than the source. No prompt is sent.', invalid: 'Check the Banana 3 inputs: Low Price needs a prompt and accepts up to 14 references. Decomposition needs one image and 3–6 layers; each description is limited to 500 characters.', layersHint: 'Connect or upload one image. Background and transparent foreground layers are returned bottom to top.', count: 'Layers (including background)', descriptions: 'Optional: one description per line, background first (3–6 lines)', seed: 'Seed (-1 random)' },
       newBudgetModels: {
         bananaDescription: 'Nano Banana 2.1: 5–5,000 characters, 1K/2K/4K, auto/standard ratios, up to 14 ordered references, one output.',

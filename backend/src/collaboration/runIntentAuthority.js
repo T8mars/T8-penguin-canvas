@@ -171,6 +171,7 @@ const VIDEO_RUNTIME_MODELS = Object.freeze({
   'wan-2.7-spicy': ['wan-2.7-spicy-i2v'],
   'happyhorse-1.1': ['happyhorse-1.1-t2v', 'happyhorse-1.1-i2v', 'happyhorse-1.1-r2v'],
   'seedance-2.0': ['seedance-2.0'],
+  'seedance-2.0-discount': require('../shared/seedanceDiscountContract.json').models.filter(model => model.startsWith('seedance-2.0-')),
   'seedance-2.5': require('../shared/creativeModelCatalog.json').video.filter(entry => entry.family === 'seedance-2.5' && entry.provider === 'seedance-nz').map(entry => entry.model),
   'vosr2-video-upscale': ['vosr2-video-upscale'],
   [h3Turbo.video.model]: Object.values(h3Turbo).filter(spec => spec === h3Turbo.video || spec.video).map(spec => spec.model),
@@ -226,7 +227,7 @@ const SEEDANCE_NZ_VIDEO_RUNTIME_MODELS = new Set([
   ...VIDEO_RUNTIME_MODELS['flux-3-video'],
   ...dec06Videos, 'FlashVSR_video_upscale',
   ...magi2.models, ...happyWan.models, ...nov21.heygen.models, ...VIDEO_RUNTIME_MODELS[h3Turbo.video.model],
-  ...VIDEO_RUNTIME_MODELS['seedance-2.5'],
+  ...VIDEO_RUNTIME_MODELS['seedance-2.0-discount'], ...VIDEO_RUNTIME_MODELS['seedance-2.5'],
   ...Object.keys(require('../shared/flashVideoContract.json').models),
   pmf.muse.videoModel,
   topazVideoContract.model,
@@ -448,8 +449,9 @@ function providerDeclarationForNode(node, context = {}) {
     const resolved = resolvedImageRuntimeModel(data);
     if (resolved.familyId === banana3Workshop.family) {
       const savedModel = boundedString(data.apiModel);
-      if (savedModel === banana3Budget.layers || savedModel === banana3Budget.lowprice || data.imageBuiltinSource === 'seedance-nz') {
-        return { provider: 'seedance-nz', model: savedModel === banana3Budget.layers ? savedModel : banana3Budget.lowprice };
+      const budgetLayers = [banana3Budget.layers, banana3Budget.layersLowprice];
+      if (budgetLayers.includes(savedModel) || savedModel === banana3Budget.lowprice || data.imageBuiltinSource === 'seedance-nz') {
+        return { provider: 'seedance-nz', model: budgetLayers.includes(savedModel) ? savedModel : banana3Budget.lowprice };
       }
       return { provider: 'zhenzhen', model: resolved.model };
     }
@@ -506,6 +508,10 @@ function providerDeclarationForNode(node, context = {}) {
           : 'zhenzhen',
       model: resolved.model,
     };
+  }
+
+  if (type === 'seedance25' && VIDEO_RUNTIME_MODELS['seedance-2.5'].includes(data.model) && data.model.includes('-discount-')) {
+    return { provider: 'seedance-nz', model: data.model };
   }
 
   if (type === 'seedance' || type === 'director-storyboard') {

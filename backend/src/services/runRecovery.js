@@ -154,7 +154,7 @@ function recoveryRequest(baseUrl, descriptor) {
   const taskId = encodeURIComponent(descriptor.taskId || '');
   if (descriptor.kind === 'runninghub') return get(`/api/proxy/runninghub/query?taskId=${taskId}&site=${encodeURIComponent(descriptor.site || 'cn')}`);
   if (descriptor.kind === 'seedance') return get(`/api/proxy/seedance/query?taskId=${taskId}&taskProvider=${encodeURIComponent(descriptor.taskProvider || 'seedance-nz')}`);
-  if (descriptor.kind === 'seedream-nz') return get(`/api/proxy/image/seedance-nz/status/${taskId}${[ben.model, require('../shared/banana3BudgetContract.json').layers].includes(descriptor.model) ? '?model=' + encodeURIComponent(descriptor.model) : ''}`);
+  if (descriptor.kind === 'seedream-nz') return get(`/api/proxy/image/seedance-nz/status/${taskId}${[ben.model, ...['layers', 'layersLowprice'].map(key => require('../shared/banana3BudgetContract.json')[key])].includes(descriptor.model) ? '?model=' + encodeURIComponent(descriptor.model) : ''}`);
   if (descriptor.kind === 'model3d') return get(`/api/proxy/3d/seedance-nz/status/${taskId}${(descriptor.model==='miora-3d'||require('../providers/tripo3d').MODELS.includes(descriptor.model)||dec02.model3d.includes(descriptor.model)) ? `?model=${encodeURIComponent(descriptor.model)}` : ''}`);
   if (descriptor.kind === 'wan') return get(`/api/proxy/video/wan/status/${taskId}`);
   if (descriptor.kind === 'happyhorse') return get(`/api/proxy/video/happyhorse/status/${taskId}`);

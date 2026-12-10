@@ -37,6 +37,9 @@ let nov19Promise;
 const nov19Api = () => nov19Promise ||= import('../shared/nov19ModelsContract.mjs').then(m => m.createNov19ModelsContract(NOV19_CONTRACT,NOV19_VOICES));
 const MAI_IMAGE_CONTRACT = require('../shared/maiImageContract.json');
 const H3_TURBO_CONTRACT = require('../shared/h3TurboContract.json');
+const discountContract = require('../shared/seedanceDiscountContract.json');
+let discountPromise;
+const discountApi = () => discountPromise ||= import('../shared/seedanceDiscountContract.mjs').then(m => m.createSeedanceDiscountContract(discountContract));
 const SD25_FLASH = require('../shared/seedance25FlashContract.json');
 let sd25FlashPromise;
 const sd25FlashApi = () => sd25FlashPromise ||= import('../shared/seedance25FlashContract.mjs').then(m => m.createSeedance25FlashContract(SD25_FLASH));
@@ -156,7 +159,7 @@ const ZHENZHEN_IMAGE_NB_2_MODEL = 'zhenzhen-image-nb-2';
 const ZHENZHEN_IMAGE_NB_PRO_MODEL = 'zhenzhen-image-nb-pro';
 const ZHENZHEN_IMAGE_NB_MODELS = new Set([
   ...NB_LOWPRICE_MODELS,
-  BANANA3_BUDGET.lowprice, BANANA3_BUDGET.layers,
+  BANANA3_BUDGET.lowprice, BANANA3_BUDGET.layers, BANANA3_BUDGET.layersLowprice,
   ZHENZHEN_IMAGE_NB_21_MODEL,
   ZHENZHEN_IMAGE_NB_2_LITE_MODEL,
   ZHENZHEN_IMAGE_NB_2_MODEL,
@@ -2786,11 +2789,50 @@ async function buildSeedance25Payload(request, apiKey, options = {}) {
   return { payload, taskType, model };
 }
 
+async function buildSeedanceDiscountPayload(request, apiKey, options) {
+  const { payload, info, images, videos, audios } = (await discountApi()).build({ ...request, prompt: normalizePromptMentions(request.prompt) });
+  const prepared = [];
+  const totals = { video: 0, audio: 0 };
+  for (const [kind, inputs, maxBytes] of [['image', images, SEEDANCE25_IMAGE_MAX_BYTES], ['video', videos, SEEDANCE25_MEDIA_MAX_BYTES], ['audio', audios, SEEDANCE25_MEDIA_MAX_BYTES]]) {
+    for (const source of inputs) {
+      const file = await mediaBuffer(source, kind, maxBytes, options);
+      let mime = file.mime;
+      if (kind === 'image') {
+        const image = sharp(file.buffer, { failOn: 'error' });
+        const { format } = await image.metadata();
+        mime = 'image/' + format;
+        if (!['image/png', 'image/jpeg', 'image/webp'].includes(mime)) throw boundaryError('Unsupported Seedance Discount image', 'SEEDANCE_DISCOUNT_MEDIA', 400);
+        await image.stats();
+      } else {
+        const b = file.buffer;
+        const wav = b.toString('ascii', 0, 4) === 'RIFF' && b.toString('ascii', 8, 12) === 'WAVE';
+        const mp3 = b.toString('ascii', 0, 3) === 'ID3' || b[0] === 255 && (b[1] & 224) === 224 && (b[1] & 24) !== 8 && (b[1] & 6) === 2;
+        const inferred = kind === 'video' ? (b.toString('ascii', 4, 8) === 'ftyp' ? 'video/mp4' : '') : wav ? 'audio/wav' : mp3 ? 'audio/mpeg' : '';
+        if (kind === 'video' && inferred !== 'video/mp4' || kind === 'audio' && !['audio/mpeg', 'audio/wav'].includes(inferred)) throw boundaryError('Seedance Discount accepts MP4 video and MP3/WAV audio', 'SEEDANCE_DISCOUNT_MEDIA', 400);
+        mime = inferred;
+        const length = await probeSeedance25ReferenceDuration(file.buffer, file, kind, { ...options, requiredReferenceStream: true });
+        totals[kind] += length;
+        if (totals[kind] > info.max + 0.001) throw boundaryError('Seedance Discount reference duration exceeds the model limit', 'SEEDANCE_DISCOUNT_MEDIA', 400);
+      }
+      prepared.push({ kind, mime, buffer: file.buffer, maxBytes });
+    }
+  }
+  if (info.mode === 'i2v') payload.images = [];
+  if (info.mode === 'multi') payload.metadata.content = [];
+  for (const { kind, mime, buffer, maxBytes } of prepared) {
+    const url = await uploadMedia('data:' + mime + ';base64,' + buffer.toString('base64'), kind, apiKey, { ...options, maxBytes, allowedMimes: [mime], cacheVariant: 'seedance-discount-v1' });
+    if (info.mode === 'i2v') payload.images.push(url);
+    else payload.metadata.content.push({ type: kind + '_url', [kind + '_url']: { url } });
+  }
+  return { payload, taskType: info.mode, model: info.model };
+}
+
 async function buildPayload(request, apiKey, options = {}) {
   const requestedModel = String(request.model || '').trim().toLowerCase();
   if (ZHENZHEN_APIMART_VIDEO_MODELS.has(requestedModel)) {
     return buildApimartVideoPayload(request, apiKey, options);
   }
+  if (discountContract.models.includes(requestedModel)) return buildSeedanceDiscountPayload({ ...request, model: requestedModel }, apiKey, options);
   if (SEEDANCE25_MODELS.has(requestedModel)) {
     return buildSeedance25Payload(request, apiKey, options);
   }
@@ -6855,11 +6897,12 @@ async function queryImageTask(taskId, apiKey, options = {}) {
     throw boundaryError('Provider returned a different image model', 'BEN3_MODEL_MISMATCH', 502);
   }
   const nb3 = await import('../shared/banana3BudgetContract.mjs');
-  const layerModel = (options.model || record.model) === nb3.banana3Budget.layers;
-  if (layerModel && [record.model, nested.model].filter(Boolean).some(model => model !== nb3.banana3Budget.layers)) {
+  const layerModel = options.model || record.model || nested.model;
+  const layered = nb3.isBanana3Layers(layerModel);
+  if (layered && [record.model, nested.model].filter(Boolean).some(model => model !== layerModel)) {
     throw boundaryError('Provider returned a different image model', 'NB3_LAYER_MODEL_MISMATCH', 502);
   }
-  const nb3LayerResults = layerModel && status === 'succeeded'
+  const nb3LayerResults = layered && status === 'succeeded'
     ? nb3.readBanana3Layers([nested.content, record.content].find(value => Array.isArray(value?.image_urls)))
     : undefined;
   const imageUrls = nb3LayerResults?.urls ?? (status === 'succeeded' ? imageTaskResultUrls(record, nested) : []);

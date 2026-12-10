@@ -13,6 +13,7 @@ import HAPPYWAN from '../../../backend/src/shared/happyWanContract.json';
 import { buildHappyWanPayload, happyWanProfile, type HappyWanOperation, type HappyWanRequest } from '../../../backend/src/shared/happyWanContract.mjs';
 import { submitHappyWanVideo, queryHappyWanVideo } from '../../services/generation';
 import { H3_TURBO, buildH3VideoRequest } from '../../utils/h3Turbo';
+import { SEEDANCE_DISCOUNT, seedanceDiscountSelection } from '../../utils/seedanceDiscount';
 import { SD25_FLASH, seedance25Limits } from '../../utils/seedance25Flash';
 import Seedance25ReferenceControls from './Seedance25ReferenceControls';
 import H3ComfyControls from './H3ComfyControls';
@@ -346,9 +347,10 @@ const VideoNode = ({ id, data, selected }: NodeProps) => {
   const isHappyHorse = !isExternalSelected && modelDef.kind === 'happyhorse';
   const isHailuo = !isExternalSelected && modelDef.kind === 'hailuo';
   const isFlux3 = !isExternalSelected && modelDef.kind === 'flux3' && !isFlux31;
+  const discount = !isExternalSelected ? SEEDANCE_DISCOUNT.profile(apiModel) : undefined;
   const isSeedance25 = !isExternalSelected && modelDef.kind === 'seedance25';
   const isSeedance25Flash = isSeedance25 && SD25_FLASH.isFlash(apiModel);
-  const sd25Limits = seedance25Limits(apiModel);
+  const sd25Limits = discount?.limits ?? seedance25Limits(apiModel);
   const isSeedance25Draft = isSeedance25 && SEEDREAM55_DRAFT.isDraft(apiModel);
   const draftSources = useSeedance25DraftSource(id);
   const flashProfile = !isExternalSelected ? flashVideoProfile(apiModel) : undefined;
@@ -858,9 +860,9 @@ const VideoNode = ({ id, data, selected }: NodeProps) => {
     };
     return {
       prompt: prompts.join('\n').trim(),
-      imageUrls: isFlux31 || happyWan || isVivix || isPixverse || isMagi2 || isSeedance25Flash || isH3Lowprice || isFlashVideo || isMuse || isKlingV4 || isViduQ4 || isAgnesExternalSelected ? [...upImageUrls, ...localRefImages] : dedupe([...upImageUrls, ...localRefImages]),
-      videoUrls: isFlux31 || isLtxSubtitle || happyWan || isRelayVsr || isVivix || isPixverse || isMagi2 || isSeedance25Flash || isH3Lowprice || isFlashVideo || isKlingV4 || isAgnesExternalSelected ? [...upVideoUrls, ...localRefVideos] : isTopaz ? [...upVideoUrls, ...localRefVideos, ...(topazVideoUrl ? [topazVideoUrl] : [])] : dedupe([...upVideoUrls, ...localRefVideos]),
-      audioUrls: isFlux31 || happyWan || isVivix || isPixverse || isMagi2 || isSeedance25Flash || isH3Lowprice || isKlingV4 || isViduQ4 || isAgnesExternalSelected ? [...upAudioUrls, ...localRefAudios] : dedupe([...upAudioUrls, ...localRefAudios]),
+      imageUrls: isFlux31 || happyWan || isVivix || isPixverse || isMagi2 || isSeedance25Flash || discount || isH3Lowprice || isFlashVideo || isMuse || isKlingV4 || isViduQ4 || isAgnesExternalSelected ? [...upImageUrls, ...localRefImages] : dedupe([...upImageUrls, ...localRefImages]),
+      videoUrls: isFlux31 || isLtxSubtitle || happyWan || isRelayVsr || isVivix || isPixverse || isMagi2 || isSeedance25Flash || discount || isH3Lowprice || isFlashVideo || isKlingV4 || isAgnesExternalSelected ? [...upVideoUrls, ...localRefVideos] : isTopaz ? [...upVideoUrls, ...localRefVideos, ...(topazVideoUrl ? [topazVideoUrl] : [])] : dedupe([...upVideoUrls, ...localRefVideos]),
+      audioUrls: isFlux31 || happyWan || isVivix || isPixverse || isMagi2 || isSeedance25Flash || discount || isH3Lowprice || isKlingV4 || isViduQ4 || isAgnesExternalSelected ? [...upAudioUrls, ...localRefAudios] : dedupe([...upAudioUrls, ...localRefAudios]),
     };
   };
 
@@ -915,6 +917,7 @@ const VideoNode = ({ id, data, selected }: NodeProps) => {
       ratio: def.defaultRatio,
       duration: def.defaultDuration ?? def.durations?.[0],
       resolution: def.defaultResolution || '',
+      ...(SEEDANCE_DISCOUNT.profile(nextModel) ? seedanceDiscountSelection(nextModel) : {}),
       ...(nextModel === TOPAZ_VIDEO_UPSCALE_MODEL ? { topazQuality: TOPAZ_VIDEO_CONTRACT.defaultQuality } : {}),
       ...(nextModel === 'grok-imagine-video-1.5' ? { gkfMode: 'image_to_video' } : {}),
       ...(isGrokVideo15NewModel(nextModel) ? { ratio: '16:9', resolution: '' } : {}),
@@ -945,6 +948,7 @@ const VideoNode = ({ id, data, selected }: NodeProps) => {
       ratio: nextDef.defaultRatio,
       duration: nextDef.defaultDuration ?? nextDef.durations?.[0],
       resolution: nextDef.defaultResolution || '',
+      ...(SEEDANCE_DISCOUNT.profile(nextModel) ? seedanceDiscountSelection(nextModel) : {}),
       ...(nextModel === ZHENZHEN_VIDEO_G_OMNI_FLASH_MODEL
         ? { ratio: '16:9', duration: 0, resolution: '720p' }
         : {}),
@@ -1082,7 +1086,7 @@ const VideoNode = ({ id, data, selected }: NodeProps) => {
               upstreamHttpStatus: r.upstreamHttpStatus,
               usage: r.usage,
               pollCount: elapsed,
-              ...(isSeedance25 && !isSeedance25Draft ? { seedance25DraftTaskIdResult: d.seedance25Draft === true ? String((r as any).draftTaskId || tid) : '', seedance25DraftSourceModel: d.seedance25Draft === true ? apiModel : '' } : {}),
+              ...(isSeedance25 && !discount && !isSeedance25Draft ? { seedance25DraftTaskIdResult: d.seedance25Draft === true ? String((r as any).draftTaskId || tid) : '', seedance25DraftSourceModel: d.seedance25Draft === true ? apiModel : '' } : {}),
               ...(isFlux3 ? { flux3DraftCacheResult: completedDraftCache || null } : {}),
             };
             await reporter?.providerResponse({
@@ -1361,7 +1365,7 @@ const VideoNode = ({ id, data, selected }: NodeProps) => {
       && !(isHappyHorse && happyHorseMode !== 't2v')
       && !(isHailuo && hailuoMode === 'i2v' && !isHailuoH3Max)
       && !isMinimaxH3OwAudioDrive
-      && !(isSeedance25 && (seedance25Mode === 'i2v' || isSeedance25Draft))
+      && !(isSeedance25 && !discount && (seedance25Mode === 'i2v' || isSeedance25Draft))
       && !(isFlux3 && flux3Mode === 'draft-enhance')
       && !(isKling && klingMode === 'i2v')
       && !(isVidu && !['t2v', 'short-play'].includes(viduMode) && (!isViduQ4 || viduMode === 'i2v'))
@@ -1444,16 +1448,20 @@ const VideoNode = ({ id, data, selected }: NodeProps) => {
       logBus.error(`生成中止: ${hailuoLabel} 图生视频缺少首帧图`, src);
       return;
     }
-    if (isSeedance25 && !isSeedance25Draft) {
+    if (discount) {
+      try { SEEDANCE_DISCOUNT.build({ model: apiModel, prompt: finalPrompt, duration, resolution, ratio, refImages: imageUrls, videos: videoUrls, audios: audioUrls }); }
+      catch { setError(translate('nodes:generation.seedanceDiscount.invalid')); return; }
+    }
+    if (isSeedance25 && !discount && !isSeedance25Draft) {
       try { SD25_FLASH.validate({model:apiModel,refImages:imageUrls,videos:videoUrls,audios:audioUrls,duration,resolution,ratio,draft:d.seedance25Draft,omni_reference_task_type:seedance25Mode === 'multi' ? d.seedance25ReferenceTaskType || 'auto' : 'auto'}); } catch { setError(translate('h3Turbo:invalid')); return; }
     }
-    if (isSeedance25 && seedance25Mode === 't2v'
+    if (isSeedance25 && !discount && seedance25Mode === 't2v'
       && (imageUrls.length > 0 || videoUrls.length > 0 || audioUrls.length > 0)) {
       setError('Seedance 2.5 文生视频不接受参考素材，请断开图片、视频和音频');
       logBus.error('生成中止: Seedance 2.5 文生视频混入参考素材', src);
       return;
     }
-    if (isSeedance25 && seedance25Mode === 'i2v') {
+    if (isSeedance25 && !discount && seedance25Mode === 'i2v') {
       if (imageUrls.length < 1 || imageUrls.length > 2) {
         setError('Seedance 2.5 图生视频必须提供 1-2 张图片（首帧/可选尾帧）');
         logBus.error('生成中止: Seedance 2.5 图生视频图片数量不合法', src);
@@ -1465,13 +1473,13 @@ const VideoNode = ({ id, data, selected }: NodeProps) => {
         return;
       }
     }
-    if (isSeedance25 && seedance25Mode === 'multi'
+    if (isSeedance25 && !discount && seedance25Mode === 'multi'
       && imageUrls.length === 0 && videoUrls.length === 0 && audioUrls.length === 0) {
       setError('Seedance 2.5 多模态参考至少需要 1 个图片、视频或音频素材');
       logBus.error('生成中止: Seedance 2.5 多模态参考缺少素材', src);
       return;
     }
-    if (isSeedance25 && seedance25Mode === 'multi') {
+    if (isSeedance25 && !discount && seedance25Mode === 'multi') {
       const total = imageUrls.length + videoUrls.length + audioUrls.length;
       if (imageUrls.length > sd25Limits.images) {
         setError(`Seedance 2.5 多模态参考最多支持 ${sd25Limits.images} 张图片`);
@@ -2027,7 +2035,7 @@ const VideoNode = ({ id, data, selected }: NodeProps) => {
         const seedance25Videos = seedance25Mode === 'multi' ? videoUrls : [];
         const seedance25Audios = seedance25Mode === 'multi' ? audioUrls : [];
         logBus.info(
-          `提交 Seedance 2.5: ${apiModel} · ${duration === -1 ? '自动时长' : `${duration}s`} · ${resolution} · ${ratio} · 图${seedance25Images.length}/视${seedance25Videos.length}/音${seedance25Audios.length}`,
+          `提交 Seedance: ${apiModel} · ${duration === -1 ? '自动时长' : `${duration}s`} · ${resolution} · ${ratio} · 图${seedance25Images.length}/视${seedance25Videos.length}/音${seedance25Audios.length}`,
           src,
         );
         const result = await submitSeedance({
@@ -2036,11 +2044,13 @@ const VideoNode = ({ id, data, selected }: NodeProps) => {
           duration,
           ratio,
           resolution,
-          generate_audio: generateAudio,
-          draft: !isSeedance25Flash && d.seedance25Draft === true,
-          omni_reference_task_type: seedance25Mode === 'multi' ? d.seedance25ReferenceTaskType || 'auto' : 'auto',
-          return_last_frame: returnLastFrame,
-          seed: seed > 0 ? seed : undefined,
+          ...(!discount ? {
+            generate_audio: generateAudio,
+            draft: !isSeedance25Flash && d.seedance25Draft === true,
+            omni_reference_task_type: seedance25Mode === 'multi' ? d.seedance25ReferenceTaskType || 'auto' : 'auto',
+            return_last_frame: returnLastFrame,
+            seed: seed > 0 ? seed : undefined,
+          } : {}),
           ...(seedance25Mode === 'i2v'
             ? {
                 firstFrame: seedance25Images[0],
@@ -2076,7 +2086,7 @@ const VideoNode = ({ id, data, selected }: NodeProps) => {
           apiModel: result.model || apiModel,
           taskType: result.taskType || seedance25Mode,
         });
-        logBus.info('Seedance 2.5 任务已提交，开始轮询', src);
+        logBus.info('Seedance 任务已提交，开始轮询', src);
         return await startPolling(result.taskId, runId, reporter, isUpscaler ? '' : finalPrompt);
       }
 
@@ -2821,10 +2831,10 @@ const VideoNode = ({ id, data, selected }: NodeProps) => {
           ...(!isExternalSelected ? {
             ...(h3Spec?.video ? {h3ComfySeed:d.h3ComfySeed ?? -1,h3ComfyDurationMode:d.h3ComfyDurationMode || 'seconds',h3ComfyFrames:d.h3ComfyFrames ?? 124} : {}),
             ...(h3Spec?.wuxiaToggle ? {h3ComfyWuxia:d.h3ComfyWuxia === true} : {}),
-            ...(isSeedance25 ? {seedance25ReferenceTaskType:d.seedance25ReferenceTaskType || 'auto'} : {}),
+            ...(isSeedance25 && !discount ? {seedance25ReferenceTaskType:d.seedance25ReferenceTaskType || 'auto'} : {}),
             ...(isTopaz ? { topazQuality } : {}),
             ...(isApimartBudgetVideo && isApimartOmniLowprice ? { apimartOmniLowpriceMode, apimartOmniLowpriceNsfwCheck } : {}),
-            ...(isSeedance25 ? { generateAudio, returnLastFrame, seedance25Draft: d.seedance25Draft ?? false, seedance25DraftTaskId: isSeedance25Draft ? resolveSeedance25Draft(apiModel, d, draftSources) : d.seedance25DraftTaskId || '', seedance25OutputFormat: d.seedance25OutputFormat || 'mp4' } : {}),
+            ...(isSeedance25 && !discount ? { generateAudio, returnLastFrame, seedance25Draft: d.seedance25Draft ?? false, seedance25DraftTaskId: isSeedance25Draft ? resolveSeedance25Draft(apiModel, d, draftSources) : d.seedance25DraftTaskId || '', seedance25OutputFormat: d.seedance25OutputFormat || 'mp4' } : {}),
             ...(isKling && !isKlingV4 && klingMode !== 'edit' ? { klingNegativePrompt } : {}),
             ...(isVidu ? { ...(isViduQ4 ? { generateAudio, viduQ4IsRec, viduQ4Watermark } : { viduSeed }),
               ...(viduMode === 'short-play' ? { viduScriptName, viduStyle, viduAssetType, viduAssetNamePrefix, viduAssetDescription } : {}),
@@ -3177,7 +3187,7 @@ const VideoNode = ({ id, data, selected }: NodeProps) => {
                        ? { ratio: '16:9', duration: 6, resolution: '768p' }
                        : {}),
                    ...(H3_TURBO.videoModels.includes(nextModel) ? {ratio:H3_TURBO.profile(nextModel).ratios[0],resolution:H3_TURBO.profile(nextModel).defaultResolution,duration:5,h3ComfyDurationMode:'seconds'} : {}),
-                   ...(nextModel.startsWith('seedance-2.5-')
+                   ...(SEEDANCE_DISCOUNT.profile(nextModel) ? seedanceDiscountSelection(nextModel) : nextModel.startsWith('seedance-2.5-')
                      ? { ratio: nextModel.endsWith('-i2v') ? 'adaptive' : '16:9', duration: SEEDANCE25_DEFAULT_DURATION, resolution: SEEDANCE25_DEFAULT_RESOLUTION, generateAudio: true, returnLastFrame: false, seedance25Draft:false, seedance25ReferenceTaskType:'auto' }
                      : {}),
                    ...(nextModel.startsWith('flux-3-video-')
@@ -3447,10 +3457,11 @@ const VideoNode = ({ id, data, selected }: NodeProps) => {
           </div>
         )}
 
-        {isSeedance25 && !isSeedance25Flash && <Seedance25DraftControls data={d} enhance={isSeedance25Draft} upstreamId={draftSources[0]?.id || d.seedance25DraftTaskIdResult || ''} update={update} />}
-        {isSeedance25 && seedance25Mode === 'multi' && <Seedance25ReferenceControls data={d} update={update}/>}
+        {isSeedance25 && !discount && !isSeedance25Flash && <Seedance25DraftControls data={d} enhance={isSeedance25Draft} upstreamId={draftSources[0]?.id || d.seedance25DraftTaskIdResult || ''} update={update} />}
+        {isSeedance25 && !discount && seedance25Mode === 'multi' && <Seedance25ReferenceControls data={d} update={update}/>}
         {isSeedance25Flash && <div className="text-xs">{translate('h3Turbo:flashHint')}</div>}
-        {isSeedance25 && !isSeedance25Draft && !isSeedance25Flash && (
+        {discount && <div className="text-xs">{translate('nodes:generation.seedanceDiscount.hint')}</div>}
+        {isSeedance25 && !discount && !isSeedance25Draft && !isSeedance25Flash && (
           <div className="rounded border border-fuchsia-300/20 bg-fuchsia-400/[0.06] px-2 py-1.5 text-[10px] leading-relaxed text-white/55">
             {seedance25Mode === 't2v'
               ? '文生视频必须填写提示词，不发送任何参考素材。'
@@ -3913,7 +3924,7 @@ const VideoNode = ({ id, data, selected }: NodeProps) => {
         </div>
         )}
 
-        {isSeedance25 && (
+        {isSeedance25 && !discount && (
           <div className="grid grid-cols-2 gap-1.5">
             <label className="flex items-center gap-1 text-[10px] text-white/60 cursor-pointer">
               <input
@@ -4444,7 +4455,7 @@ const VideoNode = ({ id, data, selected }: NodeProps) => {
         )}
 
         {/* Seed(非FAL) */}
-        {showGenericVideoControls && !isHappyHorse && !isFlux3 && !isKling && !isUpscaler && !isWan && !isAnimate && !isMuse && !isH3Lowprice && !isMagi2 && !happyWan && !isDec06Video && !isApimartBudgetVideo && (
+        {showGenericVideoControls && !discount && !isHappyHorse && !isFlux3 && !isKling && !isUpscaler && !isWan && !isAnimate && !isMuse && !isH3Lowprice && !isMagi2 && !happyWan && !isDec06Video && !isApimartBudgetVideo && (
         <div>
           <label className="text-[10px] text-white/50 block mb-1">{translate('nodes:generation.seedRandom')}</label>
           <input

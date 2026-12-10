@@ -1,0 +1,62 @@
+{
+  "schema": "t8-workflow-fragment",
+  "version": 1,
+  "nodes": [
+    {
+      "id": "input-image",
+      "type": "upload",
+      "position": {
+        "x": 0,
+        "y": 70
+      },
+      "data": {
+        "uploadType": "image",
+        "lockedUploadType": "image",
+        "label": "上传参考图"
+      }
+    },
+    {
+      "id": "generate",
+      "type": "image",
+      "position": {
+        "x": 420,
+        "y": 70
+      },
+      "data": {
+        "providerSource": "zhenzhen",
+        "imageBuiltinSource": "seedance-nz",
+        "model": "nano-banana-3",
+        "apiModel": "zhenzhen-image-nb-3-layer-decomposition-lowprice",
+        "prompt": "",
+        "aspectRatio": "auto",
+        "sizeLevel": "1K",
+        "status": "idle",
+        "reuseResult": false,
+        "banana3LayerCount": 3,
+        "banana3LayerDescriptions": "Background\nRed circle\nBlue square"
+      }
+    },
+    {
+      "id": "output",
+      "type": "output",
+      "position": {
+        "x": 875,
+        "y": 70
+      },
+      "data": {}
+    }
+  ],
+  "edges": [
+    {
+      "id": "source",
+      "source": "input-image",
+      "target": "generate"
+    },
+    {
+      "id": "all-layers",
+      "source": "generate",
+      "target": "output"
+    }
+  ],
+  "title": "zhenzhen-image-nb-3-layer-decomposition-lowprice"
+}
