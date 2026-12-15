@@ -1,15 +1,18 @@
 {
   "budgetHouseMedia20261216": {
-    "status": "prepared-v3.6.9",
+    "status": "released-v3.6.9",
     "releaseIncluded": true,
     "releaseVersion": "3.6.9",
     "summary": "平价小屋音频 Suno v6.1、图像 Ideogram 4.6、视频 PixVerse V7、Kling 4.5 Preview 三项和 Miaoshou 视频分割。",
     "details": "docs/dec16-media.md"
   },
   "releaseV369": {
-    "status": "prepared",
+    "status": "released",
     "version": "3.6.9",
     "tag": "v3.6.9",
+    "sourceCommit": "6c4e36ec90dd079cbf1501cfb59cebdbeda0458a",
+    "windows": "verified",
+    "mac": "success",
     "details": "docs/release-v3.6.9.md",
     "postReleaseEvidence": "owner-approved-post-release-v3.6.9"
   },
