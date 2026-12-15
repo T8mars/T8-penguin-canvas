@@ -1,0 +1,73 @@
+{
+  "schema": "t8-workflow-fragment",
+  "version": 1,
+  "title": "suno-v6.1",
+  "nodes": [
+    {
+      "id": "generation",
+      "type": "audio",
+      "position": {
+        "x": 410,
+        "y": 60
+      },
+      "data": {
+        "label": "suno-v6.1",
+        "providerSource": "zhenzhen",
+        "reuseResult": false,
+        "audioProviderMode": "suno",
+        "sunoPlatform": "seedance-nz",
+        "apiModel": "suno-generation",
+        "sunoNzOperation": "suno-generation",
+        "sunoNzVersion": "v6.1",
+        "sunoCustom": false,
+        "sunoInstrumental": true,
+        "prompt": "A short solo kalimba melody, gentle and playful, no vocals"
+      }
+    },
+    {
+      "id": "result",
+      "type": "output",
+      "position": {
+        "x": 900,
+        "y": 60
+      },
+      "data": {
+        "label": "音轨 1",
+        "outputType": "audio"
+      }
+    },
+    {
+      "id": "result-2",
+      "type": "output",
+      "position": {
+        "x": 900,
+        "y": 300
+      },
+      "data": {
+        "label": "音轨 2",
+        "outputType": "audio"
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "output",
+      "source": "generation",
+      "sourceHandle": "audio-0",
+      "target": "result"
+    },
+    {
+      "id": "output-2",
+      "source": "generation",
+      "sourceHandle": "audio-1",
+      "target": "result-2"
+    }
+  ],
+  "nodeCount": 3,
+  "edgeCount": 2,
+  "nodeTypes": [
+    "audio",
+    "output",
+    "output"
+  ]
+}

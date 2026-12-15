@@ -1,18 +1,24 @@
 import { relay, ben } from '../../backend/src/shared/relayBenContract.json';
 import contract from '../../backend/src/shared/dec06MediaContract.json';
+import current from '../../backend/src/shared/dec16MediaContract.json';
 import type { SeedreamNzSubmitRequest } from '../services/generation';
 
-export const dec06ImageModels = [contract.image.rmbg, contract.image.kandinsky, contract.image.flux, contract.image.recraft, ben.model];
-export const dec06VideoModels = [contract.video.flash, ...contract.video.vivix, ...contract.video.pixverse, relay.model, contract.video.ltxSubtitle.model, contract.video.flux31.model];
-export const dec06ImageMaxRefs = (model: string) => model === contract.image.flux ? 10 : model === contract.image.recraft ? 0 : 1;
+export const kling45Models = [current.kling.text, current.kling.image, current.kling.draft];
+export const dec06ImageModels = [contract.image.rmbg, contract.image.kandinsky, contract.image.flux, contract.image.recraft, ben.model, current.ideogram.model];
+export const dec06VideoModels = [contract.video.flash, ...contract.video.vivix, ...contract.video.pixverse, relay.model, contract.video.ltxSubtitle.model, contract.video.flux31.model, current.pixverse.model, current.segment.model, ...kling45Models];
+export const dec06ImageMaxRefs = (model: string) => model === current.ideogram.model ? current.ideogram.maxImages
+  : model === contract.image.flux ? 10 : model === contract.image.recraft ? 0 : 1;
 
 const selected = <T extends string>(options: readonly T[], value: unknown, fallback: T) =>
   options.includes(value as T) ? value as T : fallback;
-export const dec06ImageAspectRatios = (model: string) => model === contract.image.flux ? contract.image.fluxRatios : contract.image.recraftRatios;
+export const dec06ImageAspectRatios = (model: string) => model === current.ideogram.model ? current.ideogram.ratios
+  : model === contract.image.flux ? contract.image.fluxRatios : contract.image.recraftRatios;
+export const dec06ImageResolutions = (model: string) => model === current.ideogram.model ? current.ideogram.resolutions
+  : model === contract.image.kandinsky ? contract.image.kandinskyResolutions : contract.image.fluxResolutions;
 export const dec06ImageSettings = (model: string, data: Record<string, unknown>) => ({
-  aspect_ratio: selected(dec06ImageAspectRatios(model), data.dec06AspectRatio, '1:1'),
-  resolution: selected(model === contract.image.kandinsky ? contract.image.kandinskyResolutions : contract.image.fluxResolutions,
-    data.dec06Resolution, model === contract.image.kandinsky ? '2k' : '1K') as SeedreamNzSubmitRequest['resolution'],
+  aspect_ratio: selected(dec06ImageAspectRatios(model), data.dec06AspectRatio, model === current.ideogram.model ? '3:4' : '1:1'),
+  resolution: selected(dec06ImageResolutions(model), data.dec06Resolution,
+    model === current.ideogram.model ? '1k' : model === contract.image.kandinsky ? '2k' : '1K') as SeedreamNzSubmitRequest['resolution'],
   quality: selected(['low', 'high'] as const, data.dec06Quality, 'high'),
   output_format: selected(['jpeg', 'png'] as const, data.dec06Format, 'jpeg'),
   seed: Number.isSafeInteger(data.dec06Seed) ? data.dec06Seed as number : undefined,
@@ -24,6 +30,7 @@ export function buildDec06ImageRequest(model: string, prompt: string, images: st
   const apiModel = model as NonNullable<SeedreamNzSubmitRequest['model']>;
   if (model === ben.model) return { model: apiModel, images };
   const settings = dec06ImageSettings(model, data);
+  if (model === current.ideogram.model) return { model: apiModel, prompt, images, aspect_ratio: settings.aspect_ratio, resolution: settings.resolution };
   if (model === I.kandinsky) return { model: apiModel, images, resolution: settings.resolution };
   if (model === I.rmbg) return { model: apiModel, prompt, images };
   if (model === I.recraft) return { model: apiModel, prompt, aspect_ratio: settings.aspect_ratio };
@@ -34,7 +41,11 @@ export interface Dec06VideoRequest {
   model: string; prompt?: string; images: string[]; videos: string[]; audios: string[];
   detail?: number; seconds?: number; resolution?: string; ratio?: string; quality?: string;
   generation_type?: 'text' | 'frame' | 'reference'; peMode?: 'standard' | 'enhanced';
-  seed?: number; generate_audio?: boolean;
+  seed?: number; generate_audio?: boolean; nsfw_check?: boolean; watermark?: boolean; draft_task_id?: string;
+}
+
+export function pixverseV7Mode(value: unknown) {
+  return value === 'text' || value === 'frame' || value === 'reference' ? value : 'auto';
 }
 
 export function buildDec06VideoRequest(
@@ -42,8 +53,18 @@ export function buildDec06VideoRequest(
   data: Record<string, unknown>, media: Pick<Dec06VideoRequest, 'images' | 'videos' | 'audios'>,
 ): Dec06VideoRequest {
   const { video: V } = contract;
+  const { kling, pixverse, segment } = current;
   const request = { model, ...media };
-  if (model === V.ltxSubtitle.model) return request;
+  if (model === V.ltxSubtitle.model || model === segment.model) return request;
+  if (model === kling.draft) return { ...request, draft_task_id: String(data.kling45DraftId || '').trim() };
+  if (model === kling.text || model === kling.image) return { ...request, prompt, seconds: duration, resolution,
+    ratio: model === kling.text ? ratio : undefined, watermark: data.kling45Watermark === true };
+  if (model === pixverse.model) {
+    const mode = pixverseV7Mode(data.pixverseV7Mode);
+    return { ...request, prompt, seconds: duration, resolution, ratio: ratio === 'auto' ? undefined : ratio,
+      generation_type: mode === 'auto' ? undefined : mode,
+      generate_audio: data.pixverseV7GenerateAudio === true, nsfw_check: data.pixverseV7Nsfw === true };
+  }
   if (model === V.flux31.model) {
     const mode = selected(['auto', 'text', 'frame', 'reference'] as const, data.flux31Mode, 'auto');
     return { ...request, prompt, seconds: duration,

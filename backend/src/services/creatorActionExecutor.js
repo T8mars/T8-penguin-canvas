@@ -1,5 +1,7 @@
 const pmf = require('../shared/previewMuseFluxContract.json');
 const { video: { ltxSubtitle, flux31 } } = require('../shared/dec06MediaContract.json');
+const { current: dec16, kling45Models } = require('../providers/dec06Media');
+const dec16Videos = [dec16.segment.model, dec16.pixverse.model, ...kling45Models];
 const newModels=require('../providers/g26Krea3d');
 'use strict';
 
@@ -1012,6 +1014,11 @@ class CreatorActionExecutor {
     if (action.modelSnapshot.modelId === pmf.muse.videoModel) {
       return this.provider.submitMuseVideoTask({model:pmf.muse.videoModel,prompt:action.prompt,images:grouped.images,size:action.parameters.ratio || 'auto'},apiKey,{baseUrl});
     }
+    if (action.type === 'image' && action.modelSnapshot.modelId === dec16.ideogram.model) {
+      const { dec06AspectRatio, dec06Resolution, ratio, resolution } = action.parameters;
+      return this.provider.submitImageTask({ model: dec16.ideogram.model, prompt: action.prompt, images: grouped.images,
+        aspect_ratio: dec06AspectRatio || ratio, resolution: dec06Resolution || resolution }, apiKey, { baseUrl });
+    }
     if (action.type === 'image') {
       return this.provider.submitImageTask({
         model: action.modelSnapshot.modelId,
@@ -1026,8 +1033,22 @@ class CreatorActionExecutor {
       }, apiKey, { baseUrl });
     }
     const modelId = action.modelSnapshot.modelId;
-    if (modelId === ltxSubtitle.model) {
+    if (modelId === ltxSubtitle.model || modelId === dec16.segment.model) {
       return this.provider.submitDec06VideoTask({ model: modelId, videos: grouped.videos, images: grouped.images, audios: grouped.audios }, apiKey, { baseUrl });
+    }
+    if (dec16Videos.includes(modelId)) {
+      const params = action.parameters;
+      const media = { images: grouped.images, videos: grouped.videos, audios: grouped.audios };
+      const ratio = params.ratio === 'auto' ? undefined : params.ratio;
+      let request = { model: modelId, ...media };
+      if (modelId === dec16.kling.draft) request.draft_task_id = params.kling45DraftId;
+      else {
+        Object.assign(request, { prompt: action.prompt, seconds: params.duration, resolution: params.resolution });
+        if (modelId === dec16.pixverse.model) Object.assign(request, { ratio, generate_audio: params.pixverseV7GenerateAudio,
+          nsfw_check: params.pixverseV7Nsfw, generation_type: params.pixverseV7Mode === 'auto' ? undefined : params.pixverseV7Mode });
+        else Object.assign(request, { ratio: modelId === dec16.kling.text ? ratio : undefined, watermark: params.kling45Watermark });
+      }
+      return this.provider.submitDec06VideoTask(request, apiKey, { baseUrl });
     }
     if (modelId === flux31.model) {
       const mode = action.parameters.flux31Mode;
@@ -1129,7 +1150,7 @@ class CreatorActionExecutor {
       const result = action.type === 'image'
         ? await this.provider.queryImageTask(taskId, apiKey, { baseUrl })
         : modelId === pmf.muse.videoModel ? await this.provider.queryMuseVideoTask(taskId,apiKey,{baseUrl})
-        : modelId === ltxSubtitle.model || modelId === flux31.model
+        : modelId === ltxSubtitle.model || modelId === flux31.model || dec16Videos.includes(modelId)
           ? await this.provider.queryDec06VideoTask(taskId, apiKey, { baseUrl, model: modelId })
         : modelId === seedanceNz.TOPAZ_VIDEO_CONTRACT.model
           ? await this.provider.queryTopazVideoTask(taskId, apiKey, { baseUrl })
@@ -1143,7 +1164,7 @@ class CreatorActionExecutor {
       if (result.status === 'succeeded') {
         const urls = action.type === 'image'
           ? [...new Set([...(Array.isArray(result.imageUrls) ? result.imageUrls : []), result.imageUrl].map((url) => bounded(url, 4_000)).filter(Boolean))].slice(0, 4)
-          : (modelId === seedanceNz.TOPAZ_VIDEO_CONTRACT.model && result.videoUrls?.length
+          : ((modelId === seedanceNz.TOPAZ_VIDEO_CONTRACT.model || modelId === dec16.segment.model) && result.videoUrls?.length
             ? result.videoUrls.map((url) => bounded(url, 4_000)) : [bounded(result.videoUrl, 4_000)]).filter(Boolean);
         if (!urls.length) throw new CreatorActionExecutorError('CREATOR_PROVIDER_RESULT_MISSING', '生成任务完成但没有返回结果');
         return { url: urls[0], urls, pollCount, result };

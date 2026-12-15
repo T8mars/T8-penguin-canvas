@@ -1,6 +1,7 @@
 import { ben } from '../../../backend/src/shared/relayBenContract.json';
 import { banana3Budget, buildBanana3Budget, isBanana3Layers as isBanana3LayerModel } from '../../../backend/src/shared/banana3BudgetContract.mjs';
 import dec06 from '../../../backend/src/shared/dec06MediaContract.json';
+import dec16 from '../../../backend/src/shared/dec16MediaContract.json';
 import { buildDec06ImageRequest, dec06ImageMaxRefs, dec06ImageSettings } from '../../utils/dec06Media';
 import { Dec06ImageControls } from './Dec06Controls';
 import {LongImageControls} from './Nov21Controls';
@@ -558,7 +559,7 @@ const ImageNode = ({ id, data, selected }: NodeProps) => {
     : undefined;
   const isDec06Image = isDec06Tab || (isFluxImage && apiModel === dec06.image.flux);
   const isBen = isDec06Tab && apiModel === ben.model;
-  const needsDec06Source = isDec06Tab && apiModel !== dec06.image.recraft;
+  const needsDec06Source = isDec06Tab && apiModel !== dec06.image.recraft && apiModel !== dec16.ideogram.model;
   const isMossJc = isMossImage && apiModel === MOSS_IMAGE_CONTRACT.jc.model;
   const isZhenzhenImageG2 = isZhenzhenBudgetImageSelected && isZhenzhenImageG2Model(apiModel);
   const isZhenzhenImageG2I2I = apiModel === ZHENZHEN_IMAGE_G2_I2I_MODEL;
@@ -2724,6 +2725,7 @@ const ImageNode = ({ id, data, selected }: NodeProps) => {
               if (isBen || apiModel === dec06.image.rmbg) return {};
               if (apiModel === dec06.image.kandinsky) return { dec06Resolution: settings.resolution };
               if (apiModel === dec06.image.recraft) return { dec06AspectRatio: settings.aspect_ratio };
+              if (apiModel === dec16.ideogram.model) return { dec06AspectRatio: settings.aspect_ratio, dec06Resolution: settings.resolution };
               return { dec06AspectRatio: settings.aspect_ratio, dec06Resolution: settings.resolution,
                 dec06Quality: settings.quality, dec06Format: settings.output_format, dec06Seed: settings.seed };
             })() : {}),
@@ -3509,7 +3511,7 @@ const ImageNode = ({ id, data, selected }: NodeProps) => {
             <div>
               {isBen ? translate('nodes:generation.relayBen.benHint') : isDec06Image ? translate(apiModel === dec06.image.rmbg ? 'nodes:generation.dec06.rmbg'
                 : apiModel === dec06.image.kandinsky ? 'nodes:generation.dec06.kandinsky'
-                : apiModel === dec06.image.recraft ? 'nodes:generation.dec06.recraft' : 'nodes:generation.dec06.flux') : isKlingImage ? translate(NOV21.isImage(apiModel)?'nov21:longHint':'nov19:klingHint') : isH3TurboImage ? translate('h3Turbo:imageHint', { count: maxRefs }) : isAnima ? null : isNewImageTab ? translate('g26Krea3d:newImageDescription') : isPreviewImageTab ? translate(apiModel === PREVIEW_MUSE_FLUX.hy.model ? 'previewMuseFlux:hyDescription' : 'previewMuseFlux:museImageDescription') : isMossImage ? translate(isMossJc ? 'nodes:generation.moss.jcDescription' : 'nodes:generation.moss.description')
+                : apiModel === dec06.image.recraft ? 'nodes:generation.dec06.recraft' : apiModel === dec16.ideogram.model ? 'nodes:generation.dec16.ideogram' : 'nodes:generation.dec06.flux') : isKlingImage ? translate(NOV21.isImage(apiModel)?'nov21:longHint':'nov19:klingHint') : isH3TurboImage ? translate('h3Turbo:imageHint', { count: maxRefs }) : isAnima ? null : isNewImageTab ? translate('g26Krea3d:newImageDescription') : isPreviewImageTab ? translate(apiModel === PREVIEW_MUSE_FLUX.hy.model ? 'previewMuseFlux:hyDescription' : 'previewMuseFlux:museImageDescription') : isMossImage ? translate(isMossJc ? 'nodes:generation.moss.jcDescription' : 'nodes:generation.moss.description')
                 : isMaiImage ? translate(NOV19.isMai(apiModel)?'nov19:maiHint':'nodes:generation.mai.description')
                 : isFluxImage ? translate(isFluxVariant(apiModel) ? 'previewMuseFlux:fluxDescription' : 'nodes:generation.newBudgetModels.fluxDescription')
                 : isNbLowprice ? translate('nodes:generation.newBudgetModels.nbLowpriceDescription')

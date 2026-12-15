@@ -652,6 +652,7 @@ const SEEDANCE_NZ_AUDIO_MODELS = new Set([
   ...MUREKA_BGM_MODELS,
 ]);
 const SUNO_VERSIONS = Object.freeze(['v3.5', 'v4', 'v4.5', 'v4.5+', 'v4.5-all', 'v5', 'v5.5']);
+const SUNO_GENERATION_VERSIONS = Object.freeze([...SUNO_VERSIONS, dec06.current.sunoVersion]);
 const SUNO_V6_VERSIONS = Object.freeze(['v6', 'v6-wild', 'v6-mini']);
 const SUNO_INSPO_VERSIONS = Object.freeze(['v4', 'v4.5', 'v4.5+', 'v4.5-all', 'v5', 'v5.5']);
 const SUNO_REPLACE_VERSIONS = Object.freeze(['v4', 'v4.5+', 'v5', 'v5.5']);
@@ -865,7 +866,7 @@ const sunoActionSpec = (
   sync,
 });
 const SUNO_ACTION_SPECS = Object.freeze({
-  'suno-generation': sunoActionSpec('', ['version', 'prompt'], ['version', 'prompt', 'custom', 'instrumental', 'title', 'style', 'vocal_gender'], 'audio', 'none', SUNO_VERSIONS),
+  'suno-generation': sunoActionSpec('', ['version', 'prompt'], ['version', 'prompt', 'custom', 'instrumental', 'title', 'style', 'vocal_gender'], 'audio', 'none', SUNO_GENERATION_VERSIONS),
   'suno-create-model': sunoActionSpec('create-model', ['name', 'audio_urls'], ['name', 'audio_urls'], 'model', 'model_audios'),
   'suno-upload-cover': sunoActionSpec('upload-cover', ['audio_url'], ['audio_url', 'version', 'custom_model_id', 'custom', 'instrumental', 'gpt_description', 'prompt', 'tags', 'title', 'negative_tags', 'style_weight', 'weirdness', 'audio_weight', 'auto_lyrics', 'vocal_gender', 'persona_id', 'duration_s', 'variety', 'max_mode', 'audio_format'], 'audio', 'url', SUNO_V6_VERSIONS, 'v6'),
   'suno-upload-extend': sunoActionSpec('upload-extend', ['audio_url', 'continue_at'], ['audio_url', 'continue_at', 'version', 'custom_model_id', 'prompt', 'tags', 'title', 'negative_tags', 'style_weight', 'weirdness', 'audio_weight', 'auto_lyrics', 'vocal_gender', 'persona_id', 'duration_s', 'variety', 'max_mode', 'audio_format'], 'audio', 'url', SUNO_V6_VERSIONS, 'v6'),
@@ -1540,6 +1541,7 @@ function extensionFromMime(mime, kind) {
     'image/jpeg': '.jpg',
     'image/webp': '.webp',
     'video/mp4': '.mp4',
+    'video/quicktime': '.mov',
     'video/webm': '.webm',
     'audio/mpeg': '.mp3',
     'audio/wav': '.wav',
@@ -6720,14 +6722,21 @@ async function buildDec06VideoPayload(request, apiKey, options = {}) {
   const { payload } = built;
   const isRelay = built.model === dec06.relay.model;
   const ltx = dec06.contract.video.ltxSubtitle;
+  const { pixverse, kling, segment } = dec06.current;
   const isSubtitle = built.model === ltx.model;
-  if (isRelay || isSubtitle || built.model === dec06.contract.video.flash) {
+  const isSegment = built.model === segment.model;
+  if (isRelay || isSubtitle || isSegment || built.model === dec06.contract.video.flash) {
     const file = await mediaBuffer(videos[0], 'video', undefined, options);
     const mime = String(file.mime || '').split(';')[0];
-    if (!['video/mp4', 'video/quicktime'].includes(mime) || file.buffer.subarray(4, 8).toString() !== 'ftyp') throw boundaryError(isSubtitle ? 'LTX subtitle removal requires an MP4 or MOV file' : isRelay ? 'RelayVSR requires an MP4 or MOV file' : 'FlashVSR+ requires an MP4 or MOV file', isSubtitle ? 'LTX_SUBTITLE_FORMAT' : isRelay ? 'RELAYVSR_FORMAT' : 'FLASHVSR_PLUS_FORMAT', 400);
+    if (!['video/mp4', 'video/quicktime'].includes(mime) || file.buffer.subarray(4, 8).toString() !== 'ftyp') throw boundaryError(isSegment ? '视频分割需要 MP4 或 MOV 视频' : isSubtitle ? 'LTX subtitle removal requires an MP4 or MOV file' : isRelay ? 'RelayVSR requires an MP4 or MOV file' : 'FlashVSR+ requires an MP4 or MOV file', isSegment ? 'SEGMENT_VIDEO_FORMAT' : isSubtitle ? 'LTX_SUBTITLE_FORMAT' : isRelay ? 'RELAYVSR_FORMAT' : 'FLASHVSR_PLUS_FORMAT', 400);
     const probe = await probeFashVsrInput(file.buffer, file, isRelay ? { ...options, readFrameRate: true } : options);
     const { width, height, duration } = probe;
     if (isRelay) dec06.validateRelayProbe(probe);
+    else if (isSegment) {
+      if (!(width > 0 && height > 0 && duration > 0 && duration <= segment.maxSeconds)) {
+        throw boundaryError('视频分割需要一段长于 0 秒且不超过 120 秒的视频', 'SEGMENT_VIDEO_DURATION', 400);
+      }
+    }
     else if (isSubtitle) {
       if (!(width > 0 && height > 0 && duration >= ltx.minSeconds && duration <= ltx.maxSeconds)) {
         throw boundaryError('视频去字幕需要一段 5–20 秒的视频', 'LTX_SUBTITLE_DURATION', 400);
@@ -6735,6 +6744,50 @@ async function buildDec06VideoPayload(request, apiKey, options = {}) {
     }
     else if (!(duration > 0 && duration <= 60) || !(Math.max(width, height) < 2560 && Math.min(width, height) > 0)) throw boundaryError('FlashVSR+ requires a video ≤60 seconds with long edge under 2560 pixels', 'FLASHVSR_PLUS_LIMIT', 400);
     payload.metadata.video_url = [await uploadMedia(`data:${mime};base64,${file.buffer.toString('base64')}`, 'video', apiKey, options)];
+    return built;
+  }
+  if (built.model === pixverse.model || built.model === kling.image) {
+    const isPixverse = built.model === pixverse.model;
+    const mb = 1024 * 1024;
+    const prepared = { image: [], video: [], audio: [] };
+    for (const source of images) {
+      const file = await mediaBuffer(source, 'image', (isPixverse ? 10 : 30) * mb, options);
+      const { format, width, height } = await sharp(file.buffer, { failOn: 'error' }).metadata();
+      if (!((isPixverse ? ['png', 'jpeg', 'webp'] : ['png', 'jpeg']).includes(format) && width > 0 && height > 0
+        && (isPixverse ? Math.max(width, height) <= 4096 : Math.min(width, height) >= 300 && width / height >= 0.4 && width / height <= 2.5))) {
+        throw boundaryError(isPixverse ? 'PixVerse V7 参考图需为 JPG/PNG/WebP，单边 ≤4096px' : 'Kling 4.5 首尾帧需为 JPG/PNG，短边 ≥300px，比例 2:5 至 5:2', 'VIDEO_REFERENCE_IMAGE_LIMIT', 400);
+      }
+      prepared.image.push({ mime: `image/${format}`, buffer: file.buffer });
+    }
+    for (const [kind, sources, maxMb, mimes] of [
+      ['video', videos, 50, ['video/mp4', 'video/quicktime']],
+      ['audio', audios, 15, ['audio/mpeg', 'audio/mp3', 'audio/mp4', 'audio/m4a', 'audio/x-m4a', 'audio/wav', 'audio/x-wav', 'audio/wave']],
+    ]) {
+      let total = 0;
+      for (const source of sources) {
+        const file = await mediaBuffer(source, kind, maxMb * mb, options);
+        const mime = String(file.mime || '').split(';')[0];
+        if (!mimes.includes(mime)) throw boundaryError('PixVerse V7 参考视频需为 MP4/MOV，音频需为 MP3/M4A/WAV', 'PIXVERSE_V7_MEDIA_FORMAT', 400);
+        const probe = kind === 'video' ? await probeFashVsrInput(file.buffer, file, options) : null;
+        const duration = probe ? probe.duration : await probeSeedance25ReferenceDuration(file.buffer, file, 'audio', options);
+        total += duration;
+        if (!(duration >= 3 && total <= 30)
+          || (probe && !(Math.min(probe.width, probe.height) > 0 && Math.max(probe.width, probe.height) <= 1920))) {
+          throw boundaryError('PixVerse V7 参考音视频每段至少 3 秒、同类合计不超过 30 秒，视频单边不超过 1920px', 'PIXVERSE_V7_MEDIA_LIMIT', 400);
+        }
+        const uploadMime = kind === 'audio' ? (mime.includes('wav') ? 'audio/wav' : mime.includes('mp3') || mime === 'audio/mpeg' ? 'audio/mpeg' : 'audio/mp4') : mime;
+        prepared[kind].push({ mime: uploadMime, buffer: file.buffer });
+      }
+    }
+    for (const [kind, target, field, maxMb] of [
+      ['image', payload, 'images', isPixverse ? 10 : 30], ['video', payload.metadata, 'video_url', 50], ['audio', payload.metadata, 'audio_urls', 15],
+    ]) {
+      if (!prepared[kind].length) continue;
+      target[field] = [];
+      for (const { mime, buffer } of prepared[kind]) {
+        target[field].push(await uploadMedia(`data:${mime};base64,${buffer.toString('base64')}`, kind, apiKey, { ...options, maxBytes: maxMb * mb }));
+      }
+    }
     return built;
   }
   const specs = [['image', images, payload, 'images'], ['video', videos, payload.metadata, 'video_url'], ['audio', audios, payload.metadata, 'audio_urls']];
@@ -6761,7 +6814,10 @@ async function submitDec06VideoTask(request, apiKey, options = {}) {
 
 async function queryDec06VideoTask(taskId, apiKey, options = {}) {
   if (!dec06.videoModels.includes(options.model)) throw boundaryError('Unknown video model for this task', 'DEC06_VIDEO_MODEL', 400);
-  const result = await queryLegacyVideoTask(taskId, apiKey, { ...options, preserveVideoUrls: true, expectedModel: options.model }, options.model);
+  const { kling } = dec06.current;
+  const result = await queryLegacyVideoTask(taskId, apiKey, { ...options, preserveVideoUrls: true,
+    readDraftId: [kling.text, kling.image].includes(options.model),
+    requireVideoList: options.model === dec06.current.segment.model, expectedModel: options.model }, options.model);
   return { ...result, taskId, model: options.model };
 }
 
@@ -6858,7 +6914,8 @@ function imageTaskResultUrls(record, nested) {
       add(value[key]);
     }
   };
-  const documentedLayerUrls = nested?.content?.image_urls ?? nested?.content?.imageUrls;
+  const documentedLayerUrls = nested?.content?.image_urls ?? nested?.content?.imageUrls
+    ?? record?.content?.image_urls ?? record?.content?.imageUrls;
   if (Array.isArray(documentedLayerUrls)) {
     add(documentedLayerUrls);
     if (urls.length) return urls;
@@ -6877,6 +6934,8 @@ function imageTaskResultUrls(record, nested) {
     record?.resultUrl,
     nested?.content?.image_url,
     nested?.content?.imageUrl,
+    record?.content?.image_url,
+    record?.content?.imageUrl,
   ]) add(value);
   return [...new Set(urls)];
 }
@@ -6893,8 +6952,9 @@ async function queryImageTask(taskId, apiKey, options = {}) {
   const record = data?.data && typeof data.data === 'object' ? data.data : data;
   const status = normalizeImageTaskStatus(record?.status || data?.status);
   const nested = record?.data && typeof record.data === 'object' ? record.data : {};
-  if (options.model === dec06.ben.model && [record?.model, nested?.model].filter(Boolean).some(model => model !== options.model)) {
-    throw boundaryError('Provider returned a different image model', 'BEN3_MODEL_MISMATCH', 502);
+  if ([dec06.ben.model, dec06.current.ideogram.model].includes(options.model)
+    && [record?.model, nested?.model].filter(Boolean).some(model => model !== options.model)) {
+    throw boundaryError('Provider returned a different image model', options.model === dec06.ben.model ? 'BEN3_MODEL_MISMATCH' : 'IDEOGRAM_MODEL_MISMATCH', 502);
   }
   const nb3 = await import('../shared/banana3BudgetContract.mjs');
   const layerModel = options.model || record.model || nested.model;
@@ -7320,8 +7380,8 @@ async function queryLegacyVideoTask(taskId, apiKey, options = {}, label = 'Vosr2
   );
   const data = await responseJson(response, `seedance.nz ${label}任务查询`);
   if (!response.ok) throw createUpstreamError(data, response);
-  const body = data?.data && typeof data.data === 'object' ? data.data : data;
-  if (options.expectedModel && [body?.model, body?.data?.model].filter(Boolean).some(model => model !== options.expectedModel)) {
+  const body = data?.data && typeof data.data === 'object' && (!data.status || data.data.status) ? data.data : data;
+  if (options.expectedModel && [data?.model, body?.model, body?.data?.model].filter(Boolean).some(model => model !== options.expectedModel)) {
     throw boundaryError('Provider returned a different video model', 'DEC06_VIDEO_MODEL_MISMATCH', 502);
   }
   const status = normalizeStatus(body?.status || body?.data?.status);
@@ -7336,13 +7396,19 @@ async function queryLegacyVideoTask(taskId, apiKey, options = {}, label = 'Vosr2
     || '',
   ).trim();
   const listed = body?.data?.content?.video_urls || body?.content?.video_urls || body?.metadata?.video_urls;
+  const listComplete = Array.isArray(listed) && listed.length > 0 && listed.every(value => typeof value === 'string' && value.trim());
   const videoUrls = Array.isArray(listed) ? listed.filter((value) => typeof value === 'string' && value.trim()).map((value) => value.trim()) : [];
-  if (!videoUrls.length && videoUrl) videoUrls.push(videoUrl);
+  const draftMetadata = [body?.metadata, body?.data?.metadata, body?.data?.content?.metadata, body?.content?.metadata, body?.data?.content, body?.content, data?.metadata];
+  const isOwnDraft = options.readDraftId && status === 'succeeded'
+    && draftMetadata.some(meta => meta?.draft_task_id === taskId);
+  if (options.requireVideoList && !listComplete) videoUrls.length = 0;
+  else if (!videoUrls.length && videoUrl) videoUrls.push(videoUrl);
   return {
     status,
     progress: safeProgress(body?.progress ?? body?.data?.progress),
     videoUrl: status === 'succeeded' ? (options.preserveVideoUrls ? videoUrls[0] : videoUrl) || null : null,
     ...(options.preserveVideoUrls ? { videoUrls: status === 'succeeded' ? videoUrls : [] } : {}),
+    ...(isOwnDraft ? { draftTaskId: taskId } : {}),
     failReason: status === 'failed' ? `${label}任务失败` : null,
     ...safeProviderTrace(response, data),
   };

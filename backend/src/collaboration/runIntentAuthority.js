@@ -8,7 +8,7 @@ const seedreamNzContract = require('../shared/seedreamNzContract.json');
 const nb21FluxViduContract = require('../shared/nb21FluxViduQ4Contract.json');
 const nbDoubaoContract = require('../shared/nbLowpriceDoubaoContract.json');
 const topazVideoContract = require('../shared/topazVideoContract.json');
-const { contract: dec06, imageModels: dec06Images, videoModels: dec06Videos, relay } = require('../providers/dec06Media');
+const { contract: dec06, current: dec16, imageModels: dec06Images, videoModels: dec06Videos, relay } = require('../providers/dec06Media');
 const magi2 = require('../shared/magi2Contract.json');
 const happyWan = require('../shared/happyWanContract.json');
 const banana3Workshop = require('../shared/banana3WorkshopContract.json');
@@ -179,13 +179,14 @@ const VIDEO_RUNTIME_MODELS = Object.freeze({
   [happyWan.family]: happyWan.models,
   [relay.family]: [relay.model],
   [dec06.video.ltxSubtitle.family]: [dec06.video.ltxSubtitle.model],
+  [dec16.segment.family]: [dec16.segment.model],
   'flux-3-video': [
     ...require('../shared/creativeModelCatalog.json').video.filter(entry => entry.family === 'flux-3-video' && entry.model !== dec06.video.flux31.model)
       .map(entry => entry.model).sort((a, b) => Number(b === 'flux-3-video-t2v') - Number(a === 'flux-3-video-t2v')),
     dec06.video.flux31.model,
   ],
   vivix: dec06.video.vivix,
-  pixverse: [dec06.video.pixverse[1], dec06.video.pixverse[0], ...dec06.video.pixverse.slice(2)],
+  pixverse: [dec06.video.pixverse[1], dec06.video.pixverse[0], ...dec06.video.pixverse.slice(2), dec16.pixverse.model],
   'fashvsr-video-upscale': ['FlashVSR_video_upscale', 'FashVSR_video_upscale', dec06.video.flash],
   'heygen-avatar-6': nov21.heygen.models,
   [pmf.muse.videoModel]: [pmf.muse.videoModel],

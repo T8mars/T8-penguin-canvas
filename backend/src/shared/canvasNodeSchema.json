@@ -3771,7 +3771,7 @@
       "generation": {
         "allowedDataFields": {
           "dec06AspectRatio": {"type": "string", "enum": ["21:9", "2:1", "16:9", "3:2", "7:5", "4:3", "5:4", "1:1", "4:5", "3:4", "5:7", "2:3", "9:16", "1:2", "9:21"]},
-          "dec06Resolution": {"type": "string", "enum": ["2k", "4k", "1K", "1.5K", "2K", "2.5K", "3.5K", "4K"]},
+          "dec06Resolution": {"type": "string", "enum": ["1k", "2k", "4k", "1K", "1.5K", "2K", "2.5K", "3.5K", "4K"]},
           "dec06Quality": {"type": "string", "enum": ["low", "high"]},
           "dec06Format": {"type": "string", "enum": ["jpeg", "png"]},
           "dec06Seed": {"type": "integer"},
@@ -3795,7 +3795,8 @@
               "comfyui-rmbg3-background-removal",
               "comfyui-ben3-background-removal",
               "comfyui-kandinsky-imagesr-2",
-              "recraft-v2"
+              "recraft-v2",
+              "zhenzhen-ideogram-4.6"
             ]
           },
           "providerSource": {
@@ -3861,6 +3862,7 @@
               "comfyui-kandinsky-imagesr-2",
               "flux-3.1-image",
               "recraft-v2",
+              "zhenzhen-ideogram-4.6",
               "zhenzhen-image-nb-3-layer-decomposition-lowprice"
             ]
           },
@@ -4561,6 +4563,11 @@
           "vivixPeMode": {"type": "string", "enum": ["auto", "standard", "enhanced"]},
           "vivixSeed": {"type": "integer", "minimum": 0, "maximum": 2147483647},
           "pixverseGenerateAudio": {"type": "boolean"},
+          "pixverseV7Mode": {"type": "string", "enum": ["auto", "text", "frame", "reference"]},
+          "pixverseV7GenerateAudio": {"type": "boolean"},
+          "pixverseV7Nsfw": {"type": "boolean"},
+          "kling45Watermark": {"type": "boolean"},
+          "kling45DraftId": {"type": "string", "maxLength": 155},
           "providerSource": {
             "type": "string",
             "enum": [
@@ -4628,7 +4635,12 @@
               "pixverse-v6-max-global-i2v",
               "pixverse-v6-max-global-t2v",
               "pixverse-v6-max-i2v",
-              "pixverse-v6-max-t2v"
+              "pixverse-v6-max-t2v",
+              "pixverse-v7",
+              "kling-v4.5-preview-t2v",
+              "kling-v4.5-preview-i2v",
+              "kling-v4.5-preview-draft-to-video",
+              "comfyui-miaoshou-segment-video"
             ]
           },
           "flux31Mode": {
@@ -4659,7 +4671,7 @@
           "duration": {
             "type": "integer",
             "minimum": 1,
-            "maximum": 30
+            "maximum": 60
           },
           "resolution": {
             "type": "string",
@@ -4668,6 +4680,7 @@
               "720p",
               "1080p",
               "2K",
+              "2k",
               "4K",
               "480p",
               "608p",

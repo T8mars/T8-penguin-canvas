@@ -1,0 +1,67 @@
+{
+  "schema": "t8-workflow-fragment",
+  "version": 1,
+  "title": "comfyui-miaoshou-segment-video",
+  "nodes": [
+    {
+      "id": "source-0",
+      "type": "upload",
+      "position": {
+        "x": 0,
+        "y": 60
+      },
+      "data": {
+        "label": "导入源视频（≤120 秒）",
+        "uploadType": "video",
+        "lockedUploadType": "video"
+      }
+    },
+    {
+      "id": "generation",
+      "type": "video",
+      "position": {
+        "x": 410,
+        "y": 60
+      },
+      "data": {
+        "label": "comfyui-miaoshou-segment-video",
+        "providerSource": "zhenzhen",
+        "reuseResult": false,
+        "mainId": "video-segmentation",
+        "model": "comfyui-miaoshou-segment-video",
+        "videoBuiltinSource": "seedance-nz"
+      }
+    },
+    {
+      "id": "result",
+      "type": "output",
+      "position": {
+        "x": 900,
+        "y": 60
+      },
+      "data": {
+        "label": "输出素材",
+        "outputType": "video"
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "media-0",
+      "source": "source-0",
+      "target": "generation"
+    },
+    {
+      "id": "output",
+      "source": "generation",
+      "target": "result"
+    }
+  ],
+  "nodeCount": 3,
+  "edgeCount": 2,
+  "nodeTypes": [
+    "upload",
+    "video",
+    "output"
+  ]
+}

@@ -1,0 +1,35 @@
+{
+  "sunoVersion": "v6.1",
+  "ideogram": {
+    "model": "zhenzhen-ideogram-4.6",
+    "ratios": ["1:1", "2:3", "3:2", "3:4", "4:3", "9:16", "16:9", "21:9"],
+    "resolutions": ["1k", "2k", "4k"],
+    "maxImages": 6
+  },
+  "pixverse": {
+    "model": "pixverse-v7",
+    "modes": ["text", "frame", "reference"],
+    "ratios": ["16:9", "4:3", "3:2", "21:9", "1:1", "9:16", "3:4", "2:3"],
+    "resolutions": ["480p", "720p", "1080p", "2k"],
+    "minSeconds": 3,
+    "maxSeconds": 60,
+    "maxPrompt": 5000,
+    "maxImages": 30,
+    "maxVideos": 5,
+    "maxAudios": 5
+  },
+  "kling": {
+    "text": "kling-v4.5-preview-t2v",
+    "image": "kling-v4.5-preview-i2v",
+    "draft": "kling-v4.5-preview-draft-to-video",
+    "ratios": ["adaptive", "21:9", "16:9", "4:3", "1:1", "3:4", "9:16"],
+    "resolutions": ["480p", "1080p"],
+    "minSeconds": 3,
+    "maxSeconds": 45
+  },
+  "segment": {
+    "model": "comfyui-miaoshou-segment-video",
+    "family": "video-segmentation",
+    "maxSeconds": 120
+  }
+}

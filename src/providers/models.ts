@@ -17,6 +17,7 @@ import NOV21 from '../../backend/src/shared/nov21ModelsContract.json';
 import GK_V15_EDIT from '../../backend/src/shared/grok15ImageEditContract.json';
 import relayBen from '../../backend/src/shared/relayBenContract.json';
 import DEC06 from '../../backend/src/shared/dec06MediaContract.json';
+import DEC16 from '../../backend/src/shared/dec16MediaContract.json';
 import MAGI2 from '../../backend/src/shared/magi2Contract.json';
 import HAPPYWAN from '../../backend/src/shared/happyWanContract.json';
 import BANANA3_WORKSHOP from '../../backend/src/shared/banana3WorkshopContract.json';
@@ -230,7 +231,7 @@ export const ZHENZHEN_BUDGET_BANANA_PRO_MODEL_OPTIONS = [
 ] as const;
 export const ZHENZHEN_IMAGE_G2_MODEL_OPTIONS = ZHENZHEN_BUDGET_GPT2_MODEL_OPTIONS.slice(0, 2);
 export const ZHENZHEN_APIMART_IMAGE_MODELS = [
-  DEC06.image.rmbg, DEC06.image.kandinsky, DEC06.image.flux, DEC06.image.recraft, relayBen.ben.model,
+  DEC06.image.rmbg, DEC06.image.kandinsky, DEC06.image.flux, DEC06.image.recraft, relayBen.ben.model, DEC16.ideogram.model,
   NOV21.longImage.model, ...G26_KREA_3D.g26.models, ...G26_KREA_3D.krea.models, G26_KREA_3D.zimage.model, G26_KREA_3D.anima.model, G26_KREA_3D.anima.baseModel,
   ...PREVIEW_IMAGE_MODELS, ...FLUX_IMAGE_VARIANTS,
   MOSS_IMAGE_MODEL,
@@ -472,6 +473,13 @@ export const IMAGE_MODELS: ImageModelDef[] = [
     aspectRatios: [], defaultAspectRatio: '', sizes: [], defaultSize: '',
     supportsReference, maxReferenceImages: supportsReference ? 1 : 0,
   })),
+  {
+    id: DEC16.ideogram.model, apiModel: DEC16.ideogram.model, label: 'Ideogram', tabLabel: 'Ideogram',
+    provider: 'zhenzhen', paramKind: 'dec06-image', capabilities: ['t2i', 'i2i', 'edit'],
+    apiModelOptions: [{ value: DEC16.ideogram.model, label: DEC16.ideogram.model, maxReferenceImages: DEC16.ideogram.maxImages }],
+    aspectRatios: [], defaultAspectRatio: '', sizes: [], defaultSize: '',
+    supportsReference: true, maxReferenceImages: DEC16.ideogram.maxImages,
+  },
   {
     id: relayBen.ben.model, apiModel: relayBen.ben.model, label: 'BEN', tabLabel: 'BEN',
     provider: 'zhenzhen', paramKind: 'dec06-image', capabilities: ['i2i'],
@@ -1664,6 +1672,14 @@ export const VIDEO_MODELS: VideoModelDef[] = [
       { value: 'kling-v4-omni', label: 'kling-v4-omni' },
       { value: 'kling-v4-custom-element', label: 'kling-v4-custom-element' },
       { value: 'kling-v4-custom-voice', label: 'kling-v4-custom-voice' },
+      ...[DEC16.kling.text, DEC16.kling.image, DEC16.kling.draft].map(value => ({
+        value, label: value, ratios: value === DEC16.kling.text ? DEC16.kling.ratios : [],
+        defaultRatio: 'adaptive', supportImages: value === DEC16.kling.image, maxRefImages: value === DEC16.kling.image ? 2 : 0,
+        ...(value === DEC16.kling.draft ? { durations: [], resolutions: [] } : {
+          durations: Array.from({ length: DEC16.kling.maxSeconds - DEC16.kling.minSeconds + 1 }, (_, i) => i + DEC16.kling.minSeconds),
+          defaultDuration: 5, resolutions: DEC16.kling.resolutions, defaultResolution: '1080p',
+        }),
+      })),
       { value: 'zhenzhen-video-kling-v4-flash', label: 'zhenzhen-video-kling-v4-flash', durations: Array.from({length:18},(_,i)=>i+3), resolutions: FLASH_VIDEO.models['zhenzhen-video-kling-v4-flash'].resolutions, ratios: FLASH_VIDEO.models['zhenzhen-video-kling-v4-flash'].ratios, defaultDuration: 3, defaultResolution: '720p', defaultRatio: '16:9', supportImages: true, supportVideos: true, maxRefImages: 10, maxRefVideos: 5 },
     ],
     ratios: ['adaptive', '16:9', '4:3', '1:1', '3:4', '9:16', '21:9'],
@@ -1720,9 +1736,15 @@ export const VIDEO_MODELS: VideoModelDef[] = [
   },
   {
     id: 'pixverse', label: 'PixVerse', kind: 'pixverse', provider: 'zhenzhen', builtinSource: 'seedance-nz',
-    apiModelOptions: [DEC06.video.pixverse[1], DEC06.video.pixverse[0], ...DEC06.video.pixverse.slice(2)].map(value => ({
+    apiModelOptions: [...[DEC06.video.pixverse[1], DEC06.video.pixverse[0], ...DEC06.video.pixverse.slice(2)].map(value => ({
       value, label: value, supportImages: value.endsWith('-i2v'), ratios: value.endsWith('-i2v') ? [] : DEC06.video.pixverseRatios, maxRefImages: value.endsWith('-i2v') ? 1 : 0,
-    })),
+    })), {
+      value: DEC16.pixverse.model, label: DEC16.pixverse.model, ratios: ['auto', ...DEC16.pixverse.ratios], defaultRatio: 'auto',
+      resolutions: DEC16.pixverse.resolutions, defaultResolution: '720p', defaultDuration: 5,
+      durations: Array.from({ length: DEC16.pixverse.maxSeconds - DEC16.pixverse.minSeconds + 1 }, (_, i) => i + DEC16.pixverse.minSeconds),
+      supportImages: true, supportVideos: true, supportAudios: true,
+      maxRefImages: DEC16.pixverse.maxImages, maxRefVideos: DEC16.pixverse.maxVideos, maxRefAudios: DEC16.pixverse.maxAudios,
+    }],
     ratios: DEC06.video.pixverseRatios, defaultRatio: '16:9',
     durations: Array.from({ length: 15 }, (_, i) => i + 1), defaultDuration: 5,
     resolutions: DEC06.video.pixverseResolutions, defaultResolution: '720p',
@@ -1731,6 +1753,11 @@ export const VIDEO_MODELS: VideoModelDef[] = [
   {
     id: relayBen.relay.family, label: 'RelayVSR', kind: 'upscaler', provider: 'zhenzhen', builtinSource: 'seedance-nz',
     apiModelOptions: [{ value: relayBen.relay.model, label: relayBen.relay.model }],
+    ratios: [], defaultRatio: '', supportImages: false, supportVideos: true, maxRefImages: 0,
+  },
+  {
+    id: DEC16.segment.family, label: '视频分割', kind: 'upscaler', provider: 'zhenzhen', builtinSource: 'seedance-nz',
+    apiModelOptions: [{ value: DEC16.segment.model, label: DEC16.segment.model, supportVideos: true, maxRefVideos: 1 }],
     ratios: [], defaultRatio: '', supportImages: false, supportVideos: true, maxRefImages: 0,
   },
   {
@@ -2110,7 +2137,7 @@ const sunoNzAction = (
  * 这里使用显式目录，前后端都不会根据用户输入拼接未知 action 路径。
  */
 export const SUNO_NZ_ACTIONS: readonly SunoNzActionDef[] = [
-  sunoNzAction('suno-generation', '音乐生成', ['version', 'prompt'], 'audio', 'none', SUNO_NZ_VERSIONS),
+  sunoNzAction('suno-generation', '音乐生成', ['version', 'prompt'], 'audio', 'none', [...SUNO_NZ_VERSIONS, DEC16.sunoVersion]),
   sunoNzAction('suno-create-model', '创建自定义模型', ['name', 'audio_urls'], 'model', 'model_audios'),
   sunoNzAction('suno-upload-cover', '上传音频翻唱', ['audio_url'], 'audio', 'url', SUNO_NZ_V6_VERSIONS, 'v6'),
   sunoNzAction('suno-upload-extend', '上传音频续写', ['audio_url', 'continue_at'], 'audio', 'url', SUNO_NZ_V6_VERSIONS, 'v6'),

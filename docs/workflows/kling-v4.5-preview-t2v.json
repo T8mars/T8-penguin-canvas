@@ -1,0 +1,52 @@
+{
+  "schema": "t8-workflow-fragment",
+  "version": 1,
+  "title": "kling-v4.5-preview-t2v",
+  "nodes": [
+    {
+      "id": "generation",
+      "type": "video",
+      "position": {
+        "x": 410,
+        "y": 60
+      },
+      "data": {
+        "label": "kling-v4.5-preview-t2v",
+        "providerSource": "zhenzhen",
+        "reuseResult": false,
+        "mainId": "kling-v3.0",
+        "model": "kling-v4.5-preview-t2v",
+        "videoBuiltinSource": "seedance-nz",
+        "duration": 3,
+        "resolution": "480p",
+        "ratio": "16:9",
+        "prompt": "A red ball slowly rolls across a plain white studio floor"
+      }
+    },
+    {
+      "id": "result",
+      "type": "output",
+      "position": {
+        "x": 900,
+        "y": 60
+      },
+      "data": {
+        "label": "输出素材",
+        "outputType": "video"
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "output",
+      "source": "generation",
+      "target": "result"
+    }
+  ],
+  "nodeCount": 2,
+  "edgeCount": 1,
+  "nodeTypes": [
+    "video",
+    "output"
+  ]
+}

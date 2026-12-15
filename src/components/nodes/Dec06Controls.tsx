@@ -1,7 +1,8 @@
 import { useId } from 'react';
 import { useTranslation } from 'react-i18next';
 import contract from '../../../backend/src/shared/dec06MediaContract.json';
-import { dec06ImageAspectRatios, dec06ImageSettings } from '../../utils/dec06Media';
+import current from '../../../backend/src/shared/dec16MediaContract.json';
+import { dec06ImageAspectRatios, dec06ImageSettings, dec06ImageResolutions, pixverseV7Mode } from '../../utils/dec06Media';
 
 type Controls = { data: Record<string, unknown>; update: (patch: Record<string, unknown>) => void };
 const fieldClass = 'nodrag nopan nowheel w-full rounded bg-white/5 border border-white/10 px-2 py-1 text-xs text-white outline-none focus:border-white/30';
@@ -39,13 +40,41 @@ export function Dec06ImageControls({ model, data, update }: Controls & { model: 
     {model !== I.kandinsky && <Choice label={t('generation.aspectRatio')} choices={dec06ImageAspectRatios(model)}
       value={settings.aspect_ratio} change={value => update({ dec06AspectRatio: value })} />}
     {model !== I.recraft && <Choice label={t('generation.resolutionLevel')}
-      choices={model === I.kandinsky ? I.kandinskyResolutions : I.fluxResolutions}
+      choices={dec06ImageResolutions(model)}
       value={settings.resolution || ''} change={value => update({ dec06Resolution: value })} />}
     {model === I.flux && <>
       <Choice label={t('generation.dec06.quality')} choices={['low', 'high']} value={settings.quality} change={value => update({ dec06Quality: value })} />
       <Choice label={t('audio.format')} choices={['jpeg', 'png']} value={settings.output_format} change={value => update({ dec06Format: value })} />
       <Seed label={t('generation.dec06.seed')} value={data.dec06Seed} change={value => update({ dec06Seed: value })} />
     </>}
+  </div>;
+}
+
+export function PixverseV7Controls({ data, update }: Controls) {
+  const { t } = useTranslation('nodes');
+  return <div className="space-y-1 text-[10px] text-white/65">
+    <p>{t('generation.dec16.pixverse')}</p>
+    <Choice label={t('generation.dec06.mode')} choices={['auto', ...current.pixverse.modes]}
+      value={pixverseV7Mode(data.pixverseV7Mode)} change={value => update({ pixverseV7Mode: value })} />
+    <label className="block"><input type="checkbox" checked={data.pixverseV7GenerateAudio === true}
+      onChange={event => update({ pixverseV7GenerateAudio: event.currentTarget.checked })} /> {t('generation.dec06.audio')}</label>
+    <label className="block"><input type="checkbox" checked={data.pixverseV7Nsfw === true}
+      onChange={event => update({ pixverseV7Nsfw: event.currentTarget.checked })} /> {t('generation.dec16.nsfw')}</label>
+  </div>;
+}
+
+export function Kling45Controls({ model, data, update }: Controls & { model: string }) {
+  const { t } = useTranslation('nodes');
+  const { kling } = current;
+  if (model === kling.draft) return <label className="block space-y-1 text-[10px] text-white/65">
+    <span>{t('generation.dec16.klingDraft')}</span>
+    <input className="nodrag w-full rounded border border-white/10 bg-white/5 px-2 py-1 text-xs"
+      value={String(data.kling45DraftId || '')} placeholder="task_…" onChange={event => update({ kling45DraftId: event.target.value })} />
+  </label>;
+  return <div className="space-y-1 text-[10px] text-white/65">
+    <p>{t(model === kling.image ? 'generation.dec16.klingImage' : 'generation.dec16.klingText')}</p>
+    <label><input type="checkbox" checked={data.kling45Watermark === true}
+      onChange={event => update({ kling45Watermark: event.currentTarget.checked })} /> {t('generation.dec16.watermark')}</label>
   </div>;
 }
 

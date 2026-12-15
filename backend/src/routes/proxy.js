@@ -4632,6 +4632,7 @@ router.get(`/video/${family}/status/:tid`, async (req, res) => {
     return res.json({ success: true, data: { status: result.status, progress: safeDiagnosticText(result.progress || '', 80, [apiKey]),
       videoUrl: videoUrls[0] || null, videoUrls,
       failReason: result.status === 'failed' ? safeDiagnosticText(result.failReason || '视频任务失败',240,[apiKey]) : '',
+      ...(result.draftTaskId === req.params.tid ? { draftTaskId: result.draftTaskId } : {}),
       model: result.model, taskType: remembered?.taskType || 'video', ...seedanceNzTrace(result) } });
   } catch (error) {
     proxyRouteError(`proxy/video/${family}/status 错误`, error, [apiKey]);

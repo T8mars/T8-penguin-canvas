@@ -1,4 +1,5 @@
 import relayBen from '../../backend/src/shared/relayBenContract.json';
+import dec16 from '../../backend/src/shared/dec16MediaContract.json';
 /**
  * 节点端口语义注册表(连接类型校验核心)
  *
@@ -311,8 +312,15 @@ export function resolveNodeConnectionPorts(node: Node | null | undefined): NodeC
   if (authority.resolver === 'static') return authority;
   if (authority.resolver === 'video') {
     const model = String(data.klingV4Pending && typeof data.klingV4Pending === 'object' ? (data.klingV4Pending as Record<string, unknown>).model : data.model || '');
-    if (isBuiltIn && model === relayBen.relay.model) {
+    if (isBuiltIn && (model === relayBen.relay.model || model === dec16.segment.model)) {
       return { ...authority, inputs: authority.inputs.map(port => ({ ...portWithKinds(port, ['video']), maxConnections: 1 })), outputs: authority.outputs.map(port => portWithKinds(port, ['video'])) };
+    }
+    if (isBuiltIn && [dec16.kling.text, dec16.kling.image, dec16.kling.draft, dec16.pixverse.model].includes(model)) {
+      const kinds: PortType[] = model === dec16.kling.draft ? [] : model === dec16.kling.text ? ['text']
+        : model === dec16.kling.image ? ['text', 'image'] : data.pixverseV7Mode === 'text' ? ['text']
+          : data.pixverseV7Mode === 'frame' ? ['text', 'image'] : ['text', 'image', 'video', 'audio'];
+      return { ...authority, inputs: authority.inputs.map(port => portWithKinds(port, kinds)),
+        outputs: authority.outputs.map(port => portWithKinds(port, ['video'])) };
     }
     const happyWanInput = isBuiltIn ? happyWanProfile(happyWan, model) : null;
     if (happyWanInput) {

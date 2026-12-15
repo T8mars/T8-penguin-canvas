@@ -54,19 +54,19 @@
   },
   "sourceDigests": {
     "creativeCapabilityManifest": "35bb3f4a925c60886c9e10e739c340218c9b1abceb4c40a738cc73cec33c5948",
-    "canvasNodeSchema": "47a0a2ddf5603230987a60421dc4d5b519dcf75be2a3476370d4c9f6bef940fa",
-    "canvasNodeSchemaFile": "ec7936c1c0a5dc128bbdfda00dffc4e2128540fe3562528032b564a41b531553",
+    "canvasNodeSchema": "09bc023722186a0816ca03de654de5b7352056430b60f27e3ac1c61f6b6dd1a0",
+    "canvasNodeSchemaFile": "94d734e95cc9f8bc0f3a88d107376249c56ca88572fd02a877547d1067ff4d8f",
     "i18nNodeCatalog": "fec04dd618a75492ca3a2d6e0d76b0a2a2b7e9f10cc5d008bdeedbf2a870c3d9",
-    "i18nRendererResources": "a5af23cb7861c412b22e7c0588cba0397aa234ca5be13647e35f21c1c92c74d9",
+    "i18nRendererResources": "be96564f221c2f68a3f67f3cb14fd62a91a5667ae1ab75927cc70716cb8812a3",
     "i18nElectronCatalog": "bab981c4f10262117b0912e8be73c22b9a938b7fb232ba0f5b14b7efea0767ad",
-    "runtimeCatalogSources": "61a6b60af76ac46911720b544c9a756e9fed57f8eb790646d378f84a09cd71a8",
-    "runtimeCatalogArtifact": "ce5e6d1e3298226d6eb44e034616e98d1f3ee6caa5e7aac4da81d3eec570d693",
+    "runtimeCatalogSources": "61b9f29e8202b9142f43eb856046cf04c11ceb33b4a5790d68f6c6c78eca9846",
+    "runtimeCatalogArtifact": "2393c0b83ee96cfae0735b92ca10622e56224b657e3c10a72239a51e1fe13ca0",
     "handlerBindings": "3cd8cde3c05d1642d72ce8cbfae2874d1bdf986592ae431ef7d66b043da257b5",
     "capabilityGraphCompiler": "a3716d239b91e1c4775f5996b3865ba3ab8fd652263138feef0a56de40851c24",
     "coverageReceiptCompiler": "68c02167cb5317107edd346223a5e5999168e447bacbb977ff8e9678e6753fe7",
     "canonicalTextDigestCompiler": "b0afcf28a257fbbd8f391edc117348f8f2ede1b4a039ae91bce25a8d563ac0cf"
   },
-  "aggregateDigest": "a6a36de61002510df4d789e28063000e1b47249cc9c3a17ccf6208e296b64efe",
+  "aggregateDigest": "9c42404d860048e4f460a4711dcc14414302383b33ffb07a1b39b3edf42c6993",
   "principles": {
     "oneSentenceStart": true,
     "directCanvasMutation": false,
@@ -90,17 +90,17 @@
     "accountedNodes": 85,
     "unexplainedNodes": 0,
     "fullyOperableNodes": 21,
-    "runtimeEntries": 468,
+    "runtimeEntries": 474,
     "runtimeByKind": {
       "llm": 34,
-      "image": 109,
-      "video": 199,
+      "image": 110,
+      "video": 204,
       "audio": 31,
       "actions": 95
     },
     "runtimeByProvider": {
       "grok-oauth": 2,
-      "seedance-nz": 391,
+      "seedance-nz": 397,
       "zhenzhen": 68,
       "fal": 7
     },
@@ -7537,7 +7537,7 @@
   ],
   "runtime": {
     "schema": "t8-creative-runtime-catalog-v1",
-    "sourceDigest": "61a6b60af76ac46911720b544c9a756e9fed57f8eb790646d378f84a09cd71a8",
+    "sourceDigest": "61b9f29e8202b9142f43eb856046cf04c11ceb33b4a5790d68f6c6c78eca9846",
     "platforms": [
       {
         "id": "zhenzhen",
@@ -10517,6 +10517,26 @@
         }
       },
       {
+        "id": "image:seedance-nz:zhenzhen-ideogram-4.6",
+        "kind": "image",
+        "provider": "seedance-nz",
+        "platformLabel": "贞贞的平价AI小屋",
+        "model": "zhenzhen-ideogram-4.6",
+        "label": "zhenzhen-ideogram-4.6",
+        "family": "zhenzhen-ideogram-4.6",
+        "available": true,
+        "catalogSection": "image",
+        "compatibility": {
+          "known": true,
+          "installed": true,
+          "credentialReady": null,
+          "regionReady": true,
+          "executable": false,
+          "available": true,
+          "requiresRuntimeCheck": true
+        }
+      },
+      {
         "id": "image:seedance-nz:zhenzhen-image-g-v2-lowprice",
         "kind": "image",
         "provider": "seedance-nz",
@@ -13095,6 +13115,26 @@
         }
       },
       {
+        "id": "video:seedance-nz:comfyui-miaoshou-segment-video",
+        "kind": "video",
+        "provider": "seedance-nz",
+        "platformLabel": "贞贞的平价AI小屋",
+        "model": "comfyui-miaoshou-segment-video",
+        "label": "comfyui-miaoshou-segment-video",
+        "family": "video-segmentation",
+        "available": true,
+        "catalogSection": "video",
+        "compatibility": {
+          "known": true,
+          "installed": true,
+          "credentialReady": null,
+          "regionReady": true,
+          "executable": false,
+          "available": true,
+          "requiresRuntimeCheck": true
+        }
+      },
+      {
         "id": "video:seedance-nz:comfyui-relayvsr-x2",
         "kind": "video",
         "provider": "seedance-nz",
@@ -14436,6 +14476,66 @@
         }
       },
       {
+        "id": "video:seedance-nz:kling-v4.5-preview-draft-to-video",
+        "kind": "video",
+        "provider": "seedance-nz",
+        "platformLabel": "贞贞的平价AI小屋",
+        "model": "kling-v4.5-preview-draft-to-video",
+        "label": "kling-v4.5-preview-draft-to-video",
+        "family": "kling-v3.0",
+        "available": true,
+        "catalogSection": "video",
+        "compatibility": {
+          "known": true,
+          "installed": true,
+          "credentialReady": null,
+          "regionReady": true,
+          "executable": false,
+          "available": true,
+          "requiresRuntimeCheck": true
+        }
+      },
+      {
+        "id": "video:seedance-nz:kling-v4.5-preview-i2v",
+        "kind": "video",
+        "provider": "seedance-nz",
+        "platformLabel": "贞贞的平价AI小屋",
+        "model": "kling-v4.5-preview-i2v",
+        "label": "kling-v4.5-preview-i2v",
+        "family": "kling-v3.0",
+        "available": true,
+        "catalogSection": "video",
+        "compatibility": {
+          "known": true,
+          "installed": true,
+          "credentialReady": null,
+          "regionReady": true,
+          "executable": false,
+          "available": true,
+          "requiresRuntimeCheck": true
+        }
+      },
+      {
+        "id": "video:seedance-nz:kling-v4.5-preview-t2v",
+        "kind": "video",
+        "provider": "seedance-nz",
+        "platformLabel": "贞贞的平价AI小屋",
+        "model": "kling-v4.5-preview-t2v",
+        "label": "kling-v4.5-preview-t2v",
+        "family": "kling-v3.0",
+        "available": true,
+        "catalogSection": "video",
+        "compatibility": {
+          "known": true,
+          "installed": true,
+          "credentialReady": null,
+          "regionReady": true,
+          "executable": false,
+          "available": true,
+          "requiresRuntimeCheck": true
+        }
+      },
+      {
         "id": "video:seedance-nz:ltx-subtitle-watermark-remove",
         "kind": "video",
         "provider": "seedance-nz",
@@ -15043,6 +15143,26 @@
         "platformLabel": "贞贞的平价AI小屋",
         "model": "pixverse-v6-max-t2v",
         "label": "pixverse-v6-max-t2v",
+        "family": "pixverse",
+        "available": true,
+        "catalogSection": "video",
+        "compatibility": {
+          "known": true,
+          "installed": true,
+          "credentialReady": null,
+          "regionReady": true,
+          "executable": false,
+          "available": true,
+          "requiresRuntimeCheck": true
+        }
+      },
+      {
+        "id": "video:seedance-nz:pixverse-v7",
+        "kind": "video",
+        "provider": "seedance-nz",
+        "platformLabel": "贞贞的平价AI小屋",
+        "model": "pixverse-v7",
+        "label": "pixverse-v7",
         "family": "pixverse",
         "available": true,
         "catalogSection": "video",
@@ -17373,6 +17493,7 @@
       "image:seedance-nz:wan-2.7-global-i2i-pro",
       "image:seedance-nz:wan-2.7-global-t2i",
       "image:seedance-nz:z-image-t2i",
+      "image:seedance-nz:zhenzhen-ideogram-4.6",
       "image:seedance-nz:zhenzhen-image-g-v2-lowprice",
       "image:seedance-nz:zhenzhen-image-g-v2.5-flare",
       "image:seedance-nz:zhenzhen-image-g-v2.5-lowprice",
@@ -17500,6 +17621,7 @@
       "video:fal:sora-2",
       "video:fal:veo3.1-fal",
       "video:seedance-nz:comfyui-flashvsr-plus-2k",
+      "video:seedance-nz:comfyui-miaoshou-segment-video",
       "video:seedance-nz:comfyui-relayvsr-x2",
       "video:seedance-nz:fast",
       "video:seedance-nz:FlashVSR_video_upscale",
@@ -17567,6 +17689,9 @@
       "video:seedance-nz:kling-v4-i2v",
       "video:seedance-nz:kling-v4-omni",
       "video:seedance-nz:kling-v4-t2v",
+      "video:seedance-nz:kling-v4.5-preview-draft-to-video",
+      "video:seedance-nz:kling-v4.5-preview-i2v",
+      "video:seedance-nz:kling-v4.5-preview-t2v",
       "video:seedance-nz:ltx-subtitle-watermark-remove",
       "video:seedance-nz:magi-2",
       "video:seedance-nz:magi-2-global",
@@ -17598,6 +17723,7 @@
       "video:seedance-nz:pixverse-v6-max-global-t2v",
       "video:seedance-nz:pixverse-v6-max-i2v",
       "video:seedance-nz:pixverse-v6-max-t2v",
+      "video:seedance-nz:pixverse-v7",
       "video:seedance-nz:seedance-2.0-discount-i2v",
       "video:seedance-nz:seedance-2.0-discount-multi",
       "video:seedance-nz:seedance-2.0-discount-t2v",
@@ -17702,8 +17828,8 @@
     "schema": "t8-creative-capability-coverage-receipt-v1",
     "sourceDigests": {
       "capabilityManifest": "35bb3f4a925c60886c9e10e739c340218c9b1abceb4c40a738cc73cec33c5948",
-      "nodeSchema": "47a0a2ddf5603230987a60421dc4d5b519dcf75be2a3476370d4c9f6bef940fa",
-      "runtimeCatalog": "61a6b60af76ac46911720b544c9a756e9fed57f8eb790646d378f84a09cd71a8",
+      "nodeSchema": "09bc023722186a0816ca03de654de5b7352056430b60f27e3ac1c61f6b6dd1a0",
+      "runtimeCatalog": "61b9f29e8202b9142f43eb856046cf04c11ceb33b4a5790d68f6c6c78eca9846",
       "handlerBindings": "3cd8cde3c05d1642d72ce8cbfae2874d1bdf986592ae431ef7d66b043da257b5",
       "receiptCompiler": "68c02167cb5317107edd346223a5e5999168e447bacbb977ff8e9678e6753fe7"
     },
@@ -17715,8 +17841,8 @@
       },
       "runtime": {
         "llm": 34,
-        "image": 109,
-        "video": 199,
+        "image": 110,
+        "video": 204,
         "audio": 31,
         "actions": 95
       },
@@ -17732,6 +17858,6 @@
       "missingCompatibilityEdges": []
     },
     "complete": true,
-    "digest": "2e1ebb083c892c5bad10d96b11ae2f4dbcd93a6213ed9abed33d1c5ce438f23d"
+    "digest": "3853a54d2afd29141631cea31a881151ad97870291d0aa41cbb2e39c40e30aaf"
   }
 }

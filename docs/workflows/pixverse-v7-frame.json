@@ -1,0 +1,71 @@
+{
+  "schema": "t8-workflow-fragment",
+  "version": 1,
+  "title": "pixverse-v7-frame",
+  "nodes": [
+    {
+      "id": "source-0",
+      "type": "upload",
+      "position": {
+        "x": 0,
+        "y": 60
+      },
+      "data": {
+        "label": "选填参考图",
+        "uploadType": "image",
+        "lockedUploadType": "image"
+      }
+    },
+    {
+      "id": "generation",
+      "type": "video",
+      "position": {
+        "x": 410,
+        "y": 60
+      },
+      "data": {
+        "label": "pixverse-v7-frame",
+        "providerSource": "zhenzhen",
+        "reuseResult": false,
+        "mainId": "pixverse",
+        "model": "pixverse-v7",
+        "videoBuiltinSource": "seedance-nz",
+        "duration": 3,
+        "resolution": "480p",
+        "ratio": "auto",
+        "pixverseV7Mode": "frame"
+      }
+    },
+    {
+      "id": "result",
+      "type": "output",
+      "position": {
+        "x": 900,
+        "y": 60
+      },
+      "data": {
+        "label": "输出素材",
+        "outputType": "video"
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "media-0",
+      "source": "source-0",
+      "target": "generation"
+    },
+    {
+      "id": "output",
+      "source": "generation",
+      "target": "result"
+    }
+  ],
+  "nodeCount": 3,
+  "edgeCount": 2,
+  "nodeTypes": [
+    "upload",
+    "video",
+    "output"
+  ]
+}

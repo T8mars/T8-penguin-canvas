@@ -1,0 +1,51 @@
+{
+  "schema": "t8-workflow-fragment",
+  "version": 1,
+  "title": "zhenzhen-ideogram-4.6",
+  "nodes": [
+    {
+      "id": "generation",
+      "type": "image",
+      "position": {
+        "x": 410,
+        "y": 60
+      },
+      "data": {
+        "label": "zhenzhen-ideogram-4.6",
+        "providerSource": "zhenzhen",
+        "reuseResult": false,
+        "model": "zhenzhen-ideogram-4.6",
+        "apiModel": "zhenzhen-ideogram-4.6",
+        "imageBuiltinSource": "seedance-nz",
+        "dec06AspectRatio": "3:4",
+        "dec06Resolution": "1k",
+        "prompt": "A blue ceramic teapot beside a red cube on a white studio table"
+      }
+    },
+    {
+      "id": "result",
+      "type": "output",
+      "position": {
+        "x": 900,
+        "y": 60
+      },
+      "data": {
+        "label": "输出素材",
+        "outputType": "image"
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "output",
+      "source": "generation",
+      "target": "result"
+    }
+  ],
+  "nodeCount": 2,
+  "edgeCount": 1,
+  "nodeTypes": [
+    "image",
+    "output"
+  ]
+}

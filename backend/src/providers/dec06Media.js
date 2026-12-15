@@ -1,11 +1,14 @@
 'use strict';
 
 const contract = require('../shared/dec06MediaContract.json');
+const current = require('../shared/dec16MediaContract.json');
 const { relay, ben } = require('../shared/relayBenContract.json');
 const I = contract.image;
 const V = contract.video;
-const imageModels = [I.rmbg, I.kandinsky, I.flux, I.recraft, ben.model];
-const videoModels = [V.flash, ...V.vivix, ...V.pixverse, relay.model, V.ltxSubtitle.model, V.flux31.model];
+const imageModels = [I.rmbg, I.kandinsky, I.flux, I.recraft, ben.model, current.ideogram.model];
+const kling45Models = [current.kling.text, current.kling.image, current.kling.draft];
+const videoModels = [V.flash, ...V.vivix, ...V.pixverse, relay.model, V.ltxSubtitle.model, V.flux31.model,
+  current.pixverse.model, current.segment.model, ...kling45Models];
 const fail = message => { throw Object.assign(new Error(message), { status: 400 }); };
 const list = (value, label) => {
   if (value == null) return [];
@@ -36,7 +39,15 @@ function buildImage(r) {
   const images = list(r.images, 'images');
   if (r.n != null && r.n !== 1) fail('Only one image is returned');
   const payload = { model };
-  if (model === ben.model) {
+  if (model === current.ideogram.model) {
+    const spec = current.ideogram;
+    if (images.length > spec.maxImages) fail('Ideogram 4.6 accepts at most 6 reference images');
+    payload.prompt = prompt(r.prompt, 1, Infinity);
+    payload.metadata = {
+      ratio: choice(r.aspect_ratio ?? setting(r, 'ratio'), spec.ratios, '3:4', 'ratio'),
+      resolution: choice(setting(r, 'resolution')?.toLowerCase?.(), spec.resolutions, '1k', 'resolution'),
+    };
+  } else if (model === ben.model) {
     if (images.length !== 1) fail('BEN3 requires exactly one source image');
     if (Object.keys(r).some(key => !['model', 'images'].includes(key) && r[key] != null)) fail('BEN3 only accepts a source image');
   } else if (model === I.rmbg || model === I.kandinsky) {
@@ -72,6 +83,64 @@ function buildVideo(r) {
   const videos = list(r.videos ?? r.metadata?.video_url, 'video_url');
   const audios = list(r.audios ?? r.metadata?.audio_urls, 'audio_urls');
   const payload = { model, metadata: {} };
+  const { pixverse, kling, segment } = current;
+  const acceptsOnly = (fields, metaKeys) => {
+    if (Object.keys(r).some(key => !['model', 'videos', 'images', 'audios', 'metadata', ...fields].includes(key) && r[key] != null)
+      || Object.keys(r.metadata ?? {}).some(key => !metaKeys.includes(key))) fail('This model does not accept the supplied options');
+  };
+  const bool = (key) => {
+    const value = setting(r, key);
+    if (value != null && typeof value !== 'boolean') fail(`${key} must be boolean`);
+    return value ?? false;
+  };
+  if (model === segment.model) {
+    acceptsOnly([], ['video_url']);
+    if (videos.length !== 1 || images.length || audios.length) fail('视频分割只接受一个不超过 120 秒的 MP4/MOV');
+    return { payload, model, images, videos, audios, taskType: 'v2v' };
+  }
+  if (model === pixverse.model) {
+    const keys = ['generation_type', 'ratio', 'resolution', 'generate_audio', 'nsfw_check'];
+    acceptsOnly(['prompt', 'seconds', ...keys], [...keys, 'video_url', 'audio_urls']);
+    const inferred = videos.length || audios.length || images.length > 1 ? 'reference' : images.length ? 'frame' : 'text';
+    const mode = choice(setting(r, 'generation_type'), pixverse.modes, inferred, 'generation_type');
+    if (images.length > pixverse.maxImages || videos.length > pixverse.maxVideos || audios.length > pixverse.maxAudios
+      || mode === 'text' && (images.length || videos.length || audios.length)
+      || mode === 'frame' && (images.length !== 1 || videos.length || audios.length)
+      || mode === 'reference' && !(images.length || videos.length)) fail('PixVerse V7 模式与素材不匹配：首帧需一张图，混合参考至少需一张图或一段视频');
+    const text = prompt(r.prompt, mode === 'frame' ? 0 : 1, pixverse.maxPrompt);
+    if (text) payload.prompt = text;
+    payload.seconds = String(integer(r.seconds ?? 5, pixverse.minSeconds, pixverse.maxSeconds, 'seconds'));
+    payload.metadata.generation_type = mode;
+    payload.metadata.resolution = choice(setting(r, 'resolution'), pixverse.resolutions, '720p', 'resolution');
+    if (mode === 'text') payload.metadata.ratio = choice(setting(r, 'ratio'), pixverse.ratios, '16:9', 'ratio');
+    if (mode === 'reference') payload.metadata.ratio = choice(setting(r, 'ratio'), ['auto', ...pixverse.ratios], 'auto', 'ratio');
+    payload.metadata.generate_audio = bool('generate_audio');
+    payload.metadata.nsfw_check = bool('nsfw_check');
+    return { payload, model, images, videos, audios, taskType: ({ text: 't2v', frame: 'i2v', reference: 'r2v' })[mode] };
+  }
+  if (kling45Models.includes(model)) {
+    if (videos.length || audios.length) fail('Kling 4.5 Preview 不接受视频或音频输入');
+    if (model === kling.draft) {
+      acceptsOnly(['draft_task_id'], ['draft_task_id']);
+      const draftId = setting(r, 'draft_task_id');
+      if (images.length || typeof draftId !== 'string' || !/^task_[A-Za-z0-9_-]{1,150}$/.test(draftId)) fail('请输入本人 Kling 4.5 Preview 480p 样片任务 ID');
+      payload.metadata.draft_task_id = draftId;
+      return { payload, model, images, videos, audios, taskType: 'draft-to-video' };
+    }
+    const i2v = model === kling.image;
+    const keys = i2v ? ['resolution', 'watermark'] : ['resolution', 'watermark', 'ratio'];
+    acceptsOnly(['prompt', 'seconds', ...keys], keys);
+    if (i2v ? images.length < 1 || images.length > 2 : images.length) fail(i2v ? 'Kling 4.5 需要首帧，第二张可作为尾帧' : 'Kling 4.5 文生视频不接受参考图');
+    const text = prompt(r.prompt, i2v ? 0 : 1, 52000);
+    const ascii = [...text].filter(character => /^[\x00-\x7F]$/.test(character)).length;
+    if (ascii / 52000 + ([...text].length - ascii) / 22000 > 1) fail('Kling 4.5 Preview 提示词超出混合字符长度上限');
+    if (text) payload.prompt = text;
+    payload.seconds = String(integer(r.seconds ?? 5, kling.minSeconds, kling.maxSeconds, 'seconds'));
+    payload.metadata.resolution = choice(setting(r, 'resolution'), kling.resolutions, '1080p', 'resolution');
+    payload.metadata.watermark = bool('watermark');
+    if (!i2v && setting(r, 'ratio') != null) payload.metadata.ratio = choice(setting(r, 'ratio'), kling.ratios, 'adaptive', 'ratio');
+    return { payload, model, images, videos, audios, taskType: i2v ? 'i2v' : 't2v' };
+  }
   if (model === V.ltxSubtitle.model) {
     if (videos.length !== 1 || images.length || audios.length) fail('LTX subtitle removal requires exactly one source video (5–20 seconds)');
     if (Object.keys(r).some(key => !['model', 'videos', 'images', 'audios', 'metadata'].includes(key) && r[key] != null)
@@ -161,4 +230,4 @@ function transcriptionOptions(r, format) {
   return { language, timestamps: [...new Set(timestamps)], diarize: r.diarize === true };
 }
 
-module.exports = { contract, relay, ben, imageModels, videoModels, buildImage, buildVideo, validateRelayProbe, transcriptionOptions };
+module.exports = { contract, current, kling45Models, relay, ben, imageModels, videoModels, buildImage, buildVideo, validateRelayProbe, transcriptionOptions };

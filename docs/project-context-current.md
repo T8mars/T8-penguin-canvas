@@ -1,10 +1,10 @@
 # 当前项目上下文
 
-更新：2026-12-11。仅维护当前事实；规则见根 `SKILL.md` 和 `AGENTS.md`。预算80行/8 KiB，历史见专题。
+更新：2026-12-16。仅维护当前事实；规则见根 `SKILL.md` 和 `AGENTS.md`。预算80行/8 KiB，历史见专题。
 
 - 默认目录 `E:\PenguinPravite\T8-penguin-canvas`；branch `codex/release-v3.0.8-volcengine-assets-ux`，common dir `.git`。开工以git/worktree门为准；源码/Tag见发布专题，不移动。
-- `3.6.8` Windows 已发，Mac 待 runner，[专题](release-v3.6.8.md)。
-- 本版现场/安装升级/F8–F10按 `owner-approved-post-release-v3.6.8` 后补。
+- `3.6.9` 发布中；上版 `3.6.8` Windows 已发，Mac 待 runner。[专题](release-v3.6.9.md)
+- 本版现场/安装升级/F8–F10按 `owner-approved-post-release-v3.6.9` 后补。
 
 ## 当前检查点
 
@@ -12,6 +12,7 @@
 
 | 事项 | 当前事实与下一步 |
 | --- | --- |
+| 平价小屋媒体 12/16 | 七项接入，实网和隔离 Electron 完成，10 份工作流。[专题](dec16-media.md) |
 | ComfyUI 参数选项 | 按目标实例同步，兼容 ResolutionSelector 旧比例值；隔离 HTTP/控件已验，用户现场待验。见[专题](comfyui-live-options-20261210.md)。 |
 | FLUX 3.1 / 去字幕 | v3.6.7 接入；FLUX 三模式实网解码，LTX 两个样片的去字幕效果未通过。见[合同与工作流](flux31-ltx-video.md)。 |
 | Seedance 折扣／香蕉3低价分层 | 七模型实网解码、13份工作流，Windows已发。[专题](seedance-discount-20261211.md)。 |
@@ -43,7 +44,7 @@
 | schema32 画布恢复 | 已随 v3.2.1 发布：同库旧 canonical backup/代次不一致可生成十分钟一次性恢复方案，用户在只读界面确认后恢复并保留故障证据；UUID/校验/方案任一不匹配继续阻断，ACK 只前进不回退。专项、相邻矩阵与真实 HTTP 确认 47/47；真实用户旧库证据待补。详见 `feature schema32ExplicitRecovery20260928`。 |
 | Qwen 2.1 / Animate | v3.2.0已发布，三实网任务成功；Animate已下载，Qwen下载TLS中断且未重交，见[专题](qwen21-animate-motion-transfer.md)。 |
 | 工坊 Suno V6 | 三版本已随 v3.1.6 发布且有出音证据；wild请求 `chirp-hawk-wild` 实际返回 `chirp-hawk`，身份需渠道确认。保留旧模型/默认与独立平价协议，不再自动付费重试。用 `feature sunoWorkshopV620260912` 查完整记录。 |
-| 平价小屋 Suno V6 | 三项动作、34项目录、双语UI和4份无密钥工作流已随 v3.1.6 发布。真实API三动作各有成功案例；失败的纯测试音模型案例明确记录且未冒认。详见[专题与证据](seedance-nz-suno-v6-actions.md)。 |
+| 平价小屋 Suno V6 | v3.1.6 已发布，三动作实网通过；其他边界见[专题](seedance-nz-suno-v6-actions.md)。 |
 | Creator 技能市场 | 首期基础能力已随 v3.1.6 发布；真实模型作品、质量盲评、新手试点、生态治理和完整整体验收仍未完成。用 `feature creatorSkillMarket20260910` 查询。 |
 | 外部验收 | F8–F10、真实设备与用户环境仍按原约束未完成。临时夹具不替代外部证据。 |
 

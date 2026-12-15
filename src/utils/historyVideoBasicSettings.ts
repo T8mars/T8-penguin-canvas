@@ -6,6 +6,11 @@ const requiredStrings = ['mainId', 'model', 'videoBuiltinSource', 'ratio', 'reso
 const requiredNumbers = ['duration', 'seed'] as const;
 export const VIDEO_HISTORY_EXTRA_FIELDS: Record<string, { label: string; type: 'boolean' | 'string' | 'number' | 'number-or-api-default' }> = {
   relayVsrDetail: { label: 'RelayVSR detail', type: 'number' },
+  pixverseV7Mode: { label: 'PixVerse V7 mode', type: 'string' },
+  pixverseV7GenerateAudio: { label: 'PixVerse V7 audio', type: 'boolean' },
+  pixverseV7Nsfw: { label: 'PixVerse V7 content check', type: 'boolean' },
+  kling45Watermark: { label: 'Kling 4.5 watermark', type: 'boolean' },
+  kling45DraftId: { label: 'Kling 4.5 draft task ID', type: 'string' },
   vivixMode: { label: 'Vivix mode', type: 'string' }, vivixPeMode: { label: 'Vivix prompt enhancement', type: 'string' },
   vivixSeed: { label: 'Vivix seed', type: 'number' }, pixverseGenerateAudio: { label: 'PixVerse audio', type: 'boolean' },
   happyWanOperation: { label: 'happyWanOperation', type: 'string' },

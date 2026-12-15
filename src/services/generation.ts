@@ -349,7 +349,7 @@ export interface SeedreamNzSubmitRequest {
     | 'zhenzhen-image-nb-2.1'
     | 'zhenzhen-image-hy-v3.5-preview' | 'zhenzhen-image-muse'
     | 'flux-3-image-t2i' | 'flux-3-image-i2i' | 'flux-3-image-klein-t2i' | 'flux-3-image-klein-i2i'
-    | 'flux-3-image' | 'flux-3.1-image' | 'comfyui-rmbg3-background-removal' | 'comfyui-kandinsky-imagesr-2' | 'recraft-v2' | 'comfyui-ben3-background-removal'
+    | 'flux-3-image' | 'flux-3.1-image' | 'comfyui-rmbg3-background-removal' | 'comfyui-kandinsky-imagesr-2' | 'recraft-v2' | 'comfyui-ben3-background-removal' | 'zhenzhen-ideogram-4.6'
     | 'mai-image-2-6'
     | 'mai-image-2-6-flash' | 'mai-image-2-7' | 'mai-image-2-7-flash' | 'kling-v4-image' | 'kling-v4-long-image'
     | 'minimax-h3-image' | 'qwen-image-2.1-turbo'
@@ -1779,7 +1779,7 @@ export async function submitDec06Video(
 
 export async function queryDec06Video(
   taskId: string, model: string, transport: ProviderSubmissionTransport = {},
-): Promise<HappyHorseQueryResult> {
+): Promise<HappyHorseQueryResult & { draftTaskId?: string }> {
   const response = await fetch(
     '/api/proxy/video/media-dec06/status/' + encodeURIComponent(taskId) + '?model=' + encodeURIComponent(model),
     { signal: transport.signal },

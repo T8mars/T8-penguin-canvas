@@ -266,7 +266,7 @@ function normalizeRecoveryPayload(payload, descriptor) {
   if (doubao && state === 'succeeded' && (!orderedAudioUrls.length || (descriptor.model === 'doubao-voice-clone' && !speaker))) state = 'failed';
   return {
     state,
-    outputs: [...(orderedAudioUrls || ((['muse', 'topaz', 'motion'].includes(descriptor.kind) || descriptor.kind === 'kling' && klingV4.videoModels.includes(descriptor.model)) && Array.isArray(data?.videoUrls) && data.videoUrls.length
+    outputs: [...(orderedAudioUrls || ((['muse', 'topaz', 'motion', 'media-dec06'].includes(descriptor.kind) || descriptor.kind === 'kling' && klingV4.videoModels.includes(descriptor.model)) && Array.isArray(data?.videoUrls) && data.videoUrls.length
       ? data.videoUrls.map((url) => boundedText(url, 16384)).filter(Boolean) : [...new Set(rawUrls)])).map((sourceUrl, index) => ({
       kind,
       sourceUrl,

@@ -1,0 +1,70 @@
+{
+  "schema": "t8-workflow-fragment",
+  "version": 1,
+  "title": "zhenzhen-ideogram-4.6-edit",
+  "nodes": [
+    {
+      "id": "source-0",
+      "type": "upload",
+      "position": {
+        "x": 0,
+        "y": 60
+      },
+      "data": {
+        "label": "选填参考图",
+        "uploadType": "image",
+        "lockedUploadType": "image"
+      }
+    },
+    {
+      "id": "generation",
+      "type": "image",
+      "position": {
+        "x": 410,
+        "y": 60
+      },
+      "data": {
+        "label": "zhenzhen-ideogram-4.6-edit",
+        "providerSource": "zhenzhen",
+        "reuseResult": false,
+        "model": "zhenzhen-ideogram-4.6",
+        "apiModel": "zhenzhen-ideogram-4.6",
+        "imageBuiltinSource": "seedance-nz",
+        "dec06AspectRatio": "3:4",
+        "dec06Resolution": "1k",
+        "prompt": "Keep the composition, but turn the background light blue"
+      }
+    },
+    {
+      "id": "result",
+      "type": "output",
+      "position": {
+        "x": 900,
+        "y": 60
+      },
+      "data": {
+        "label": "输出素材",
+        "outputType": "image"
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "media-0",
+      "source": "source-0",
+      "target": "generation"
+    },
+    {
+      "id": "output",
+      "source": "generation",
+      "target": "result"
+    }
+  ],
+  "nodeCount": 3,
+  "edgeCount": 2,
+  "nodeTypes": [
+    "upload",
+    "image",
+    "output"
+  ]
+}

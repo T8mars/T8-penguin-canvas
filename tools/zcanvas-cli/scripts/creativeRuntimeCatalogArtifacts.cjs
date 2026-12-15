@@ -1,5 +1,5 @@
 const grok15Edit = require('../../../backend/src/shared/grok15ImageEditContract.json');
-const { contract: dec06, imageModels: dec06Images, videoModels: dec06Videos, relay, ben } = require('../../../backend/src/providers/dec06Media');
+const { contract: dec06, current: dec16, kling45Models, imageModels: dec06Images, videoModels: dec06Videos, relay, ben } = require('../../../backend/src/providers/dec06Media');
 const happyWan = require('../../../backend/src/shared/happyWanContract.json');
 const magi2 = require('../../../backend/src/shared/magi2Contract.json');
 const nov21=require('../../../backend/src/shared/nov21ModelsContract.json');
@@ -276,6 +276,10 @@ function buildRuntimeCatalog() {
             sharedParameterContract: 'backend/src/shared/relayBenContract.json',
             endpoint: '/v1/image/generations', inputKinds: ['image'], outputKinds: ['image'],
             exactReferenceImages: 1, inputMinEdge: ben.minEdge, inputPixelLimit: ben.pixelLimit, outputFormat: 'png', transparentBackground: true,
+          } : option.value === dec16.ideogram.model ? {
+            sharedParameterContract: 'backend/src/shared/dec16MediaContract.json', endpoint: '/v1/image/generations',
+            aspectRatios: dec16.ideogram.ratios, defaultAspectRatio: '3:4', resolutions: dec16.ideogram.resolutions,
+            defaultSize: '1k', maxOutputs: 1, resolutionField: 'dec06Resolution', ratioField: 'dec06AspectRatio',
           } : dec06Images.includes(option.value) ? {
             sharedParameterContract: 'backend/src/shared/dec06MediaContract.json', endpoint: '/v1/image/generations',
             aspectRatios: option.value === dec06.image.flux ? dec06.image.fluxRatios : option.value === dec06.image.recraft ? dec06.image.recraftRatios : [],
@@ -490,7 +494,22 @@ function buildRuntimeCatalog() {
             maximumInputSeconds: relay.maxSeconds, maximumInputFps: relay.maxFps, maximumInputLongEdge: relay.longEdgeLimit,
             scaleFactor: 2, exactReferenceVideos: 1, inputFormats: ['mp4', 'mov'], detailField: 'relayVsrDetail', detail: relay.detail,
           } : {}),
-          ...(dec06Videos.includes(option.value) && option.value !== relay.model ? {
+          ...([dec16.segment.model, dec16.pixverse.model, ...kling45Models].includes(option.value) ? {
+            sharedParameterContract: 'backend/src/shared/dec16MediaContract.json', endpoint: '/v1/video/generations',
+            ...(option.value === dec16.segment.model ? {
+              inputKinds: ['video'], outputKinds: ['video'], exactReferenceVideos: 1, inputFormats: ['mp4', 'mov'],
+              maximumInputSeconds: dec16.segment.maxSeconds, orderedVideoOutputs: true, prompt: false,
+            } : option.value === dec16.pixverse.model ? {
+              inputKinds: ['text', 'image', 'video', 'audio'], modes: ['auto', ...dec16.pixverse.modes], modeField: 'pixverseV7Mode',
+              audioField: 'pixverseV7GenerateAudio', defaultGenerateAudio: false, nsfwField: 'pixverseV7Nsfw', promptMaxLength: dec16.pixverse.maxPrompt,
+            } : option.value === dec16.kling.draft ? {
+              inputKinds: [], prompt: false, draftTaskIdField: 'kling45DraftId', outputResolution: '1080p',
+            } : {
+              inputKinds: option.value === dec16.kling.image ? ['text', 'image'] : ['text'],
+              minimumReferenceImages: option.value === dec16.kling.image ? 1 : 0,
+              watermarkField: 'kling45Watermark', draftResolution: '480p',
+            }),
+          } : dec06Videos.includes(option.value) && option.value !== relay.model ? {
             sharedParameterContract: 'backend/src/shared/dec06MediaContract.json', endpoint: '/v1/video/generations',
             ...(option.value === dec06.video.ltxSubtitle.model ? {
               inputKinds: ['video'], outputKinds: ['video'], exactReferenceVideos: 1, inputFormats: ['mp4', 'mov'],
