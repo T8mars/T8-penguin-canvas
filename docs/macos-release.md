@@ -12,7 +12,7 @@
 
 ## v3.7.0
 
-Apple Silicon 构建待完成。 [Actions 构建](https://github.com/T8mars/T8-penguin-canvas/actions/runs/50134560673) [发布专题](release-v3.7.0.md)
+Apple Silicon 已发布：同一 Tag 的 DMG、ZIP、latest-mac.yml 已独立完整回下载并校验。仍为 ad-hoc 未公证技术预览。 [Actions 构建](https://github.com/T8mars/T8-penguin-canvas/actions/runs/50134560673) [发布专题](release-v3.7.0.md)
 
 ## v3.6.9
 

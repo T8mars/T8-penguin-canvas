@@ -3,7 +3,7 @@
 更新：2026-12-18。仅维护当前事实；规则见根 `SKILL.md` 和 `AGENTS.md`。预算80行/8 KiB，历史见专题。
 
 - 默认目录 `E:\PenguinPravite\T8-penguin-canvas`；branch `codex/release-v3.0.8-volcengine-assets-ux`，common dir `.git`。开工以 worktree 门为准。
-- v3.7.0 Windows 自动更新已验；Mac 构建中。现场/F8–F10 后补。[专题](release-v3.7.0.md)
+- v3.7.0 Windows 自动更新已验；Mac 已发布。现场/F8–F10 后补。[专题](release-v3.7.0.md)
 - v3.6.9 Windows/Mac 已发布。[专题](release-v3.6.9.md)
 
 ## 当前检查点
