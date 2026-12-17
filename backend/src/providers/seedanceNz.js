@@ -652,7 +652,7 @@ const SEEDANCE_NZ_AUDIO_MODELS = new Set([
   ...MUREKA_BGM_MODELS,
 ]);
 const SUNO_VERSIONS = Object.freeze(['v3.5', 'v4', 'v4.5', 'v4.5+', 'v4.5-all', 'v5', 'v5.5']);
-const SUNO_GENERATION_VERSIONS = Object.freeze([...SUNO_VERSIONS, dec06.current.sunoVersion]);
+const SUNO_GENERATION_VERSIONS = Object.freeze(dec06.dec18.suno.generationVersions);
 const SUNO_V6_VERSIONS = Object.freeze(['v6', 'v6-wild', 'v6-mini']);
 const SUNO_INSPO_VERSIONS = Object.freeze(['v4', 'v4.5', 'v4.5+', 'v4.5-all', 'v5', 'v5.5']);
 const SUNO_REPLACE_VERSIONS = Object.freeze(['v4', 'v4.5+', 'v5', 'v5.5']);
@@ -882,6 +882,7 @@ const SUNO_ACTION_SPECS = Object.freeze({
   'suno-stems': sunoActionSpec('stems', ['task_id'], ['task_id', 'audio_index'], 'audio', 'task_audio'),
   'suno-stems-all': sunoActionSpec('stems-all', ['task_id'], ['task_id', 'audio_index'], 'audio', 'task_audio'),
   'suno-wav': sunoActionSpec('wav', ['task_id'], ['task_id', 'audio_index'], 'audio', 'task_audio'),
+  'suno-download': sunoActionSpec('download', ['task_id', 'formats'], ['task_id', 'audio_index', 'formats'], 'audio', 'task_audio'),
   'suno-generate-mp4': sunoActionSpec('generate-mp4', ['task_id'], ['task_id', 'audio_index'], 'video', 'task_audio'),
   'suno-concat': sunoActionSpec('concat', ['task_id'], ['task_id', 'audio_index'], 'audio', 'task_audio'),
   'suno-crop': sunoActionSpec('crop', ['task_id', 'start_s', 'end_s'], ['task_id', 'audio_index', 'start_s', 'end_s'], 'audio', 'task_audio'),
@@ -5433,6 +5434,14 @@ async function buildSunoMusicPayload(request, apiKey, options = {}) {
   const spec = SUNO_ACTION_SPECS[operation];
   const payload = { model: 'suno' };
   const input = request && typeof request === 'object' ? request : {};
+  if (operation === 'suno-download') {
+    if (input.formats != null && input.format != null) throw boundaryError('Provide formats or format, not both', 'SUNO_DOWNLOAD_FORMATS', 400);
+    const formats = input.formats ?? (input.format != null ? [input.format] : null);
+    if (!Array.isArray(formats) || !formats.length || !formats.every(v => typeof v === 'string' && dec06.dec18.suno.formats.includes(v.trim().toLowerCase()))) {
+      throw boundaryError('Suno download needs at least one format: MP3, M4A or WAV', 'SUNO_DOWNLOAD_FORMATS', 400);
+    }
+    payload.formats = [...new Set(formats.map(v => v.trim().toLowerCase()))];
+  }
   const customModelId = spec.allowedFields.includes('custom_model_id')
     ? String(input.custom_model_id || '').trim()
     : '';
@@ -5453,7 +5462,7 @@ async function buildSunoMusicPayload(request, apiKey, options = {}) {
   }
 
   for (const field of spec.allowedFields) {
-    if (['version', 'custom_model_id', 'audioFilePath', 'audio_url', 'audio_urls', 'task_ids'].includes(field)) continue;
+    if (['version', 'custom_model_id', 'audioFilePath', 'audio_url', 'audio_urls', 'task_ids', 'formats'].includes(field)) continue;
     if (field === 'custom' || field === 'instrumental' || field === 'auto_lyrics') {
       if (input[field] !== undefined) payload[field] = input[field] === true;
       continue;
@@ -5673,7 +5682,12 @@ function normalizeSunoMusicResponse(data, options = {}) {
   const taskId = sunoTaskIdFromResponse(data);
   let status = normalizeStatus(rawStatus);
   if (!rawStatus && (!taskId || options.sync)) status = 'succeeded';
-  const artifacts = collectSunoArtifacts(resultData);
+  const isDownload = options.operation === 'suno-download' || !options.operation && Array.isArray(resultData?.files)
+    && resultData.files.length > 0 && resultData.files.every(item => dec06.dec18.suno.formats.includes(String(item?.format || '').toLowerCase()));
+  const artifacts = isDownload ? (Array.isArray(resultData?.files) ? resultData.files : []).flatMap(item => {
+    const format = String(item?.format || '').toLowerCase(), url = String(item?.url || '').trim();
+    return dec06.dec18.suno.formats.includes(format) && /^https?:\/\//i.test(url) ? [{ kind: 'audio', format, url }] : [];
+  }) : collectSunoArtifacts(resultData);
   const music = Array.isArray(resultData?.music) ? resultData.music : [];
   // Provider failure bodies are intentionally not reflected to the client:
   // some upstreams echo request headers or signed URLs inside nested errors.
@@ -5683,6 +5697,7 @@ function normalizeSunoMusicResponse(data, options = {}) {
     status,
     progress: safeProgress(taskData?.progress ?? data?.progress),
     resultFamily: options.resultFamily || 'audio',
+    ...(isDownload ? { operation: 'suno-download', downloadFormats: options.downloadFormats } : {}),
     artifacts,
     music,
     text: extractSunoText(resultData),
@@ -5709,7 +5724,7 @@ async function submitSunoMusicTask(request, apiKey, options = {}) {
   return {
     operation: built.operation,
     action: built.action,
-    ...normalizeSunoMusicResponse(data, { sync: built.sync, resultFamily: built.resultFamily }),
+    ...normalizeSunoMusicResponse(data, { operation: built.operation, sync: built.sync, resultFamily: built.resultFamily, downloadFormats: built.payload.formats }),
     ...safeProviderTrace(response, data, { pollCount: 0 }),
   };
 }
@@ -5725,7 +5740,7 @@ async function querySunoMusicTask(taskId, apiKey, options = {}) {
   const data = await responseJson(response, 'seedance.nz Suno 任务查询');
   if (!response.ok) throw createUpstreamError(data, response);
   return {
-    ...normalizeSunoMusicResponse(data, { resultFamily: options.resultFamily }),
+    ...normalizeSunoMusicResponse(data, { operation: options.operation, resultFamily: options.resultFamily, downloadFormats: options.downloadFormats }),
     taskId: safeTaskId,
     ...safeProviderTrace(response, data),
   };
@@ -6474,6 +6489,11 @@ async function buildG26Krea3dPayload(built, apiKey, options = {}) {
 
 async function buildPreviewMuseFluxPayload(request, apiKey, options = {}) {
   const { sources, ...built } = previewMuseFlux.buildPreviewMuseFluxPayload(request);
+  if (built.model === dec06.dec18.muse.image) {
+    const images = await uploadMuse2Images(sources, apiKey, options);
+    if (images.length) built.payload.images = images;
+    return built;
+  }
   const { contract } = previewMuseFlux;
   const muse = [contract.muse.imageModel, contract.muse.videoModel].includes(built.model);
   const maxBytes = contract.flux.models.includes(built.model) ? contract.flux.maxReferenceBytes : muse ? contract.muse.maxReferenceBytes : 50 * 1024 * 1024;
@@ -6494,6 +6514,27 @@ async function buildPreviewMuseFluxPayload(request, apiKey, options = {}) {
       { ...options, maxBytes, allowedMimes: ['image/png'], cacheVariant: 'preview-muse-flux-png' }));
   }
   return built;
+}
+
+async function uploadMuse2Images(sources, apiKey, options) {
+  const max = dec06.dec18.muse.maxImageBytes;
+  const prepared = [];
+  let total = 0;
+  for (const source of sources) {
+    const file = await mediaBuffer(source, 'image', max, options);
+    total += file.buffer.length;
+    if (total > max) throw boundaryError('Muse 2 original reference images must total at most 11 MiB', 'MUSE2_IMAGE_TOTAL', 400);
+    const image = sharp(file.buffer, { limitInputPixels: 64_000_000, failOn: 'error' });
+    const { format } = await image.metadata();
+    if (!['png', 'jpeg', 'webp'].includes(format)) throw boundaryError('Muse 2 local references must be PNG, JPEG or WebP', 'MUSE2_IMAGE_FORMAT', 400);
+    await image.stats();
+    prepared.push({ mime: `image/${format}`, buffer: file.buffer });
+  }
+  const urls = [];
+  for (const { mime, buffer } of prepared) urls.push(await uploadMedia(`data:${mime};base64,${buffer.toString('base64')}`, 'image', apiKey, {
+    ...options, maxBytes: max, cacheVariant: 'muse2-original',
+  }));
+  return urls;
 }
 
 async function buildH3TurboPayload(request, apiKey, options = {}) {
@@ -6720,6 +6761,27 @@ async function queryMagi2VideoTask(taskId, apiKey, options = {}) {
 async function buildDec06VideoPayload(request, apiKey, options = {}) {
   const { images, videos, audios, ...built } = dec06.buildVideo(request);
   const { payload } = built;
+  const { muse, erase } = dec06.dec18;
+  if (built.model === muse.video) {
+    const urls = await uploadMuse2Images(images, apiKey, options);
+    if (urls.length) payload.images = urls;
+    return built;
+  }
+  if (built.model === erase.model) {
+    const source = normalizeT8LocalMediaRef(videos[0]);
+    const publicUrl = /^https?:\/\//i.test(source) && !isT8LocalMediaPath(source);
+    // Local staging is capped by the shared upload service; eligible larger files may use a verified public URL.
+    const file = await mediaBuffer(source, 'video', publicUrl ? erase.maxVideoBytes : erase.uploadBytes, options);
+    const webm = file.buffer.subarray(0, 4).equals(Buffer.from([0x1a, 0x45, 0xdf, 0xa3]))
+      && file.buffer.subarray(0, 4096).includes(Buffer.from([0x42, 0x82, 0x84, 0x77, 0x65, 0x62, 0x6d]));
+    const mp4 = file.buffer.subarray(4, 8).toString() === 'ftyp';
+    if (!webm && !mp4) throw boundaryError('Subtitle erase accepts MP4, MOV, M4V or WEBM only', 'VOLC_ERASE_FORMAT', 400);
+    const mime = webm ? 'video/webm' : /quicktime/i.test(file.mime) ? 'video/quicktime' : 'video/mp4';
+    payload.metadata.video_url = webm || file.buffer.length > erase.uploadBytes
+      ? publicUrl ? source : (() => { throw boundaryError('WEBM requires a public URL; convert local files to MP4/MOV first', 'VOLC_ERASE_STAGING', 400); })()
+      : await uploadMedia(`data:${mime};base64,${file.buffer.toString('base64')}`, 'video', apiKey, { ...options, maxBytes: erase.uploadBytes });
+    return built;
+  }
   const isRelay = built.model === dec06.relay.model;
   const ltx = dec06.contract.video.ltxSubtitle;
   const { pixverse, kling, segment } = dec06.current;

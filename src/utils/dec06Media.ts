@@ -1,11 +1,12 @@
 import { relay, ben } from '../../backend/src/shared/relayBenContract.json';
 import contract from '../../backend/src/shared/dec06MediaContract.json';
 import current from '../../backend/src/shared/dec16MediaContract.json';
+import dec18 from '../../backend/src/shared/dec18MediaContract.json';
 import type { SeedreamNzSubmitRequest } from '../services/generation';
 
 export const kling45Models = [current.kling.text, current.kling.image, current.kling.draft];
 export const dec06ImageModels = [contract.image.rmbg, contract.image.kandinsky, contract.image.flux, contract.image.recraft, ben.model, current.ideogram.model];
-export const dec06VideoModels = [contract.video.flash, ...contract.video.vivix, ...contract.video.pixverse, relay.model, contract.video.ltxSubtitle.model, contract.video.flux31.model, current.pixverse.model, current.segment.model, ...kling45Models];
+export const dec06VideoModels = [contract.video.flash, ...contract.video.vivix, ...contract.video.pixverse, relay.model, contract.video.ltxSubtitle.model, contract.video.flux31.model, current.pixverse.model, current.segment.model, ...kling45Models, dec18.muse.video, dec18.erase.model];
 export const dec06ImageMaxRefs = (model: string) => model === current.ideogram.model ? current.ideogram.maxImages
   : model === contract.image.flux ? 10 : model === contract.image.recraft ? 0 : 1;
 
@@ -39,6 +40,7 @@ export function buildDec06ImageRequest(model: string, prompt: string, images: st
 
 export interface Dec06VideoRequest {
   model: string; prompt?: string; images: string[]; videos: string[]; audios: string[];
+  mode?: string; erase_type?: string; encode_mode?: string;
   detail?: number; seconds?: number; resolution?: string; ratio?: string; quality?: string;
   generation_type?: 'text' | 'frame' | 'reference'; peMode?: 'standard' | 'enhanced';
   seed?: number; generate_audio?: boolean; nsfw_check?: boolean; watermark?: boolean; draft_task_id?: string;
@@ -55,6 +57,18 @@ export function buildDec06VideoRequest(
   const { video: V } = contract;
   const { kling, pixverse, segment } = current;
   const request = { model, ...media };
+  if (model === dec18.muse.video) {
+    const mode = selected(['auto', 'frame', 'reference'] as const, data.muse2Mode, 'auto');
+    return { ...request, prompt, seconds: duration, ratio, resolution: '720p',
+      generation_type: mode === 'auto' ? undefined : mode };
+  }
+  if (model === dec18.erase.model) {
+    const mode = selected(dec18.erase.modes, data.volcEraseMode, 'standard');
+    return { ...request, mode, ...(mode === 'high_precision' ? {
+      erase_type: selected(dec18.erase.eraseTypes, data.volcEraseType, 'subtitle'),
+      encode_mode: selected(dec18.erase.encodes, data.volcEraseEncode, 'size'),
+    } : {}) };
+  }
   if (model === V.ltxSubtitle.model || model === segment.model) return request;
   if (model === kling.draft) return { ...request, draft_task_id: String(data.kling45DraftId || '').trim() };
   if (model === kling.text || model === kling.image) return { ...request, prompt, seconds: duration, resolution,

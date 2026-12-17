@@ -1,0 +1,72 @@
+{
+  "schema": "t8-workflow-fragment",
+  "version": 1,
+  "title": "zhenzhen-video-muse2",
+  "nodes": [
+    {
+      "id": "source-0",
+      "type": "upload",
+      "position": {
+        "x": 0,
+        "y": 60
+      },
+      "data": {
+        "label": "Reference image",
+        "uploadType": "image",
+        "lockedUploadType": "image"
+      }
+    },
+    {
+      "id": "generation",
+      "type": "video",
+      "position": {
+        "x": 410,
+        "y": 60
+      },
+      "data": {
+        "label": "zhenzhen-video-muse2",
+        "providerSource": "zhenzhen",
+        "reuseResult": false,
+        "mainId": "zhenzhen-video-muse",
+        "model": "zhenzhen-video-muse2",
+        "videoBuiltinSource": "seedance-nz",
+        "muse2Mode": "reference",
+        "duration": 4,
+        "resolution": "720p",
+        "ratio": "auto",
+        "prompt": "The abstract subject slowly slides to the right."
+      }
+    },
+    {
+      "id": "result",
+      "type": "output",
+      "position": {
+        "x": 900,
+        "y": 60
+      },
+      "data": {
+        "label": "输出素材",
+        "outputType": "video"
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "media-0",
+      "source": "source-0",
+      "target": "generation"
+    },
+    {
+      "id": "output",
+      "source": "generation",
+      "target": "result"
+    }
+  ],
+  "nodeCount": 3,
+  "edgeCount": 2,
+  "nodeTypes": [
+    "upload",
+    "video",
+    "output"
+  ]
+}

@@ -58,9 +58,9 @@ test('seedance.nz provider boundary forwards options.signal and aborts a hanging
   assert.equal(observedSignal?.aborted, true);
 });
 
-test('seedance.nz Suno catalog is an explicit 34-action whitelist', () => {
+test('seedance.nz Suno catalog is an explicit 35-action whitelist', () => {
   const operations = Object.keys(seedanceNz.SUNO_ACTION_SPECS);
-  assert.equal(operations.length, 34);
+  assert.equal(operations.length, 35);
   assert.equal(operations[0], 'suno-generation');
   assert.equal(operations.at(-1), 'suno-add-stem');
   assert.equal(seedanceNz.SUNO_ACTION_SPECS['suno-generation'].action, '');
@@ -113,6 +113,8 @@ test('seedance.nz builds every documented Suno action with model=suno and only i
   for (const operation of Object.keys(seedanceNz.SUNO_ACTION_SPECS)) {
     seedanceNz.resetCachesForTests();
     const request = { operation, ...common } as any;
+    if (operation === 'suno-generation') request.version = 'v6.1';
+    if (operation === 'suno-download') request.formats = ['mp3', 'wav'];
     if (operation === 'suno-create-model') {
       request.audio_urls = Array.from({ length: 6 }, () => TINY_MP3);
       request.name = 'V6 Custom Model';
@@ -381,14 +383,14 @@ test('seedance.nz submits and queries Suno through the official music endpoints'
   const submitted = await seedanceNz.submitSunoMusicTask({
     operation: 'suno-generation',
     prompt: 'A cinematic electronic song about a rainy city',
-    version: 'v5.5',
+    version: 'v6.1',
   }, 'test-key', { fetchImpl });
   assert.equal(submitted.taskId, 'music_task_1');
   assert.equal(submitted.status, 'pending');
   assert.equal(seen[0].url, `${seedanceNz.BASE_URL}/v1/music/generations`);
   assert.deepEqual(seen[0].body, {
     model: 'suno',
-    version: 'v5.5',
+    version: 'v6.1',
     prompt: 'A cinematic electronic song about a rainy city',
   });
 

@@ -3,7 +3,7 @@
 > Machine-generated from the real Canvas Node Schema, creative capability manifest,
 > runtime model/action catalog, and handler bindings. Do not edit by hand.
 
-- Aggregate SHA-256: `9c42404d860048e4f460a4711dcc14414302383b33ffb07a1b39b3edf42c6993`
+- Aggregate SHA-256: `558f0156157a94a21db42b12dd19bb02947388490350408cee7387aaf944de99`
 - Capabilities / handlers: **39 / 39**
 - Canvas nodes: **85**
 - Referenced / unreferenced nodes: **76 / 9**
@@ -13,12 +13,12 @@
 - Semantically superseded nodes: **8**
 - Public capability gaps: **0**
 - Fully operable nodes: **21**
-- Runtime model/action entries: **474**
+- Runtime model/action entries: **478**
 - Dynamic node inventory (total / executable / generatable): **85 / 66 / 14**
-- Dynamic runtime inventory (LLM / image / video / audio / actions): **34 / 110 / 204 / 31 / 95**
+- Dynamic runtime inventory (LLM / image / video / audio / actions): **34 / 111 / 206 / 31 / 96**
 - Operation risk contracts: **196** (L0 115, L1 53, L2 28, L3 0)
 - Unknown node references: **0**
-- Coverage receipt: `t8-creative-capability-coverage-receipt-v1` / `3853a54d2afd29141631cea31a881151ad97870291d0aa41cbb2e39c40e30aaf`
+- Coverage receipt: `t8-creative-capability-coverage-receipt-v1` / `228bb0c9d3d450d601763e91d863a0384943a64d4acbcaf5435a556a503ea8f5`
 
 “Understand” means the node exists in the authoritative schema. Other columns are true only
 when at least one registered high-level capability explicitly advertises that operation.
@@ -117,10 +117,10 @@ Catalog presence only means “known”. Every runtime entry is generated fail-c
 receive installed / credential / region readiness at request time before it is executable.
 
 - llm: **34**
-- image: **110**
-- video: **204**
+- image: **111**
+- video: **206**
 - audio: **31**
-- actions: **95**
+- actions: **96**
 
 ## Coverage audit
 

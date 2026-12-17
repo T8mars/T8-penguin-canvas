@@ -347,7 +347,7 @@ export interface SeedreamNzSubmitRequest {
     | 'zhenzhen-image-nb-2-lite'
     | 'zhenzhen-image-nb-2'
     | 'zhenzhen-image-nb-2.1'
-    | 'zhenzhen-image-hy-v3.5-preview' | 'zhenzhen-image-muse'
+    | 'zhenzhen-image-hy-v3.5-preview' | 'zhenzhen-image-muse' | 'zhenzhen-image-muse2'
     | 'flux-3-image-t2i' | 'flux-3-image-i2i' | 'flux-3-image-klein-t2i' | 'flux-3-image-klein-i2i'
     | 'flux-3-image' | 'flux-3.1-image' | 'comfyui-rmbg3-background-removal' | 'comfyui-kandinsky-imagesr-2' | 'recraft-v2' | 'comfyui-ben3-background-removal' | 'zhenzhen-ideogram-4.6'
     | 'mai-image-2-6'
@@ -376,7 +376,7 @@ export interface SeedreamNzSubmitRequest {
   sequential_image_generation?: 'disabled' | 'auto';
   sequential_image_generation_options?: {max_images:number};
   modelFamily?: 'domestic' | 'overseas' | 'domestic-flash' | 'overseas-flash' | 'domestic-55' | 'overseas-55';
-  resolution?: '720p' | 'auto' | '0.5k' | '768sq' | '1k' | '1.5k' | '2k' | '4k' | '1K' | '1.5K' | '2K' | '2.5K' | '3.5K' | '4K' | '8K';
+  resolution?: '720p' | 'auto' | '0.5k' | '768sq' | '1k' | '1.5k' | '2k' | '4k' | '1K' | '1.5K' | '2K' | '2.5K' | '3.5K' | '4K' | '8K' | '4MP';
   ratio?: '1:3' | '3:1' | 'adaptive' | '16:9' | '4:3' | '1:1' | '3:4' | '9:16' | '21:9' | '2:3' | '3:2' | '4:5' | '5:4';
   size?: string;
   n?: number;
@@ -2272,6 +2272,7 @@ export async function queryAudio(clipIds: string[], saveLocal: boolean = true): 
 
 export interface SunoNzSubmitRequest {
   operation: SunoNzOperation;
+  formats?: string[];
   prompt?: string;
   version?: string;
   custom?: boolean;
@@ -2308,6 +2309,7 @@ export interface SunoNzSubmitRequest {
 }
 
 export interface SunoNzArtifact {
+  format?: string;
   kind: 'audio' | 'video' | 'image' | 'file';
   url: string;
 }
@@ -2347,8 +2349,8 @@ export async function submitSunoNz(
   return withProviderTransportTrace(data.data, r) as SunoNzTaskResult;
 }
 
-export async function querySunoNz(taskId: string): Promise<SunoNzTaskResult> {
-  const r = await fetch(`/api/proxy/audio/suno-nz/status/${encodeURIComponent(taskId)}`);
+export async function querySunoNz(taskId: string, options: { signal?: AbortSignal } = {}): Promise<SunoNzTaskResult> {
+  const r = await fetch(`/api/proxy/audio/suno-nz/status/${encodeURIComponent(taskId)}`, { signal: options.signal });
   const data = await safeJsonResponse(r, '贞贞的平价AI小屋 Suno');
   if (!r.ok || !data.success) throw providerResponseError(r, data);
   return withProviderTransportTrace(data.data, r) as SunoNzTaskResult;

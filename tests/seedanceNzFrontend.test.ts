@@ -12,8 +12,8 @@ import { assertProductionNodeSchema } from './helpers/canvasNodeSchema.ts';
 
 const read = (relative: string) => readFileSync(new URL(relative, import.meta.url), 'utf8');
 
-test('Seedance shared frontend catalog exposes six families that expand to 18 task models', () => {
-  assert.equal(SEEDANCE_NZ_MODEL_OPTIONS.length, 6);
+test('Seedance shared frontend catalog exposes nine families including the discount entries', () => {
+  assert.equal(SEEDANCE_NZ_MODEL_OPTIONS.length, 9);
   assert.deepEqual(SEEDANCE_NZ_RATIO_OPTIONS, ['16:9', '9:16', '1:1', '4:3', '3:4', '21:9', 'adaptive']);
   assert.ok(SEEDANCE_NZ_NATIVE_RESOLUTION_OPTIONS.includes('native4k'));
 });
@@ -42,14 +42,14 @@ test('SD2 node exposes built-in provider choices and preserves provider during p
   assert.match(generation, /taskProvider=\$\{encodeURIComponent\(taskProvider\)\}/);
 });
 
-test('audio node exposes the official 34-action Suno platform without replacing legacy Suno', () => {
+test('audio node exposes the official 35-action Suno platform without replacing legacy Suno', () => {
   const audioNode = read('../src/components/nodes/AudioNode.tsx');
   const i18n = read('../src/i18n/resources.ts');
   const generation = read('../src/services/generation.ts');
   const proxy = read('../backend/src/routes/proxy.js');
 
-  assert.equal(SUNO_NZ_ACTIONS.length, 34);
-  assert.equal(new Set(SUNO_NZ_ACTIONS.map((item) => item.value)).size, 34);
+  assert.equal(SUNO_NZ_ACTIONS.length, 35);
+  assert.equal(new Set(SUNO_NZ_ACTIONS.map((item) => item.value)).size, 35);
   assert.equal(SUNO_NZ_ACTIONS[0].value, 'suno-generation');
   assert.equal(SUNO_NZ_ACTIONS.at(-1)?.value, 'suno-add-stem');
   assert.deepEqual(

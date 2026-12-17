@@ -265,6 +265,16 @@ export const zhCN = {
         segmentRun: '开始分割',
         segmentDownload: '下载片段 {{count}}',
       },
+      dec18: {
+        museImage: 'Muse Image 2 · 1K / 2K / 4MP，可接最多 10 张参考图。',
+        museInputs: 'Muse Video 2 · 720p 原声。首帧模式需 1 张图，参考模式需 1–10 张。',
+        volcHint: '连接或拖入 1 段视频，无需提示词；本地文件请用不超过 50 MiB 的 MP4/MOV。',
+        mode: '模式', standard: '标准', high_precision: '高精度', eraseType: '去除范围',
+        subtitle: '仅字幕', text: '画面文字', encoding: '编码优先', size: '文件体积', quality: '画面质量',
+        auto: '自动', frame: '首帧', reference: '参考图',
+        download: '下载', downloadFormats: '下载格式', chooseFormat: '请至少选择一种下载格式。',
+        retired: '已停用', retiredSuno: '此 Suno 生成版本已停用，请手动选择一个可用版本。',
+      },
       dec06: {
         ltxTab: '视频去字幕', ltxRun: '开始去字幕', ltxHint: '连接或拖入一段 5–20 秒的 MP4/MOV 视频，无需提示词。',
         flux31Hint: '自动：无素材为文生，单张图为首帧，两张以上图或有音视频为参考生。单图也可手动选参考模式。始终生成音轨。',
@@ -1018,6 +1028,16 @@ export const enUS = {
         segmentHint: 'Connect or drop one MP4/MOV of up to 120 seconds. No prompt needed. All silent clips are returned in source order.',
         segmentRun: 'Split video',
         segmentDownload: 'Download clip {{count}}',
+      },
+      dec18: {
+        museImage: 'Muse Image 2 · 1K / 2K / 4MP, up to 10 references.',
+        museInputs: 'Muse Video 2 · 720p with native audio. First frame requires one image; reference mode takes 1–10.',
+        volcHint: 'Connect one video; no prompt needed. Local files: MP4/MOV up to 50 MiB.',
+        mode: 'Mode', standard: 'Standard', high_precision: 'High precision', eraseType: 'Erase scope',
+        subtitle: 'Subtitles only', text: 'On-screen text', encoding: 'Encoding priority', size: 'File size', quality: 'Visual quality',
+        auto: 'Auto', frame: 'First frame', reference: 'Reference',
+        download: 'Download', downloadFormats: 'Download formats', chooseFormat: 'Choose at least one download format.',
+        retired: 'Retired', retiredSuno: 'This Suno generation version has been retired. Select a supported version.',
       },
       dec06: {
         ltxTab: 'Subtitle Removal', ltxRun: 'Remove subtitles', ltxHint: 'Connect or drop one 5–20 second MP4/MOV video. No prompt is needed.',

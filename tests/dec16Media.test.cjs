@@ -9,7 +9,7 @@ test('Suno generation explicitly accepts v6.1 without changing other action defa
   const input = { operation: 'suno-generation', version: sunoVersion, custom: false, prompt: 'Solo piano', instrumental: true };
   const built = await buildSunoMusicPayload(input, 'fixture');
   assert.deepEqual(built.payload, { model: 'suno', version: 'v6.1', custom: false, prompt: 'Solo piano', instrumental: true });
-  await assert.rejects(buildSunoMusicPayload({ ...input, version: 'v6.1-wild' }, 'fixture'), /version/);
+  await assert.rejects(buildSunoMusicPayload({ ...input, version: 'v6.9' }, 'fixture'), /version/);
 });
 
 test('Ideogram default metadata and 1–6 edit references use the existing image transport', async () => {

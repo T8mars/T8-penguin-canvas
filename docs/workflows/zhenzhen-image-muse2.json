@@ -1,0 +1,70 @@
+{
+  "schema": "t8-workflow-fragment",
+  "version": 1,
+  "title": "zhenzhen-image-muse2",
+  "nodes": [
+    {
+      "id": "source-0",
+      "type": "upload",
+      "position": {
+        "x": 0,
+        "y": 60
+      },
+      "data": {
+        "label": "Reference image",
+        "uploadType": "image",
+        "lockedUploadType": "image"
+      }
+    },
+    {
+      "id": "generation",
+      "type": "image",
+      "position": {
+        "x": 410,
+        "y": 60
+      },
+      "data": {
+        "label": "zhenzhen-image-muse2",
+        "providerSource": "zhenzhen",
+        "reuseResult": false,
+        "model": "zhenzhen-image-muse",
+        "apiModel": "zhenzhen-image-muse2",
+        "imageBuiltinSource": "seedance-nz",
+        "aspectRatio": "auto",
+        "sizeLevel": "1K",
+        "prompt": "Keep the subject and replace the background with a white studio."
+      }
+    },
+    {
+      "id": "result",
+      "type": "output",
+      "position": {
+        "x": 900,
+        "y": 60
+      },
+      "data": {
+        "label": "输出素材",
+        "outputType": "image"
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "media-0",
+      "source": "source-0",
+      "target": "generation"
+    },
+    {
+      "id": "output",
+      "source": "generation",
+      "target": "result"
+    }
+  ],
+  "nodeCount": 3,
+  "edgeCount": 2,
+  "nodeTypes": [
+    "upload",
+    "image",
+    "output"
+  ]
+}

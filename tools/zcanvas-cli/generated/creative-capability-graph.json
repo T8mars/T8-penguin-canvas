@@ -54,19 +54,19 @@
   },
   "sourceDigests": {
     "creativeCapabilityManifest": "35bb3f4a925c60886c9e10e739c340218c9b1abceb4c40a738cc73cec33c5948",
-    "canvasNodeSchema": "09bc023722186a0816ca03de654de5b7352056430b60f27e3ac1c61f6b6dd1a0",
-    "canvasNodeSchemaFile": "94d734e95cc9f8bc0f3a88d107376249c56ca88572fd02a877547d1067ff4d8f",
+    "canvasNodeSchema": "0f5af4c9e09e00911a5a150e5b9718243c750f3d4bd105d5878af6be56267a06",
+    "canvasNodeSchemaFile": "4d32a7a8944a3d73d3b8931074fef22aff6c81df5d2b9845db63bbf32c6183df",
     "i18nNodeCatalog": "fec04dd618a75492ca3a2d6e0d76b0a2a2b7e9f10cc5d008bdeedbf2a870c3d9",
-    "i18nRendererResources": "be96564f221c2f68a3f67f3cb14fd62a91a5667ae1ab75927cc70716cb8812a3",
+    "i18nRendererResources": "fd1477d7ef2605e90cefbb0ea86a223be662f1f13a8eb2278d95acc9f8449ba7",
     "i18nElectronCatalog": "bab981c4f10262117b0912e8be73c22b9a938b7fb232ba0f5b14b7efea0767ad",
-    "runtimeCatalogSources": "61b9f29e8202b9142f43eb856046cf04c11ceb33b4a5790d68f6c6c78eca9846",
-    "runtimeCatalogArtifact": "2393c0b83ee96cfae0735b92ca10622e56224b657e3c10a72239a51e1fe13ca0",
+    "runtimeCatalogSources": "de5e385306c103651895b78c5b27b1a9b474eb1fc1f357ad74846f6ec8218085",
+    "runtimeCatalogArtifact": "5ca935630f3f11ac075d8ce3826afba7d780318b52602fa3db38050d93edd0da",
     "handlerBindings": "3cd8cde3c05d1642d72ce8cbfae2874d1bdf986592ae431ef7d66b043da257b5",
     "capabilityGraphCompiler": "a3716d239b91e1c4775f5996b3865ba3ab8fd652263138feef0a56de40851c24",
     "coverageReceiptCompiler": "68c02167cb5317107edd346223a5e5999168e447bacbb977ff8e9678e6753fe7",
     "canonicalTextDigestCompiler": "b0afcf28a257fbbd8f391edc117348f8f2ede1b4a039ae91bce25a8d563ac0cf"
   },
-  "aggregateDigest": "9c42404d860048e4f460a4711dcc14414302383b33ffb07a1b39b3edf42c6993",
+  "aggregateDigest": "558f0156157a94a21db42b12dd19bb02947388490350408cee7387aaf944de99",
   "principles": {
     "oneSentenceStart": true,
     "directCanvasMutation": false,
@@ -90,17 +90,17 @@
     "accountedNodes": 85,
     "unexplainedNodes": 0,
     "fullyOperableNodes": 21,
-    "runtimeEntries": 474,
+    "runtimeEntries": 478,
     "runtimeByKind": {
       "llm": 34,
-      "image": 110,
-      "video": 204,
+      "image": 111,
+      "video": 206,
       "audio": 31,
-      "actions": 95
+      "actions": 96
     },
     "runtimeByProvider": {
       "grok-oauth": 2,
-      "seedance-nz": 397,
+      "seedance-nz": 401,
       "zhenzhen": 68,
       "fal": 7
     },
@@ -7537,7 +7537,7 @@
   ],
   "runtime": {
     "schema": "t8-creative-runtime-catalog-v1",
-    "sourceDigest": "61b9f29e8202b9142f43eb856046cf04c11ceb33b4a5790d68f6c6c78eca9846",
+    "sourceDigest": "de5e385306c103651895b78c5b27b1a9b474eb1fc1f357ad74846f6ec8218085",
     "platforms": [
       {
         "id": "zhenzhen",
@@ -8194,7 +8194,7 @@
         "provider": "seedance-nz",
         "platformLabel": "贞贞的平价AI小屋",
         "model": "suno",
-        "label": "Suno 31 项动作",
+        "label": "Suno",
         "family": "suno",
         "available": true,
         "catalogSection": "audio",
@@ -8425,6 +8425,27 @@
         "platformLabel": "贞贞的平价AI小屋",
         "action": "suno-crop",
         "label": "裁剪",
+        "family": "suno",
+        "resultKind": "audio",
+        "available": true,
+        "catalogSection": "actions",
+        "compatibility": {
+          "known": true,
+          "installed": true,
+          "credentialReady": null,
+          "regionReady": true,
+          "executable": false,
+          "available": true,
+          "requiresRuntimeCheck": true
+        }
+      },
+      {
+        "id": "audio:seedance-nz:suno-download",
+        "kind": "audio",
+        "provider": "seedance-nz",
+        "platformLabel": "贞贞的平价AI小屋",
+        "action": "suno-download",
+        "label": "下载音频",
         "family": "suno",
         "resultKind": "audio",
         "available": true,
@@ -10863,6 +10884,26 @@
         "platformLabel": "贞贞的平价AI小屋",
         "model": "zhenzhen-image-muse",
         "label": "zhenzhen-image-muse",
+        "family": "zhenzhen-image-muse",
+        "available": true,
+        "catalogSection": "image",
+        "compatibility": {
+          "known": true,
+          "installed": true,
+          "credentialReady": null,
+          "regionReady": true,
+          "executable": false,
+          "available": true,
+          "requiresRuntimeCheck": true
+        }
+      },
+      {
+        "id": "image:seedance-nz:zhenzhen-image-muse2",
+        "kind": "image",
+        "provider": "seedance-nz",
+        "platformLabel": "贞贞的平价AI小屋",
+        "model": "zhenzhen-image-muse2",
+        "label": "zhenzhen-image-muse2",
         "family": "zhenzhen-image-muse",
         "available": true,
         "catalogSection": "image",
@@ -16077,6 +16118,26 @@
         }
       },
       {
+        "id": "video:seedance-nz:volc-subtitle-erase",
+        "kind": "video",
+        "provider": "seedance-nz",
+        "platformLabel": "贞贞的平价AI小屋",
+        "model": "volc-subtitle-erase",
+        "label": "volc-subtitle-erase",
+        "family": "video-subtitle-removal",
+        "available": true,
+        "catalogSection": "video",
+        "compatibility": {
+          "known": true,
+          "installed": true,
+          "credentialReady": null,
+          "regionReady": true,
+          "executable": false,
+          "available": true,
+          "requiresRuntimeCheck": true
+        }
+      },
+      {
         "id": "video:seedance-nz:vosr2-video-upscale",
         "kind": "video",
         "provider": "seedance-nz",
@@ -16423,6 +16484,26 @@
         "platformLabel": "贞贞的平价AI小屋",
         "model": "zhenzhen-video-muse",
         "label": "zhenzhen-video-muse",
+        "family": "zhenzhen-video-muse",
+        "available": true,
+        "catalogSection": "video",
+        "compatibility": {
+          "known": true,
+          "installed": true,
+          "credentialReady": null,
+          "regionReady": true,
+          "executable": false,
+          "available": true,
+          "requiresRuntimeCheck": true
+        }
+      },
+      {
+        "id": "video:seedance-nz:zhenzhen-video-muse2",
+        "kind": "video",
+        "provider": "seedance-nz",
+        "platformLabel": "贞贞的平价AI小屋",
+        "model": "zhenzhen-video-muse2",
+        "label": "zhenzhen-video-muse2",
         "family": "zhenzhen-video-muse",
         "available": true,
         "catalogSection": "video",
@@ -17391,6 +17472,7 @@
       "audio:seedance-nz:suno-create-model",
       "audio:seedance-nz:suno-create-voice",
       "audio:seedance-nz:suno-crop",
+      "audio:seedance-nz:suno-download",
       "audio:seedance-nz:suno-extend",
       "audio:seedance-nz:suno-fade-in",
       "audio:seedance-nz:suno-fade-out",
@@ -17511,6 +17593,7 @@
       "image:seedance-nz:zhenzhen-image-gk-v2-segment",
       "image:seedance-nz:zhenzhen-image-hy-v3.5-preview",
       "image:seedance-nz:zhenzhen-image-muse",
+      "image:seedance-nz:zhenzhen-image-muse2",
       "image:seedance-nz:zhenzhen-image-nb-2",
       "image:seedance-nz:zhenzhen-image-nb-2-lite",
       "image:seedance-nz:zhenzhen-image-nb-2.1",
@@ -17769,6 +17852,7 @@
       "video:seedance-nz:vivix-w1.2-global-auto",
       "video:seedance-nz:vivix-w1.2-global-fast",
       "video:seedance-nz:vivix-w1.2-global-ultrafast",
+      "video:seedance-nz:volc-subtitle-erase",
       "video:seedance-nz:vosr2-video-upscale",
       "video:seedance-nz:wan-2.7-spicy-i2v",
       "video:seedance-nz:wan-3.0-global-i2v",
@@ -17787,6 +17871,7 @@
       "video:seedance-nz:zhenzhen-video-gk-v15",
       "video:seedance-nz:zhenzhen-video-kling-v4-flash",
       "video:seedance-nz:zhenzhen-video-muse",
+      "video:seedance-nz:zhenzhen-video-muse2",
       "video:seedance-nz:zhenzhen-video-v31-fast",
       "video:seedance-nz:zhenzhen-video-v31-lite",
       "video:seedance-nz:zhenzhen-video-v31-quality",
@@ -17828,8 +17913,8 @@
     "schema": "t8-creative-capability-coverage-receipt-v1",
     "sourceDigests": {
       "capabilityManifest": "35bb3f4a925c60886c9e10e739c340218c9b1abceb4c40a738cc73cec33c5948",
-      "nodeSchema": "09bc023722186a0816ca03de654de5b7352056430b60f27e3ac1c61f6b6dd1a0",
-      "runtimeCatalog": "61b9f29e8202b9142f43eb856046cf04c11ceb33b4a5790d68f6c6c78eca9846",
+      "nodeSchema": "0f5af4c9e09e00911a5a150e5b9718243c750f3d4bd105d5878af6be56267a06",
+      "runtimeCatalog": "de5e385306c103651895b78c5b27b1a9b474eb1fc1f357ad74846f6ec8218085",
       "handlerBindings": "3cd8cde3c05d1642d72ce8cbfae2874d1bdf986592ae431ef7d66b043da257b5",
       "receiptCompiler": "68c02167cb5317107edd346223a5e5999168e447bacbb977ff8e9678e6753fe7"
     },
@@ -17841,10 +17926,10 @@
       },
       "runtime": {
         "llm": 34,
-        "image": 110,
-        "video": 204,
+        "image": 111,
+        "video": 206,
         "audio": 31,
-        "actions": 95
+        "actions": 96
       },
       "capabilities": 39,
       "handlers": 39,
@@ -17858,6 +17943,6 @@
       "missingCompatibilityEdges": []
     },
     "complete": true,
-    "digest": "3853a54d2afd29141631cea31a881151ad97870291d0aa41cbb2e39c40e30aaf"
+    "digest": "228bb0c9d3d450d601763e91d863a0384943a64d4acbcaf5435a556a503ea8f5"
   }
 }

@@ -13,6 +13,7 @@ import { H3_TURBO, buildH3ImageRequest } from '../../utils/h3Turbo';
 import Seedream55Controls from './Seedream55Controls';
 import { SEEDREAM55_DRAFT, buildSeedream55Request } from '../../utils/seedream55Draft';
 import PreviewImageControls from './PreviewImageControls';
+import dec18 from '../../../backend/src/shared/dec18MediaContract.json';
 import { PREVIEW_MUSE_FLUX, isPreviewImage, isFluxVariant, buildPreviewImageRequest, previewImageSettings, fluxVariantSettings } from '../../utils/previewMuseFlux';
 import { NEW_IMAGE_CONTRACT,NEW_IMAGE_TABS,isNewImageModel,newImageSettings,buildNewImageRequest } from '../../utils/g26Krea';
 import G26KreaControls from './G26KreaControls';
@@ -552,6 +553,7 @@ const ImageNode = ({ id, data, selected }: NodeProps) => {
   const apiModel = builtinApiModelOptions.some((opt) => opt.value === savedApiModel)
     ? savedApiModel
     : (isZhenzhenBudgetImageSelected ? budgetDefaultApiModel : modelDef.apiModel);
+  const isMuse2Image = isPreviewImageTab && apiModel === dec18.muse.image;
   const isBanana3Budget = isZhenzhenBudgetImageSelected && modelDef.id === BANANA3_WORKSHOP.family;
   const isBanana3Layers = isBanana3Budget && isBanana3LayerModel(apiModel);
   const banana3Tier = !isExternalSelected && !isBanana3Budget && modelDef.id === BANANA3_WORKSHOP.family
@@ -593,7 +595,7 @@ const ImageNode = ({ id, data, selected }: NodeProps) => {
   const seedanceNzProviderLabel = isZhenzhenBudgetPlatformSelected
     ? '贞贞的平价AI小屋'
     : '贞贞的平价AI小屋';
-  const baseEffectiveAspectRatios = isBanana3Budget ? banana3Budget.ratios : isZhenzhenImageG2
+  const baseEffectiveAspectRatios = isMuse2Image ? dec18.muse.ratios : isBanana3Budget ? banana3Budget.ratios : isZhenzhenImageG2
     ? ZHENZHEN_IMAGE_G2_RATIOS
     : isNbLowprice ? (apiModel === NB_LOWPRICE_DOUBAO_CONTRACT.banana.models[0] ? NB_LOWPRICE_DOUBAO_CONTRACT.banana.proRatios : NB_LOWPRICE_DOUBAO_CONTRACT.banana.nb21Ratios)
     : isZhenzhenNb21 ? NB_FLUX_VIDU_CONTRACT.banana21.ratios
@@ -610,7 +612,7 @@ const ImageNode = ({ id, data, selected }: NodeProps) => {
       : isZhenzhenLowpriceImage
         ? modelDef.aspectRatios.filter((item) => item !== 'Auto')
         : modelDef.aspectRatios;
-  const effectiveSizes = isBanana3Budget ? (isBanana3Layers ? banana3Budget.layerResolutions : banana3Budget.resolutions) : banana3Tier ? [banana3Tier.size] : isZhenzhenImageG2
+  const effectiveSizes = isMuse2Image ? dec18.muse.imageResolutions : isBanana3Budget ? (isBanana3Layers ? banana3Budget.layerResolutions : banana3Budget.resolutions) : banana3Tier ? [banana3Tier.size] : isZhenzhenImageG2
     ? ['1K']
     : isZhenzhenLowpriceImage
       ? ['1K', '2K', '4K']
@@ -623,7 +625,7 @@ const ImageNode = ({ id, data, selected }: NodeProps) => {
       : (isZhenzhenGrokImageV2 || isZhenzhenGrokImageV2Edit || isZhenzhenGrokImage || isZhenzhenGrokImageEdit)
         ? []
         : modelDef.sizes;
-  const effectiveSizeLevel = isBanana3Budget
+  const effectiveSizeLevel = isMuse2Image ? (effectiveSizes.includes(sizeLevel) ? sizeLevel : '1K') : isBanana3Budget
     ? effectiveSizes.includes(sizeLevel) ? sizeLevel : isBanana3Layers ? '2K' : '1K'
     : banana3Tier ? banana3Tier.size : isMossJc
     ? (MOSS_IMAGE_CONTRACT.jc.resolutions.includes(sizeLevel) ? sizeLevel : MOSS_IMAGE_CONTRACT.jc.defaultResolution)
@@ -782,7 +784,7 @@ const ImageNode = ({ id, data, selected }: NodeProps) => {
   const MJ_REF_MAX = 2; // sref 与 oref 各最多 2 张
 
   // 参考图上限(FAL 使用 FAL_REGISTRY.maxRefs,其他走原设计)
-  const maxRefs = isExternalSelected
+  const maxRefs = isMuse2Image ? dec18.muse.maxImages : isExternalSelected
     ? isJimengCliImageSelected
       ? 10
       : Math.max(8, modelDef.maxReferenceImages || 0)
@@ -1083,9 +1085,11 @@ const ImageNode = ({ id, data, selected }: NodeProps) => {
     }
     if (isPreviewImage(nextApiModel) || isFluxVariant(nextApiModel)) {
       const def = IMAGE_MODELS.find(m => m.apiModelOptions.some(o => o.value === nextApiModel))!;
+      const ratios = nextApiModel === dec18.muse.image ? dec18.muse.ratios : def.aspectRatios;
+      const sizes = nextApiModel === dec18.muse.image ? dec18.muse.imageResolutions : def.sizes;
       update({ model: def.id, apiModel: nextApiModel, imageBuiltinSource: 'seedance-nz',
-        aspectRatio: def.aspectRatios.includes(aspectRatio) ? aspectRatio : def.defaultAspectRatio,
-        sizeLevel: def.sizes.includes(sizeLevel) ? sizeLevel : def.defaultSize });
+        aspectRatio: ratios.includes(aspectRatio) ? aspectRatio : def.defaultAspectRatio,
+        sizeLevel: sizes.includes(sizeLevel) ? sizeLevel : nextApiModel === dec18.muse.image ? '1K' : def.defaultSize });
       return;
     }
     if (nextApiModel === NOV19.contract.kling.model) {update({model:nextApiModel,apiModel:nextApiModel,imageBuiltinSource:'seedance-nz',aspectRatio:'',sizeLevel:''});return;}
@@ -3511,7 +3515,7 @@ const ImageNode = ({ id, data, selected }: NodeProps) => {
             <div>
               {isBen ? translate('nodes:generation.relayBen.benHint') : isDec06Image ? translate(apiModel === dec06.image.rmbg ? 'nodes:generation.dec06.rmbg'
                 : apiModel === dec06.image.kandinsky ? 'nodes:generation.dec06.kandinsky'
-                : apiModel === dec06.image.recraft ? 'nodes:generation.dec06.recraft' : apiModel === dec16.ideogram.model ? 'nodes:generation.dec16.ideogram' : 'nodes:generation.dec06.flux') : isKlingImage ? translate(NOV21.isImage(apiModel)?'nov21:longHint':'nov19:klingHint') : isH3TurboImage ? translate('h3Turbo:imageHint', { count: maxRefs }) : isAnima ? null : isNewImageTab ? translate('g26Krea3d:newImageDescription') : isPreviewImageTab ? translate(apiModel === PREVIEW_MUSE_FLUX.hy.model ? 'previewMuseFlux:hyDescription' : 'previewMuseFlux:museImageDescription') : isMossImage ? translate(isMossJc ? 'nodes:generation.moss.jcDescription' : 'nodes:generation.moss.description')
+                : apiModel === dec06.image.recraft ? 'nodes:generation.dec06.recraft' : apiModel === dec16.ideogram.model ? 'nodes:generation.dec16.ideogram' : 'nodes:generation.dec06.flux') : isKlingImage ? translate(NOV21.isImage(apiModel)?'nov21:longHint':'nov19:klingHint') : isH3TurboImage ? translate('h3Turbo:imageHint', { count: maxRefs }) : isAnima ? null : isNewImageTab ? translate('g26Krea3d:newImageDescription') : isMuse2Image ? translate('nodes:generation.dec18.museImage') : isPreviewImageTab ? translate(apiModel === PREVIEW_MUSE_FLUX.hy.model ? 'previewMuseFlux:hyDescription' : 'previewMuseFlux:museImageDescription') : isMossImage ? translate(isMossJc ? 'nodes:generation.moss.jcDescription' : 'nodes:generation.moss.description')
                 : isMaiImage ? translate(NOV19.isMai(apiModel)?'nov19:maiHint':'nodes:generation.mai.description')
                 : isFluxImage ? translate(isFluxVariant(apiModel) ? 'previewMuseFlux:fluxDescription' : 'nodes:generation.newBudgetModels.fluxDescription')
                 : isNbLowprice ? translate('nodes:generation.newBudgetModels.nbLowpriceDescription')

@@ -1,0 +1,26 @@
+{
+  "suno": {
+    "generationVersions": ["v6.1", "v6.1-wild", "v6", "v6-wild", "v6-mini"],
+    "download": "suno-download",
+    "formats": ["mp3", "m4a", "wav"]
+  },
+  "muse": {
+    "image": "zhenzhen-image-muse2",
+    "video": "zhenzhen-video-muse2",
+    "ratios": ["auto", "1:1", "16:9", "9:16", "4:3", "3:4", "3:2", "2:3", "21:9"],
+    "imageResolutions": ["1K", "2K", "4MP"],
+    "videoModes": ["auto", "frame", "reference"],
+    "minSeconds": 4,
+    "maxSeconds": 30,
+    "maxImages": 10,
+    "maxImageBytes": 11534336
+  },
+  "erase": {
+    "model": "volc-subtitle-erase",
+    "modes": ["standard", "high_precision"],
+    "eraseTypes": ["subtitle", "text"],
+    "encodes": ["size", "quality"],
+    "maxVideoBytes": 500000000,
+    "uploadBytes": 52428800
+  }
+}

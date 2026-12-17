@@ -1,0 +1,68 @@
+{
+  "schema": "t8-workflow-fragment",
+  "version": 1,
+  "title": "volc-subtitle-erase",
+  "nodes": [
+    {
+      "id": "source-0",
+      "type": "upload",
+      "position": {
+        "x": 0,
+        "y": 60
+      },
+      "data": {
+        "label": "Source video (MP4/MOV)",
+        "uploadType": "video",
+        "lockedUploadType": "video"
+      }
+    },
+    {
+      "id": "generation",
+      "type": "video",
+      "position": {
+        "x": 410,
+        "y": 60
+      },
+      "data": {
+        "label": "volc-subtitle-erase",
+        "providerSource": "zhenzhen",
+        "reuseResult": false,
+        "mainId": "video-subtitle-removal",
+        "model": "volc-subtitle-erase",
+        "videoBuiltinSource": "seedance-nz",
+        "volcEraseMode": "standard"
+      }
+    },
+    {
+      "id": "result",
+      "type": "output",
+      "position": {
+        "x": 900,
+        "y": 60
+      },
+      "data": {
+        "label": "输出素材",
+        "outputType": "video"
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "media-0",
+      "source": "source-0",
+      "target": "generation"
+    },
+    {
+      "id": "output",
+      "source": "generation",
+      "target": "result"
+    }
+  ],
+  "nodeCount": 3,
+  "edgeCount": 2,
+  "nodeTypes": [
+    "upload",
+    "video",
+    "output"
+  ]
+}

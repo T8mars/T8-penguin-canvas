@@ -1,4 +1,18 @@
 {
+  "releaseV370": {
+    "status": "prepared",
+    "version": "3.7.0",
+    "tag": "v3.7.0",
+    "details": "docs/release-v3.7.0.md",
+    "postReleaseEvidence": "owner-approved-post-release-v3.7.0"
+  },
+  "budgetHouseMedia20261218": {
+    "status": "prepared-v3.7.0",
+    "releaseIncluded": true,
+    "releaseVersion": "3.7.0",
+    "summary": "Budget House Suno v6.1-wild and multi-format download, Muse Image 2 and Video 2, Volc subtitle erase alongside legacy LTX. Five live tasks decoded; six workflows.",
+    "details": "docs/dec18-media.md"
+  },
   "budgetHouseMedia20261216": {
     "status": "released-v3.6.9",
     "releaseIncluded": true,

@@ -1,7 +1,8 @@
 import contract from '../../backend/src/shared/previewMuseFluxContract.json';
+import dec18 from '../../backend/src/shared/dec18MediaContract.json';
 import type { SeedreamNzSubmitRequest } from '../services/generation';
 export const PREVIEW_MUSE_FLUX = contract;
-export const isPreviewImage = (model: string) => [contract.hy.model, contract.muse.imageModel].includes(model);
+export const isPreviewImage = (model: string) => [contract.hy.model, contract.muse.imageModel, dec18.muse.image].includes(model);
 export const isFluxVariant = (model: string) => contract.flux.models.includes(model);
 export function previewImageSettings(data: Record<string, any>) {
   return { hyWidth: data.hyWidth ?? 1024, hyHeight: data.hyHeight ?? 1024,
@@ -15,11 +16,16 @@ export function buildPreviewImageRequest(model: string, prompt: string, images: 
   const fail = (key: string): never => { throw new Error(`previewMuseFlux:${key}`); };
   if (!prompt.trim()) fail('promptRequired');
   const hy = model === contract.hy.model, flux = isFluxVariant(model), klein = model.includes('-klein-');
-  if (!hy && !flux && model !== contract.muse.imageModel) fail('invalidModel');
-  const spec = hy ? contract.hy : flux ? contract.flux : contract.muse;
+  const muse2 = model === dec18.muse.image;
+  if (!isPreviewImage(model) && !flux) fail('invalidModel');
+  const spec = hy ? contract.hy : flux ? contract.flux : muse2 ? dec18.muse : contract.muse;
   if (images.length > spec.maxImages) fail('imageCount');
   const request: SeedreamNzSubmitRequest = {model: model as SeedreamNzSubmitRequest['model'], prompt: prompt.trim(), ...(images.length ? { images: [...images] } : {})};
   if (!spec.ratios.includes(ratio)) fail('invalidRatio');
+  if (muse2) {
+    if (!dec18.muse.imageResolutions.includes(resolution)) fail('invalidResolution');
+    return { ...request, n: 1, size: ratio, resolution: resolution as '1K' | '2K' | '4MP' };
+  }
   if (flux) {
     if (model.endsWith('-t2i') && images.length || model.endsWith('-i2i') && !images.length) fail('fluxReferences');
     if (!contract.flux.resolutions.includes(resolution)) fail('invalidResolution');

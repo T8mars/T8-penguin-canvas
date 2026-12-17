@@ -2,13 +2,14 @@
 
 const contract = require('../shared/dec06MediaContract.json');
 const current = require('../shared/dec16MediaContract.json');
+const dec18 = require('../shared/dec18MediaContract.json');
 const { relay, ben } = require('../shared/relayBenContract.json');
 const I = contract.image;
 const V = contract.video;
 const imageModels = [I.rmbg, I.kandinsky, I.flux, I.recraft, ben.model, current.ideogram.model];
 const kling45Models = [current.kling.text, current.kling.image, current.kling.draft];
 const videoModels = [V.flash, ...V.vivix, ...V.pixverse, relay.model, V.ltxSubtitle.model, V.flux31.model,
-  current.pixverse.model, current.segment.model, ...kling45Models];
+  current.pixverse.model, current.segment.model, ...kling45Models, dec18.muse.video, dec18.erase.model];
 const fail = message => { throw Object.assign(new Error(message), { status: 400 }); };
 const list = (value, label) => {
   if (value == null) return [];
@@ -80,7 +81,8 @@ function buildVideo(r) {
   const model = r.model;
   if (!videoModels.includes(model)) fail('Unsupported video model');
   const images = list(r.images, 'images');
-  const videos = list(r.videos ?? r.metadata?.video_url, 'video_url');
+  const videoInput = r.videos ?? r.metadata?.video_url;
+  const videos = list(model === dec18.erase.model && typeof videoInput === 'string' ? [videoInput] : videoInput, 'video_url');
   const audios = list(r.audios ?? r.metadata?.audio_urls, 'audio_urls');
   const payload = { model, metadata: {} };
   const { pixverse, kling, segment } = current;
@@ -93,6 +95,33 @@ function buildVideo(r) {
     if (value != null && typeof value !== 'boolean') fail(`${key} must be boolean`);
     return value ?? false;
   };
+  if (model === dec18.muse.video) {
+    const m = dec18.muse;
+    acceptsOnly(['prompt', 'seconds', 'duration', 'resolution', 'ratio', 'generation_type', 'audio', 'n'],
+      ['duration', 'resolution', 'ratio', 'generation_type', 'audio']);
+    if (videos.length || audios.length || images.length > m.maxImages || r.n != null && r.n !== 1
+      || setting(r, 'audio') != null && setting(r, 'audio') !== true) fail('Muse Video 2 accepts at most 10 images and returns one video with audio');
+    const mode = choice(setting(r, 'generation_type'), m.videoModes, 'auto', 'generation_type');
+    if (mode === 'frame' && images.length !== 1 || mode === 'reference' && !images.length) fail('Muse Video 2 frame requires exactly one image; reference requires one or more');
+    return { payload: { model, prompt: prompt(r.prompt, 1, Infinity),
+      duration: integer(setting(r, 'duration') ?? r.seconds ?? 10, m.minSeconds, m.maxSeconds, 'duration'),
+      resolution: choice(setting(r, 'resolution'), ['720p'], '720p', 'resolution'), audio: true,
+      size: choice(setting(r, 'ratio'), m.ratios, 'auto', 'ratio'), ...(mode !== 'auto' ? { generation_type: mode } : {}),
+    }, model, images, videos, audios, taskType: !images.length ? 't2v' : mode === 'reference' ? 'r2v' : 'i2v' };
+  }
+  if (model === dec18.erase.model) {
+    const e = dec18.erase;
+    const keys = ['mode', 'erase_type', 'encode_mode'];
+    acceptsOnly(keys, [...keys, 'video_url']);
+    if (videos.length !== 1 || images.length || audios.length) fail('Subtitle erase requires exactly one source video');
+    const mode = choice(setting(r, 'mode'), e.modes, 'standard', 'mode');
+    payload.metadata.mode = mode;
+    if (mode === 'high_precision') {
+      payload.metadata.erase_type = choice(setting(r, 'erase_type'), e.eraseTypes, 'subtitle', 'erase_type');
+      payload.metadata.encode_mode = choice(setting(r, 'encode_mode'), e.encodes, 'size', 'encode_mode');
+    } else if (setting(r, 'erase_type') != null || setting(r, 'encode_mode') != null) fail('Standard mode does not accept erase_type or encode_mode');
+    return { payload, model, images, videos, audios, taskType: 'v2v' };
+  }
   if (model === segment.model) {
     acceptsOnly([], ['video_url']);
     if (videos.length !== 1 || images.length || audios.length) fail('视频分割只接受一个不超过 120 秒的 MP4/MOV');
@@ -230,4 +259,4 @@ function transcriptionOptions(r, format) {
   return { language, timestamps: [...new Set(timestamps)], diarize: r.diarize === true };
 }
 
-module.exports = { contract, current, kling45Models, relay, ben, imageModels, videoModels, buildImage, buildVideo, validateRelayProbe, transcriptionOptions };
+module.exports = { contract, current, dec18, kling45Models, relay, ben, imageModels, videoModels, buildImage, buildVideo, validateRelayProbe, transcriptionOptions };

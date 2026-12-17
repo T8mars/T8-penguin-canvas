@@ -1,4 +1,5 @@
 import relayBen from '../../backend/src/shared/relayBenContract.json';
+import dec18 from '../../backend/src/shared/dec18MediaContract.json';
 import dec16 from '../../backend/src/shared/dec16MediaContract.json';
 /**
  * 节点端口语义注册表(连接类型校验核心)
@@ -312,7 +313,7 @@ export function resolveNodeConnectionPorts(node: Node | null | undefined): NodeC
   if (authority.resolver === 'static') return authority;
   if (authority.resolver === 'video') {
     const model = String(data.klingV4Pending && typeof data.klingV4Pending === 'object' ? (data.klingV4Pending as Record<string, unknown>).model : data.model || '');
-    if (isBuiltIn && (model === relayBen.relay.model || model === dec16.segment.model)) {
+    if (isBuiltIn && (model === relayBen.relay.model || model === dec16.segment.model || model === dec18.erase.model)) {
       return { ...authority, inputs: authority.inputs.map(port => ({ ...portWithKinds(port, ['video']), maxConnections: 1 })), outputs: authority.outputs.map(port => portWithKinds(port, ['video'])) };
     }
     if (isBuiltIn && [dec16.kling.text, dec16.kling.image, dec16.kling.draft, dec16.pixverse.model].includes(model)) {

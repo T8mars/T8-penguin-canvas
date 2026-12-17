@@ -1,0 +1,37 @@
+{
+  "schema": "t8-workflow-fragment",
+  "version": 1,
+  "title": "suno-download",
+  "nodes": [
+    {
+      "id": "generation",
+      "type": "audio",
+      "position": {
+        "x": 410,
+        "y": 60
+      },
+      "data": {
+        "label": "suno-download",
+        "providerSource": "zhenzhen",
+        "reuseResult": false,
+        "audioProviderMode": "suno",
+        "sunoPlatform": "seedance-nz",
+        "sunoNzOperation": "suno-download",
+        "apiModel": "suno-download",
+        "sunoTaskRef": "",
+        "sunoAudioIndex": 1,
+        "sunoDownloadFormats": [
+          "mp3",
+          "m4a",
+          "wav"
+        ]
+      }
+    }
+  ],
+  "edges": [],
+  "nodeCount": 1,
+  "edgeCount": 0,
+  "nodeTypes": [
+    "audio"
+  ]
+}

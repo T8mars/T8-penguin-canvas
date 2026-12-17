@@ -2242,7 +2242,7 @@ async function saveRemoteAudio(url, materializationKey = '') {
   return result.url || null;
 }
 
-async function saveRemoteAudioDetailed(url, materializationKey = '', signal, pcmSampleRate, pcmChannels) {
+async function saveRemoteAudioDetailed(url, materializationKey = '', signal, pcmSampleRate, pcmChannels, expectedFormat) {
   let lastError = null;
   const deadlineAt = remoteOutputDeadlineAt();
   const retryDelays = remoteOutputRetryDelays();
@@ -2274,6 +2274,7 @@ async function saveRemoteAudioDetailed(url, materializationKey = '', signal, pcm
       const buf = rawPcm ? (pcmChannels ? wrapPcm16Wav(remote.buffer,pcmSampleRate,pcmChannels,PROXY_AUDIO_REFERENCE_MAX_BYTES) : wrapPcm16MonoWav(remote.buffer, pcmSampleRate, PROXY_AUDIO_REFERENCE_MAX_BYTES)) : remote.buffer;
       if (rawPcm) validateProxyMediaBuffer(buf, 'audio/wav', { allowedKinds: ['audio'], maxBytes: PROXY_AUDIO_REFERENCE_MAX_BYTES });
       const ext = rawPcm ? 'wav' : verifiedProxyMediaExtension(remote);
+      if (expectedFormat && expectedFormat !== ext) throw Object.assign(new Error('Suno output format mismatch'), { code: 'media_signature_mismatch' });
       return {
         url: storeMaterializedOutputBuffer(buf, 'audio', ext, materializationKey),
         error: null,
@@ -3027,7 +3028,7 @@ async function materializeSunoNzResult(result, taskId, options = {}) {
     if (!remoteUrl) continue;
     const materializationKey = `${options.materializationPrefix || 'suno-nz'}:${taskId || 'sync'}:${index}:${kind}`;
     let saved;
-    if (kind === 'audio') saved = await saveRemoteAudioDetailed(remoteUrl, materializationKey);
+    if (kind === 'audio') saved = await saveRemoteAudioDetailed(remoteUrl, materializationKey, undefined, undefined, undefined, artifact.format);
     else if (kind === 'video') saved = await saveRemoteVideoDetailed(remoteUrl, null, materializationKey);
     else if (kind === 'image') saved = await saveRemoteImageDetailed(remoteUrl, null, materializationKey);
     else saved = await saveRemoteSunoFileDetailed(remoteUrl, materializationKey);
@@ -3035,7 +3036,7 @@ async function materializeSunoNzResult(result, taskId, options = {}) {
       if (saved?.error) output.failures.push(saved.error);
       continue;
     }
-    output.artifacts.push({ kind, url: saved.url });
+    output.artifacts.push({ kind, url: saved.url, ...(artifact.format ? { format: artifact.format } : {}) });
     if (kind === 'audio') output.audioUrls.push(saved.url);
     else if (kind === 'video') output.videoUrls.push(saved.url);
     else if (kind === 'image') output.imageUrls.push(saved.url);
@@ -3063,6 +3064,14 @@ function sunoNzCompletedOutputFailure(result, materialized) {
   const familyUrls = family === 'video'
     ? materialized.videoUrls
     : family === 'file' ? materialized.fileUrls : materialized.audioUrls;
+  if (result?.operation === 'suno-download') {
+    const received = materialized.artifacts.map(item => item.format);
+    const expected = result.downloadFormats || result.artifacts.map(item => item.format);
+    if (materialized.failures.length || !received.length || received.length !== expected.length
+      || new Set(received).size !== received.length || expected.some(format => !received.includes(format))) {
+      return completedRemoteOutputError({ itemCount: materialized.itemCount, failures: materialized.failures }, 'audio');
+    }
+  }
   if (family !== 'text' && familyUrls.length > 0) return null;
   if (materialized.failures.length > 0) {
     return completedRemoteOutputError({
@@ -5092,6 +5101,7 @@ router.post('/audio/suno-nz/submit', async (req, res) => {
         taskId: result.taskId,
         operation: result.operation,
         resultFamily: result.resultFamily,
+        downloadFormats: result.downloadFormats,
       });
     }
     const materialized = await materializeSunoNzResult(result, result.taskId || `sync:${result.operation}`);
@@ -5124,9 +5134,9 @@ router.get('/audio/suno-nz/status/:tid', async (req, res) => {
   if (!apiKey) return res.status(400).json({ success: false, error: '缺少贞贞的平价AI小屋 API Key' });
   try {
     const result = await seedanceNz.querySunoMusicTask(req.params.tid, apiKey, {
-      resultFamily: remembered?.resultFamily,
+      resultFamily: remembered?.resultFamily, operation: remembered?.operation, downloadFormats: remembered?.downloadFormats,
     });
-    result.operation = remembered?.operation || '';
+    result.operation = remembered?.operation || result.operation || '';
     result.resultFamily = remembered?.resultFamily || result.resultFamily;
     const materialized = await materializeSunoNzResult(result, req.params.tid);
     const responseData = sunoNzResponseData(result, materialized, remembered);

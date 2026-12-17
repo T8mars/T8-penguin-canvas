@@ -23,7 +23,7 @@ test('existing defaults and three requested tabs; all models use budget-house id
 });
 for(const model of pure.imageModels) test(`${model}: frontend request and backend payload agree`,async()=>{
  const flux=c.flux.models.includes(model),hy=model===c.hy.model,refs=model.endsWith('-i2i')?[await image()]:[];
- const request=buildPreviewImageRequest(model,' Blue toy robot ',refs,'1:1',hy?'1K':flux?'768sq':'',{});
+ const request=buildPreviewImageRequest(model,' Blue toy robot ',refs,'1:1',hy || model === 'zhenzhen-image-muse2' ? '1K' : flux ? '768sq' : '',{});
  let uploads=0;
  const built=await provider.buildImagePayload(request,'test-only-key',{uploadIntervalMs:0,uploadCacheTtlMs:0,fetchImpl:async()=>{uploads++;return json({url:'https://provider.example/reference.png'});}});
  assert.equal(built.model,model);assert.equal(built.payload.prompt,'Blue toy robot');assert.equal(uploads,refs.length);

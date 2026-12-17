@@ -1,3 +1,5 @@
+const dec18 = require('../shared/dec18MediaContract.json');
+const isDec18Video = model => model === dec18.muse.video || model === dec18.erase.model;
 const pmf = require('../shared/previewMuseFluxContract.json');
 const { video: { ltxSubtitle, flux31 } } = require('../shared/dec06MediaContract.json');
 const { current: dec16, kling45Models } = require('../providers/dec06Media');
@@ -612,7 +614,7 @@ class CreatorActionExecutor {
           taskType: submitted.taskType || action.type,
           recovery: {
             version: 1,
-            kind: action.modelSnapshot.modelId === pmf.muse.videoModel ? 'muse' : action.modelSnapshot.modelId === seedanceNz.TOPAZ_VIDEO_CONTRACT.model ? 'topaz' : action.type === 'image' ? 'image' : 'video',
+            kind: isDec18Video(action.modelSnapshot.modelId) ? 'media-dec06' : action.modelSnapshot.modelId === pmf.muse.videoModel ? 'muse' : action.modelSnapshot.modelId === seedanceNz.TOPAZ_VIDEO_CONTRACT.model ? 'topaz' : action.type === 'image' ? 'image' : 'video',
             taskId: submitted.taskId,
             model: action.modelSnapshot.modelId,
             taskProvider: 'seedance-nz',
@@ -1005,11 +1007,11 @@ class CreatorActionExecutor {
       return this.provider.submitImageTask({...parameters,model,prompt:action.prompt,images:grouped.images,
         ...(krea?{size:parameters.size||`${preset[0]}*${preset[1]}`}:{})},apiKey,{baseUrl});
     }
-    if (action.type === 'image' && [pmf.hy.model, pmf.muse.imageModel, ...pmf.flux.models].includes(action.modelSnapshot.modelId)) {
+    if (action.type === 'image' && [pmf.hy.model, pmf.muse.imageModel, dec18.muse.image, ...pmf.flux.models].includes(action.modelSnapshot.modelId)) {
       const model = action.modelSnapshot.modelId;
       return this.provider.submitImageTask({model,prompt:action.prompt,images:grouped.images,
         ...(pmf.flux.models.includes(model) ? {aspect_ratio:action.parameters.ratio || 'auto',resolution:action.parameters.resolution || '1k'}
-          : model === pmf.hy.model ? {size:action.parameters.ratio || 'auto',resolution:action.parameters.resolution || '1K'} : {size:action.parameters.ratio || 'auto'})}, apiKey, {baseUrl});
+          : model === pmf.hy.model || model === dec18.muse.image ? {size:action.parameters.ratio || 'auto',resolution:action.parameters.resolution || '1K'} : {size:action.parameters.ratio || 'auto'})}, apiKey, {baseUrl});
     }
     if (action.modelSnapshot.modelId === pmf.muse.videoModel) {
       return this.provider.submitMuseVideoTask({model:pmf.muse.videoModel,prompt:action.prompt,images:grouped.images,size:action.parameters.ratio || 'auto'},apiKey,{baseUrl});
@@ -1033,6 +1035,14 @@ class CreatorActionExecutor {
       }, apiKey, { baseUrl });
     }
     const modelId = action.modelSnapshot.modelId;
+    if (isDec18Video(modelId)) {
+      const { duration, ratio, muse2Mode, volcEraseMode, volcEraseType, volcEraseEncode } = action.parameters;
+      const media = { model: modelId, videos: grouped.videos, images: grouped.images, audios: grouped.audios };
+      const request = modelId === dec18.muse.video
+        ? { ...media, prompt: action.prompt, seconds: duration, ratio, generation_type: muse2Mode }
+        : { ...media, mode: volcEraseMode, ...(volcEraseMode === 'high_precision' ? { erase_type: volcEraseType, encode_mode: volcEraseEncode } : {}) };
+      return this.provider.submitDec06VideoTask(request, apiKey, { baseUrl });
+    }
     if (modelId === ltxSubtitle.model || modelId === dec16.segment.model) {
       return this.provider.submitDec06VideoTask({ model: modelId, videos: grouped.videos, images: grouped.images, audios: grouped.audios }, apiKey, { baseUrl });
     }
@@ -1150,7 +1160,7 @@ class CreatorActionExecutor {
       const result = action.type === 'image'
         ? await this.provider.queryImageTask(taskId, apiKey, { baseUrl })
         : modelId === pmf.muse.videoModel ? await this.provider.queryMuseVideoTask(taskId,apiKey,{baseUrl})
-        : modelId === ltxSubtitle.model || modelId === flux31.model || dec16Videos.includes(modelId)
+        : isDec18Video(modelId) || modelId === ltxSubtitle.model || modelId === flux31.model || dec16Videos.includes(modelId)
           ? await this.provider.queryDec06VideoTask(taskId, apiKey, { baseUrl, model: modelId })
         : modelId === seedanceNz.TOPAZ_VIDEO_CONTRACT.model
           ? await this.provider.queryTopazVideoTask(taskId, apiKey, { baseUrl })
@@ -1323,7 +1333,7 @@ class CreatorActionExecutor {
           taskType: submitted.taskType || action.type,
           recovery: {
             version: 1,
-            kind: action.modelSnapshot.modelId === pmf.muse.videoModel ? 'muse' : action.modelSnapshot.modelId === seedanceNz.TOPAZ_VIDEO_CONTRACT.model ? 'topaz' : action.type === 'image' ? 'image' : 'video',
+            kind: isDec18Video(action.modelSnapshot.modelId) ? 'media-dec06' : action.modelSnapshot.modelId === pmf.muse.videoModel ? 'muse' : action.modelSnapshot.modelId === seedanceNz.TOPAZ_VIDEO_CONTRACT.model ? 'topaz' : action.type === 'image' ? 'image' : 'video',
             taskId: submitted.taskId,
             model: snapshot.modelId,
             taskProvider: 'seedance-nz',

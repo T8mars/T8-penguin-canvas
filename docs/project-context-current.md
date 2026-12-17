@@ -1,17 +1,18 @@
 # 当前项目上下文
 
-更新：2026-12-16。仅维护当前事实；规则见根 `SKILL.md` 和 `AGENTS.md`。预算80行/8 KiB，历史见专题。
+更新：2026-12-18。仅维护当前事实；规则见根 `SKILL.md` 和 `AGENTS.md`。预算80行/8 KiB，历史见专题。
 
-- 默认目录 `E:\PenguinPravite\T8-penguin-canvas`；branch `codex/release-v3.0.8-volcengine-assets-ux`，common dir `.git`。开工以git/worktree门为准；源码/Tag见发布专题，不移动。
-- v3.6.9 Windows 已发并核实自动更新；Mac 已发。[专题](release-v3.6.9.md)
-- 本版现场/安装升级/F8–F10按 `owner-approved-post-release-v3.6.9` 后补。
+- 默认目录 `E:\PenguinPravite\T8-penguin-canvas`；branch `codex/release-v3.0.8-volcengine-assets-ux`，common dir `.git`。开工以 worktree 门为准。
+- v3.7.0 待发布，现场/安装升级/F8–F10 后补。[专题](release-v3.7.0.md)
+- v3.6.9 Windows/Mac 已发布。[专题](release-v3.6.9.md)
 
 ## 当前检查点
 
-数据路径迁移v3.2.2已发；实际GiB容量门、离线迁移及原目录保护见[专题](desktop-data-storage.md)。
+数据路径迁移与原目录保护见[专题](desktop-data-storage.md)。
 
 | 事项 | 当前事实与下一步 |
 | --- | --- |
+| 平价小屋媒体 12/18 | Suno Wild/下载、Muse 2 图/视频、Volc 去字幕开发完成；实网五条，六份工作流，纳入 v3.7.0。[专题](dec18-media.md) |
 | 平价小屋媒体 12/16 | 七项接入，实网和隔离 Electron 完成，10 份工作流。[专题](dec16-media.md) |
 | ComfyUI 参数选项 | 按目标实例同步，兼容 ResolutionSelector 旧比例值；隔离 HTTP/控件已验，用户现场待验。见[专题](comfyui-live-options-20261210.md)。 |
 | FLUX 3.1 / 去字幕 | v3.6.7 接入；FLUX 三模式实网解码，LTX 两个样片的去字幕效果未通过。见[合同与工作流](flux31-ltx-video.md)。 |

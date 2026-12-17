@@ -1,6 +1,6 @@
 {
   "schema": "t8-creative-runtime-catalog-v1",
-  "sourceDigest": "61b9f29e8202b9142f43eb856046cf04c11ceb33b4a5790d68f6c6c78eca9846",
+  "sourceDigest": "de5e385306c103651895b78c5b27b1a9b474eb1fc1f357ad74846f6ec8218085",
   "generatedFrom": [
     "backend/src/shared/grok15ImageEditContract.json",
     "backend/src/shared/relayBenContract.json",
@@ -3151,6 +3151,54 @@
         "defaultSize": "",
         "supportsReference": true,
         "maxReferenceImages": 9
+      }
+    },
+    {
+      "id": "image:seedance-nz:zhenzhen-image-muse2",
+      "provider": "seedance-nz",
+      "platformLabel": "贞贞的平价AI小屋",
+      "model": "zhenzhen-image-muse2",
+      "label": "zhenzhen-image-muse2",
+      "family": "zhenzhen-image-muse",
+      "available": true,
+      "parameters": {
+        "label": "zhenzhen-image-muse2",
+        "platformLabel": "贞贞的平价AI小屋",
+        "family": "zhenzhen-image-muse",
+        "available": true,
+        "tabLabel": "Muse Image",
+        "capabilities": [
+          "t2i",
+          "i2i",
+          "edit"
+        ],
+        "parameterKind": "preview-image",
+        "aspectRatios": [
+          "auto",
+          "1:1",
+          "16:9",
+          "9:16",
+          "4:3",
+          "3:4",
+          "3:2",
+          "2:3",
+          "21:9"
+        ],
+        "defaultAspectRatio": "auto",
+        "sizes": [],
+        "defaultSize": "1K",
+        "supportsReference": true,
+        "maxReferenceImages": 10,
+        "sharedParameterContract": "backend/src/shared/dec18MediaContract.json",
+        "endpoint": "/v1/image/generations",
+        "resolutions": [
+          "1K",
+          "2K",
+          "4MP"
+        ],
+        "maxOutputs": 1,
+        "maxTotalReferenceBytes": 11534336,
+        "outputFormat": "webp"
       }
     },
     {
@@ -13061,6 +13109,46 @@
       }
     },
     {
+      "id": "video:seedance-nz:volc-subtitle-erase",
+      "provider": "seedance-nz",
+      "platformLabel": "贞贞的平价AI小屋",
+      "model": "volc-subtitle-erase",
+      "label": "volc-subtitle-erase",
+      "family": "video-subtitle-removal",
+      "available": true,
+      "parameters": {
+        "label": "volc-subtitle-erase",
+        "platformLabel": "贞贞的平价AI小屋",
+        "family": "video-subtitle-removal",
+        "available": true,
+        "nodeKind": "upscaler",
+        "ratios": [],
+        "defaultRatio": "",
+        "supportsImages": false,
+        "supportsVideos": true,
+        "supportsAudios": false,
+        "maxReferenceImages": 0,
+        "maxReferenceVideos": 1,
+        "maxReferenceAudios": 0,
+        "sharedParameterContract": "backend/src/shared/dec06MediaContract.json",
+        "endpoint": "/v1/video/generations",
+        "inputKinds": [
+          "video"
+        ],
+        "exactReferenceVideos": 1,
+        "prompt": false,
+        "modes": [
+          "standard",
+          "high_precision"
+        ],
+        "modeField": "volcEraseMode",
+        "eraseTypeField": "volcEraseType",
+        "encodeModeField": "volcEraseEncode",
+        "exactReferenceImages": 0,
+        "audioField": "pixverseGenerateAudio"
+      }
+    },
+    {
       "id": "video:seedance-nz:vosr2-video-upscale",
       "provider": "seedance-nz",
       "platformLabel": "贞贞的平价AI小屋",
@@ -14037,6 +14125,91 @@
         "maxReferenceImages": 9,
         "maxReferenceVideos": 0,
         "maxReferenceAudios": 0
+      }
+    },
+    {
+      "id": "video:seedance-nz:zhenzhen-video-muse2",
+      "provider": "seedance-nz",
+      "platformLabel": "贞贞的平价AI小屋",
+      "model": "zhenzhen-video-muse2",
+      "label": "zhenzhen-video-muse2",
+      "family": "zhenzhen-video-muse",
+      "available": true,
+      "parameters": {
+        "label": "zhenzhen-video-muse2",
+        "platformLabel": "贞贞的平价AI小屋",
+        "family": "zhenzhen-video-muse",
+        "available": true,
+        "nodeKind": "muse",
+        "ratios": [
+          "auto",
+          "1:1",
+          "16:9",
+          "9:16",
+          "4:3",
+          "3:4",
+          "3:2",
+          "2:3",
+          "21:9"
+        ],
+        "defaultRatio": "auto",
+        "durations": [
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23,
+          24,
+          25,
+          26,
+          27,
+          28,
+          29,
+          30
+        ],
+        "defaultDuration": 10,
+        "resolutions": [
+          "720p"
+        ],
+        "defaultResolution": "720p",
+        "supportsImages": true,
+        "supportsVideos": false,
+        "supportsAudios": false,
+        "maxReferenceImages": 10,
+        "maxReferenceVideos": 0,
+        "maxReferenceAudios": 0,
+        "sharedParameterContract": "backend/src/shared/dec06MediaContract.json",
+        "endpoint": "/v1/video/generations",
+        "inputKinds": [
+          "text",
+          "image"
+        ],
+        "modes": [
+          "auto",
+          "frame",
+          "reference"
+        ],
+        "modeField": "muse2Mode",
+        "maxTotalReferenceBytes": 11534336,
+        "nativeAudio": true,
+        "fixedResolution": "720p",
+        "exactReferenceImages": 0,
+        "audioField": "pixverseGenerateAudio"
       }
     },
     {
@@ -16103,11 +16276,11 @@
       "provider": "seedance-nz",
       "platformLabel": "贞贞的平价AI小屋",
       "model": "suno",
-      "label": "Suno 31 项动作",
+      "label": "Suno",
       "family": "suno",
       "available": true,
       "parameters": {
-        "label": "Suno 31 项动作",
+        "label": "Suno",
         "platformLabel": "贞贞的平价AI小屋",
         "family": "suno",
         "available": true
@@ -16623,6 +16796,31 @@
       }
     },
     {
+      "id": "audio:seedance-nz:suno-download",
+      "kind": "audio",
+      "provider": "seedance-nz",
+      "platformLabel": "贞贞的平价AI小屋",
+      "action": "suno-download",
+      "label": "下载音频",
+      "family": "suno",
+      "resultKind": "audio",
+      "parameters": {
+        "action": "download",
+        "requiredFields": [
+          "task_id",
+          "formats"
+        ],
+        "referenceType": "task_audio",
+        "allowedVersions": [],
+        "formats": [
+          "mp3",
+          "m4a",
+          "wav"
+        ],
+        "formatField": "sunoDownloadFormats"
+      }
+    },
+    {
       "id": "audio:seedance-nz:suno-extend",
       "kind": "audio",
       "provider": "seedance-nz",
@@ -16723,15 +16921,13 @@
         ],
         "referenceType": "none",
         "allowedVersions": [
-          "v3.5",
-          "v4",
-          "v4.5",
-          "v4.5+",
-          "v4.5-all",
-          "v5",
-          "v5.5",
-          "v6.1"
-        ]
+          "v6.1",
+          "v6.1-wild",
+          "v6",
+          "v6-wild",
+          "v6-mini"
+        ],
+        "defaultVersion": "v6.1"
       }
     },
     {
@@ -18733,9 +18929,9 @@
   ],
   "counts": {
     "llm": 34,
-    "image": 110,
-    "video": 204,
+    "image": 111,
+    "video": 206,
     "audio": 31,
-    "actions": 95
+    "actions": 96
   }
 }

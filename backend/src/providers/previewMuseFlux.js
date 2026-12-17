@@ -1,6 +1,7 @@
 'use strict';
 const contract = require('../shared/previewMuseFluxContract.json');
-const imageModels = [contract.hy.model, contract.muse.imageModel, ...contract.flux.models];
+const { muse } = require('../shared/dec18MediaContract.json');
+const imageModels = [contract.hy.model, contract.muse.imageModel, muse.image, ...contract.flux.models];
 const fail = message => { throw new Error(message); };
 function integer(value, min, max, label) {
   if (!Number.isSafeInteger(value) || value < min || value > max) fail(`${label}: ${min}–${max}`);
@@ -13,6 +14,13 @@ function buildPreviewMuseFluxPayload(request) {
   const images = request.images ?? request.refImages ?? [];
   if (!Array.isArray(images) || images.some(value => typeof value !== 'string' || !value.trim())) fail('Invalid reference images');
   if ((request.videos?.length || request.audios?.length)) fail('This model accepts image references only');
+  if (model === muse.image) {
+    if (['width', 'height', 'seed', 'output_format'].some(key => request[key] != null)) fail('Muse Image 2 does not accept pixel dimensions, seed or output format');
+    if (images.length > muse.maxImages || request.n != null && request.n !== 1) fail('Muse Image 2 accepts at most 10 references and returns one image');
+    const resolution = request.resolution ?? '1K', size = request.size ?? request.aspect_ratio ?? request.ratio ?? 'auto';
+    if (!muse.ratios.includes(size) || !muse.imageResolutions.includes(resolution)) fail('Invalid Muse Image 2 ratio or resolution');
+    return { payload: { model, prompt: request.prompt.trim(), size, resolution, n: 1 }, model, sources: [...images], taskType: images.length ? 'i2i' : 't2i' };
+  }
   const hy = model === contract.hy.model, flux = contract.flux.models.includes(model), klein = model.includes('-klein-');
   const spec = hy ? contract.hy : flux ? contract.flux : contract.muse;
   if (images.length > spec.maxImages) fail(`At most ${spec.maxImages} reference images`);

@@ -1,4 +1,5 @@
 const h3Turbo = require('../shared/h3TurboContract.json');
+const dec18 = require('../shared/dec18MediaContract.json');
 const pmf = require('../shared/previewMuseFluxContract.json');
 const newModels=require('../providers/g26Krea3d');
 const dec02=require('../providers/dec02Media');
@@ -73,7 +74,8 @@ const IMAGE_RUNTIME_MODELS = Object.freeze({
   [newModels.contract.krea.tab]:{defaultModel:newModels.contract.krea.models[0],models:newModels.contract.krea.models},
   [newModels.contract.zimage.tab]:{defaultModel:newModels.contract.zimage.model,models:[newModels.contract.zimage.model]},
   [newModels.contract.anima.tab]:{defaultModel:newModels.contract.anima.model,models:[newModels.contract.anima.model,newModels.contract.anima.baseModel]},
-  ...Object.fromEntries([pmf.hy.model, pmf.muse.imageModel].map(model => [model, {defaultModel:model, models:[model]}])),
+  [pmf.hy.model]: { defaultModel: pmf.hy.model, models: [pmf.hy.model] },
+  [pmf.muse.imageModel]: { defaultModel: pmf.muse.imageModel, models: [pmf.muse.imageModel, dec18.muse.image] },
   [mossImageContract.model]: { defaultModel: mossImageContract.model, models: [mossImageContract.model, mossImageContract.jc.model] },
   [nov19.kling.model]:{defaultModel:nov19.kling.model,models:[nov19.kling.model,nov21.longImage.model]},
   'mai-image-2-6': { defaultModel: maiImageContract.models[0], models: [...maiImageContract.models,...nov19.mai.models] },
@@ -178,7 +180,7 @@ const VIDEO_RUNTIME_MODELS = Object.freeze({
   'magi-2': magi2.models,
   [happyWan.family]: happyWan.models,
   [relay.family]: [relay.model],
-  [dec06.video.ltxSubtitle.family]: [dec06.video.ltxSubtitle.model],
+  [dec06.video.ltxSubtitle.family]: [dec06.video.ltxSubtitle.model, dec18.erase.model],
   [dec16.segment.family]: [dec16.segment.model],
   'flux-3-video': [
     ...require('../shared/creativeModelCatalog.json').video.filter(entry => entry.family === 'flux-3-video' && entry.model !== dec06.video.flux31.model)
@@ -189,7 +191,7 @@ const VIDEO_RUNTIME_MODELS = Object.freeze({
   pixverse: [dec06.video.pixverse[1], dec06.video.pixverse[0], ...dec06.video.pixverse.slice(2), dec16.pixverse.model],
   'fashvsr-video-upscale': ['FlashVSR_video_upscale', 'FashVSR_video_upscale', dec06.video.flash],
   'heygen-avatar-6': nov21.heygen.models,
-  [pmf.muse.videoModel]: [pmf.muse.videoModel],
+  [pmf.muse.videoModel]: [pmf.muse.videoModel, dec18.muse.video],
   [topazVideoContract.model]: [topazVideoContract.model],
   'animate-motion-transfer': ['animate-motion-transfer'],
   'vidu-q3': [
@@ -205,7 +207,7 @@ const SEEDANCE_NZ_IMAGE_RUNTIME_MODELS = new Set([
   ...dec06Images,
   h3Turbo.minimax.model,h3Turbo.qwen.model,
   ...newModels.imageModels,
-  pmf.hy.model, pmf.muse.imageModel, ...pmf.flux.models,
+  pmf.hy.model, pmf.muse.imageModel, dec18.muse.image, ...pmf.flux.models,
   mossImageContract.model,
   mossImageContract.jc.model,
   ...nbDoubaoContract.banana.models,

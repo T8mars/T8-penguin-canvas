@@ -1,3 +1,4 @@
+import dec18 from '../../../backend/src/shared/dec18MediaContract.json';
 import { MaiTranscribeControls } from './Dec06Controls';
 import { memo, useEffect, useMemo, useRef, useState } from 'react';
 import QwenAudio31Controls from './QwenAudio31Controls';
@@ -194,6 +195,10 @@ const AudioNode = ({ id, data, selected }: NodeProps) => {
   const isSunoNz = isSuno && sunoPlatform === 'seedance-nz';
   const sunoNzOperation: SunoNzOperation = getSunoNzActionDef(d?.sunoNzOperation || DEFAULT_SUNO_NZ_OPERATION).value;
   const sunoNzAction = getSunoNzActionDef(sunoNzOperation);
+  const isSunoNzDownload = isSunoNz && sunoNzOperation === dec18.suno.download;
+  const sunoDownloadFormats = Array.isArray(d?.sunoDownloadFormats)
+    ? dec18.suno.formats.filter(format => d.sunoDownloadFormats.includes(format)) : dec18.suno.formats;
+  const sunoDownloadResults: Array<{ format: string; url: string }> = Array.isArray(d?.sunoDownloadResults) ? d.sunoDownloadResults : [];
   const isSunoNzCreateModel = sunoNzOperation === 'suno-create-model';
   const isSunoNzUploadCover = sunoNzOperation === 'suno-upload-cover';
   const isSunoNzUploadExtend = sunoNzOperation === 'suno-upload-extend';
@@ -202,7 +207,9 @@ const AudioNode = ({ id, data, selected }: NodeProps) => {
   const version: string = d?.version || DEFAULT_SUNO_VERSION;
   const sunoNzCustomModelId: string = typeof d?.sunoNzCustomModelId === 'string' ? d.sunoNzCustomModelId : '';
   const sunoNzUsesCustomModel = isSunoNzV6Upload && !!sunoNzCustomModelId.trim();
-  const sunoNzVersion = sunoNzAction.allowedVersions.includes(d?.sunoNzVersion)
+  const oldSunoVersion = sunoNzOperation === 'suno-generation' && typeof d?.sunoNzVersion === 'string' && d.sunoNzVersion
+    && !sunoNzAction.allowedVersions.includes(d.sunoNzVersion) ? d.sunoNzVersion : '';
+  const sunoNzVersion = sunoNzAction.allowedVersions.includes(d?.sunoNzVersion) || oldSunoVersion
     ? d.sunoNzVersion
     : sunoNzAction.defaultVersion || sunoNzAction.allowedVersions[0] || '';
   const title: string = d?.title || '';
@@ -981,6 +988,8 @@ const AudioNode = ({ id, data, selected }: NodeProps) => {
       fileUrls,
       sunoVideoUrls: videoUrls,
       sunoFileUrls: fileUrls,
+      ...(isSunoNzDownload ? { sunoDownloadResults: (result.artifacts || []).flatMap(({ format, url }) =>
+        format && dec18.suno.formats.includes(format) ? [{ format, url }] : []) } : {}),
       imageUrls: result.imageUrls || [],
       sunoResultText: resultText,
       text: resultText,
@@ -1035,7 +1044,7 @@ const AudioNode = ({ id, data, selected }: NodeProps) => {
         }
         pollInFlight = true;
         try {
-          const result = await querySunoNz(tid);
+          const result = await querySunoNz(tid, { signal: reporter?.signal });
           const normalizedStatus = String(result.status || '').trim().toLowerCase();
           await reporter?.polling({
             provider: 'seedance-nz',
@@ -1091,6 +1100,9 @@ const AudioNode = ({ id, data, selected }: NodeProps) => {
     if (!isWhisper && !isSunoNz && !isLyria && !isSeedDub && !(isMureka && murekaInstrumentalId.trim()) && !finalPrompt) {
       setError(isSeedAudio ? '请填写音频提示词' : '请填写歌词 / 提示词');
       return;
+    }
+    if (isSunoNz && oldSunoVersion) {
+      setError(translate('nodes:generation.dec18.retiredSuno')); return;
     }
     if (isSunoNz && sunoNzNeedsPrompt && !finalPrompt) {
       setError(`${sunoNzOperation} 需要填写提示词`);
@@ -1394,7 +1406,8 @@ const AudioNode = ({ id, data, selected }: NodeProps) => {
         return;
       }
       if (isSunoNz) {
-        const referenceTaskId = sunoTaskRef.trim() || String(taskId || '').trim();
+        const referenceTaskId = sunoTaskRef.trim() || (isSunoNzDownload ? '' : String(taskId || '').trim());
+        if (isSunoNzDownload && !sunoDownloadFormats.length) throw new Error(translate('nodes:generation.dec18.chooseFormat'));
         const sourceAudios = upstream.audioUrls;
         if (isSunoNzCreateModel && (sourceAudios.length < 6 || sourceAudios.length > 24)) {
           throw new Error(translate('nodes:audio.sunoCreateModelReferenceCount', { count: sourceAudios.length }));
@@ -1436,6 +1449,7 @@ const AudioNode = ({ id, data, selected }: NodeProps) => {
         logBus.info(`提交平价AI小屋 Suno: ${sunoNzOperation}${sunoNzVersion ? ` · ${sunoNzVersion}` : ''}`, src);
         const result = await submitSunoNz({
           operation: sunoNzOperation,
+          formats: isSunoNzDownload ? sunoDownloadFormats : undefined,
           prompt: isSunoNzUploadCover && !sunoCustom ? undefined : finalPrompt || undefined,
           version: sunoNzUsesCustomModel ? undefined : sunoNzVersion || undefined,
           custom: sunoNzOperation === 'suno-generation' || isSunoNzUploadCover ? sunoCustom : undefined,
@@ -1492,7 +1506,7 @@ const AudioNode = ({ id, data, selected }: NodeProps) => {
           update({
             status: normalizedStatus === 'succeeded' ? 'success' : 'polling',
             taskId: result.taskId,
-            sunoTaskRef: result.taskId,
+            ...(isSunoNzDownload ? { sunoDownloadResults: [] } : { sunoTaskRef: result.taskId }),
             lastPrompt: finalPrompt,
             progress: String(result.progress || '0%'),
           });
@@ -1842,6 +1856,7 @@ const AudioNode = ({ id, data, selected }: NodeProps) => {
                   onChange={(e) => update({ sunoNzVersion: e.target.value })}
                   className="w-full rounded bg-white/5 border border-white/10 px-2 py-1 text-xs text-white outline-none"
                 >
+                  {oldSunoVersion && <option value={oldSunoVersion} disabled>{oldSunoVersion} · {translate('nodes:generation.dec18.retired')}</option>}
                   {sunoNzAction.allowedVersions.map((item) => (
                     <option key={item} value={item} className="bg-zinc-900">{item}</option>
                   ))}
@@ -2298,7 +2313,7 @@ const AudioNode = ({ id, data, selected }: NodeProps) => {
               <input
                 value={sunoTaskRef}
                 onChange={(e) => update({ sunoTaskRef: e.target.value })}
-                placeholder={taskId ? `留空使用本节点上次任务 ${taskId.slice(0, 10)}…` : '粘贴来源 Suno task_id'}
+                placeholder={!isSunoNzDownload && taskId ? `留空使用本节点上次任务 ${taskId.slice(0, 10)}…` : '粘贴来源 Suno task_id'}
                 className="w-full rounded bg-white/5 border border-white/10 px-2 py-1 text-xs text-white outline-none placeholder:text-white/25"
               />
             </div>
@@ -2317,6 +2332,16 @@ const AudioNode = ({ id, data, selected }: NodeProps) => {
           </div>
         )}
 
+        {isSunoNzDownload && (
+          <fieldset className="space-x-3 text-xs">
+            <legend className="text-white/60">{translate('nodes:generation.dec18.downloadFormats')}</legend>
+            {dec18.suno.formats.map(format => <label key={format}>
+              <input type="checkbox" checked={sunoDownloadFormats.includes(format)} onChange={e => update({
+                sunoDownloadFormats: e.target.checked ? [...sunoDownloadFormats, format] : sunoDownloadFormats.filter(item => item !== format),
+              })} /> {format.toUpperCase()}
+            </label>)}
+          </fieldset>
+        )}
         {isSunoNz && ['suno-crop', 'suno-remove-section', 'suno-replace-music', 'suno-sample'].includes(sunoNzOperation) && (
           <div className="grid grid-cols-2 gap-2">
             <div>
@@ -2665,6 +2690,15 @@ const AudioNode = ({ id, data, selected }: NodeProps) => {
           </div>
         )}
 
+        {isSunoNzDownload && sunoDownloadResults.length > 0 && (
+          <div className="flex flex-wrap gap-2 text-xs">
+            {sunoDownloadResults.map(({ format, url }) => (
+              <a key={format} href={url} download={`suno.${format}`} className="rounded bg-white/10 px-2 py-1">
+                {translate('nodes:generation.dec18.download')} {format.toUpperCase()}
+              </a>
+            ))}
+          </div>
+        )}
         {isSunoNz && sunoResultText && (
           <div className="rounded border border-cyan-300/20 bg-cyan-400/[0.05] px-2 py-1.5">
             <div className="mb-1 text-[10px] font-semibold text-cyan-100/80">{sunoNzAction.label}结果</div>

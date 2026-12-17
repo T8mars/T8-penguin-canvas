@@ -1,5 +1,5 @@
 const grok15Edit = require('../../../backend/src/shared/grok15ImageEditContract.json');
-const { contract: dec06, current: dec16, kling45Models, imageModels: dec06Images, videoModels: dec06Videos, relay, ben } = require('../../../backend/src/providers/dec06Media');
+const { contract: dec06, current: dec16, dec18, kling45Models, imageModels: dec06Images, videoModels: dec06Videos, relay, ben } = require('../../../backend/src/providers/dec06Media');
 const happyWan = require('../../../backend/src/shared/happyWanContract.json');
 const magi2 = require('../../../backend/src/shared/magi2Contract.json');
 const nov21=require('../../../backend/src/shared/nov21ModelsContract.json');
@@ -276,6 +276,10 @@ function buildRuntimeCatalog() {
             sharedParameterContract: 'backend/src/shared/relayBenContract.json',
             endpoint: '/v1/image/generations', inputKinds: ['image'], outputKinds: ['image'],
             exactReferenceImages: 1, inputMinEdge: ben.minEdge, inputPixelLimit: ben.pixelLimit, outputFormat: 'png', transparentBackground: true,
+          } : option.value === dec18.muse.image ? {
+            sharedParameterContract: 'backend/src/shared/dec18MediaContract.json', endpoint: '/v1/image/generations',
+            aspectRatios: dec18.muse.ratios, resolutions: dec18.muse.imageResolutions, defaultSize: '1K',
+            maxOutputs: 1, maxTotalReferenceBytes: dec18.muse.maxImageBytes, outputFormat: 'webp',
           } : option.value === dec16.ideogram.model ? {
             sharedParameterContract: 'backend/src/shared/dec16MediaContract.json', endpoint: '/v1/image/generations',
             aspectRatios: dec16.ideogram.ratios, defaultAspectRatio: '3:4', resolutions: dec16.ideogram.resolutions,
@@ -307,7 +311,7 @@ function buildRuntimeCatalog() {
   for (const rawModel of seedanceNz.IMAGE_MODELS || []) {
     const model = String(rawModel || '').trim();
     if (!model || dec06Images.includes(model) || models.BANANA3_BUDGET_OPTIONS.some(option => option.value === model)) continue;
-    if ([nov21.longImage.model,h3Turbo.minimax.model,h3Turbo.qwen.model,...newModels.imageModels,pmf.hy.model, pmf.muse.imageModel, ...pmf.flux.models].includes(model)) continue;
+    if ([nov21.longImage.model,h3Turbo.minimax.model,h3Turbo.qwen.model,...newModels.imageModels,pmf.hy.model, pmf.muse.imageModel, dec18.muse.image, ...pmf.flux.models].includes(model)) continue;
     const mossJc = model === seedanceNz.MOSS_IMAGE_CONTRACT.jc.model;
     const family = model === seedanceNz.NOV19_CONTRACT.kling.model ? model : mossJc || model === seedanceNz.MOSS_IMAGE_CONTRACT.model ? 'moss-image' : seedanceNz.MAI_IMAGE_MODELS?.has(model) ? 'mai-image-2-6' : model === seedanceNz.FLUX3_IMAGE_MODEL ? 'flux-3-image'
       : seedanceNz.QWEN_IMAGE_30_MODELS?.has(model)
@@ -494,6 +498,15 @@ function buildRuntimeCatalog() {
             maximumInputSeconds: relay.maxSeconds, maximumInputFps: relay.maxFps, maximumInputLongEdge: relay.longEdgeLimit,
             scaleFactor: 2, exactReferenceVideos: 1, inputFormats: ['mp4', 'mov'], detailField: 'relayVsrDetail', detail: relay.detail,
           } : {}),
+          ...(option.value === dec18.muse.video ? {
+            sharedParameterContract: 'backend/src/shared/dec18MediaContract.json', endpoint: '/v1/video/generations',
+            inputKinds: ['text', 'image'], modes: dec18.muse.videoModes, modeField: 'muse2Mode',
+            maxTotalReferenceBytes: dec18.muse.maxImageBytes, nativeAudio: true, fixedResolution: '720p',
+          } : option.value === dec18.erase.model ? {
+            sharedParameterContract: 'backend/src/shared/dec18MediaContract.json', endpoint: '/v1/video/generations',
+            inputKinds: ['video'], exactReferenceVideos: 1, prompt: false, modes: dec18.erase.modes,
+            modeField: 'volcEraseMode', eraseTypeField: 'volcEraseType', encodeModeField: 'volcEraseEncode',
+          } : {}),
           ...([dec16.segment.model, dec16.pixverse.model, ...kling45Models].includes(option.value) ? {
             sharedParameterContract: 'backend/src/shared/dec16MediaContract.json', endpoint: '/v1/video/generations',
             ...(option.value === dec16.segment.model ? {
@@ -584,7 +597,7 @@ function buildRuntimeCatalog() {
       endpoint: '/v1/audio/transcriptions', synchronous: true, outputKinds: ['text'], responseFormats: ['json', 'verbose_json'],
       timestampGranularities: ['segment', 'word'], speakerDiarization: true,
     }),
-    modelEntry('audio', 'seedance-nz', 'suno', 'Suno 31 项动作', 'suno'),
+    modelEntry('audio', 'seedance-nz', 'suno', 'Suno', 'suno'),
     modelEntry('audio', 'grok-oauth', 'xai-tts', 'Grok TTS', 'grok-oauth'),
     modelEntry('audio', 'grok-oauth', 'xai-stt', 'Grok STT', 'grok-oauth'),
   );
@@ -680,6 +693,7 @@ function buildRuntimeCatalog() {
         requiredFields: item.requiredFields,
         referenceType: item.referenceType,
         allowedVersions: item.allowedVersions,
+        ...(item.value === dec18.suno.download ? { formats: dec18.suno.formats, formatField: 'sunoDownloadFormats' } : {}),
         defaultVersion: item.defaultVersion,
       },
     ));
