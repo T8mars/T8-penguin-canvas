@@ -1,7 +1,8 @@
+const dec19 = require('../providers/dec19Media');
 const dec18 = require('../shared/dec18MediaContract.json');
-const isDec18Video = model => model === dec18.muse.video || model === dec18.erase.model;
+const isDec18Video = model => model === dec18.muse.video || model === dec18.erase.model || dec19.videoModels.includes(model);
 const pmf = require('../shared/previewMuseFluxContract.json');
-const { video: { ltxSubtitle, flux31 } } = require('../shared/dec06MediaContract.json');
+const { image: { wonder }, video: { ltxSubtitle, flux31 } } = require('../shared/dec06MediaContract.json');
 const { current: dec16, kling45Models } = require('../providers/dec06Media');
 const dec16Videos = [dec16.segment.model, dec16.pixverse.model, ...kling45Models];
 const newModels=require('../providers/g26Krea3d');
@@ -1016,6 +1017,15 @@ class CreatorActionExecutor {
     if (action.modelSnapshot.modelId === pmf.muse.videoModel) {
       return this.provider.submitMuseVideoTask({model:pmf.muse.videoModel,prompt:action.prompt,images:grouped.images,size:action.parameters.ratio || 'auto'},apiKey,{baseUrl});
     }
+    if (action.type === 'image' && action.modelSnapshot.modelId === wonder) {
+      const { dec06Resolution, resolution } = action.parameters;
+      return this.provider.submitImageTask({ model: wonder, images: grouped.images, resolution: dec06Resolution || resolution }, apiKey, { baseUrl });
+    }
+    if (action.type === 'image' && action.modelSnapshot.modelId === seedanceNz.MOSS_IMAGE_CONTRACT.portrait.model) {
+      const { aspectRatio, ratio } = action.parameters;
+      return this.provider.submitImageTask({ model: action.modelSnapshot.modelId, images: grouped.images,
+        prompt: action.prompt, ratio: aspectRatio || ratio }, apiKey, { baseUrl });
+    }
     if (action.type === 'image' && action.modelSnapshot.modelId === dec16.ideogram.model) {
       const { dec06AspectRatio, dec06Resolution, ratio, resolution } = action.parameters;
       return this.provider.submitImageTask({ model: dec16.ideogram.model, prompt: action.prompt, images: grouped.images,
@@ -1035,6 +1045,14 @@ class CreatorActionExecutor {
       }, apiKey, { baseUrl });
     }
     const modelId = action.modelSnapshot.modelId;
+    if (dec19.videoModels.includes(modelId)) {
+      const { duration, ratio, resolution, sd26Task, generateAudio, seed, returnLastFrame } = action.parameters;
+      return this.provider.submitDec06VideoTask({
+        model:modelId,prompt:action.prompt,seconds:duration,ratio,resolution,referenceTask:sd26Task,
+        generate_audio:generateAudio,seed:seed >= 0 ? seed : undefined,return_last_frame:returnLastFrame,
+        images:grouped.images,videos:grouped.videos,audios:grouped.audios,
+      },apiKey,{baseUrl});
+    }
     if (isDec18Video(modelId)) {
       const { duration, ratio, muse2Mode, volcEraseMode, volcEraseType, volcEraseEncode } = action.parameters;
       const media = { model: modelId, videos: grouped.videos, images: grouped.images, audios: grouped.audios };
@@ -1158,7 +1176,8 @@ class CreatorActionExecutor {
     let pollCount = 0;
     while (Date.now() < deadline) {
       const result = action.type === 'image'
-        ? await this.provider.queryImageTask(taskId, apiKey, { baseUrl })
+        ? await this.provider.queryImageTask(taskId, apiKey, { baseUrl,
+          ...([wonder, seedanceNz.MOSS_IMAGE_CONTRACT.portrait.model].includes(modelId) ? { model: modelId } : {}) })
         : modelId === pmf.muse.videoModel ? await this.provider.queryMuseVideoTask(taskId,apiKey,{baseUrl})
         : isDec18Video(modelId) || modelId === ltxSubtitle.model || modelId === flux31.model || dec16Videos.includes(modelId)
           ? await this.provider.queryDec06VideoTask(taskId, apiKey, { baseUrl, model: modelId })

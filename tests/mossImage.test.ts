@@ -24,7 +24,7 @@ test('Moss exact registry, independent tab and existing default unchanged', () =
   assert.equal(definition.maxReferenceImages, 1); assert.ok(isZhenzhenBudgetImageModel(contract.model));
   assert.ok(provider.IMAGE_MODELS.has(contract.model));
   assert.equal(definition.apiModel, contract.model);
-  assert.deepEqual(definition.apiModelOptions.map(option => option.value), [contract.model, contract.jc.model]);
+  assert.deepEqual(definition.apiModelOptions.map(option => option.value), [contract.model, contract.jc.model, contract.portrait.model]);
   assert.ok(provider.IMAGE_MODELS.has(contract.jc.model));
   assert.ok(isZhenzhenBudgetImageModel(contract.jc.model));
 });

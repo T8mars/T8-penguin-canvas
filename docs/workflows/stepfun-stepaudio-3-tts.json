@@ -1,0 +1,50 @@
+{
+  "schema": "t8-workflow-fragment",
+  "version": 1,
+  "title": "stepfun-stepaudio-3-tts",
+  "nodes": [
+    {
+      "id": "generation",
+      "type": "audio",
+      "position": {
+        "x": 400,
+        "y": 60
+      },
+      "data": {
+        "label": "stepfun-stepaudio-3-tts",
+        "reuseResult": false,
+        "audioProviderMode": "step-audio-tts",
+        "apiModel": "stepfun/stepaudio-3-tts",
+        "prompt": "你好，欢迎收听今天的节目。",
+        "stepAudioVoice": "lively-girl",
+        "stepAudioSpeed": 1
+      }
+    },
+    {
+      "id": "result",
+      "type": "output",
+      "position": {
+        "x": 850,
+        "y": 60
+      },
+      "data": {
+        "label": "输出素材",
+        "outputType": "audio"
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "output",
+      "source": "generation",
+      "target": "result",
+      "sourceHandle": "audio-0"
+    }
+  ],
+  "nodeCount": 2,
+  "edgeCount": 1,
+  "nodeTypes": [
+    "audio",
+    "output"
+  ]
+}

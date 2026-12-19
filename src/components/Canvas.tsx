@@ -1400,6 +1400,7 @@ const LLMNode = lazyCanvasNode(() => import('./nodes/LLMNode'), 'LLMNode');
 const VideoNode = lazyCanvasNode(() => import('./nodes/VideoNode'), 'VideoNode');
 const VideoEditNode = lazyCanvasNode(() => import('./nodes/VideoEditNode'), 'VideoEditNode');
 const SeedanceNode = lazyCanvasNode(() => import('./nodes/SeedanceNode'), 'SeedanceNode');
+const Seedance26Node = lazyCanvasNode(() => import('./nodes/Seedance26Node'), 'Seedance26Node');
 const Seedance25Node = lazyCanvasNode(() => import('./nodes/Seedance25Node'), 'Seedance25Node');
 const FashVsrNode = lazyCanvasNode(() => import('./nodes/FashVsrNode'), 'FashVsrNode');
 const DirectorStoryboardNode = lazyCanvasNode(() => import('./nodes/DirectorStoryboardNode'), 'DirectorStoryboardNode');
@@ -1491,6 +1492,7 @@ const SPECIFIC_NODES: Record<string, any> = {
   'video-edit': VideoEditNode,
   seedance: SeedanceNode, // 完全对齐 gpt-image-2-web Seedance2.0(独立 /seedance/v3 路径)
   seedance25: Seedance25Node,
+  seedance26: Seedance26Node,
   'fashvsr-video-upscale': FashVsrNode,
   'director-storyboard': DirectorStoryboardNode,
   story: StoryNode,
@@ -1820,6 +1822,7 @@ const INITIAL_DATA: Record<string, Record<string, any>> = {
     frameMode: 'auto',
     reuseResult: false,
   },
+  seedance26: { mainId:'seedance-2.6', model:'seedance-2.6-flash-t2v', providerSource:'zhenzhen', videoBuiltinSource:'seedance-nz', duration:5, resolution:'720p', ratio:'16:9' },
   seedance25: {
     seedanceApiSource: 'seedance-nz',
     model: 'seedance-2.5-global-standard-i2v',

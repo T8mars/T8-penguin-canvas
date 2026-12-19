@@ -1,4 +1,5 @@
 'use strict';
+const dec19 = require('../providers/dec19Media');
 const { videoModels: dec06VideoModels, ben } = require('../providers/dec06Media');
 const happyWan = require('../shared/happyWanContract.json');
 const nov19=require('../shared/nov19ModelsContract.json');
@@ -154,7 +155,7 @@ function recoveryRequest(baseUrl, descriptor) {
   const taskId = encodeURIComponent(descriptor.taskId || '');
   if (descriptor.kind === 'runninghub') return get(`/api/proxy/runninghub/query?taskId=${taskId}&site=${encodeURIComponent(descriptor.site || 'cn')}`);
   if (descriptor.kind === 'seedance') return get(`/api/proxy/seedance/query?taskId=${taskId}&taskProvider=${encodeURIComponent(descriptor.taskProvider || 'seedance-nz')}`);
-  if (descriptor.kind === 'seedream-nz') return get(`/api/proxy/image/seedance-nz/status/${taskId}${[ben.model, ...['layers', 'layersLowprice'].map(key => require('../shared/banana3BudgetContract.json')[key])].includes(descriptor.model) ? '?model=' + encodeURIComponent(descriptor.model) : ''}`);
+  if (descriptor.kind === 'seedream-nz') return get(`/api/proxy/image/seedance-nz/status/${taskId}${[ben.model, require('../shared/dec06MediaContract.json').image.wonder, require('../shared/mossImageContract.json').portrait.model, ...['layers', 'layersLowprice'].map(key => require('../shared/banana3BudgetContract.json')[key])].includes(descriptor.model) ? '?model=' + encodeURIComponent(descriptor.model) : ''}`);
   if (descriptor.kind === 'model3d') return get(`/api/proxy/3d/seedance-nz/status/${taskId}${(descriptor.model==='miora-3d'||require('../providers/tripo3d').MODELS.includes(descriptor.model)||dec02.model3d.includes(descriptor.model)) ? `?model=${encodeURIComponent(descriptor.model)}` : ''}`);
   if (descriptor.kind === 'wan') return get(`/api/proxy/video/wan/status/${taskId}`);
   if (descriptor.kind === 'happyhorse') return get(`/api/proxy/video/happyhorse/status/${taskId}`);
@@ -271,7 +272,7 @@ function normalizeRecoveryPayload(payload, descriptor) {
       kind,
       sourceUrl,
       filename: `recovered-${descriptor.kind}-${index + 1}`,
-    })), ...(speaker ? [{ kind: 'text', text: speaker, filename: 'recovered-doubao-speaker.txt' }] : [])],
+    })), ...(descriptor.kind === 'media-dec06' && dec19.sdModels.includes(descriptor.model) && data?.lastFrameUrl ? [{kind:'image',sourceUrl:boundedText(data.lastFrameUrl,16384),filename:'recovered-last-frame'}] : []), ...(speaker ? [{ kind: 'text', text: speaker, filename: 'recovered-doubao-speaker.txt' }] : [])],
     usage: data?.usage && typeof data.usage === 'object' ? data.usage : {},
     error: boundedText(data?.failReason || data?.error || payload?.error, 4000) || (doubao && state === 'failed' ? 'Doubao 原任务未返回完整音频/音色结果，不会重新提交' : null),
     providerStatus: boundedText(data?.status ?? data?.state ?? data?.task_status ?? data?.code, 160) || null,

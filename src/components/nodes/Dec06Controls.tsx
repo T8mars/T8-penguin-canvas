@@ -37,7 +37,7 @@ export function Dec06ImageControls({ model, data, update }: Controls & { model: 
   const settings = dec06ImageSettings(model, data);
   if (model === I.rmbg) return null;
   return <div className="grid grid-cols-2 gap-2">
-    {model !== I.kandinsky && <Choice label={t('generation.aspectRatio')} choices={dec06ImageAspectRatios(model)}
+    {model !== I.kandinsky && model !== I.wonder && <Choice label={t('generation.aspectRatio')} choices={dec06ImageAspectRatios(model)}
       value={settings.aspect_ratio} change={value => update({ dec06AspectRatio: value })} />}
     {model !== I.recraft && <Choice label={t('generation.resolutionLevel')}
       choices={dec06ImageResolutions(model)}

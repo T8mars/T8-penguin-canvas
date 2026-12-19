@@ -1,4 +1,5 @@
 const h3Turbo = require('../shared/h3TurboContract.json');
+const dec19 = require('../providers/dec19Media');
 const dec18 = require('../shared/dec18MediaContract.json');
 const pmf = require('../shared/previewMuseFluxContract.json');
 const newModels=require('../providers/g26Krea3d');
@@ -76,7 +77,7 @@ const IMAGE_RUNTIME_MODELS = Object.freeze({
   [newModels.contract.anima.tab]:{defaultModel:newModels.contract.anima.model,models:[newModels.contract.anima.model,newModels.contract.anima.baseModel]},
   [pmf.hy.model]: { defaultModel: pmf.hy.model, models: [pmf.hy.model] },
   [pmf.muse.imageModel]: { defaultModel: pmf.muse.imageModel, models: [pmf.muse.imageModel, dec18.muse.image] },
-  [mossImageContract.model]: { defaultModel: mossImageContract.model, models: [mossImageContract.model, mossImageContract.jc.model] },
+  [mossImageContract.model]: { defaultModel: mossImageContract.model, models: [mossImageContract.model, mossImageContract.jc.model, mossImageContract.portrait.model] },
   [nov19.kling.model]:{defaultModel:nov19.kling.model,models:[nov19.kling.model,nov21.longImage.model]},
   'mai-image-2-6': { defaultModel: maiImageContract.models[0], models: [...maiImageContract.models,...nov19.mai.models] },
   'gpt-image-2': {
@@ -177,7 +178,8 @@ const VIDEO_RUNTIME_MODELS = Object.freeze({
   'seedance-2.5': require('../shared/creativeModelCatalog.json').video.filter(entry => entry.family === 'seedance-2.5' && entry.provider === 'seedance-nz').map(entry => entry.model),
   'vosr2-video-upscale': ['vosr2-video-upscale'],
   [h3Turbo.video.model]: Object.values(h3Turbo).filter(spec => spec === h3Turbo.video || spec.video).map(spec => spec.model),
-  'magi-2': magi2.models,
+  'magi-2': [...magi2.models, dec19.contract.magi],
+  [dec19.contract.sd.family]: [...dec19.sdModels, dec19.contract.sd.lowprice],
   [happyWan.family]: happyWan.models,
   [relay.family]: [relay.model],
   [dec06.video.ltxSubtitle.family]: [dec06.video.ltxSubtitle.model, dec18.erase.model],
@@ -210,6 +212,7 @@ const SEEDANCE_NZ_IMAGE_RUNTIME_MODELS = new Set([
   pmf.hy.model, pmf.muse.imageModel, dec18.muse.image, ...pmf.flux.models,
   mossImageContract.model,
   mossImageContract.jc.model,
+  mossImageContract.portrait.model,
   ...nbDoubaoContract.banana.models,
   nov21.longImage.model, nov19.kling.model,...nov19.mai.models,
   ...maiImageContract.models,
@@ -498,6 +501,7 @@ function providerDeclarationForNode(node, context = {}) {
     return { provider: 'seedance-nz-3d', model };
   }
 
+  if (type === 'seedance26') return {provider:'seedance-nz',model:dec19.sdModels.includes(data.model)?data.model:dec19.sdModels[0]};
   if (type === 'video') {
     const resolved = resolvedVideoRuntimeModel(data);
     return {
@@ -558,6 +562,8 @@ function providerDeclarationForNode(node, context = {}) {
       'seed-audio': boundedString(data.seedAudioModel) || 'doubao-seed-audio-1.0',
       whisper: 'whisper-1',
       'mai-transcribe': dec06.transcribe,
+      'stepfun-asr': dec19.contract.asr,
+      'step-audio-tts': dec19.contract.tts.model,
       'gemini-tts':boundedString(data.geminiTtsModel)||nov21.gemini.models[0],
       'qwen3-tts': boundedString(data.qwenTtsModel) || 'qwen3-tts-flash',
       minimax: boundedString(data.minimaxAudioModel) || 'minimax-speech-2.8-turbo',
@@ -622,6 +628,7 @@ function providerDeclarationForNode(node, context = {}) {
   }
 
   if (type === 'llm') {
+    if (data.llmDecisionMode === true) return {provider:'seedance-nz',model:dec19.contract.decision.model};
     if (data.llmApiSource === 'seedance-nz') {
       const model = boundedString(data.providerModel) || 'bytedance/doubao-seed-2.0-mini';
       if (!SEEDANCE_NZ_LLM_MODEL_SET.has(model)) {

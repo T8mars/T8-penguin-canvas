@@ -1,4 +1,7 @@
+import moss from '../../backend/src/shared/mossImageContract.json';
+import dec06 from '../../backend/src/shared/dec06MediaContract.json';
 import relayBen from '../../backend/src/shared/relayBenContract.json';
+import { DEC19, sd26Kinds } from '../utils/dec19Media';
 import dec18 from '../../backend/src/shared/dec18MediaContract.json';
 import dec16 from '../../backend/src/shared/dec16MediaContract.json';
 /**
@@ -307,12 +310,29 @@ export function resolveNodeConnectionPorts(node: Node | null | undefined): NodeC
   if (!authority.resolved) return authority;
   const data = ((node.data || {}) as Record<string, unknown>);
   const isBuiltIn = !data.providerId && (!data.providerSource || ['zhenzhen', 'seedance-nz'].includes(String(data.providerSource)));
-  if (node.type === 'image' && isBuiltIn && data.model === relayBen.ben.model) {
+  if (node.type === 'image' && isBuiltIn && data.model === moss.model && data.apiModel === moss.portrait.model) {
+    return { ...authority, inputs: authority.inputs.map(port => portWithKinds(port, ['text'])) };
+  }
+  if (node.type === 'image' && isBuiltIn && (data.model === relayBen.ben.model || data.model === dec06.image.wonder)) {
     return { ...authority, inputs: authority.inputs.map(port => ({ ...portWithKinds(port, ['image']), maxConnections: 1 })) };
+  }
+  if (node.type === 'llm' && data.llmDecisionMode === true) {
+    return { ...authority, inputs:authority.inputs.map(port=>portWithKinds(port,['text'])), outputs:authority.outputs.map(port=>portWithKinds(port,['text'])) };
+  }
+  if (node.type === 'audio' && (data.audioProviderMode === 'stepfun-asr' || data.audioProviderMode === 'step-audio-tts')) {
+    const asr = data.audioProviderMode === 'stepfun-asr';
+    return { ...authority, inputs:authority.inputs.filter(port=>port.id==null).map(port=>({...portWithKinds(port,asr?['audio']:['text']),...(asr?{maxConnections:1}:{})})),
+      outputs:authority.outputs.filter(port=>asr ? port.id === 'text' : port.id === 'audio-0').map(port=>portWithKinds(port,asr?['text']:['audio'])) };
   }
   if (authority.resolver === 'static') return authority;
   if (authority.resolver === 'video') {
     const model = String(data.klingV4Pending && typeof data.klingV4Pending === 'object' ? (data.klingV4Pending as Record<string, unknown>).model : data.model || '');
+    const sd26Ports = node.type === DEC19.sd.node
+      ? (model === DEC19.sd.lowprice ? null : sd26Kinds(model)) || ['text' as const]
+      : isBuiltIn ? sd26Kinds(model) : null;
+    if (sd26Ports) return { ...authority, inputs:authority.inputs.map(port=>portWithKinds(port,sd26Ports)),
+      outputs:[...authority.outputs.map(port=>portWithKinds(port,['video'])),
+        ...(model.startsWith('seedance-2.6-global-') ? [{...authority.outputs[0],id:'last',kinds:['image' as const]}] : [])] };
     if (isBuiltIn && (model === relayBen.relay.model || model === dec16.segment.model || model === dec18.erase.model)) {
       return { ...authority, inputs: authority.inputs.map(port => ({ ...portWithKinds(port, ['video']), maxConnections: 1 })), outputs: authority.outputs.map(port => portWithKinds(port, ['video'])) };
     }

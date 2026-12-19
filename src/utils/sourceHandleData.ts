@@ -48,6 +48,12 @@ export function selectSourceHandleData(
   handles: ReadonlySet<string | null | undefined>,
 ): SourceHandleData[] {
   const source = data && typeof data === 'object' ? data : {};
+  const global26 = [source.model, source.apiModel].some(model => typeof model === 'string' && model.startsWith('seedance-2.6-global-'));
+  if (global26 && handles.has('last')) {
+    const tail = typeof source.lastFrameUrl === 'string' ? source.lastFrameUrl : '';
+    const image = { imageUrl: tail, imageUrls: tail ? [tail] : [] };
+    return handles.size === 1 ? [image] : [source,image];
+  }
   if (source.apiModel === dec02.audio.dub || source.apiModel === dec02.audio.split) {
     const all = !handles.size || handles.has(null) || handles.has(undefined);
     const audio = Array.isArray(source.audioUrls) ? source.audioUrls : [source.audioUrl, source.audioUrl_1].filter(Boolean);

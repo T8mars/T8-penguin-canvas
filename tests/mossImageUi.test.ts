@@ -12,14 +12,15 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import MossImageControls from '../src/components/nodes/MossImageControls';
 import i18n from '../src/i18n';
 import * as models from '../src/providers/models';
-import { MOSS_IMAGE_CONTRACT, buildMossImageRequest, buildMossJcRequest } from '../src/utils/mossImage';
+import dec06 from '../backend/src/shared/dec06MediaContract.json';
+import { MOSS_IMAGE_CONTRACT, buildMossImageRequest, buildMossJcRequest, buildMossPortraitRequest } from '../src/utils/mossImage';
 const source = (name: string) => ts.createSourceFile(name, fs.readFileSync(new URL(`../src/components/nodes/${name}.tsx`, import.meta.url), 'utf8'), ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
 function expression(file: ts.SourceFile, find: (node: ts.Node) => ts.Expression | undefined, bindings: Record<string, unknown>) {
   const matches: ts.Expression[] = [];
   function visit(node: ts.Node) { const match = find(node); if (match) matches.push(match); ts.forEachChild(node, visit); }
   visit(file); assert.equal(matches.length, 1, 'exactly one production handler');
   return vm.runInNewContext(ts.transpileModule(`(${matches[0].getText(file)})`, { compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.CommonJS } }).outputText,
-    { ...models, ...pmf, ...g26, ...nov19, ...nov21, isNewImageTab:false,isPreviewImageTab:false,isFluxImage:false,isMuse:false,isNbLowprice:false,isKlingV4:false,isH3TurboImage:false,isKlingImage:false,isAgnesExternalSelected:false,apiModel:"", MOSS_IMAGE_CONTRACT, buildMossImageRequest, buildMossJcRequest, ...bindings });
+    { dec06, banana3BudgetRequest: undefined, isDec06Image:false, buildMossPortraitRequest, ...models, ...pmf, ...g26, ...nov19, ...nov21, isNewImageTab:false,isPreviewImageTab:false,isFluxImage:false,isMuse:false,isNbLowprice:false,isKlingV4:false,isH3TurboImage:false,isKlingImage:false,isAgnesExternalSelected:false,apiModel:"", MOSS_IMAGE_CONTRACT, buildMossImageRequest, buildMossJcRequest, ...bindings });
 }
 const plain = (value: unknown) => JSON.parse(JSON.stringify(value));
 
@@ -27,10 +28,20 @@ test('production Moss tab and API handlers select exact identity and 9:16 defaul
   const patches: any[] = [], file = source('ImageNode');
   const closure = (name: string, aspectRatio = 'auto') => expression(file, (node) => ts.isVariableDeclaration(node) && node.name.getText(file) === name ? node.initializer : undefined,
     { aspectRatio, update: (patch: any) => patches.push(plain(patch)) });
+  const importedRatio = (apiModel: string, aspectRatio?: string) => expression(file,
+    node => ts.isVariableDeclaration(node) && node.name.getText(file) === 'aspectRatio' ? node.initializer : undefined,
+    { modelDef: models.IMAGE_MODELS.find(m => m.id === 'moss-image'), d: { apiModel, aspectRatio } });
+  assert.equal(importedRatio('comfyui-moss-portrait'), '3:4');
+  assert.equal(importedRatio('comfyui-moss-portrait', '16:9'), '16:9');
+  assert.equal(importedRatio('moss-image'), '9:16');
   closure('switchModel')('moss-image'); closure('switchApiModel')('moss-image'); closure('switchApiModel', '21:9')('moss-image');
   for (const patch of patches) assert.deepEqual(patch, { model: 'moss-image', apiModel: 'moss-image', imageBuiltinSource: 'seedance-nz', aspectRatio: patch === patches[2] ? '21:9' : '9:16', sizeLevel: '' });
   closure('switchApiModel', '21:9')('moss-image-jc');
   assert.deepEqual(patches.at(-1), { model: 'moss-image', apiModel: 'moss-image-jc', imageBuiltinSource: 'seedance-nz', aspectRatio: '3:4', sizeLevel: '1k' });
+  closure('switchApiModel', '21:9')('comfyui-moss-portrait');
+  assert.deepEqual(patches.at(-1), { model: 'moss-image', apiModel: 'comfyui-moss-portrait', imageBuiltinSource: 'seedance-nz', aspectRatio: '3:4', sizeLevel: '' });
+  closure('switchModel')('comfyui-wonder-3.5');
+  assert.deepEqual(patches.at(-1), { model: 'comfyui-wonder-3.5', apiModel: 'comfyui-wonder-3.5', imageBuiltinSource: 'seedance-nz' });
   const tab = (budget: boolean) => expression(file, (node) => ts.isCallExpression(node) && node.arguments[0]?.getText(file).includes('m.id !== MOSS_IMAGE_MODEL') ? node.arguments[0] : undefined,
     { isZhenzhenBudgetPlatformSelected: budget });
   assert.equal(tab(false)({ id: 'moss-image' }), false); assert.equal(tab(true)({ id: 'moss-image' }), true);
@@ -71,6 +82,10 @@ test('ImageNode actual Moss submit expression uses no inherited model-specific f
     && node.arguments[0]?.getText(file).includes('buildMossJcRequest') ? node.arguments[0] : undefined,
     { apiModel: 'moss-image-jc', isMaiImage: false, isMossImage: true, finalPrompt: 'Blue teapot', providerRefs: [], effectiveAspectRatio: '3:2', effectiveSizeLevel: '2k' });
   assert.deepEqual(plain(jc), buildMossJcRequest('Blue teapot', [], '3:2', '2k'));
+  const portrait = expression(file, (node) => ts.isCallExpression(node) && node.expression.getText(file) === 'submitSeedreamNz'
+    && node.arguments[0]?.getText(file).includes('buildMossPortraitRequest') ? node.arguments[0] : undefined,
+    { apiModel: 'comfyui-moss-portrait', isMaiImage: false, isMossImage: true, finalPrompt: 'Studio', providerRefs: [], effectiveAspectRatio: '3:4', effectiveSizeLevel: '2k' });
+  assert.deepEqual(plain(portrait), buildMossPortraitRequest('Studio', [], '3:4'));
 });
 
 test('Moss bilingual panel has exactly eight options and only ratio, themed/narrow-safe controls', async () => {

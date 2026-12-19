@@ -5,8 +5,8 @@
     "capabilityManifest": "tools/zcanvas-cli/creativeCapabilityManifest.json",
     "capabilityGraph": "tools/zcanvas-cli/generated/creative-capability-graph.json"
   },
-  "sourceDigest": "35bb3f4a925c60886c9e10e739c340218c9b1abceb4c40a738cc73cec33c5948",
-  "capabilityGraphDigest": "558f0156157a94a21db42b12dd19bb02947388490350408cee7387aaf944de99",
+  "sourceDigest": "04852b1ee723f5786686f51129bc3363ce6c6a931fba7041abe4d4fb6f6ba557",
+  "capabilityGraphDigest": "6fa54bed9cd4e57467cdc7f2bb15a1676a2a0a18326fcb78041d831c3205d690",
   "counts": {
     "capabilities": 39,
     "agentTools": 39,

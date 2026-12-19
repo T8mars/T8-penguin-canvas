@@ -2,14 +2,15 @@
 
 const contract = require('../shared/dec06MediaContract.json');
 const current = require('../shared/dec16MediaContract.json');
+const dec19 = require('./dec19Media');
 const dec18 = require('../shared/dec18MediaContract.json');
 const { relay, ben } = require('../shared/relayBenContract.json');
 const I = contract.image;
 const V = contract.video;
-const imageModels = [I.rmbg, I.kandinsky, I.flux, I.recraft, ben.model, current.ideogram.model];
+const imageModels = [I.rmbg, I.kandinsky, I.wonder, I.flux, I.recraft, ben.model, current.ideogram.model];
 const kling45Models = [current.kling.text, current.kling.image, current.kling.draft];
 const videoModels = [V.flash, ...V.vivix, ...V.pixverse, relay.model, V.ltxSubtitle.model, V.flux31.model,
-  current.pixverse.model, current.segment.model, ...kling45Models, dec18.muse.video, dec18.erase.model];
+  current.pixverse.model, current.segment.model, ...kling45Models, dec18.muse.video, dec18.erase.model, ...dec19.videoModels];
 const fail = message => { throw Object.assign(new Error(message), { status: 400 }); };
 const list = (value, label) => {
   if (value == null) return [];
@@ -48,6 +49,9 @@ function buildImage(r) {
       ratio: choice(r.aspect_ratio ?? setting(r, 'ratio'), spec.ratios, '3:4', 'ratio'),
       resolution: choice(setting(r, 'resolution')?.toLowerCase?.(), spec.resolutions, '1k', 'resolution'),
     };
+  } else if (model === I.wonder) {
+    if (images.length !== 1) fail('Wonder 3.5 requires exactly one source image');
+    payload.metadata = { resolution: choice(setting(r, 'resolution'), I.wonderLimits.resolutions, '2k', 'resolution') };
   } else if (model === ben.model) {
     if (images.length !== 1) fail('BEN3 requires exactly one source image');
     if (Object.keys(r).some(key => !['model', 'images'].includes(key) && r[key] != null)) fail('BEN3 only accepts a source image');

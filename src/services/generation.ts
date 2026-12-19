@@ -354,7 +354,7 @@ export interface SeedreamNzSubmitRequest {
     | 'mai-image-2-6-flash' | 'mai-image-2-7' | 'mai-image-2-7-flash' | 'kling-v4-image' | 'kling-v4-long-image'
     | 'minimax-h3-image' | 'qwen-image-2.1-turbo'
     | 'moss-image'
-    | 'moss-image-jc'
+    | 'moss-image-jc' | 'comfyui-moss-portrait' | 'comfyui-wonder-3.5'
     | 'zhenzhen-image-nb-pro'
     | 'qwen-image-3.0-t2i'
     | 'qwen-image-3.0-i2i'
@@ -432,7 +432,7 @@ export async function submitSeedreamNz(
   return withProviderTransportTrace(data.data, r);
 }
 
-export async function querySeedreamNz(taskId: string, transport: ProviderSubmissionTransport = {}, model?: 'comfyui-ben3-background-removal' | 'zhenzhen-image-nb-3-layer-decomposition'): Promise<ImageQueryResult> {
+export async function querySeedreamNz(taskId: string, transport: ProviderSubmissionTransport = {}, model?: 'comfyui-ben3-background-removal' | 'comfyui-moss-portrait' | 'comfyui-wonder-3.5' | 'zhenzhen-image-nb-3-layer-decomposition'): Promise<ImageQueryResult> {
   const query = model ? '?model=' + encodeURIComponent(model) : '';
   const r = await fetch(`/api/proxy/image/seedance-nz/status/${encodeURIComponent(taskId)}${query}`, { signal: transport.signal });
   const data = await safeJsonResponse(r, '贞贞的平价AI小屋图像任务查询');
@@ -1779,7 +1779,7 @@ export async function submitDec06Video(
 
 export async function queryDec06Video(
   taskId: string, model: string, transport: ProviderSubmissionTransport = {},
-): Promise<HappyHorseQueryResult & { draftTaskId?: string }> {
+): Promise<HappyHorseQueryResult & { draftTaskId?: string; lastFrameUrl?: string }> {
   const response = await fetch(
     '/api/proxy/video/media-dec06/status/' + encodeURIComponent(taskId) + '?model=' + encodeURIComponent(model),
     { signal: transport.signal },
@@ -2046,17 +2046,28 @@ export async function queryMinimaxH3ContextIr(
 // 完全对齐主项目 gpt-image-2-web 的 runSuno / runSunoCover / runSunoExtend
 // ========================================================================
 export type AudioMode = 'generate' | 'cover' | 'extend';
-export type AudioProviderMode = 'suno' | 'seed-audio' | 'whisper' | 'qwen3-tts' | 'gemini-tts' | 'minimax' | 'mureka' | 'lyria' | 'mai-transcribe';
+export type AudioProviderMode = 'suno' | 'seed-audio' | 'whisper' | 'qwen3-tts' | 'gemini-tts' | 'minimax' | 'mureka' | 'lyria' | 'mai-transcribe' | 'stepfun-asr' | 'step-audio-tts';
 export type SunoPlatform = 'zhenzhen' | 'seedance-nz';
 export type WhisperResponseFormat = 'json' | 'verbose_json' | 'srt' | 'text' | 'vtt';
 
 export interface WhisperTranscribeRequest {
   audioUrl: string;
-  model?: 'whisper-1' | 'mai-transcribe-2.5';
+  model?: 'whisper-1' | 'mai-transcribe-2.5' | 'stepfun/stepaudio-3-asr-max';
   language?: string;
   timestampGranularities?: ('word' | 'segment')[];
   diarize?: boolean;
   responseFormat?: WhisperResponseFormat;
+}
+
+export async function requestStructuredDecision(input: {state:string;questions:unknown}, options: ProviderSubmissionTransport = {}) {
+  const r = await fetch('/api/proxy/llm/structured-decision', {
+    method:'POST', signal:options.signal, headers:providerSubmissionHeaders(options), body:JSON.stringify(input),
+  });
+  const json = await safeJsonResponse(r,'Gemini Decision');
+  if (!r.ok || !json.success) throw providerResponseError(r,json);
+  return withProviderTransportTrace(json.data,r) as ProviderTransportTrace & {
+    answers: Record<string,{type:'choice';choice:string;probabilities:Record<string,number>;confidence?:number}>; firstChoice:string;
+  };
 }
 
 export interface WhisperTranscriptSegment {
@@ -2437,6 +2448,7 @@ export interface SeedAudioSubmitRequest {
 }
 
 export type SeedanceNzAudioModel =
+  | 'stepfun/stepaudio-3-tts'
   | 'bytedance-seed/seed-tts-3-0'
   | 'dola-seed-audio-1.5' | 'dola-seed-audio-1.5-video-dubbing' | 'dola-seed-audio-1.5-separation'
   | 'dola-seed-audio-1.5-video-voice-over' | 'doubao-seed-audio-1.5-video-voice-over'

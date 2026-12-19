@@ -27,6 +27,7 @@ const NB_FLUX_VIDU = require('../shared/nb21FluxViduQ4Contract.json');
 const TOPAZ_VIDEO_CONTRACT = require('../shared/topazVideoContract.json');
 const NOV19_CONTRACT = require('../shared/nov19ModelsContract.json');
 const NOV21_CONTRACT = require('../shared/nov21ModelsContract.json');
+const dec19 = require('./dec19Media');
 const MAGI2_CONTRACT = require('../shared/magi2Contract.json');
 const HAPPYWAN_CONTRACT = require('../shared/happyWanContract.json');
 let nov21Promise;
@@ -63,7 +64,7 @@ const VIDU_Q4_MODELS = new Set(NB_FLUX_VIDU.viduQ4.models);
 const { withFfmpegProcessSlot } = require('../utils/ffmpegProcessQueue');
 const {
   MIN_PROVIDER_MEDIA_TIMEOUT_MS,
-  normalizeProviderMediaTimeoutMs,
+  normalizeProviderMediaTimeoutMs, normalizeProviderLlmTimeoutMs,
 } = require('./providerTimeoutPolicy');
 
 const PROVIDER_ID = 'seedance-nz';
@@ -170,6 +171,7 @@ const ZHENZHEN_APIMART_IMAGE_MODELS = new Set([
   ...previewMuseFlux.imageModels,
   MOSS_IMAGE_CONTRACT.model,
   MOSS_IMAGE_CONTRACT.jc.model,
+  MOSS_IMAGE_CONTRACT.portrait.model,
   NOV19_CONTRACT.kling.model,
   NOV21_CONTRACT.longImage.model,
   ...MAI_IMAGE_MODELS,
@@ -1098,11 +1100,11 @@ function providerBoundaryOptions(options = {}) {
       DEFAULT_PROVIDER_RESPONSE_MAX_BYTES,
       64 * 1024 * 1024,
     ),
-    deadlineMs: normalizeProviderMediaTimeoutMs(
+    deadlineMs: options.requestFamily === 'llm' ? normalizeProviderLlmTimeoutMs(options.deadlineMs) : normalizeProviderMediaTimeoutMs(
       options.providerDeadlineMs ?? options.deadlineMs,
       { fallback: DEFAULT_PROVIDER_DEADLINE_MS, maximum: 60 * 60 * 1000, allowShortForTests },
     ),
-    idleTimeoutMs: normalizeProviderMediaTimeoutMs(
+    idleTimeoutMs: options.requestFamily === 'llm' ? normalizeProviderLlmTimeoutMs(options.idleTimeoutMs) : normalizeProviderMediaTimeoutMs(
       options.providerIdleTimeoutMs ?? options.idleTimeoutMs,
       { fallback: DEFAULT_PROVIDER_IDLE_TIMEOUT_MS, maximum: 60 * 60 * 1000, allowShortForTests },
     ),
@@ -3020,6 +3022,18 @@ async function buildApimartImagePayload(request, apiKey, options = {}) {
     };
   }
   const prompt = normalizeApimartPrompt(request.prompt, model);
+  if (model === MOSS_IMAGE_CONTRACT.portrait.model) {
+    const { portrait, ratios } = MOSS_IMAGE_CONTRACT;
+    const ratio = request.ratio ?? request.metadata?.ratio ?? portrait.defaultRatio;
+    if (typeof request.prompt !== 'string' || [...prompt].length > portrait.maxPrompt || !ratios.includes(ratio)) {
+      throw boundaryError('MOSS Portrait requires a valid ratio and 1–4000 characters', 'MOSS_PORTRAIT_INPUT', 400);
+    }
+    if ([request.images, request.refImages].some(refs => refs != null && (!Array.isArray(refs) || refs.length))
+        || request.n != null && request.n !== 1) {
+      throw boundaryError('MOSS Portrait is text-only and returns a single image', 'MOSS_PORTRAIT_MODE', 400);
+    }
+    return {payload: {model, prompt, metadata: {ratio}}, model, taskType: 't2i'};
+  }
   if (model === MOSS_IMAGE_CONTRACT.jc.model) {
     const jc = MOSS_IMAGE_CONTRACT.jc;
     if ([request.images, request.refImages].some(value => value != null && (!Array.isArray(value) || value.length > jc.maxImages))) {
@@ -3558,6 +3572,16 @@ async function buildSeedream55Payload(request, apiKey, options = {}) {
   if (prepared.length) { payload.images = []; for (const source of prepared) payload.images.push(await uploadMedia(source, 'image', apiKey, { ...options, maxBytes: 30 * 1024 * 1024, allowedMimes: ['image/png','image/jpeg','image/webp'], cacheVariant: 'seedream55' })); }
   return { payload, model: request.model, taskType: request.model.endsWith('layer-decomposition') ? 'layer-decomposition' : prepared.length ? 'i2i' : 't2i' };
 }
+// libvips may decode only the first APNG frame. Inspect actual PNG chunk boundaries.
+function hasApngControl(buffer) {
+  for (let offset = 8; offset + 12 <= buffer.length; offset += 12 + buffer.readUInt32BE(offset)) {
+    const type = buffer.toString('ascii', offset + 4, offset + 8);
+    if (type === 'acTL') return true;
+    if (type === 'IEND') break;
+  }
+  return false;
+}
+
 async function buildImagePayload(request, apiKey, options = {}) {
   const nb3 = await import('../shared/banana3BudgetContract.mjs');
   if (nb3.isBanana3Budget(request.model)) {
@@ -3584,14 +3608,25 @@ async function buildImagePayload(request, apiKey, options = {}) {
   }
   if (dec06.imageModels.includes(request.model)) {
     const { images, ...built } = dec06.buildImage(request);
+    const { wonder, wonderLimits } = dec06.contract.image;
+    const isWonder = built.model === wonder;
     const prepared = [];
     for (const source of images) {
-      const file = await mediaBuffer(source, 'image', 50 * 1024 * 1024, options);
+      const file = await mediaBuffer(source, 'image', isWonder ? wonderLimits.maxBytes : 50 * 1024 * 1024, options);
       const isBen = built.model === dec06.ben.model;
       const decodeOptions = { limitInputPixels: isBen ? dec06.ben.pixelLimit : 50_000_000, failOn: 'error' };
       const info = await sharp(file.buffer, { failOn: 'error' }).metadata();
       const { rmbg, kandinsky } = dec06.contract.image;
-      if (isBen || built.model === rmbg || built.model === kandinsky) {
+      if (isWonder) {
+        const short = Math.min(info.width, info.height), long = Math.max(info.width, info.height);
+        if (info.hasAlpha || (info.pages || 1) !== 1 || (info.format === 'png' && hasApngControl(file.buffer))) {
+          throw boundaryError('Wonder 3.5 只接受不带透明通道的静态图片', 'WONDER_STATIC', 400);
+        }
+        if (short < wonderLimits.minEdge || long > wonderLimits.maxEdge || long * short > wonderLimits.maxPixels || long > short * wonderLimits.maxRatio) {
+          throw boundaryError('Wonder 3.5 每边 64–8192 像素，最多 3200 万像素，长短边比不超过 10:1', 'WONDER_SIZE', 400);
+        }
+      }
+      if (isWonder || isBen || built.model === rmbg || built.model === kandinsky) {
         if (!['png', 'jpeg', 'webp'].includes(info.format)) throw boundaryError('Expected a PNG, JPEG or WebP source image', 'DEC06_IMAGE_FORMAT', 400);
         if (isBen && (Math.min(info.width, info.height) < dec06.ben.minEdge || info.width * info.height > dec06.ben.pixelLimit)) throw boundaryError('BEN3 requires both sides ≥256 pixels with at most 64 megapixels', 'BEN3_IMAGE_SIZE', 400);
         if (built.model === rmbg && (Math.min(info.width, info.height) < 256 || info.width * info.height > 50_000_000)) throw boundaryError('RMBG 3.0 requires both sides ≥256 pixels with at most 50 megapixels', 'RMBG_IMAGE_SIZE', 400);
@@ -3604,7 +3639,8 @@ async function buildImagePayload(request, apiKey, options = {}) {
     }
     if (prepared.length) {
       built.payload.images = [];
-      for (const item of prepared) built.payload.images.push(await uploadMedia(`data:${item.mime};base64,${item.buffer.toString('base64')}`, 'image', apiKey, options));
+      for (const item of prepared) built.payload.images.push(await uploadMedia(`data:${item.mime};base64,${item.buffer.toString('base64')}`, 'image', apiKey,
+        isWonder ? {...options, maxBytes: wonderLimits.maxBytes, cacheVariant:'wonder-original'} : options));
     }
     return built;
   }
@@ -5979,6 +6015,7 @@ function validMinimaxCustomVoiceId(value) {
 }
 
 async function buildAudioPayload(request, apiKey, options = {}) {
+  if (request.model === dec19.contract.tts.model) return { payload: dec19.buildTts(request), model: request.model };
   const model = String(request.model || SEED_AUDIO_MODEL).trim().toLowerCase();
   if (!SEEDANCE_NZ_AUDIO_MODELS.has(model)) throw new Error(`未知 seedance.nz 音频模型：${model}`);
 
@@ -6400,15 +6437,18 @@ async function transcribeAudio(request, apiKey, options = {}) {
   if (!source) throw new Error('Whisper 必须连接或上传 1 个音频/视频素材');
   const model = String(request.model || WHISPER_MODEL).trim().toLowerCase();
   const mai = model === dec06.contract.transcribe;
-  if (model !== WHISPER_MODEL && !mai) throw new Error(`Unknown transcription model: ${model}`);
+  const step = model === dec19.contract.asr;
+  if (model !== WHISPER_MODEL && !mai && !step) throw new Error(`Unknown transcription model: ${model}`);
   const responseFormat = String(request.response_format || request.responseFormat || 'json').trim().toLowerCase();
   if (!WHISPER_RESPONSE_FORMATS.has(responseFormat)) {
     throw new Error('Whisper response_format 只支持 json、verbose_json、srt、text 或 vtt');
   }
+  if (step && responseFormat !== 'json') throw boundaryError('Stepfun ASR only supports JSON', 'STEP_ASR_FORMAT', 400);
   const maiSettings = mai ? dec06.transcriptionOptions(request, responseFormat) : null;
 
   const file = await mediaBuffer(source, 'audio', 50 * 1024 * 1024, options);
   const extension = whisperExtension(file);
+  if (step && String(file.mime || '').startsWith('video/')) throw boundaryError('Stepfun requires audio', 'STEP_ASR_MEDIA', 400);
   if (!extension) {
     throw new Error('Whisper 不支持该文件格式；仅支持 mp3、wav、flac、m4a、mp4、ogg、opus、aac、aiff，不支持 webm');
   }
@@ -6758,7 +6798,51 @@ async function queryMagi2VideoTask(taskId, apiKey, options = {}) {
   return queryNov21LegacyVideoTask(taskId, apiKey, options, MAGI2_CONTRACT.models, undefined, 'Magi 2 query');
 }
 
+async function decideStructured(request, apiKey, options = {}) {
+  const payload = dec19.buildDecision(request);
+  if (!String(apiKey || '').trim()) throw boundaryError('Missing budget-house API Key', 'DECISION_API_KEY', 400);
+  const r = await fetchProviderResponse(getFetchImpl(options), cleanBaseUrl(options.baseUrl) + '/v1/decisions', {
+    method: 'POST', headers: {'Content-Type':'application/json', Authorization:`Bearer ${apiKey}`},
+    body: JSON.stringify(payload),
+  }, {...options,requestFamily:'llm'}, 'seedance.nz decisions');
+  const data = await responseJson(r, 'seedance.nz decisions');
+  if (!r.ok) throw createUpstreamError(data, r);
+  return { ...dec19.decisionResult(data, payload), ...safeProviderTrace(r, data) };
+}
+
+async function buildDec19VideoPayload(request, apiKey, options) {
+  const {payload, model, taskType, references} = dec19.buildVideo(request);
+  const prepared = [], totals = {video:0,audio:0};
+  const isMagi = model === dec19.contract.magi;
+  for (const [kind, sources] of Object.entries(references)) for (const source of sources) {
+    const maxBytes = kind === 'image' ? SEEDANCE25_IMAGE_MAX_BYTES : SEEDANCE25_MEDIA_MAX_BYTES;
+    const file = await mediaBuffer(source, kind, maxBytes, options);
+    if (!isMagi && kind !== 'image') {
+      const duration = await probeSeedance25ReferenceDuration(file.buffer,file,kind,{...options, requiredReferenceStream:true});
+      totals[kind] += duration;
+      if (duration < 2 || duration > 30 || totals[kind] > 30.001
+        || model !== dec19.contract.sd.lowprice && !model.includes('-flash-') && totals.video + totals.audio > 30.001) {
+        throw boundaryError('Each reference must be 2–30 seconds; total reference duration exceeds the limit', 'SD26_REFERENCE_DURATION', 400);
+      }
+    }
+    if (kind === 'image') await sharp(file.buffer,{failOn:'error'}).stats();
+    prepared.push({kind,file,maxBytes});
+  }
+  for (const {kind,file,maxBytes} of prepared) {
+    const source = `data:${file.mime};base64,${file.buffer.toString('base64')}`;
+    const url = await uploadMedia(source,kind,apiKey,{...options,maxBytes,cacheVariant:'dec19-original'});
+    if (!url.startsWith('https://')) throw boundaryError('Provider reference must be HTTPS', 'DEC19_UPLOAD_PROTOCOL', 502);
+    if (taskType === 'multi') {
+      const type = kind + '_url';
+      (payload.metadata.content ||= []).push({type,[type]:{url}});
+    } else if (kind === 'image') (payload.images ||= []).push(url);
+    else (payload.metadata[kind === 'audio' ? 'audio_urls' : 'video_url'] ||= []).push(url);
+  }
+  return {payload,model,taskType};
+}
+
 async function buildDec06VideoPayload(request, apiKey, options = {}) {
+  if (dec19.videoModels.includes(request.model)) return buildDec19VideoPayload(request, apiKey, options);
   const { images, videos, audios, ...built } = dec06.buildVideo(request);
   const { payload } = built;
   const { muse, erase } = dec06.dec18;
@@ -6879,6 +6963,7 @@ async function queryDec06VideoTask(taskId, apiKey, options = {}) {
   const { kling } = dec06.current;
   const result = await queryLegacyVideoTask(taskId, apiKey, { ...options, preserveVideoUrls: true,
     readDraftId: [kling.text, kling.image].includes(options.model),
+    readLastFrame: dec19.sdModels.includes(options.model) && options.model.includes('-global-'),
     requireVideoList: options.model === dec06.current.segment.model, expectedModel: options.model }, options.model);
   return { ...result, taskId, model: options.model };
 }
@@ -7014,6 +7099,10 @@ async function queryImageTask(taskId, apiKey, options = {}) {
   const record = data?.data && typeof data.data === 'object' ? data.data : data;
   const status = normalizeImageTaskStatus(record?.status || data?.status);
   const nested = record?.data && typeof record.data === 'object' ? record.data : {};
+  if ([dec06.contract.image.wonder, MOSS_IMAGE_CONTRACT.portrait.model].includes(options.model)
+    && [record?.model, nested?.model].some(model => model && model !== options.model)) {
+    throw boundaryError('Provider returned a different image model', 'IMAGE_MODEL_MISMATCH', 502);
+  }
   if ([dec06.ben.model, dec06.current.ideogram.model].includes(options.model)
     && [record?.model, nested?.model].filter(Boolean).some(model => model !== options.model)) {
     throw boundaryError('Provider returned a different image model', options.model === dec06.ben.model ? 'BEN3_MODEL_MISMATCH' : 'IDEOGRAM_MODEL_MISMATCH', 502);
@@ -7461,6 +7550,9 @@ async function queryLegacyVideoTask(taskId, apiKey, options = {}, label = 'Vosr2
   const listComplete = Array.isArray(listed) && listed.length > 0 && listed.every(value => typeof value === 'string' && value.trim());
   const videoUrls = Array.isArray(listed) ? listed.filter((value) => typeof value === 'string' && value.trim()).map((value) => value.trim()) : [];
   const draftMetadata = [body?.metadata, body?.data?.metadata, body?.data?.content?.metadata, body?.content?.metadata, body?.data?.content, body?.content, data?.metadata];
+  const lastFrameUrl = options.readLastFrame && status === 'succeeded'
+    ? draftMetadata.map(meta => meta?.last_frame_url || meta?.last_frame_image?.url || meta?.lastFrameUrl).find(url => typeof url === 'string' && /^https?:\/\//i.test(url))
+    : undefined;
   const isOwnDraft = options.readDraftId && status === 'succeeded'
     && draftMetadata.some(meta => meta?.draft_task_id === taskId);
   if (options.requireVideoList && !listComplete) videoUrls.length = 0;
@@ -7471,6 +7563,7 @@ async function queryLegacyVideoTask(taskId, apiKey, options = {}, label = 'Vosr2
     videoUrl: status === 'succeeded' ? (options.preserveVideoUrls ? videoUrls[0] : videoUrl) || null : null,
     ...(options.preserveVideoUrls ? { videoUrls: status === 'succeeded' ? videoUrls : [] } : {}),
     ...(isOwnDraft ? { draftTaskId: taskId } : {}),
+    ...(lastFrameUrl ? {lastFrameUrl} : {}),
     failReason: status === 'failed' ? `${label}任务失败` : null,
     ...safeProviderTrace(response, data),
   };
@@ -7575,7 +7668,7 @@ function resetCachesForTests() {
 }
 
 module.exports = {
-  buildMagi2VideoPayload, submitMagi2VideoTask, queryMagi2VideoTask,
+  buildMagi2VideoPayload, submitMagi2VideoTask, queryMagi2VideoTask, decideStructured,
   buildHappyWanVideoPayload, submitHappyWanVideoTask, queryHappyWanVideoTask,
   buildDec06VideoPayload, submitDec06VideoTask, queryDec06VideoTask,
   H3_TURBO_CONTRACT, buildH3TurboPayload, submitH3TurboVideoTask, queryH3TurboVideoTask,

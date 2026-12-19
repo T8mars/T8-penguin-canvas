@@ -1,6 +1,8 @@
 import { relay } from '../../../backend/src/shared/relayBenContract.json';
 import dec06 from '../../../backend/src/shared/dec06MediaContract.json';
 import dec16 from '../../../backend/src/shared/dec16MediaContract.json';
+import { Dec19VideoControls } from './Dec19VideoControls';
+import { DEC19, sd26Models, sd26Profile, sd26Kinds, sd26Defaults } from '../../utils/dec19Media';
 import { PREVIEW_MUSE_FLUX } from '../../utils/previewMuseFlux';
 import dec18 from '../../../backend/src/shared/dec18MediaContract.json';
 import { buildDec06VideoRequest, kling45Models, pixverseV7Mode } from '../../utils/dec06Media';
@@ -215,7 +217,7 @@ const normalizeJimengSeedanceMode = (value: unknown): JimengSeedanceMode => {
   return 'omni';
 };
 
-const VideoNode = ({ id, data, selected }: NodeProps) => {
+const VideoNode = ({ id, data, selected, type }: NodeProps) => {
   const { t: translate } = useTranslation(['nodes', 'common']);
   const canvasRenderMode = useCanvasNodeRenderMode();
   const update = useUpdateNodeData(id);
@@ -226,6 +228,7 @@ const VideoNode = ({ id, data, selected }: NodeProps) => {
   const pollTimer = useRef<number | null>(null);
   const pollRejectRef = useRef<((reason?: any) => void) | null>(null);
   const generationRunRef = useRef(0);
+  const lastFrameFromRun = useRef('');
   const src = `video:${id.slice(0, 6)}`;
   const klingOrigin = useRef({ canvasId: useCanvasStore.getState().activeId, entityUid: (getNodes().find(n => n.id === id) as any)?.entityUid });
   const klingMounted = useRef(true);
@@ -242,6 +245,7 @@ const VideoNode = ({ id, data, selected }: NodeProps) => {
   const isPixel = themeStyle === 'pixel';
 
   const d = data as any;
+  const dedicated26 = type === DEC19.sd.node;
   const isFashVsrVariant = d?.fashVsrVariant === true;
   const providerParams = (d?.providerParams && typeof d.providerParams === 'object') ? d.providerParams : {};
   const advancedProviders = useApiKeysStore((s) => s.settings.advancedProviders);
@@ -257,8 +261,8 @@ const VideoNode = ({ id, data, selected }: NodeProps) => {
     }),
     [advancedProviders, d?.providerSource, d?.providerId, d?.providerModel],
   );
-  const isExternalSelected = !isFashVsrVariant && providerSelection.available && providerSelection.providerSource !== 'zhenzhen';
-  const savedExternalMissing = !!d?.providerId
+  const isExternalSelected = !dedicated26 && !isFashVsrVariant && providerSelection.available && providerSelection.providerSource !== 'zhenzhen';
+  const savedExternalMissing = !dedicated26 && !!d?.providerId
     && !!d?.providerSource
     && d.providerSource !== 'zhenzhen'
     && !providerSelection.available;
@@ -287,14 +291,14 @@ const VideoNode = ({ id, data, selected }: NodeProps) => {
   const agnesMigrated = isAgnesExternalSelected && d?.providerModel === AGNES_VIDEO.retiredModel;
   const updateProviderParams = (patch: Record<string, any>) => update({ providerParams: { ...providerParams, ...patch } });
   // 主模型 id (对应 VIDEO_MODELS 项)
-  const rawModel = typeof d?.model === 'string' ? d.model : '';
+  const rawModel = dedicated26 && !sd26Models.includes(d?.model) ? sd26Models[0] : typeof d?.model === 'string' ? d.model : '';
   const isLegacySora2Model = /^sora-2(?:-\d{4}-\d{2}-\d{2})?$/.test(rawModel);
   const savedModelDef = VIDEO_MODELS.find(
     (model) => model.id === rawModel || model.apiModelOptions.some((option) => option.value === rawModel),
   );
   // 旧画布没有 videoBuiltinSource；根据已保存的真实模型恢复来源，避免升级后模型被静默切换。
   const inferredBuiltinSource = inferVideoBuiltinSource(rawModel || d?.mainId);
-  const videoBuiltinSource: VideoBuiltinSource = d?.videoBuiltinSource === 'seedance-nz'
+  const videoBuiltinSource: VideoBuiltinSource = dedicated26 ? 'seedance-nz' : d?.videoBuiltinSource === 'seedance-nz'
     || d?.videoBuiltinSource === 'zhenzhen'
     ? d.videoBuiltinSource
     : d?.providerSource === 'seedance-nz' && !d?.providerId
@@ -304,7 +308,7 @@ const VideoNode = ({ id, data, selected }: NodeProps) => {
     () => videoModelsForSource(videoBuiltinSource),
     [videoBuiltinSource],
   );
-  const requestedMainId = d?.mainId
+  const requestedMainId = (dedicated26 ? DEC19.sd.family : d?.mainId)
     || (isLegacySora2Model ? 'sora-2' : savedModelDef?.id)
     || builtinVideoModels[0]?.id
     || VIDEO_MODELS[0].id;
@@ -317,14 +321,20 @@ const VideoNode = ({ id, data, selected }: NodeProps) => {
   );
   const mainId = modelDef.id;
   const builtinApiModelOptions = useMemo(
-    () => videoModelOptionsForSource(modelDef, videoBuiltinSource),
-    [modelDef, videoBuiltinSource],
+    () => {
+      const options = videoModelOptionsForSource(modelDef, videoBuiltinSource);
+      return dedicated26 ? options.filter(option => sd26Models.includes(option.value)) : options;
+    },
+    [modelDef, videoBuiltinSource, dedicated26],
   );
   // 子模型(上游真实 model 名)
   const apiModel: string = rawModel && builtinApiModelOptions.some((option) => option.value === rawModel)
     ? rawModel
     : builtinApiModelOptions[0]?.value || modelDef.apiModelOptions[0].value;
   const activeModelOption = builtinApiModelOptions.find((option) => option.value === apiModel);
+  const spec26 = !isExternalSelected ? sd26Profile(apiModel) : null;
+  const sd26Task = spec26?.tasks.includes(d.sd26Task) ? String(d.sd26Task) : 'auto';
+  const kinds26 = useMemo(() => sd26Kinds(apiModel), [apiModel]);
   const isH3Lowprice = !isExternalSelected && modelDef.kind === 'h3-lowprice';
   const h3Spec = isH3Lowprice ? H3_TURBO.profile(apiModel) : undefined;
   const isH3FastSwap = apiModel === H3_TURBO.contract.charswapFastToken.model && isH3Lowprice;
@@ -367,9 +377,9 @@ const VideoNode = ({ id, data, selected }: NodeProps) => {
   const volcEraseEncode = d.volcEraseEncode === 'quality' ? 'quality' : 'size';
   const isFlux31 = !isExternalSelected && apiModel === dec06.video.flux31.model;
   const flux31Mode = d.flux31Mode === 'text' || d.flux31Mode === 'frame' || d.flux31Mode === 'reference' ? d.flux31Mode : 'auto';
-  const isDec06Video = isVivix || isPixverse || isFlashPlus || isRelayVsr || isSubtitleRemoval || isMuse2 || isFlux31 || isKling45 || isSegmentation;
+  const isDec06Video = !!spec26 || isVivix || isPixverse || isFlashPlus || isRelayVsr || isSubtitleRemoval || isMuse2 || isFlux31 || isKling45 || isSegmentation;
   const relayVsrDetail = typeof d.relayVsrDetail === 'number' ? d.relayVsrDetail : relay.detail.default;
-  const isMagi2 = !isExternalSelected && modelDef.kind === 'magi';
+  const isMagi2 = !isExternalSelected && modelDef.kind === 'magi' && !spec26;
   const isHeygen=!isExternalSelected && modelDef.kind==='heygen';
   const isMuse = !isExternalSelected && modelDef.kind === 'muse';
   const isHappyHorse = !isExternalSelected && modelDef.kind === 'happyhorse';
@@ -458,7 +468,9 @@ const VideoNode = ({ id, data, selected }: NodeProps) => {
     : ['16:9', '9:16'];
   const rawRatio: string = d?.ratio || activeModelOption?.defaultRatio || modelDef.defaultRatio;
   const happyWanAdaptiveOnly = happyWanOperation === 'edit' || happyWanOperation === 'extend';
-  const ratio: string = isMuse && !(isMuse2 ? dec18.muse.ratios : PREVIEW_MUSE_FLUX.muse.ratios).includes(rawRatio) ? 'auto'
+  const ratio: string = spec26 ? ['edit','extend'].includes(sd26Task) ? 'adaptive'
+    : spec26.ratios.includes(rawRatio) ? rawRatio : spec26.ratios[0]
+    : isMuse && !(isMuse2 ? dec18.muse.ratios : PREVIEW_MUSE_FLUX.muse.ratios).includes(rawRatio) ? 'auto'
     : isPixverseV7 && !dec16.pixverse.ratios.includes(rawRatio) ? pv7Mode === 'text' ? '16:9' : 'auto'
     : isKling45 && !dec16.kling.ratios.includes(rawRatio) ? 'adaptive'
     : isFlux31 && !dec06.video.flux31.ratios.includes(rawRatio) ? 'auto'
@@ -468,7 +480,8 @@ const VideoNode = ({ id, data, selected }: NodeProps) => {
     ?? activeModelOption?.defaultDuration
     ?? modelDef.defaultDuration
     ?? (activeModelOption?.durations?.[0] || modelDef.durations?.[0] || 0);
-  const duration: number = isPixverseV7 && (!Number.isInteger(rawDuration) || rawDuration < dec16.pixverse.minSeconds || rawDuration > dec16.pixverse.maxSeconds) ? 5
+  const duration: number = spec26 ? sd26Task === 'edit' ? -1 : spec26.durations.includes(rawDuration) ? rawDuration : 5
+    : isPixverseV7 && (!Number.isInteger(rawDuration) || rawDuration < dec16.pixverse.minSeconds || rawDuration > dec16.pixverse.maxSeconds) ? 5
     : isKling45 && (!Number.isInteger(rawDuration) || rawDuration < dec16.kling.minSeconds || rawDuration > dec16.kling.maxSeconds) ? 5
     : isFlux31 && (!Number.isInteger(rawDuration) || rawDuration < dec06.video.flux31.minSeconds || rawDuration > dec06.video.flux31.maxSeconds) ? dec06.video.flux31.minSeconds
     : happyWanOperation === 'edit' ? -1
@@ -482,7 +495,8 @@ const VideoNode = ({ id, data, selected }: NodeProps) => {
           : rawDuration;
   const rawResolution: string = d?.resolution
     || (isJimengSeedanceSelected ? '720p' : activeModelOption?.defaultResolution || modelDef.defaultResolution || '');
-  const resolution: string = isPixverseV7 && !dec16.pixverse.resolutions.includes(rawResolution) ? '720p'
+  const resolution: string = spec26 ? spec26.resolutions.includes(rawResolution) ? rawResolution : spec26.resolutions[0]
+    : isPixverseV7 && !dec16.pixverse.resolutions.includes(rawResolution) ? '720p'
     : isKling45 && !dec16.kling.resolutions.includes(rawResolution) ? '1080p'
     : isFlux31 && !dec06.video.flux31.resolutions.includes(rawResolution) ? '720p'
     : flashProfile ? flashProfile.resolutions.includes(rawResolution) ? rawResolution : '720p' : isMuse ? '720p' : isAgnesExternalSelected
@@ -598,7 +612,7 @@ const VideoNode = ({ id, data, selected }: NodeProps) => {
   const isVeoOmni = !isExternalSelected && apiModel === 'veo-omni-10s';
   const showBuiltinFalControls = !isExternalSelected && isFal && !!falReg;
   const showGenericVideoControls = !isHeygen && !isSubtitleRemoval && !isSegmentation && !isKling45Draft && (isExternalSelected || !isFal) && !isSeedance25Draft;
-  const ratioOptions = isPixverseV7 && pv7Mode === 'frame' ? [] : isPixverseV7 && pv7Mode === 'text' ? dec16.pixverse.ratios
+  const ratioOptions = spec26 && ['edit','extend'].includes(sd26Task) ? ['adaptive'] : isPixverseV7 && pv7Mode === 'frame' ? [] : isPixverseV7 && pv7Mode === 'text' ? dec16.pixverse.ratios
     : happyWanAdaptiveOnly ? ['adaptive'] : h3Spec ? H3_TURBO.ratios(h3Spec, resolution) : isSeedance25Flash && seedance25Mode === 'i2v' ? ['adaptive'] : isJimengSeedanceSelected
     ? ['16:9', '9:16', '1:1', '4:3', '3:4', '21:9']
     : isAgnesExternalSelected
@@ -608,7 +622,7 @@ const VideoNode = ({ id, data, selected }: NodeProps) => {
     : isGrok15New
     ? ['16:9', '9:16']
     : activeModelOption?.ratios || modelDef.ratios;
-  const durationOptions = happyWanOperation === 'edit' ? [-1] : h3Spec?.frames && d.h3ComfyDurationMode === 'frames' ? [] : flashProfile ? Array.from({length:flashProfile.maxSeconds-2},(_,index)=>index+3) : isJimengSeedanceSelected
+  const durationOptions = spec26 && sd26Task === 'edit' ? [-1] : spec26 ? spec26.durations : happyWanOperation === 'edit' ? [-1] : h3Spec?.frames && d.h3ComfyDurationMode === 'frames' ? [] : flashProfile ? Array.from({length:flashProfile.maxSeconds-2},(_,index)=>index+3) : isJimengSeedanceSelected
     ? jimengSeedanceDurationOptions(externalProviderModel)
     : isAgnesExternalSelected
     ? AGNES_VIDEO.durations
@@ -747,7 +761,7 @@ const VideoNode = ({ id, data, selected }: NodeProps) => {
     ],
     [localRefImages, localRefVideos, localRefAudios, id],
   );
-  const maxMentionRefs =
+  const maxMentionRefs = spec26 ? spec26.images :
     isPixverseV7 ? pv7Mode === 'text' ? 0 : pv7Mode === 'frame' ? 1 : dec16.pixverse.maxImages :
     isKling45 ? isKling45Image ? 2 : 0 :
     isFlux31 ? flux31Mode === 'text' ? 0 : flux31Mode === 'frame' ? 1 : dec06.video.flux31.maxReferences :
@@ -797,7 +811,7 @@ const VideoNode = ({ id, data, selected }: NodeProps) => {
         ? 1
         : falReg.maxRefImages
       : modelDef.maxRefImages;
-  const maxMentionVideos = isPixverseV7 ? pv7AllowsAV ? dec16.pixverse.maxVideos : 0 : isFlux31 ? flux31Mode === 'text' || flux31Mode === 'frame' ? 0 : dec06.video.flux31.maxReferences : happyWan ? happyWan.videos : isVivix ? 4 : isMagi2 ? MAGI2.reference.videos : isHeygen ? 0 : h3Spec ? h3Spec.maxVideos || 0 : flashProfile ? flashProfile.maxVideos : isKlingV4 ? klingV4Model === 'kling-v4-omni' ? 5 : klingV4Model === 'kling-v4-custom-element' && d.klingV4ReferenceType === 'video_refer' ? 1 : 0 : isAgnesExternalSelected ? isAgnesFlash ? 0 : 1 : isUpscaler
+  const maxMentionVideos = spec26 ? spec26.videos : isPixverseV7 ? pv7AllowsAV ? dec16.pixverse.maxVideos : 0 : isFlux31 ? flux31Mode === 'text' || flux31Mode === 'frame' ? 0 : dec06.video.flux31.maxReferences : happyWan ? happyWan.videos : isVivix ? 4 : isMagi2 ? MAGI2.reference.videos : isHeygen ? 0 : h3Spec ? h3Spec.maxVideos || 0 : flashProfile ? flashProfile.maxVideos : isKlingV4 ? klingV4Model === 'kling-v4-omni' ? 5 : klingV4Model === 'kling-v4-custom-element' && d.klingV4ReferenceType === 'video_refer' ? 1 : 0 : isAgnesExternalSelected ? isAgnesFlash ? 0 : 1 : isUpscaler
     ? 1
     : isAnimate
     ? 1
@@ -818,7 +832,7 @@ const VideoNode = ({ id, data, selected }: NodeProps) => {
     : isApimartOmniLowprice && apimartOmniLowpriceMode === 'reference_video'
     ? 1
     : isJimengSeedanceSelected ? jimengSeedanceLimits.videos : 0;
-  const maxMentionAudios = isPixverseV7 ? pv7AllowsAV ? dec16.pixverse.maxAudios : 0 : isFlux31 ? maxMentionVideos : happyWan ? happyWan.audios : isVivix ? 4 : isMagi2 ? MAGI2.reference.audios : isHeygen ? 1 : isH3Lowprice ? h3Spec.maxAudios : isKlingV4 ? klingV4Model === 'kling-v4-custom-voice' && d.klingV4VoiceSource !== 'video_id' ? 1 : 0 : isAgnesExternalSelected ? 3 : isViduQ4 && viduMode === 'r2v' ? 3 : isMinimaxH3V2
+  const maxMentionAudios = spec26 ? spec26.audios : isPixverseV7 ? pv7AllowsAV ? dec16.pixverse.maxAudios : 0 : isFlux31 ? maxMentionVideos : happyWan ? happyWan.audios : isVivix ? 4 : isMagi2 ? MAGI2.reference.audios : isHeygen ? 1 : isH3Lowprice ? h3Spec.maxAudios : isKlingV4 ? klingV4Model === 'kling-v4-custom-voice' && d.klingV4VoiceSource !== 'video_id' ? 1 : 0 : isAgnesExternalSelected ? 3 : isViduQ4 && viduMode === 'r2v' ? 3 : isMinimaxH3V2
     ? 4
     : isSeedance25 && seedance25Mode === 'multi'
     ? sd25Limits.audios
@@ -837,7 +851,7 @@ const VideoNode = ({ id, data, selected }: NodeProps) => {
     ],
     [orderedImages, orderedVideos, orderedAudios, localRefMaterials, maxMentionRefs, maxMentionVideos, maxMentionAudios],
   );
-  const supportsActiveMaterials = isKling45Draft ? false : isKling45Image || Boolean(happyWan) || isFlux31 || isVivix || isPixverse || isMagi2 || isHeygen || isFlashVideo || isAgnesExternalSelected ? true : isFlux3
+  const supportsActiveMaterials = spec26 ? !!(spec26.images || spec26.videos || spec26.audios) : isKling45Draft ? false : isKling45Image || Boolean(happyWan) || isFlux31 || isVivix || isPixverse || isMagi2 || isHeygen || isFlashVideo || isAgnesExternalSelected ? true : isFlux3
     ? flux3Mode === 'i2v' || flux3Mode === 'v2v'
     : isSeedance25
     ? seedance25Mode !== 't2v'
@@ -851,7 +865,7 @@ const VideoNode = ({ id, data, selected }: NodeProps) => {
       : isKling45 ? isKling45Draft ? [] : isKling45Image ? ['text', 'image'] : ['text'] : isSegmentation ? ['video'] : null,
     [isPixverseV7, pv7Mode, isKling45, isKling45Draft, isKling45Image, isSegmentation]);
   const previewGroups = useMemo<ReadonlyArray<'text' | 'image' | 'video' | 'audio'>>(
-    () => flux31Kinds || happyWanKinds || (isH3FastSwap ? ['image','video'] : isHeygen ? ['text','audio'] : isH3Lowprice || isVivix || isMagi2 ? ['text','image','video','audio'] : isPixverse ? pixverseI2V ? ['text','image'] : ['text'] : isFlashVideo ? ['text', 'image', 'video'] : isKlingV4 ? ['text', 'image', 'video', 'audio'] : isAgnesExternalSelected ? ['text', 'image', 'video', 'audio'] : modelDef.kind === 'seedance' || isJimengSeedanceSelected
+    () => kinds26 || flux31Kinds || happyWanKinds || (isH3FastSwap ? ['image','video'] : isHeygen ? ['text','audio'] : isH3Lowprice || isVivix || isMagi2 ? ['text','image','video','audio'] : isPixverse ? pixverseI2V ? ['text','image'] : ['text'] : isFlashVideo ? ['text', 'image', 'video'] : isKlingV4 ? ['text', 'image', 'video', 'audio'] : isAgnesExternalSelected ? ['text', 'image', 'video', 'audio'] : modelDef.kind === 'seedance' || isJimengSeedanceSelected
       ? ['text', 'image', 'video', 'audio']
       : isApimartOmni
         ? ['text', 'image', 'video']
@@ -882,7 +896,7 @@ const VideoNode = ({ id, data, selected }: NodeProps) => {
       : isHailuoH3 && hailuoMode === 'multi'
         ? ['text', 'image', 'video', 'audio']
         : ['text', 'image']),
-    [flux31Kinds, happyWanKinds, isH3FastSwap, isHeygen, isH3Lowprice, isVivix, isPixverse, pixverseI2V, isMagi2, isFlashVideo, isKlingV4, isAgnesExternalSelected, modelDef.kind, isJimengSeedanceSelected, isApimartOmni, isApimartOmniLowprice, apimartOmniLowpriceMode, isAnimate, isUpscaler, isWan30, wan30Mode, isKling, klingMode, isSeedance25, seedance25Mode, isFlux3, flux3Mode, isViduQ4, viduMode, isMinimaxH3V2, isMinimaxH3OwAudioDrive, isHailuoH3, hailuoMode],
+    [kinds26, flux31Kinds, happyWanKinds, isH3FastSwap, isHeygen, isH3Lowprice, isVivix, isPixverse, pixverseI2V, isMagi2, isFlashVideo, isKlingV4, isAgnesExternalSelected, modelDef.kind, isJimengSeedanceSelected, isApimartOmni, isApimartOmniLowprice, apimartOmniLowpriceMode, isAnimate, isUpscaler, isWan30, wan30Mode, isKling, klingMode, isSeedance25, seedance25Mode, isFlux3, flux3Mode, isViduQ4, viduMode, isMinimaxH3V2, isMinimaxH3OwAudioDrive, isHailuoH3, hailuoMode],
   );
 
   // 收集上游 prompt + 参考图/视频/音频 (按用户拖拽顺序), 合并本地拖入素材
@@ -902,9 +916,9 @@ const VideoNode = ({ id, data, selected }: NodeProps) => {
     };
     return {
       prompt: prompts.join('\n').trim(),
-      imageUrls: isFlux31 || isKling45 || happyWan || isVivix || isPixverse || isMagi2 || isSeedance25Flash || discount || isH3Lowprice || isFlashVideo || isMuse || isKlingV4 || isViduQ4 || isAgnesExternalSelected ? [...upImageUrls, ...localRefImages] : dedupe([...upImageUrls, ...localRefImages]),
-      videoUrls: isFlux31 || isSegmentation || isSubtitleRemoval || happyWan || isRelayVsr || isVivix || isPixverse || isMagi2 || isSeedance25Flash || discount || isH3Lowprice || isFlashVideo || isKlingV4 || isAgnesExternalSelected ? [...upVideoUrls, ...localRefVideos] : isTopaz ? [...upVideoUrls, ...localRefVideos, ...(topazVideoUrl ? [topazVideoUrl] : [])] : dedupe([...upVideoUrls, ...localRefVideos]),
-      audioUrls: isFlux31 || happyWan || isVivix || isPixverse || isMagi2 || isSeedance25Flash || discount || isH3Lowprice || isKlingV4 || isViduQ4 || isAgnesExternalSelected ? [...upAudioUrls, ...localRefAudios] : dedupe([...upAudioUrls, ...localRefAudios]),
+      imageUrls: spec26 || isFlux31 || isKling45 || happyWan || isVivix || isPixverse || isMagi2 || isSeedance25Flash || discount || isH3Lowprice || isFlashVideo || isMuse || isKlingV4 || isViduQ4 || isAgnesExternalSelected ? [...upImageUrls, ...localRefImages] : dedupe([...upImageUrls, ...localRefImages]),
+      videoUrls: spec26 || isFlux31 || isSegmentation || isSubtitleRemoval || happyWan || isRelayVsr || isVivix || isPixverse || isMagi2 || isSeedance25Flash || discount || isH3Lowprice || isFlashVideo || isKlingV4 || isAgnesExternalSelected ? [...upVideoUrls, ...localRefVideos] : isTopaz ? [...upVideoUrls, ...localRefVideos, ...(topazVideoUrl ? [topazVideoUrl] : [])] : dedupe([...upVideoUrls, ...localRefVideos]),
+      audioUrls: spec26 || isFlux31 || happyWan || isVivix || isPixverse || isMagi2 || isSeedance25Flash || discount || isH3Lowprice || isKlingV4 || isViduQ4 || isAgnesExternalSelected ? [...upAudioUrls, ...localRefAudios] : dedupe([...upAudioUrls, ...localRefAudios]),
     };
   };
 
@@ -959,6 +973,7 @@ const VideoNode = ({ id, data, selected }: NodeProps) => {
       ratio: def.defaultRatio,
       duration: def.defaultDuration ?? def.durations?.[0],
       resolution: def.defaultResolution || '',
+      ...(sd26Profile(nextModel) ? sd26Defaults(nextModel) : {}),
       ...(SEEDANCE_DISCOUNT.profile(nextModel) ? seedanceDiscountSelection(nextModel) : {}),
       ...(nextModel === TOPAZ_VIDEO_UPSCALE_MODEL ? { topazQuality: TOPAZ_VIDEO_CONTRACT.defaultQuality } : {}),
       ...(nextModel === 'grok-imagine-video-1.5' ? { gkfMode: 'image_to_video' } : {}),
@@ -1121,7 +1136,7 @@ const VideoNode = ({ id, data, selected }: NodeProps) => {
               progress: '100%',
               provider: isSeedanceNzVideo ? 'seedance-nz' : 'zhenzhen',
               apiModel,
-              ...(isSeedance25 ? { lastFrameUrl: (r as any).lastFrameUrl || '' } : {}),
+              ...(isSeedance25 || spec26 ? { lastFrameUrl: (r as any).lastFrameUrl || '' } : {}),
               taskId: tid,
               requestId: r.requestId,
               transportHttpStatus: r.transportHttpStatus,
@@ -1150,6 +1165,7 @@ const VideoNode = ({ id, data, selected }: NodeProps) => {
             }
             pollRejectRef.current = null;
             update(completedPatch);
+            if (spec26?.global) lastFrameFromRun.current = (r as any).lastFrameUrl || '';
             if (isSeedance25 && (r as any).lastFrameUrl) await reporter?.output({ assets: [{ kind: 'video', sourceUrl: r.videoUrl }, { kind: 'image', sourceUrl: (r as any).lastFrameUrl }], outputCount: 2 });
             logBus.success(`任务完成 → ${r.videoUrl}`, src);
             taskCompletionSound.notifyComplete(id, 'video');
@@ -1670,6 +1686,15 @@ const VideoNode = ({ id, data, selected }: NodeProps) => {
         setError(translate('nodes:generation.dec06.flux31Invalid'));
         return;
       }
+    }
+    if (spec26?.lowprice && [...finalPrompt].length > DEC19.sd.lowpriceMaxPrompt) {
+      setError(translate('nodes:generation.dec19.lowpricePrompt')); return;
+    }
+    if (spec26 && (imageUrls.length > spec26.images || videoUrls.length > spec26.videos || audioUrls.length > spec26.audios
+      || spec26.mode === 'i2v' && !imageUrls.length
+      || spec26.mode === 'multi' && !imageUrls.length && !videoUrls.length && !audioUrls.length
+      || ['edit','extend'].includes(sd26Task) && !videoUrls.length)) {
+      setError(translate('nodes:generation.dec19.invalidRefs')); return;
     }
     const dec06Request = isDec06Video ? buildDec06VideoRequest(apiModel, finalPrompt, duration, ratio, resolution, d, {
       images: imageUrls, videos: videoUrls, audios: audioUrls,
@@ -2834,11 +2859,14 @@ const VideoNode = ({ id, data, selected }: NodeProps) => {
     stopLocalGeneration();
   };
   const cancelRunTrigger = useRunTrigger(id, async (reporter) => {
+    lastFrameFromRun.current = '';
     const completed = await handleGenerate(reporter);
     if (completed && !Array.isArray(completed) && completed.klingV4Handled) return;
     assertFreshGenerationCompleted(Boolean(Array.isArray(completed) && completed.length));
     const assets = collectRunOutputAssets({ videoUrls: Array.isArray(completed) ? completed : [] });
     assertFreshGenerationCompleted(assets.length > 0);
+    if (spec26?.global && lastFrameFromRun.current) assets.push({kind:'image',sourceUrl:lastFrameFromRun.current,filename:'seedance-2.6-last-frame.png'});
+    lastFrameFromRun.current = '';
     await reporter.output({ status: 'succeeded', outputCount: assets.length, assets });
   }, 'video', {
     lifecycleAware: true,
@@ -2864,6 +2892,7 @@ const VideoNode = ({ id, data, selected }: NodeProps) => {
           providerId: isExternalSelected ? providerSelection.providerId : '',
           providerModel: isExternalSelected ? externalProviderModel : '',
           ...(isRelayVsr ? { relayVsrDetail } : {}),
+          ...(spec26 && !spec26.magi && !spec26.lowprice ? { sd26Task, generateAudio, ...(spec26.global ? {returnLastFrame} : {}) } : {}),
           ...(isMuse2 ? { muse2Mode } : {}),
           ...(isVolcErase ? { volcEraseMode, ...(volcEraseMode === 'high_precision' ? { volcEraseType, volcEraseEncode } : {}) } : {}),
           ...(isFlux31 ? { flux31Mode, flux31Quality: d.flux31Quality === 'low' ? 'low' : 'high' } : {}),
@@ -2931,7 +2960,7 @@ const VideoNode = ({ id, data, selected }: NodeProps) => {
     if (payload.kind === 'image' && payload.url) {
       const cur = Array.isArray(d?.localRefImages) ? d.localRefImages : [];
       if (cur.indexOf(payload.url) !== -1) return;
-      const cap = isMuse2 || isPixverseV7 || isKling45 || isFlux31 || isH3CharSwap ? maxMentionRefs - orderedImages.length
+      const cap = spec26 || isMuse2 || isPixverseV7 || isKling45 || isFlux31 || isH3CharSwap ? maxMentionRefs - orderedImages.length
         : happyWan ? maxMentionRefs - orderedImages.length
         : isVivix || isPixverse || isMagi2 || isAgnesExternalSelected ? maxMentionRefs : isAnimate
         ? 1
@@ -2952,14 +2981,14 @@ const VideoNode = ({ id, data, selected }: NodeProps) => {
             : (modelDef.maxRefImages || 7) + 4;
       if (cur.length >= cap) return;
       update({ localRefImages: [...cur, payload.url] });
-    } else if (payload.kind === 'video' && payload.url && (((happyWan || isFlux31 || isPixverseV7) && maxMentionVideos > 0) || isVivix || isMagi2 || isFlashVideo || isKlingV4 && maxMentionVideos > 0 || isAgnesExternalSelected || isAnimate || isJimengSeedanceSelected || isApimartOmni || (isApimartOmniLowprice && apimartOmniLowpriceMode === 'reference_video') || isUpscaler || (isFlux3 && flux3Mode === 'v2v') || (isKling && klingMode === 'edit'))) {
+    } else if (payload.kind === 'video' && payload.url && (((spec26 || happyWan || isFlux31 || isPixverseV7) && maxMentionVideos > 0) || isVivix || isMagi2 || isFlashVideo || isKlingV4 && maxMentionVideos > 0 || isAgnesExternalSelected || isAnimate || isJimengSeedanceSelected || isApimartOmni || (isApimartOmniLowprice && apimartOmniLowpriceMode === 'reference_video') || isUpscaler || (isFlux3 && flux3Mode === 'v2v') || (isKling && klingMode === 'edit'))) {
       const cur = Array.isArray(d?.localRefVideos) ? d.localRefVideos : [];
-      const cap = isVolcErase || isFlux31 || happyWan || isPixverseV7 || isSegmentation ? maxMentionVideos - orderedVideos.length : isVivix || isMagi2 || isFlashVideo || isKlingV4 || isAgnesExternalSelected ? maxMentionVideos : isAnimate || isUpscaler || isApimartOmni || isApimartOmniLowprice || (isFlux3 && flux3Mode === 'v2v') || (isKling && klingMode === 'edit') ? 1 : jimengSeedanceLimits.videos;
+      const cap = spec26 || isVolcErase || isFlux31 || happyWan || isPixverseV7 || isSegmentation ? maxMentionVideos - orderedVideos.length : isVivix || isMagi2 || isFlashVideo || isKlingV4 || isAgnesExternalSelected ? maxMentionVideos : isAnimate || isUpscaler || isApimartOmni || isApimartOmniLowprice || (isFlux3 && flux3Mode === 'v2v') || (isKling && klingMode === 'edit') ? 1 : jimengSeedanceLimits.videos;
       if (cur.indexOf(payload.url) !== -1 || cur.length >= cap) return;
       update({ localRefVideos: [...cur, payload.url] });
-    } else if (payload.kind === 'audio' && payload.url && (((isFlux31 || happyWan || isPixverseV7) && maxMentionAudios > 0) || isVivix || isMagi2 || isKlingV4 && maxMentionAudios > 0 || isAgnesExternalSelected || isJimengSeedanceSelected)) {
+    } else if (payload.kind === 'audio' && payload.url && (((spec26 || isFlux31 || happyWan || isPixverseV7) && maxMentionAudios > 0) || isVivix || isMagi2 || isKlingV4 && maxMentionAudios > 0 || isAgnesExternalSelected || isJimengSeedanceSelected)) {
       const cur = Array.isArray(d?.localRefAudios) ? d.localRefAudios : [];
-      if (cur.indexOf(payload.url) !== -1 || cur.length >= (isFlux31 || happyWan || isPixverseV7 ? maxMentionAudios - orderedAudios.length : isVivix || isMagi2 || isKlingV4 || isAgnesExternalSelected ? maxMentionAudios : jimengSeedanceLimits.audios)) return;
+      if (cur.indexOf(payload.url) !== -1 || cur.length >= (spec26 || isFlux31 || happyWan || isPixverseV7 ? maxMentionAudios - orderedAudios.length : isVivix || isMagi2 || isKlingV4 || isAgnesExternalSelected ? maxMentionAudios : jimengSeedanceLimits.audios)) return;
       update({ localRefAudios: [...cur, payload.url] });
     } else if (payload.kind === 'text' && typeof payload.text === 'string') {
       update({ prompt: payload.text });
@@ -2967,7 +2996,7 @@ const VideoNode = ({ id, data, selected }: NodeProps) => {
   };
   const { dropProps, isAccepting } = useMaterialDropTarget({
     id,
-    accepts: dec16Kinds ? [...dec16Kinds] : flux31Kinds ? [...flux31Kinds] : isH3FastSwap ? ['image', 'video'] : happyWanKinds ? [...happyWanKinds] : isPixverse ? pixverseI2V ? ['text','image'] : ['text'] : isVivix || isMagi2 ? ['text', 'image', 'video', 'audio'] : isFlashVideo ? ['text', 'image', 'video'] : isKlingV4 ? ['text', 'image', 'video', 'audio'] : isJimengSeedanceSelected
+    accepts: kinds26 ? [...kinds26] : dec16Kinds ? [...dec16Kinds] : flux31Kinds ? [...flux31Kinds] : isH3FastSwap ? ['image', 'video'] : happyWanKinds ? [...happyWanKinds] : isPixverse ? pixverseI2V ? ['text','image'] : ['text'] : isVivix || isMagi2 ? ['text', 'image', 'video', 'audio'] : isFlashVideo ? ['text', 'image', 'video'] : isKlingV4 ? ['text', 'image', 'video', 'audio'] : isJimengSeedanceSelected
       ? ['image', 'video', 'audio', 'text']
       : isAgnesExternalSelected ? ['image', 'video', 'audio', 'text']
       : isApimartOmni ? ['image', 'video', 'text']
@@ -3022,10 +3051,11 @@ const VideoNode = ({ id, data, selected }: NodeProps) => {
       <div className="t8-node-cold-shell w-[300px]" data-t8-node-cold-shell="video" style={{ minHeight: 112 }}>
         <Handle type="target" position={Position.Left} className="!border-0 !bg-rose-400" />
         <Handle type="source" position={Position.Right} className="!border-0 !bg-rose-400" />
+        {spec26?.global && <Handle type="source" id="last" position={Position.Right} style={{top:'65%'}} className="!border-0 !bg-amber-300" title={translate('nodes:generation.dec19.lastFrame')} />}
         <div className="t8-node-cold-shell__header">
           <VideoIcon size={16} className="shrink-0 text-rose-300" />
           <div className="t8-node-cold-shell__copy">
-            <strong>{translate(isFashVsrVariant ? 'nodes:video.flashTitle' : 'nodes:video.title')}</strong>
+            <strong>{dedicated26 ? 'SD2.6' : translate(isFashVsrVariant ? 'nodes:video.flashTitle' : 'nodes:video.title')}</strong>
             <small>{apiModel || modelDef.label || 'Video'} · {translate('common:performance.offscreenPreview')}</small>
           </div>
         </div>
@@ -3048,6 +3078,7 @@ const VideoNode = ({ id, data, selected }: NodeProps) => {
     >
       <Handle type="target" position={Position.Left} className="!bg-rose-400 !border-0" />
       <Handle type="source" position={Position.Right} className="!bg-rose-400 !border-0" />
+      {spec26?.global && <Handle type="source" id="last" position={Position.Right} style={{top:'65%'}} className="!border-0 !bg-amber-300" title={translate('nodes:generation.dec19.lastFrame')} />}
 
       <div className="flex items-center gap-2 px-3 py-2 border-b border-white/10">
         <div
@@ -3057,7 +3088,7 @@ const VideoNode = ({ id, data, selected }: NodeProps) => {
           <VideoIcon size={13} />
         </div>
         <div className="flex-1">
-          <div className="text-sm font-semibold text-white">{translate(isFashVsrVariant ? 'nodes:video.flashTitle' : 'nodes:video.title')}</div>
+          <div className="text-sm font-semibold text-white">{dedicated26 ? 'SD2.6' : translate(isFashVsrVariant ? 'nodes:video.flashTitle' : 'nodes:video.title')}</div>
           <div className="text-[10px] text-white/40">
             {isExternalSelected && providerSelection.provider
               ? `${providerSelection.provider.label || providerSelection.provider.id} · ${externalProviderModel || translate('nodes:generation.unselectedModel')}`
@@ -3070,7 +3101,7 @@ const VideoNode = ({ id, data, selected }: NodeProps) => {
       </div>
 
       <div className="p-2.5 space-y-2" onMouseDown={(e) => e.stopPropagation()}>
-        <div className="rounded border border-white/10 bg-white/[0.03] p-2 space-y-2">
+        {!dedicated26 && <div className="rounded border border-white/10 bg-white/[0.03] p-2 space-y-2">
             <button
               type="button"
               onClick={() => update({ advancedProviderOpen: !d?.advancedProviderOpen })}
@@ -3179,10 +3210,10 @@ const VideoNode = ({ id, data, selected }: NodeProps) => {
                 )}
               </div>
             )}
-        </div>
+        </div>}
 
         {/* 主模型 */}
-        {!isExternalSelected && (
+        {!dedicated26 && !isExternalSelected && (
         <div>
           <label className="text-[10px] text-white/50 block mb-1">{translate('nodes:generation.modelType')}</label>
           <select
@@ -3209,6 +3240,7 @@ const VideoNode = ({ id, data, selected }: NodeProps) => {
                 const nextModel = e.target.value;
                 update({
                   model: nextModel,
+                  ...(sd26Profile(nextModel) ? sd26Defaults(nextModel) : {}),
                   ...(nextModel === dec18.muse.video || apiModel === dec18.muse.video ? { ratio: 'auto', duration: 10, resolution: '720p' } : {}),
                   ...(nextModel === dec16.pixverse.model ? { ratio: 'auto', duration: 5, resolution: '720p' }
                     : kling45Models.includes(nextModel) ? { ratio: 'adaptive', duration: 5, resolution: '1080p',
@@ -3793,6 +3825,7 @@ const VideoNode = ({ id, data, selected }: NodeProps) => {
 
         {isPixverseV7 && <PixverseV7Controls data={d} update={update} />}
         {(isVivix || isPixverse && !isPixverseV7) && <Dec06VideoControls vivix={isVivix} data={d} update={update} />}
+        {spec26 && <Dec19VideoControls profile={spec26} data={d} task={sd26Task} update={update} />}
         {isMagi2 && <Magi2Controls data={d} update={update} />}
         {happyWan && <HappyWanControls mode={happyWan.mode} operations={happyWan.operations} operation={happyWanOperation}
           generateAudio={d.happyWanGenerateAudio !== false} update={update} />}

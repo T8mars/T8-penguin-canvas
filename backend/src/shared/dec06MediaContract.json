@@ -1,6 +1,8 @@
 {
   "image": {
     "rmbg": "comfyui-rmbg3-background-removal",
+    "wonder": "comfyui-wonder-3.5",
+    "wonderLimits": { "resolutions": ["2k", "4k"], "maxBytes": 20971520, "minEdge": 64, "maxEdge": 8192, "maxPixels": 32000000, "maxRatio": 10 },
     "kandinsky": "comfyui-kandinsky-imagesr-2",
     "flux": "flux-3.1-image",
     "recraft": "recraft-v2",

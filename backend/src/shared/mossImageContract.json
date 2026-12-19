@@ -3,6 +3,7 @@
   "ratios": ["1:1", "2:3", "3:2", "3:4", "4:3", "9:16", "16:9", "21:9"],
   "defaultRatio": "9:16",
   "maxImages": 1,
+  "portrait": { "model": "comfyui-moss-portrait", "defaultRatio": "3:4", "maxImages": 0, "maxPrompt": 4000 },
   "jc": {
     "model": "moss-image-jc",
     "defaultRatio": "3:4",

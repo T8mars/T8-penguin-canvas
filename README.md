@@ -10,8 +10,10 @@ https://www.runninghub.cn/?inviteCode=rh-v1121
 My favorite girl Go YounJung
 # 🐧 贞贞的无限画布（企鹅共创版） · T8-penguin-canvas
 
-> AI 节点画布工作流工具 · Web + Electron 桌面端｜v3.7.0
+> AI 节点画布工作流工具 · Web + Electron 桌面端｜v3.7.1
 >
+> 2026-12-20：v3.7.1 新增独立 SD2.6 节点，视频节点支持 Seedance 2.6 十款模型及 Magi 按次版；新增 Moss 人像、顶级图像放大、Step Audio 转写与合成、结构化决策和 29 份工作流。[版本说明](docs/release-v3.7.1.md)
+
 > 2026-12-18：v3.7.0 新增 Suno v6.1-wild / 多格式下载、Muse 2 图像与视频、Volc 去字幕，附 6 份工作流。[专题](docs/release-v3.7.0.md)
 >
 > 2026-12-16：v3.6.9 新增 Suno v6.1、Ideogram 4.6、PixVerse V7、Kling 4.5 Preview 和视频分割，附 10 份工作流。[专题](docs/release-v3.6.9.md)
@@ -96,7 +98,7 @@ My favorite girl Go YounJung
 
 一个面向 AI 创作的 **节点式画布**：拖拽节点、连线编排、生成图像 / 视频 / 音频、调用 LLM、串接 RunningHub 工作流，叠加批量执行、智能对齐、打组、主题模板与终端日志。Web 浏览器和桌面端均可使用。
 
-![status](https://img.shields.io/badge/version-v3.7.0-brightgreen) ![node](https://img.shields.io/badge/node-85-blue) ![react](https://img.shields.io/badge/react-19-61dafb) ![electron](https://img.shields.io/badge/electron-33-47848f) ![license](https://img.shields.io/badge/license-MIT-yellow)
+![status](https://img.shields.io/badge/version-v3.7.1-brightgreen) ![node](https://img.shields.io/badge/node-86-blue) ![react](https://img.shields.io/badge/react-19-61dafb) ![electron](https://img.shields.io/badge/electron-33-47848f) ![license](https://img.shields.io/badge/license-MIT-yellow)
 
 ## 💻 桌面版下载
 

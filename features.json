@@ -1,4 +1,13 @@
 {
+  "releaseV371": {
+    "status": "prepared",
+    "version": "3.7.1",
+    "tag": "v3.7.1",
+    "windows": "pending",
+    "mac": "pending",
+    "details": "docs/release-v3.7.1.md",
+    "postReleaseEvidence": "owner-approved-post-release-v3.7.1"
+  },
   "releaseV370": {
     "status": "released",
     "version": "3.7.0",
@@ -8,6 +17,21 @@
     "mac": "success",
     "details": "docs/release-v3.7.0.md",
     "postReleaseEvidence": "owner-approved-post-release-v3.7.0"
+  },
+  "portraitWonderLowprice20261220": {
+    "status": "prepared-v3.7.1",
+    "releaseIncluded": true,
+    "releaseVersion": "3.7.1",
+    "summary": "Moss Image 人像、顶级图像放大 Wonder 3.5、视频节点 Seedance 2.6 特价版；4 份工作流。",
+    "details": "docs/portrait-wonder-lowprice.md"
+  },
+  "budgetHouseMedia20261219": {
+    "status": "prepared-v3.7.1",
+    "releaseIncluded": true,
+    "releaseVersion": "3.7.1",
+    "summary": "Seedance 2.6 九模型和独立 SD2.6；Magi 按次、Step ASR/TTS、GM 结构化决策，25 份工作流。",
+    "verification": "Seedance 2.6 原九款未付费提交；Magi 文生、Step ASR/TTS 与 GM 决策已有实网结果。",
+    "details": "docs/dec19-media.md"
   },
   "budgetHouseMedia20261218": {
     "status": "released-v3.7.0",

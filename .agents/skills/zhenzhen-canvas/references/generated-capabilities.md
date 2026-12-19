@@ -5,7 +5,7 @@
 
 - Source schema: `t8-creative-capability-manifest-v1`
 - Source version: `0.1.0-dev`
-- Source SHA-256: `35bb3f4a925c60886c9e10e739c340218c9b1abceb4c40a738cc73cec33c5948`
+- Source SHA-256: `04852b1ee723f5786686f51129bc3363ce6c6a931fba7041abe4d4fb6f6ba557`
 - Registered capabilities: **39**
 
 All write or generation paths shown here remain subject to the human-readable Skill rules:

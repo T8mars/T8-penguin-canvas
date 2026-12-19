@@ -53,20 +53,20 @@
     "coverageReceiptCompiler": "tools/zcanvas-cli/src/capabilityCoverage.cjs"
   },
   "sourceDigests": {
-    "creativeCapabilityManifest": "35bb3f4a925c60886c9e10e739c340218c9b1abceb4c40a738cc73cec33c5948",
-    "canvasNodeSchema": "0f5af4c9e09e00911a5a150e5b9718243c750f3d4bd105d5878af6be56267a06",
-    "canvasNodeSchemaFile": "4d32a7a8944a3d73d3b8931074fef22aff6c81df5d2b9845db63bbf32c6183df",
-    "i18nNodeCatalog": "fec04dd618a75492ca3a2d6e0d76b0a2a2b7e9f10cc5d008bdeedbf2a870c3d9",
-    "i18nRendererResources": "fd1477d7ef2605e90cefbb0ea86a223be662f1f13a8eb2278d95acc9f8449ba7",
+    "creativeCapabilityManifest": "04852b1ee723f5786686f51129bc3363ce6c6a931fba7041abe4d4fb6f6ba557",
+    "canvasNodeSchema": "df60c91b8b4ac23c1fee61ae0d97fa469a824883b9a8878c2fa2b75891069721",
+    "canvasNodeSchemaFile": "0a6f8308837da2d4ca15eb325951878756a490545dd185489a3f8afd6f13b169",
+    "i18nNodeCatalog": "12366bcdf2bdbf2ad0d6e441d2b9527b84a12dcfba6109ff88f4e83bcbddab82",
+    "i18nRendererResources": "d1ff00d0e429332ba76ec0e6fc0d5de3c5770ad22c5ba4b1c2cf4a84d46d36fc",
     "i18nElectronCatalog": "bab981c4f10262117b0912e8be73c22b9a938b7fb232ba0f5b14b7efea0767ad",
-    "runtimeCatalogSources": "de5e385306c103651895b78c5b27b1a9b474eb1fc1f357ad74846f6ec8218085",
-    "runtimeCatalogArtifact": "5ca935630f3f11ac075d8ce3826afba7d780318b52602fa3db38050d93edd0da",
+    "runtimeCatalogSources": "072858b901794856239dd5da3e7844ad14ac5c27da57126d5e57f50564c25b95",
+    "runtimeCatalogArtifact": "fa475cb203ea8d6660e6c766880ade81127aa8a653fba84f90cca23dc0609bfa",
     "handlerBindings": "3cd8cde3c05d1642d72ce8cbfae2874d1bdf986592ae431ef7d66b043da257b5",
     "capabilityGraphCompiler": "a3716d239b91e1c4775f5996b3865ba3ab8fd652263138feef0a56de40851c24",
     "coverageReceiptCompiler": "68c02167cb5317107edd346223a5e5999168e447bacbb977ff8e9678e6753fe7",
     "canonicalTextDigestCompiler": "b0afcf28a257fbbd8f391edc117348f8f2ede1b4a039ae91bce25a8d563ac0cf"
   },
-  "aggregateDigest": "558f0156157a94a21db42b12dd19bb02947388490350408cee7387aaf944de99",
+  "aggregateDigest": "6fa54bed9cd4e57467cdc7f2bb15a1676a2a0a18326fcb78041d831c3205d690",
   "principles": {
     "oneSentenceStart": true,
     "directCanvasMutation": false,
@@ -78,29 +78,29 @@
   "counts": {
     "capabilities": 39,
     "handlers": 39,
-    "nodes": 85,
-    "executableNodes": 66,
+    "nodes": 86,
+    "executableNodes": 67,
     "generatableNodes": 14,
-    "referencedNodes": 76,
+    "referencedNodes": 77,
     "unreferencedNodes": 9,
-    "directCapabilityNodes": 76,
+    "directCapabilityNodes": 77,
     "internalCompatNodes": 1,
     "semanticSupersededNodes": 8,
     "publicCapabilityGapNodes": 0,
-    "accountedNodes": 85,
+    "accountedNodes": 86,
     "unexplainedNodes": 0,
-    "fullyOperableNodes": 21,
-    "runtimeEntries": 478,
+    "fullyOperableNodes": 22,
+    "runtimeEntries": 494,
     "runtimeByKind": {
       "llm": 34,
-      "image": 111,
-      "video": 206,
-      "audio": 31,
-      "actions": 96
+      "image": 113,
+      "video": 217,
+      "audio": 33,
+      "actions": 97
     },
     "runtimeByProvider": {
       "grok-oauth": 2,
-      "seedance-nz": 401,
+      "seedance-nz": 417,
       "zhenzhen": 68,
       "fal": 7
     },
@@ -212,6 +212,7 @@
         "text",
         "seedance",
         "seedance25",
+        "seedance26",
         "code-animation",
         "output"
       ],
@@ -560,6 +561,7 @@
         "video",
         "video-edit",
         "seedance",
+        "seedance26",
         "seedance25",
         "fashvsr-video-upscale",
         "director-storyboard",
@@ -4414,6 +4416,56 @@
       }
     },
     {
+      "type": "seedance26",
+      "label": "SD2.6",
+      "description": "Seedance 2.6 Flash / Standard 视频生成",
+      "category": "core",
+      "hidden": false,
+      "executable": true,
+      "generatable": false,
+      "agentExposure": "direct-capability",
+      "coverageReason": "registered-capability-reference",
+      "accounting": {
+        "status": "direct-capability",
+        "reasonCode": "registered-capability-reference",
+        "semanticCapabilityIds": [
+          "canvas.node-add",
+          "create.video"
+        ],
+        "evidence": [
+          "tools/zcanvas-cli/creativeCapabilityManifest.json"
+        ]
+      },
+      "inputs": [
+        "text",
+        "image",
+        "video",
+        "audio"
+      ],
+      "outputs": [
+        "video"
+      ],
+      "capabilityIds": [
+        "canvas.node-add",
+        "create.video"
+      ],
+      "handlerIds": [
+        "creative-action:graph.node-add",
+        "creative-plan:create.video"
+      ],
+      "coverage": {
+        "understand": true,
+        "plan": true,
+        "preview": true,
+        "apply": true,
+        "run": true,
+        "verify": true,
+        "resume": false,
+        "rollback": true,
+        "recover": true
+      }
+    },
+    {
       "type": "seedance25",
       "label": "SD2.5",
       "description": "Seedance 2.5 Standard 文生、首尾帧与多模态参考视频",
@@ -7537,7 +7589,7 @@
   ],
   "runtime": {
     "schema": "t8-creative-runtime-catalog-v1",
-    "sourceDigest": "de5e385306c103651895b78c5b27b1a9b474eb1fc1f357ad74846f6ec8218085",
+    "sourceDigest": "072858b901794856239dd5da3e7844ad14ac5c27da57126d5e57f50564c25b95",
     "platforms": [
       {
         "id": "zhenzhen",
@@ -8176,6 +8228,46 @@
         "model": "qwen3-tts-instruct-flash",
         "label": "qwen3-tts-instruct-flash",
         "family": "qwen3-tts",
+        "available": true,
+        "catalogSection": "audio",
+        "compatibility": {
+          "known": true,
+          "installed": true,
+          "credentialReady": null,
+          "regionReady": true,
+          "executable": false,
+          "available": true,
+          "requiresRuntimeCheck": true
+        }
+      },
+      {
+        "id": "audio:seedance-nz:stepfun/stepaudio-3-asr-max",
+        "kind": "audio",
+        "provider": "seedance-nz",
+        "platformLabel": "贞贞的平价AI小屋",
+        "model": "stepfun/stepaudio-3-asr-max",
+        "label": "Stepfun",
+        "family": "stepfun-asr",
+        "available": true,
+        "catalogSection": "audio",
+        "compatibility": {
+          "known": true,
+          "installed": true,
+          "credentialReady": null,
+          "regionReady": true,
+          "executable": false,
+          "available": true,
+          "requiresRuntimeCheck": true
+        }
+      },
+      {
+        "id": "audio:seedance-nz:stepfun/stepaudio-3-tts",
+        "kind": "audio",
+        "provider": "seedance-nz",
+        "platformLabel": "贞贞的平价AI小屋",
+        "model": "stepfun/stepaudio-3-tts",
+        "label": "Step Audio TTS",
+        "family": "step-audio-tts",
         "available": true,
         "catalogSection": "audio",
         "compatibility": {
@@ -9204,6 +9296,26 @@
         }
       },
       {
+        "id": "image:seedance-nz:comfyui-moss-portrait",
+        "kind": "image",
+        "provider": "seedance-nz",
+        "platformLabel": "贞贞的平价AI小屋",
+        "model": "comfyui-moss-portrait",
+        "label": "comfyui-moss-portrait",
+        "family": "moss-image",
+        "available": true,
+        "catalogSection": "image",
+        "compatibility": {
+          "known": true,
+          "installed": true,
+          "credentialReady": null,
+          "regionReady": true,
+          "executable": false,
+          "available": true,
+          "requiresRuntimeCheck": true
+        }
+      },
+      {
         "id": "image:seedance-nz:comfyui-rmbg3-background-removal",
         "kind": "image",
         "provider": "seedance-nz",
@@ -9211,6 +9323,26 @@
         "model": "comfyui-rmbg3-background-removal",
         "label": "comfyui-rmbg3-background-removal",
         "family": "comfyui-rmbg3-background-removal",
+        "available": true,
+        "catalogSection": "image",
+        "compatibility": {
+          "known": true,
+          "installed": true,
+          "credentialReady": null,
+          "regionReady": true,
+          "executable": false,
+          "available": true,
+          "requiresRuntimeCheck": true
+        }
+      },
+      {
+        "id": "image:seedance-nz:comfyui-wonder-3.5",
+        "kind": "image",
+        "provider": "seedance-nz",
+        "platformLabel": "贞贞的平价AI小屋",
+        "model": "comfyui-wonder-3.5",
+        "label": "comfyui-wonder-3.5",
+        "family": "comfyui-wonder-3.5",
         "available": true,
         "catalogSection": "image",
         "compatibility": {
@@ -12078,6 +12210,27 @@
         }
       },
       {
+        "id": "llm:seedance-nz:zhenzhen/gm-decision-latest",
+        "kind": "llm",
+        "provider": "seedance-nz",
+        "platformLabel": "贞贞的平价AI小屋",
+        "action": "zhenzhen/gm-decision-latest",
+        "label": "Structured decision",
+        "family": "llm",
+        "resultKind": "text",
+        "available": true,
+        "catalogSection": "actions",
+        "compatibility": {
+          "known": true,
+          "installed": true,
+          "credentialReady": null,
+          "regionReady": true,
+          "executable": false,
+          "available": true,
+          "requiresRuntimeCheck": true
+        }
+      },
+      {
         "id": "llm:zhenzhen:gemini-3.1-flash-lite-preview",
         "kind": "llm",
         "provider": "zhenzhen",
@@ -14637,6 +14790,26 @@
         }
       },
       {
+        "id": "video:seedance-nz:magi-2-per-task",
+        "kind": "video",
+        "provider": "seedance-nz",
+        "platformLabel": "贞贞的平价AI小屋",
+        "model": "magi-2-per-task",
+        "label": "magi-2-per-task",
+        "family": "magi-2",
+        "available": true,
+        "catalogSection": "video",
+        "compatibility": {
+          "known": true,
+          "installed": true,
+          "credentialReady": null,
+          "regionReady": true,
+          "executable": false,
+          "available": true,
+          "requiresRuntimeCheck": true
+        }
+      },
+      {
         "id": "video:seedance-nz:midjourney-video",
         "kind": "video",
         "provider": "seedance-nz",
@@ -15605,6 +15778,206 @@
         "model": "seedance-2.5-standard-t2v",
         "label": "seedance-2.5-standard-t2v（文生视频）",
         "family": "seedance-2.5",
+        "available": true,
+        "catalogSection": "video",
+        "compatibility": {
+          "known": true,
+          "installed": true,
+          "credentialReady": null,
+          "regionReady": true,
+          "executable": false,
+          "available": true,
+          "requiresRuntimeCheck": true
+        }
+      },
+      {
+        "id": "video:seedance-nz:seedance-2.6-flash-i2v",
+        "kind": "video",
+        "provider": "seedance-nz",
+        "platformLabel": "贞贞的平价AI小屋",
+        "model": "seedance-2.6-flash-i2v",
+        "label": "seedance-2.6-flash-i2v",
+        "family": "seedance-2.6",
+        "available": true,
+        "catalogSection": "video",
+        "compatibility": {
+          "known": true,
+          "installed": true,
+          "credentialReady": null,
+          "regionReady": true,
+          "executable": false,
+          "available": true,
+          "requiresRuntimeCheck": true
+        }
+      },
+      {
+        "id": "video:seedance-nz:seedance-2.6-flash-multi",
+        "kind": "video",
+        "provider": "seedance-nz",
+        "platformLabel": "贞贞的平价AI小屋",
+        "model": "seedance-2.6-flash-multi",
+        "label": "seedance-2.6-flash-multi",
+        "family": "seedance-2.6",
+        "available": true,
+        "catalogSection": "video",
+        "compatibility": {
+          "known": true,
+          "installed": true,
+          "credentialReady": null,
+          "regionReady": true,
+          "executable": false,
+          "available": true,
+          "requiresRuntimeCheck": true
+        }
+      },
+      {
+        "id": "video:seedance-nz:seedance-2.6-flash-t2v",
+        "kind": "video",
+        "provider": "seedance-nz",
+        "platformLabel": "贞贞的平价AI小屋",
+        "model": "seedance-2.6-flash-t2v",
+        "label": "seedance-2.6-flash-t2v",
+        "family": "seedance-2.6",
+        "available": true,
+        "catalogSection": "video",
+        "compatibility": {
+          "known": true,
+          "installed": true,
+          "credentialReady": null,
+          "regionReady": true,
+          "executable": false,
+          "available": true,
+          "requiresRuntimeCheck": true
+        }
+      },
+      {
+        "id": "video:seedance-nz:seedance-2.6-global-standard-i2v",
+        "kind": "video",
+        "provider": "seedance-nz",
+        "platformLabel": "贞贞的平价AI小屋",
+        "model": "seedance-2.6-global-standard-i2v",
+        "label": "seedance-2.6-global-standard-i2v",
+        "family": "seedance-2.6",
+        "available": true,
+        "catalogSection": "video",
+        "compatibility": {
+          "known": true,
+          "installed": true,
+          "credentialReady": null,
+          "regionReady": true,
+          "executable": false,
+          "available": true,
+          "requiresRuntimeCheck": true
+        }
+      },
+      {
+        "id": "video:seedance-nz:seedance-2.6-global-standard-multi",
+        "kind": "video",
+        "provider": "seedance-nz",
+        "platformLabel": "贞贞的平价AI小屋",
+        "model": "seedance-2.6-global-standard-multi",
+        "label": "seedance-2.6-global-standard-multi",
+        "family": "seedance-2.6",
+        "available": true,
+        "catalogSection": "video",
+        "compatibility": {
+          "known": true,
+          "installed": true,
+          "credentialReady": null,
+          "regionReady": true,
+          "executable": false,
+          "available": true,
+          "requiresRuntimeCheck": true
+        }
+      },
+      {
+        "id": "video:seedance-nz:seedance-2.6-global-standard-t2v",
+        "kind": "video",
+        "provider": "seedance-nz",
+        "platformLabel": "贞贞的平价AI小屋",
+        "model": "seedance-2.6-global-standard-t2v",
+        "label": "seedance-2.6-global-standard-t2v",
+        "family": "seedance-2.6",
+        "available": true,
+        "catalogSection": "video",
+        "compatibility": {
+          "known": true,
+          "installed": true,
+          "credentialReady": null,
+          "regionReady": true,
+          "executable": false,
+          "available": true,
+          "requiresRuntimeCheck": true
+        }
+      },
+      {
+        "id": "video:seedance-nz:seedance-2.6-lowprice",
+        "kind": "video",
+        "provider": "seedance-nz",
+        "platformLabel": "贞贞的平价AI小屋",
+        "model": "seedance-2.6-lowprice",
+        "label": "seedance-2.6-lowprice",
+        "family": "seedance-2.6",
+        "available": true,
+        "catalogSection": "video",
+        "compatibility": {
+          "known": true,
+          "installed": true,
+          "credentialReady": null,
+          "regionReady": true,
+          "executable": false,
+          "available": true,
+          "requiresRuntimeCheck": true
+        }
+      },
+      {
+        "id": "video:seedance-nz:seedance-2.6-standard-i2v",
+        "kind": "video",
+        "provider": "seedance-nz",
+        "platformLabel": "贞贞的平价AI小屋",
+        "model": "seedance-2.6-standard-i2v",
+        "label": "seedance-2.6-standard-i2v",
+        "family": "seedance-2.6",
+        "available": true,
+        "catalogSection": "video",
+        "compatibility": {
+          "known": true,
+          "installed": true,
+          "credentialReady": null,
+          "regionReady": true,
+          "executable": false,
+          "available": true,
+          "requiresRuntimeCheck": true
+        }
+      },
+      {
+        "id": "video:seedance-nz:seedance-2.6-standard-multi",
+        "kind": "video",
+        "provider": "seedance-nz",
+        "platformLabel": "贞贞的平价AI小屋",
+        "model": "seedance-2.6-standard-multi",
+        "label": "seedance-2.6-standard-multi",
+        "family": "seedance-2.6",
+        "available": true,
+        "catalogSection": "video",
+        "compatibility": {
+          "known": true,
+          "installed": true,
+          "credentialReady": null,
+          "regionReady": true,
+          "executable": false,
+          "available": true,
+          "requiresRuntimeCheck": true
+        }
+      },
+      {
+        "id": "video:seedance-nz:seedance-2.6-standard-t2v",
+        "kind": "video",
+        "provider": "seedance-nz",
+        "platformLabel": "贞贞的平价AI小屋",
+        "model": "seedance-2.6-standard-t2v",
+        "label": "seedance-2.6-standard-t2v",
+        "family": "seedance-2.6",
         "available": true,
         "catalogSection": "video",
         "compatibility": {
@@ -17460,6 +17833,8 @@
       "audio:seedance-nz:qwen-audio-3.1-tts-plus",
       "audio:seedance-nz:qwen3-tts-flash",
       "audio:seedance-nz:qwen3-tts-instruct-flash",
+      "audio:seedance-nz:stepfun/stepaudio-3-asr-max",
+      "audio:seedance-nz:stepfun/stepaudio-3-tts",
       "audio:seedance-nz:suno",
       "audio:seedance-nz:suno-add-instrumental",
       "audio:seedance-nz:suno-add-stem",
@@ -17509,7 +17884,9 @@
       "image:seedance-nz:Anima-v1-t2i",
       "image:seedance-nz:comfyui-ben3-background-removal",
       "image:seedance-nz:comfyui-kandinsky-imagesr-2",
+      "image:seedance-nz:comfyui-moss-portrait",
       "image:seedance-nz:comfyui-rmbg3-background-removal",
+      "image:seedance-nz:comfyui-wonder-3.5",
       "image:seedance-nz:dola-seedream-5.0-flash-i2i",
       "image:seedance-nz:dola-seedream-5.0-flash-layer-decomposition",
       "image:seedance-nz:dola-seedream-5.0-flash-t2i",
@@ -17652,6 +18029,7 @@
       "llm:seedance-nz:qwen/qwen3.7-plus",
       "llm:seedance-nz:qwen/qwen3.8-max",
       "llm:seedance-nz:zhenzhen/gk-4.6",
+      "llm:seedance-nz:zhenzhen/gm-decision-latest",
       "llm:zhenzhen:gemini-3.1-flash-lite-preview",
       "llm:zhenzhen:gemini-3.1-pro-preview",
       "llm:zhenzhen:gemini-3.5-flash",
@@ -17778,6 +18156,7 @@
       "video:seedance-nz:ltx-subtitle-watermark-remove",
       "video:seedance-nz:magi-2",
       "video:seedance-nz:magi-2-global",
+      "video:seedance-nz:magi-2-per-task",
       "video:seedance-nz:midjourney-video",
       "video:seedance-nz:mini",
       "video:seedance-nz:MiniMax-H3",
@@ -17827,6 +18206,16 @@
       "video:seedance-nz:seedance-2.5-standard-i2v",
       "video:seedance-nz:seedance-2.5-standard-multi",
       "video:seedance-nz:seedance-2.5-standard-t2v",
+      "video:seedance-nz:seedance-2.6-flash-i2v",
+      "video:seedance-nz:seedance-2.6-flash-multi",
+      "video:seedance-nz:seedance-2.6-flash-t2v",
+      "video:seedance-nz:seedance-2.6-global-standard-i2v",
+      "video:seedance-nz:seedance-2.6-global-standard-multi",
+      "video:seedance-nz:seedance-2.6-global-standard-t2v",
+      "video:seedance-nz:seedance-2.6-lowprice",
+      "video:seedance-nz:seedance-2.6-standard-i2v",
+      "video:seedance-nz:seedance-2.6-standard-multi",
+      "video:seedance-nz:seedance-2.6-standard-t2v",
       "video:seedance-nz:standard",
       "video:seedance-nz:Topaz-Upscale-LowPirce",
       "video:seedance-nz:vidu-q3-ad-r2v",
@@ -17912,24 +18301,24 @@
   "coverageReceipt": {
     "schema": "t8-creative-capability-coverage-receipt-v1",
     "sourceDigests": {
-      "capabilityManifest": "35bb3f4a925c60886c9e10e739c340218c9b1abceb4c40a738cc73cec33c5948",
-      "nodeSchema": "0f5af4c9e09e00911a5a150e5b9718243c750f3d4bd105d5878af6be56267a06",
-      "runtimeCatalog": "de5e385306c103651895b78c5b27b1a9b474eb1fc1f357ad74846f6ec8218085",
+      "capabilityManifest": "04852b1ee723f5786686f51129bc3363ce6c6a931fba7041abe4d4fb6f6ba557",
+      "nodeSchema": "df60c91b8b4ac23c1fee61ae0d97fa469a824883b9a8878c2fa2b75891069721",
+      "runtimeCatalog": "072858b901794856239dd5da3e7844ad14ac5c27da57126d5e57f50564c25b95",
       "handlerBindings": "3cd8cde3c05d1642d72ce8cbfae2874d1bdf986592ae431ef7d66b043da257b5",
       "receiptCompiler": "68c02167cb5317107edd346223a5e5999168e447bacbb977ff8e9678e6753fe7"
     },
     "inventory": {
       "nodes": {
-        "total": 85,
-        "executable": 66,
+        "total": 86,
+        "executable": 67,
         "generatable": 14
       },
       "runtime": {
         "llm": 34,
-        "image": 111,
-        "video": 206,
-        "audio": 31,
-        "actions": 96
+        "image": 113,
+        "video": 217,
+        "audio": 33,
+        "actions": 97
       },
       "capabilities": 39,
       "handlers": 39,
@@ -17943,6 +18332,6 @@
       "missingCompatibilityEdges": []
     },
     "complete": true,
-    "digest": "228bb0c9d3d450d601763e91d863a0384943a64d4acbcaf5435a556a503ea8f5"
+    "digest": "5c4ff0a373dc01cf32316480d3ea59d7e2eacda1fe38855b6a873148ef5ed9a8"
   }
 }

@@ -1,0 +1,71 @@
+{
+  "schema": "t8-workflow-fragment",
+  "version": 1,
+  "title": "magi-2-per-task-reference",
+  "nodes": [
+    {
+      "id": "source-0",
+      "type": "upload",
+      "position": {
+        "x": 0,
+        "y": 60
+      },
+      "data": {
+        "label": "image",
+        "uploadType": "image",
+        "lockedUploadType": "image"
+      }
+    },
+    {
+      "id": "generation",
+      "type": "video",
+      "position": {
+        "x": 400,
+        "y": 60
+      },
+      "data": {
+        "label": "magi-2-per-task-reference",
+        "reuseResult": false,
+        "prompt": "Use @Image1 as reference. Camera moves right.",
+        "videoBuiltinSource": "seedance-nz",
+        "providerSource": "zhenzhen",
+        "duration": 4,
+        "ratio": "16:9",
+        "resolution": "1080p",
+        "mainId": "magi-2",
+        "model": "magi-2-per-task"
+      }
+    },
+    {
+      "id": "result",
+      "type": "output",
+      "position": {
+        "x": 850,
+        "y": 60
+      },
+      "data": {
+        "label": "输出素材",
+        "outputType": "video"
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "input-0",
+      "source": "source-0",
+      "target": "generation"
+    },
+    {
+      "id": "output",
+      "source": "generation",
+      "target": "result"
+    }
+  ],
+  "nodeCount": 3,
+  "edgeCount": 2,
+  "nodeTypes": [
+    "upload",
+    "video",
+    "output"
+  ]
+}

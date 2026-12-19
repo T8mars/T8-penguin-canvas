@@ -38,6 +38,7 @@ export const ENGLISH_NODE_CATALOG: Record<string, EnglishNodeCopy> = {
   video: { label: 'Video', description: 'Multi-model video generation with Veo, Grok, Hailuo, MiniMax H3 OW, and more.' },
   'video-edit': { label: 'Video Editor', description: 'Collect, trim, reorder, transition, filter, and merge clips into a standard video asset.' },
   seedance: { label: 'SD2.0', description: 'Seedance 2.0 video storyboard generation.' },
+  seedance26: { label: 'SD2.6', description: 'Seedance 2.6 Flash, Standard and Global Standard video generation.' },
   seedance25: { label: 'SD2.5', description: 'Seedance 2.5 Standard text, first/last-frame, and multimodal reference video generation.' },
   'fashvsr-video-upscale': { label: 'FlashVSR Video Upscale', description: 'Upscale one 480p, 3–15 second video through Zhenzhen Affordable AI.' },
   'director-storyboard': { label: 'Director Storyboard', description: 'Long-form shot planning with prompts, references, and unlimited concurrent Seedance 2.0 generation.' },

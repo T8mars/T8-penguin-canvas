@@ -1,4 +1,5 @@
 const grok15Edit = require('../../../backend/src/shared/grok15ImageEditContract.json');
+const dec19 = require('../../../backend/src/providers/dec19Media');
 const { contract: dec06, current: dec16, dec18, kling45Models, imageModels: dec06Images, videoModels: dec06Videos, relay, ben } = require('../../../backend/src/providers/dec06Media');
 const happyWan = require('../../../backend/src/shared/happyWanContract.json');
 const magi2 = require('../../../backend/src/shared/magi2Contract.json');
@@ -204,7 +205,7 @@ function buildRuntimeCatalog() {
     ...(seedanceNz.ZHENZHEN_APIMART_VIDEO_MODELS || []),
     dec06.video.flux31.model,
   ].map(String));
-  const seedanceNzVideoKinds = new Set(['wan', 'happyhorse', 'hailuo', 'vidu', 'kling', 'upscaler', 'seedance25', 'h3-lowprice', 'heygen', 'magi', 'muse', 'vivix', 'pixverse', 'happywan']);
+  const seedanceNzVideoKinds = new Set(['wan', 'happyhorse', 'hailuo', 'vidu', 'kling', 'upscaler', 'seedance25', 'seedance26', 'h3-lowprice', 'heygen', 'magi', 'muse', 'vivix', 'pixverse', 'happywan']);
 
   const llm = [];
   for (const item of models.LLM_MODELS || []) {
@@ -284,6 +285,13 @@ function buildRuntimeCatalog() {
             sharedParameterContract: 'backend/src/shared/dec16MediaContract.json', endpoint: '/v1/image/generations',
             aspectRatios: dec16.ideogram.ratios, defaultAspectRatio: '3:4', resolutions: dec16.ideogram.resolutions,
             defaultSize: '1k', maxOutputs: 1, resolutionField: 'dec06Resolution', ratioField: 'dec06AspectRatio',
+          } : option.value === dec06.image.wonder ? {
+            sharedParameterContract: 'backend/src/shared/dec06MediaContract.json', endpoint: '/v1/image/generations',
+            inputKinds: ['image'], aspectRatios: [], resolutions: dec06.image.wonderLimits.resolutions, defaultSize: '2k',
+            resolutionField: 'dec06Resolution', exactReferenceImages: 1, outputFormat: 'png', maxOutputs: 1,
+            inputMinEdge: dec06.image.wonderLimits.minEdge, inputMaxEdge: dec06.image.wonderLimits.maxEdge,
+            inputPixelLimit: dec06.image.wonderLimits.maxPixels, maxTotalReferenceBytes: dec06.image.wonderLimits.maxBytes,
+            maxAspectRatio: dec06.image.wonderLimits.maxRatio, allowAlpha: false,
           } : dec06Images.includes(option.value) ? {
             sharedParameterContract: 'backend/src/shared/dec06MediaContract.json', endpoint: '/v1/image/generations',
             aspectRatios: option.value === dec06.image.flux ? dec06.image.fluxRatios : option.value === dec06.image.recraft ? dec06.image.recraftRatios : [],
@@ -312,8 +320,9 @@ function buildRuntimeCatalog() {
     const model = String(rawModel || '').trim();
     if (!model || dec06Images.includes(model) || models.BANANA3_BUDGET_OPTIONS.some(option => option.value === model)) continue;
     if ([nov21.longImage.model,h3Turbo.minimax.model,h3Turbo.qwen.model,...newModels.imageModels,pmf.hy.model, pmf.muse.imageModel, dec18.muse.image, ...pmf.flux.models].includes(model)) continue;
+    const mossPortrait = model === seedanceNz.MOSS_IMAGE_CONTRACT.portrait.model;
     const mossJc = model === seedanceNz.MOSS_IMAGE_CONTRACT.jc.model;
-    const family = model === seedanceNz.NOV19_CONTRACT.kling.model ? model : mossJc || model === seedanceNz.MOSS_IMAGE_CONTRACT.model ? 'moss-image' : seedanceNz.MAI_IMAGE_MODELS?.has(model) ? 'mai-image-2-6' : model === seedanceNz.FLUX3_IMAGE_MODEL ? 'flux-3-image'
+    const family = model === seedanceNz.NOV19_CONTRACT.kling.model ? model : mossPortrait || mossJc || model === seedanceNz.MOSS_IMAGE_CONTRACT.model ? 'moss-image' : seedanceNz.MAI_IMAGE_MODELS?.has(model) ? 'mai-image-2-6' : model === seedanceNz.FLUX3_IMAGE_MODEL ? 'flux-3-image'
       : seedanceNz.QWEN_IMAGE_30_MODELS?.has(model)
       ? 'qwen-image-3.0'
       : model === seedanceNz.QWEN_IMAGE_GLOBAL_21_MODEL ? model
@@ -346,7 +355,7 @@ function buildRuntimeCatalog() {
     const maxReferenceImages = model === seedanceNz.QWEN_IMAGE_GLOBAL_21_MODEL ? models.QWEN_IMAGE_GLOBAL_21_MAX_REFERENCE_IMAGES
       : model === seedanceNz.NOV19_CONTRACT.kling.model ? seedanceNz.NOV19_CONTRACT.kling.maxImages
       : model === seedanceNz.ZHENZHEN_IMAGE_G_V2_LOWPRICE_MODEL ? 16
-      : family === 'moss-image' ? (mossJc ? seedanceNz.MOSS_IMAGE_CONTRACT.jc.maxImages : seedanceNz.MOSS_IMAGE_CONTRACT.maxImages) : family === 'mai-image-2-6' ? 5 : family === 'flux-3-image' ? 10 : family === 'seedream-layer-decomposition' || family === 'vosr2-image-upscale'
+      : family === 'moss-image' ? (mossPortrait ? 0 : mossJc ? seedanceNz.MOSS_IMAGE_CONTRACT.jc.maxImages : seedanceNz.MOSS_IMAGE_CONTRACT.maxImages) : family === 'mai-image-2-6' ? 5 : family === 'flux-3-image' ? 10 : family === 'seedream-layer-decomposition' || family === 'vosr2-image-upscale'
       ? 1
       : family === 'qwen-image-3.0'
         ? (model.endsWith('-i2i') ? 3 : 0)
@@ -425,9 +434,10 @@ function buildRuntimeCatalog() {
                 : 'seedance-nz-image',
         supportsReference: maxReferenceImages !== 0,
         maxReferenceImages,
+        ...(mossPortrait ? {promptMaxLength: seedanceNz.MOSS_IMAGE_CONTRACT.portrait.maxPrompt, inputKinds:['text'], outputFormat:'png'} : {}),
         ...(family === 'moss-image' ? { sizes: mossJc ? seedanceNz.MOSS_IMAGE_CONTRACT.jc.resolutions : [], aspectRatios: seedanceNz.MOSS_IMAGE_CONTRACT.ratios,
           defaultSize: mossJc ? seedanceNz.MOSS_IMAGE_CONTRACT.jc.defaultResolution : '',
-          defaultAspectRatio: mossJc ? seedanceNz.MOSS_IMAGE_CONTRACT.jc.defaultRatio : seedanceNz.MOSS_IMAGE_CONTRACT.defaultRatio, maxOutputs: 1, nativeSeed: false } : {}),
+          defaultAspectRatio: mossPortrait ? seedanceNz.MOSS_IMAGE_CONTRACT.portrait.defaultRatio : mossJc ? seedanceNz.MOSS_IMAGE_CONTRACT.jc.defaultRatio : seedanceNz.MOSS_IMAGE_CONTRACT.defaultRatio, maxOutputs: 1, nativeSeed: false } : {}),
         ...(family === 'mai-image-2-6' ? { sizes: seedanceNz.MAI_IMAGE_CONTRACT.resolutions,
           aspectRatios: seedanceNz.MAI_IMAGE_CONTRACT.sizes, defaultSize: '1k', defaultAspectRatio: '1:1',
           maxOutputs: 1, referenceSizing: 'upstream-controlled', webGrounding: true, nativeSeed: false } : {}),
@@ -498,6 +508,11 @@ function buildRuntimeCatalog() {
             maximumInputSeconds: relay.maxSeconds, maximumInputFps: relay.maxFps, maximumInputLongEdge: relay.longEdgeLimit,
             scaleFactor: 2, exactReferenceVideos: 1, inputFormats: ['mp4', 'mov'], detailField: 'relayVsrDetail', detail: relay.detail,
           } : {}),
+          ...(dec19.videoModels.includes(option.value) ? {
+            sharedParameterContract: 'backend/src/shared/dec19MediaContract.json', endpoint: '/v1/video/generations',
+            ...(option.value === dec19.contract.sd.lowprice ? {modes:['text','reference'],inputKinds:['text','image','video','audio'],promptMaxLength:dec19.contract.sd.lowpriceMaxPrompt}
+              : option.value === dec19.contract.magi ? {fixedResolution:'1080p',referenceOnly:true} : {referenceTaskTypeField:'sd26Task',globalLastFrame:option.value.includes('-global-')})
+          } : {}),
           ...(option.value === dec18.muse.video ? {
             sharedParameterContract: 'backend/src/shared/dec18MediaContract.json', endpoint: '/v1/video/generations',
             inputKinds: ['text', 'image'], modes: dec18.muse.videoModes, modeField: 'muse2Mode',
@@ -522,7 +537,7 @@ function buildRuntimeCatalog() {
               minimumReferenceImages: option.value === dec16.kling.image ? 1 : 0,
               watermarkField: 'kling45Watermark', draftResolution: '480p',
             }),
-          } : dec06Videos.includes(option.value) && option.value !== relay.model ? {
+          } : dec06Videos.includes(option.value) && !dec19.videoModels.includes(option.value) && option.value !== relay.model ? {
             sharedParameterContract: 'backend/src/shared/dec06MediaContract.json', endpoint: '/v1/video/generations',
             ...(option.value === dec06.video.ltxSubtitle.model ? {
               inputKinds: ['video'], outputKinds: ['video'], exactReferenceVideos: 1, inputFormats: ['mp4', 'mov'],
@@ -593,6 +608,12 @@ function buildRuntimeCatalog() {
   audio.push(
     modelEntry('audio', 'seedance-nz', seedanceNz.SEED_AUDIO_MODEL, seedanceNz.SEED_AUDIO_MODEL, 'seed-audio'),
     modelEntry('audio', 'seedance-nz', seedanceNz.WHISPER_MODEL, seedanceNz.WHISPER_MODEL, 'whisper'),
+    modelEntry('audio', 'seedance-nz', dec19.contract.asr, 'Stepfun', 'stepfun-asr', {
+      endpoint:'/v1/audio/transcriptions',synchronous:true,inputKinds:['audio'],outputKinds:['text'],responseFormats:['json'],
+    }),
+    modelEntry('audio', 'seedance-nz', dec19.contract.tts.model, 'Step Audio TTS', 'step-audio-tts', {
+      endpoint:'/v1/audio/generations',inputKinds:['text'],voices:dec19.contract.tts.voices,outputFormat:'wav',
+    }),
     modelEntry('audio', 'seedance-nz', dec06.transcribe, 'MAI Transcribe 2.5', 'mai-transcribe', {
       endpoint: '/v1/audio/transcriptions', synchronous: true, outputKinds: ['text'], responseFormats: ['json', 'verbose_json'],
       timestampGranularities: ['segment', 'word'], speakerDiarization: true,
@@ -680,6 +701,9 @@ function buildRuntimeCatalog() {
       enablePbrDefault: false,
     }));
   }
+  actions.push(actionEntry('llm','seedance-nz',dec19.contract.decision.model,'Structured decision','llm','text',{
+    endpoint:'/v1/decisions',synchronous:true,streaming:false,inputKinds:['text'],requestFields:['state','questions'],
+  }));
   for (const item of models.SUNO_NZ_ACTIONS || []) {
     actions.push(actionEntry(
       'audio',

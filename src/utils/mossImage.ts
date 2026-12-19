@@ -2,6 +2,13 @@ import contract from '../../backend/src/shared/mossImageContract.json';
 import type { SeedreamNzSubmitRequest } from '../services/generation';
 
 export const MOSS_IMAGE_CONTRACT = contract;
+export function buildMossPortraitRequest(prompt: string, images: string[], ratio = contract.portrait.defaultRatio): SeedreamNzSubmitRequest {
+  if (!prompt.trim() || [...prompt.trim()].length > contract.portrait.maxPrompt) throw new Error('nodes:generation.dec19.portraitPrompt');
+  if (images.length) throw new Error('nodes:generation.dec19.portraitTextOnly');
+  if (!contract.ratios.includes(ratio)) throw new Error('nodes:generation.moss.invalidRatio');
+  return { model: 'comfyui-moss-portrait', prompt: prompt.trim(), ratio: ratio as SeedreamNzSubmitRequest['ratio'] };
+}
+
 export function buildMossJcRequest(prompt: string, images: string[], ratio: string = contract.jc.defaultRatio,
   resolution: string = contract.jc.defaultResolution): SeedreamNzSubmitRequest {
   if (!prompt.trim()) throw new Error('nodes:generation.moss.promptRequired');

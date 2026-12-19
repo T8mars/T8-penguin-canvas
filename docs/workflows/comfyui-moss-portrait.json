@@ -1,0 +1,52 @@
+{
+  "schema": "t8-workflow-fragment",
+  "version": 1,
+  "title": "comfyui-moss-portrait",
+  "nodes": [
+    {
+      "id": "generation",
+      "type": "image",
+      "position": {
+        "x": 400,
+        "y": 60
+      },
+      "data": {
+        "label": "comfyui-moss-portrait",
+        "reuseResult": false,
+        "providerSource": "zhenzhen",
+        "imageBuiltinSource": "seedance-nz",
+        "imageOnlyOutput": true,
+        "model": "moss-image",
+        "apiModel": "comfyui-moss-portrait",
+        "aspectRatio": "3:4",
+        "sizeLevel": "",
+        "prompt": "Studio portrait of an adult ceramic artist in a blue linen jacket, soft side light, neutral background, natural smile."
+      }
+    },
+    {
+      "id": "result",
+      "type": "output",
+      "position": {
+        "x": 850,
+        "y": 60
+      },
+      "data": {
+        "label": "输出素材",
+        "outputType": "image"
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "output",
+      "source": "generation",
+      "target": "result"
+    }
+  ],
+  "nodeCount": 2,
+  "edgeCount": 1,
+  "nodeTypes": [
+    "image",
+    "output"
+  ]
+}

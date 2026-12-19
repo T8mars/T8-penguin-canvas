@@ -1,0 +1,47 @@
+{
+  "schema": "t8-workflow-fragment",
+  "version": 1,
+  "title": "zhenzhen-gm-decision-latest",
+  "nodes": [
+    {
+      "id": "generation",
+      "type": "llm",
+      "position": {
+        "x": 400,
+        "y": 60
+      },
+      "data": {
+        "label": "zhenzhen-gm-decision-latest",
+        "reuseResult": false,
+        "llmDecisionMode": true,
+        "decisionState": "A customer requests a refund.",
+        "decisionQuestions": "{\n  \"team\": {\n    \"type\": \"choice\",\n    \"instructions\": \"Choose the right team.\",\n    \"criteria\": {\n      \"billing\": \"Payments and refunds\",\n      \"support\": \"Technical support\"\n    }\n  }\n}"
+      }
+    },
+    {
+      "id": "result",
+      "type": "output",
+      "position": {
+        "x": 850,
+        "y": 60
+      },
+      "data": {
+        "label": "输出素材",
+        "outputType": "text"
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "output",
+      "source": "generation",
+      "target": "result"
+    }
+  ],
+  "nodeCount": 2,
+  "edgeCount": 1,
+  "nodeTypes": [
+    "llm",
+    "output"
+  ]
+}

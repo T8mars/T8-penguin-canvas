@@ -154,8 +154,8 @@ test('LLM node exposes the two built-in platforms and only the verified domestic
   const nodeSource = readFileSync(new URL('../src/components/nodes/LLMNode.tsx', import.meta.url), 'utf8');
   const proxySource = readFileSync(new URL('../backend/src/routes/proxy.js', import.meta.url), 'utf8');
 
-  assert.match(nodeSource, /贞贞的AI工坊-独立LLM Key\(默认\)/);
-  assert.match(nodeSource, /<option value="seedance-nz"[\s\S]*贞贞的平价AI小屋/);
+  assert.match(nodeSource, /<option value="zhenzhen"[^>]*>\s*\{t\('llm\.defaultSource'\)\}/);
+  assert.match(nodeSource, /<option value="seedance-nz"[^>]*>\s*\{t\('llm\.budgetSource'\)\}/);
   assert.match(nodeSource, /SEEDANCE_NZ_LLM_MODELS\.map/);
   assert.match(nodeSource, /source:\s*isSeedanceNzSelected \? 'seedance-nz' : 'zhenzhen'/);
   assert.match(proxySource, /ZHENZHEN_SD2_BASE_URL/);

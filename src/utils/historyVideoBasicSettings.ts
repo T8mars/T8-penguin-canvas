@@ -5,6 +5,7 @@ const requiredStrings = ['mainId', 'model', 'videoBuiltinSource', 'ratio', 'reso
   'providerSource', 'providerId', 'providerModel'] as const;
 const requiredNumbers = ['duration', 'seed'] as const;
 export const VIDEO_HISTORY_EXTRA_FIELDS: Record<string, { label: string; type: 'boolean' | 'string' | 'number' | 'number-or-api-default' }> = {
+  sd26Task: { label:'Seedance 2.6 reference task', type:'string' },
   muse2Mode: { label: 'Muse 2 video mode', type: 'string' },
   volcEraseMode: { label: 'Volc erase mode', type: 'string' },
   volcEraseType: { label: 'Volc erase scope', type: 'string' },

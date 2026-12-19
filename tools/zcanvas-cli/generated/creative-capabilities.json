@@ -3,7 +3,7 @@
   "generatedFrom": "tools/zcanvas-cli/creativeCapabilityManifest.json",
   "sourceSchema": "t8-creative-capability-manifest-v1",
   "sourceVersion": "0.1.0-dev",
-  "sourceDigest": "35bb3f4a925c60886c9e10e739c340218c9b1abceb4c40a738cc73cec33c5948",
+  "sourceDigest": "04852b1ee723f5786686f51129bc3363ce6c6a931fba7041abe4d4fb6f6ba557",
   "principles": {
     "oneSentenceStart": true,
     "directCanvasMutation": false,
@@ -51,6 +51,7 @@
         "text",
         "seedance",
         "seedance25",
+        "seedance26",
         "code-animation",
         "output"
       ],
@@ -191,6 +192,7 @@
         "video",
         "video-edit",
         "seedance",
+        "seedance26",
         "seedance25",
         "fashvsr-video-upscale",
         "director-storyboard",

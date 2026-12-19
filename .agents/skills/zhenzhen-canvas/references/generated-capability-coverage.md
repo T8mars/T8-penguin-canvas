@@ -3,22 +3,22 @@
 > Machine-generated from the real Canvas Node Schema, creative capability manifest,
 > runtime model/action catalog, and handler bindings. Do not edit by hand.
 
-- Aggregate SHA-256: `558f0156157a94a21db42b12dd19bb02947388490350408cee7387aaf944de99`
+- Aggregate SHA-256: `6fa54bed9cd4e57467cdc7f2bb15a1676a2a0a18326fcb78041d831c3205d690`
 - Capabilities / handlers: **39 / 39**
-- Canvas nodes: **85**
-- Referenced / unreferenced nodes: **76 / 9**
-- Accounted / unexplained nodes: **85 / 0**
-- Direct capability nodes: **76**
+- Canvas nodes: **86**
+- Referenced / unreferenced nodes: **77 / 9**
+- Accounted / unexplained nodes: **86 / 0**
+- Direct capability nodes: **77**
 - Internal compatibility nodes: **1**
 - Semantically superseded nodes: **8**
 - Public capability gaps: **0**
-- Fully operable nodes: **21**
-- Runtime model/action entries: **478**
-- Dynamic node inventory (total / executable / generatable): **85 / 66 / 14**
-- Dynamic runtime inventory (LLM / image / video / audio / actions): **34 / 111 / 206 / 31 / 96**
+- Fully operable nodes: **22**
+- Runtime model/action entries: **494**
+- Dynamic node inventory (total / executable / generatable): **86 / 67 / 14**
+- Dynamic runtime inventory (LLM / image / video / audio / actions): **34 / 113 / 217 / 33 / 97**
 - Operation risk contracts: **196** (L0 115, L1 53, L2 28, L3 0)
 - Unknown node references: **0**
-- Coverage receipt: `t8-creative-capability-coverage-receipt-v1` / `228bb0c9d3d450d601763e91d863a0384943a64d4acbcaf5435a556a503ea8f5`
+- Coverage receipt: `t8-creative-capability-coverage-receipt-v1` / `5c4ff0a373dc01cf32316480d3ea59d7e2eacda1fe38855b6a873148ef5ed9a8`
 
 “Understand” means the node exists in the authoritative schema. Other columns are true only
 when at least one registered high-level capability explicitly advertises that operation.
@@ -43,6 +43,7 @@ when at least one registered high-level capability explicitly advertises that op
 | `video` 视频 | core | direct-capability | yes | yes | `canvas.node-add` | yes | yes | yes | — | yes | yes |
 | `video-edit` 视频剪辑 | core | direct-capability | — | — | `canvas.node-add`, `delivery.package`, `video-edit.compose` | yes | yes | yes | yes | yes | yes |
 | `seedance` SD2.0 | core | direct-capability | yes | — | `canvas.node-add`, `create.video`, `edit.video` | yes | yes | yes | yes | yes | yes |
+| `seedance26` SD2.6 | core | direct-capability | yes | — | `canvas.node-add`, `create.video` | yes | yes | yes | yes | yes | yes |
 | `seedance25` SD2.5 | core | direct-capability | yes | — | `canvas.node-add`, `create.video` | yes | yes | yes | yes | yes | yes |
 | `fashvsr-video-upscale` FlashVSR 视频超分 | core | direct-capability | yes | — | `canvas.node-add` | yes | yes | yes | — | yes | yes |
 | `director-storyboard` 导演分镜台 | core | direct-capability | yes | — | `canvas.node-add`, `director.materialize`, `video-edit.compose` | yes | yes | yes | yes | yes | yes |
@@ -117,10 +118,10 @@ Catalog presence only means “known”. Every runtime entry is generated fail-c
 receive installed / credential / region readiness at request time before it is executable.
 
 - llm: **34**
-- image: **111**
-- video: **206**
-- audio: **31**
-- actions: **96**
+- image: **113**
+- video: **217**
+- audio: **33**
+- actions: **97**
 
 ## Coverage audit
 

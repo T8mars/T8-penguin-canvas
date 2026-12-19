@@ -1,0 +1,67 @@
+{
+  "sd": {
+    "family": "seedance-2.6",
+    "node": "seedance26",
+    "lowprice": "seedance-2.6-lowprice",
+    "lowpriceMaxPrompt": 15000,
+    "tiers": [
+      "flash",
+      "standard",
+      "global-standard"
+    ],
+    "modes": [
+      "t2v",
+      "i2v",
+      "multi"
+    ],
+    "ratios": [
+      "adaptive",
+      "16:9",
+      "9:16",
+      "1:1",
+      "4:3",
+      "3:4",
+      "21:9"
+    ],
+    "resolutions": [
+      "720p",
+      "1080p",
+      "4k",
+      "native1080p",
+      "native4k"
+    ],
+    "tasks": [
+      "auto",
+      "reference",
+      "extend",
+      "edit"
+    ]
+  },
+  "magi": "magi-2-per-task",
+  "asr": "stepfun/stepaudio-3-asr-max",
+  "tts": {
+    "model": "stepfun/stepaudio-3-tts",
+    "voices": [
+      "lively-girl",
+      "livelybreezy-female",
+      "elegantgentle-female",
+      "magnetic-voiced-male",
+      "vibrant-youth",
+      "soft-spoken-gentleman",
+      "zixinnansheng"
+    ]
+  },
+  "decision": {
+    "model": "zhenzhen/gm-decision-latest",
+    "questions": {
+      "team": {
+        "type": "choice",
+        "instructions": "Choose the right team.",
+        "criteria": {
+          "billing": "Payments and refunds",
+          "support": "Technical support"
+        }
+      }
+    }
+  }
+}

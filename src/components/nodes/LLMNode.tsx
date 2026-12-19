@@ -31,6 +31,8 @@ import {
   type LlmMessage,
 } from '../../services/generation';
 import { useUpdateNodeData } from './useUpdateNodeData';
+import { DEC19 } from '../../utils/dec19Media';
+import { requestStructuredDecision } from '../../services/generation';
 import { useRunTrigger } from '../../hooks/useRunTrigger';
 import { requestCanvasNodeRun } from '../../utils/canvasRunRequest';
 import { logBus } from '../../stores/logs';
@@ -207,6 +209,7 @@ const LLMNode = ({ id, data, selected }: NodeProps) => {
   const chatRef = useCallback((el: HTMLDivElement | null) => attachWheelBlock(el), []);
 
   const d = data as any;
+  const decisionMode = d.llmDecisionMode === true;
   const modelSelection = resolveLlmModelSelection({
     model: d?.model,
     customModel: d?.customModel,
@@ -443,6 +446,44 @@ const LLMNode = ({ id, data, selected }: NodeProps) => {
     setError(null);
     setWarning(null);
     setStreamingText('');
+    if (decisionMode) {
+      const ctrl = new AbortController();
+      const abort = () => ctrl.abort();
+      if (reporter?.signal?.aborted) abort();
+      reporter?.signal?.addEventListener('abort',abort,{once:true});
+      activeReporterRef.current = reporter;
+      abortRef.current = ctrl;
+      try {
+        if (ctrl.signal.aborted) throw new DOMException('Aborted','AbortError');
+        const upstream = collectUpstream();
+        const state = String(upstream.text || d.decisionState || '').trim();
+        if (!state || upstream.images.length || upstream.videos.length) throw new Error(t('generation.dec19.decisionInput'));
+        let questions: unknown;
+        try { questions = JSON.parse(d.decisionQuestions ?? JSON.stringify(DEC19.decision.questions)); }
+        catch { throw new Error(t('generation.dec19.decisionJson')); }
+        await reporter?.providerRequest({provider:'seedance-nz',model:DEC19.decision.model});
+        update({status:'generating',error:null,decisionResult:null,reply:'',prompt:'',text:'',texts:[]});
+        const result = await requestStructuredDecision({state,questions},{signal:ctrl.signal,submissionKey:reporter?.providerSubmissionKey});
+        if (ctrl.signal.aborted) throw new DOMException('Aborted','AbortError');
+        const json = JSON.stringify(result.answers,null,2);
+        update({status:'success',decisionResult:result.answers,decisionFirstChoice:result.firstChoice,
+          reply:json,prompt:json,text:json,texts:[json],generatedImages:[],imageUrls:[]});
+        await reporter?.providerResponse({provider:'seedance-nz',model:DEC19.decision.model,status:'succeeded',
+          requestId:result.requestId,upstreamHttpStatus:result.upstreamHttpStatus,usage:result.usage,httpStatusSource:'local-backend'});
+        await reporter?.output({status:'succeeded',outputCount:1,assets:[{kind:'text',text:json,filename:'gemini-decision.json',mimeType:'application/json'}]});
+      } catch (e) {
+        const message=e instanceof Error ? e.message : String(e);
+        if (!ctrl.signal.aborted) {
+          setError(message); update({status:'error',error:message});
+          await reporter?.providerResponse({provider:'seedance-nz',model:DEC19.decision.model,status:'failed',error:{message}});
+        }
+        throw e;
+      } finally {
+        reporter?.signal?.removeEventListener('abort',abort);
+        if (abortRef.current === ctrl) {abortRef.current = null;activeReporterRef.current = undefined;}
+      }
+      return;
+    }
     if (savedExternalMissing) {
       const message = t('settings:strata.sourceUnavailable');
       setError(message); update({ status: 'error', error: message });
@@ -847,6 +888,28 @@ const LLMNode = ({ id, data, selected }: NodeProps) => {
     );
   }
 
+  if (decisionMode) return (
+    <div className="relative w-[320px] space-y-2 rounded-xl border border-white/20 p-3" style={{background:'var(--t8-bg-panel)'}}>
+      <Handle type="target" position={Position.Left} className="!bg-sky-300 !border-0" />
+      <Handle type="source" position={Position.Right} className="!bg-sky-300 !border-0" />
+      <strong>{t('generation.dec19.decision')}</strong>
+      <div className="text-[10px] opacity-70">{DEC19.decision.model}</div>
+      <label className="block text-xs">{t('generation.dec19.state')}
+        <textarea className="nodrag nowheel block w-full rounded bg-black/20 p-1" rows={3} value={d.decisionState || ''} onChange={e=>update({decisionState:e.target.value})}/>
+      </label>
+      <label className="block text-xs">{t('generation.dec19.questions')}
+        <textarea className="nodrag nowheel block w-full rounded bg-black/20 p-1 font-mono" rows={7}
+          value={d.decisionQuestions ?? JSON.stringify(DEC19.decision.questions,null,2)} onChange={e=>update({decisionQuestions:e.target.value})}/>
+      </label>
+      {status==='generating' ? <button className="nodrag text-xs" onClick={handleStop}>{t('generation.stop')}</button> :
+        <button className="nodrag w-full rounded bg-emerald-500/25 p-1 text-xs" onClick={()=>requestCanvasNodeRun(id)}>{t('generation.dec19.runDecision')}</button>}
+      {(error || d.error) && <p className="text-xs text-rose-400">{error || d.error}</p>}
+      {d.decisionResult && <pre className="nowheel max-h-48 overflow-auto whitespace-pre-wrap text-xs">{JSON.stringify(d.decisionResult,null,2)}</pre>}
+      <button type="button" className="nodrag text-xs underline" disabled={status==='generating'}
+        onClick={()=>{setError(null);syncOutputFromHistory(history);update({llmDecisionMode:false,status:'idle',error:null,text:'',texts:[]});}}>{t('generation.dec19.chat')}</button>
+    </div>
+  );
+
   return (
     <div className="relative flex items-start gap-0" {...dropProps}>
       {/* 输入 Handle — 固定在整体左侧 */}
@@ -903,6 +966,7 @@ const LLMNode = ({ id, data, selected }: NodeProps) => {
       </div>
 
       <div className="p-2.5 space-y-2" onMouseDown={(e) => e.stopPropagation()}>
+        <button type="button" className="nodrag text-xs underline" disabled={status==='generating'} onClick={()=>{setError(null);update({llmDecisionMode:true,status:'idle',error:null,reply:'',prompt:'',text:'',texts:[],imageUrls:[],generatedImages:[]});}}>{t('generation.dec19.decision')}</button>
         <div className="rounded border border-white/10 bg-white/[0.03] p-2 space-y-2">
             <button
               type="button"

@@ -531,6 +531,34 @@
         }
       ]
     },
+    "seedance26": {
+      "resolver": "video",
+      "inputs": [
+        {
+          "id": null,
+          "kinds": [
+            "text",
+            "image",
+            "video",
+            "audio"
+          ],
+          "required": false,
+          "minConnections": 0,
+          "maxConnections": null
+        }
+      ],
+      "outputs": [
+        {
+          "id": null,
+          "kinds": [
+            "video"
+          ],
+          "required": false,
+          "minConnections": 0,
+          "maxConnections": null
+        }
+      ]
+    },
     "seedance25": {
       "resolver": "static",
       "inputs": [
@@ -4559,6 +4587,7 @@
       "generatable": true,
       "generation": {
         "allowedDataFields": {
+          "sd26Task":{"type":"string","enum":["auto","reference","extend","edit"]},
           "relayVsrDetail": { "type": "number", "minimum": 0.5, "maximum": 1 },
           "vivixMode": {"type": "string", "enum": ["auto", "text", "frame", "reference"]},
           "vivixPeMode": {"type": "string", "enum": ["auto", "standard", "enhanced"]},
@@ -4623,6 +4652,16 @@
               "seedance-2.5-discount-t2v",
               "seedance-2.5-standard-draft-to-video",
               "seedance-2.5-global-standard-draft-to-video",
+              "seedance-2.6-flash-t2v",
+              "seedance-2.6-flash-i2v",
+              "seedance-2.6-flash-multi",
+              "seedance-2.6-standard-t2v",
+              "seedance-2.6-standard-i2v",
+              "seedance-2.6-standard-multi",
+              "seedance-2.6-global-standard-t2v",
+              "seedance-2.6-global-standard-i2v",
+              "seedance-2.6-global-standard-multi",
+              "magi-2-per-task",
               "seedance-2.5-standard-t2v",
               "seedance-2.5-standard-i2v",
               "seedance-2.5-standard-multi",
@@ -4972,6 +5011,99 @@
       }
     },
     {
+      "type": "seedance26",
+      "label": "SD2.6",
+      "category": "core",
+      "description": "Seedance 2.6 Flash / Standard 视频生成",
+      "icon": "Film",
+      "color": "fuchsia",
+      "ports": {
+        "inputs": [
+          "text",
+          "image",
+          "video",
+          "audio"
+        ],
+        "outputs": [
+          "video"
+        ]
+      },
+      "executable": true,
+      "generatable": false,
+      "generation": {
+        "allowedDataFields": {
+          "model": {
+            "type": "string",
+            "enum": [
+              "seedance-2.6-flash-t2v",
+              "seedance-2.6-flash-i2v",
+              "seedance-2.6-flash-multi",
+              "seedance-2.6-standard-t2v",
+              "seedance-2.6-standard-i2v",
+              "seedance-2.6-standard-multi",
+              "seedance-2.6-global-standard-t2v",
+              "seedance-2.6-global-standard-i2v",
+              "seedance-2.6-global-standard-multi"
+            ]
+          },
+          "sd26Task": {
+            "type": "string",
+            "enum": [
+              "auto",
+              "reference",
+              "extend",
+              "edit"
+            ]
+          },
+          "duration": {
+            "type": "integer",
+            "minimum": -1,
+            "maximum": 30
+          },
+          "ratio": {
+            "type": "string",
+            "enum": [
+              "adaptive",
+              "16:9",
+              "9:16",
+              "1:1",
+              "4:3",
+              "3:4",
+              "21:9"
+            ]
+          },
+          "resolution": {
+            "type": "string",
+            "enum": [
+              "720p",
+              "1080p",
+              "4k",
+              "native1080p",
+              "native4k"
+            ]
+          },
+          "seed": {
+            "type": "integer",
+            "minimum": -1,
+            "maximum": 2147483647
+          },
+          "generateAudio": {
+            "type": "boolean"
+          },
+          "returnLastFrame": {
+            "type": "boolean"
+          }
+        },
+        "defaults": {
+          "model": "seedance-2.6-flash-t2v",
+          "duration": 5,
+          "ratio": "16:9",
+          "resolution": "720p",
+          "sd26Task": "auto"
+        }
+      }
+    },
+    {
       "type": "seedance25",
       "label": "SD2.5",
       "category": "core",
@@ -5243,6 +5375,8 @@
       "generatable": true,
       "generation": {
         "allowedDataFields": {
+          "stepAudioVoice":{"type":"string","enum":["lively-girl","livelybreezy-female","elegantgentle-female","magnetic-voiced-male","vibrant-youth","soft-spoken-gentleman","zixinnansheng"]},
+          "stepAudioSpeed":{"type":"number","minimum":0.5,"maximum":2},
           "maiTranscribeFormat": {"type": "string", "enum": ["json", "verbose_json"]},
           "maiLanguage": {"type": "string", "maxLength": 2},
           "maiWords": {"type": "boolean"},
@@ -5258,7 +5392,9 @@
               "minimax",
               "mureka",
               "gemini-tts",
-              "mai-transcribe"
+              "mai-transcribe",
+              "stepfun-asr",
+              "step-audio-tts"
             ]
           },
           "sunoPlatform": {
@@ -5638,6 +5774,9 @@
       "generatable": true,
       "generation": {
         "allowedDataFields": {
+          "llmDecisionMode":{"type":"boolean"},
+          "decisionState":{"type":"string","maxLength":262144},
+          "decisionQuestions":{"type":"string","maxLength":131072},
           "userPrompt": {
             "type": "string",
             "maxLength": 20000

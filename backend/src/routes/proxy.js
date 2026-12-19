@@ -3533,7 +3533,7 @@ router.get('/image/seedance-nz/status/:tid', async (req, res) => {
   const settings = loadRawSettings();
   const remembered = recallTaskMeta(req.params.tid, 'seedance-nz-image');
   const benModel = require('../shared/relayBenContract.json').ben.model;
-  const explicitModel = [benModel, banana3Budget.layers, banana3Budget.layersLowprice].includes(req.query.model) ? req.query.model : undefined;
+  const explicitModel = [benModel, require('../shared/dec06MediaContract.json').image.wonder, require('../shared/mossImageContract.json').portrait.model, banana3Budget.layers, banana3Budget.layersLowprice].includes(req.query.model) ? req.query.model : undefined;
   if (explicitModel && remembered?.model && remembered.model !== explicitModel) {
     return res.status(400).json({ success: false, error: '图像任务模型不匹配' });
   }
@@ -4638,10 +4638,16 @@ router.get(`/video/${family}/status/:tid`, async (req, res) => {
       }, { defaultCode: 'provider_video_output_unusable', defaultMessage: '视频结果暂时无法保存，请继续查询原任务。' });
       if (materialized.url) videoUrls.push(materialized.url);
     }
+    const lastFrame = result.lastFrameUrl ? await materializeRemoteTaskOutput({
+      status:result.status,remoteUrl:result.lastFrameUrl,kind:'image',
+      materializationKey:`${provider}:${req.params.tid}:last-frame`,providerFetchImpl:seedanceNz.fetchRemote,signal:req.t8AbortSignal,
+    }) : null;
+    if (lastFrame?.failure) return sendCompletedRemoteOutputFailure(res,lastFrame.failure,{status:result.status,videoUrl:null,videoUrls:[],...seedanceNzTrace(result)});
     return res.json({ success: true, data: { status: result.status, progress: safeDiagnosticText(result.progress || '', 80, [apiKey]),
       videoUrl: videoUrls[0] || null, videoUrls,
       failReason: result.status === 'failed' ? safeDiagnosticText(result.failReason || '视频任务失败',240,[apiKey]) : '',
       ...(result.draftTaskId === req.params.tid ? { draftTaskId: result.draftTaskId } : {}),
+      ...(lastFrame?.url ? {lastFrameUrl:lastFrame.url} : {}),
       model: result.model, taskType: remembered?.taskType || 'video', ...seedanceNzTrace(result) } });
   } catch (error) {
     proxyRouteError(`proxy/video/${family}/status 错误`, error, [apiKey]);
@@ -5331,7 +5337,7 @@ router.get('/audio/seed-audio/status/:tid', async (req, res) => {
   if (!apiKey) return res.status(400).json({ success: false, error: '缺少贞贞的平价AI小屋 API Key' });
   try {
     const dec02 = require('../providers/dec02Media');
-    const recoveredModel = [...dec02.audioModels, ...nov19.audio.models, seedTts3.model, 'doubao-voice-clone', 'doubao-seed-icl-2.0'].includes(String(req.query.model)) ? String(req.query.model) : '';
+    const recoveredModel = [...dec02.audioModels, ...nov19.audio.models, require('../shared/dec19MediaContract.json').tts.model, seedTts3.model, 'doubao-voice-clone', 'doubao-seed-icl-2.0'].includes(String(req.query.model)) ? String(req.query.model) : '';
     const model = remembered?.model || recoveredModel;
     const seed15 = dec02.audioModels.includes(model);
     const result = await seedanceNz.queryAudioTask(req.params.tid, apiKey, { model, signal: req.t8AbortSignal,
@@ -5381,6 +5387,18 @@ router.get('/audio/seed-audio/status/:tid', async (req, res) => {
       error: proxyPublicError(error, '平价AI小屋音频查询失败', [apiKey]),
       ...seedanceNzTrace(error),
     });
+  }
+});
+
+router.post('/llm/structured-decision', async (req, res) => {
+  const apiKey = String(loadRawSettings()?.zhenzhenSd2ApiKey || '').trim();
+  try {
+    const result = await seedanceNz.decideStructured(req.body || {}, apiKey, {signal:req.t8AbortSignal});
+    return res.json({success:true,data:result});
+  } catch (error) {
+    const code = Number(error?.status || 500);
+    proxyRouteError('proxy/llm/structured-decision', error, [apiKey]);
+    return res.status(code >= 400 && code < 600 ? code : 500).json({success:false,error:proxyPublicError(error,'Decision request failed',[apiKey])});
   }
 });
 

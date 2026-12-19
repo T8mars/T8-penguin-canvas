@@ -1,0 +1,52 @@
+{
+  "schema": "t8-workflow-fragment",
+  "version": 1,
+  "title": "magi-2-per-task",
+  "nodes": [
+    {
+      "id": "generation",
+      "type": "video",
+      "position": {
+        "x": 400,
+        "y": 60
+      },
+      "data": {
+        "label": "magi-2-per-task",
+        "reuseResult": false,
+        "prompt": "A blue ceramic cup on a white table. Slow camera move.",
+        "videoBuiltinSource": "seedance-nz",
+        "providerSource": "zhenzhen",
+        "duration": 4,
+        "ratio": "16:9",
+        "resolution": "1080p",
+        "mainId": "magi-2",
+        "model": "magi-2-per-task"
+      }
+    },
+    {
+      "id": "result",
+      "type": "output",
+      "position": {
+        "x": 850,
+        "y": 60
+      },
+      "data": {
+        "label": "输出素材",
+        "outputType": "video"
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "output",
+      "source": "generation",
+      "target": "result"
+    }
+  ],
+  "nodeCount": 2,
+  "edgeCount": 1,
+  "nodeTypes": [
+    "video",
+    "output"
+  ]
+}

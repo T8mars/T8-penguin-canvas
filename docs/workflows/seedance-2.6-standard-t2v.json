@@ -1,0 +1,52 @@
+{
+  "schema": "t8-workflow-fragment",
+  "version": 1,
+  "title": "seedance-2.6-standard-t2v",
+  "nodes": [
+    {
+      "id": "generation",
+      "type": "seedance26",
+      "position": {
+        "x": 400,
+        "y": 60
+      },
+      "data": {
+        "label": "seedance-2.6-standard-t2v",
+        "reuseResult": false,
+        "prompt": "A blue ceramic cup on a white table. Slow camera move.",
+        "videoBuiltinSource": "seedance-nz",
+        "providerSource": "zhenzhen",
+        "duration": 5,
+        "ratio": "16:9",
+        "resolution": "720p",
+        "mainId": "seedance-2.6",
+        "model": "seedance-2.6-standard-t2v"
+      }
+    },
+    {
+      "id": "result",
+      "type": "output",
+      "position": {
+        "x": 850,
+        "y": 60
+      },
+      "data": {
+        "label": "输出素材",
+        "outputType": "video"
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "output",
+      "source": "generation",
+      "target": "result"
+    }
+  ],
+  "nodeCount": 2,
+  "edgeCount": 1,
+  "nodeTypes": [
+    "seedance26",
+    "output"
+  ]
+}
