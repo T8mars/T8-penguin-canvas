@@ -510,7 +510,7 @@ function buildRuntimeCatalog() {
           } : {}),
           ...(dec19.videoModels.includes(option.value) ? {
             sharedParameterContract: 'backend/src/shared/dec19MediaContract.json', endpoint: '/v1/video/generations',
-            ...(option.value === dec19.contract.sd.lowprice ? {modes:['text','reference'],inputKinds:['text','image','video','audio'],promptMaxLength:dec19.contract.sd.lowpriceMaxPrompt}
+            ...(dec19.lowpriceModels.includes(option.value) ? {modes:['text','reference'],inputKinds:['text','image','video','audio'],promptMaxLength:dec19.contract.sd.lowpriceMaxPrompt}
               : option.value === dec19.contract.magi ? {fixedResolution:'1080p',referenceOnly:true} : {referenceTaskTypeField:'sd26Task',globalLastFrame:option.value.includes('-global-')})
           } : {}),
           ...(option.value === dec18.muse.video ? {
@@ -668,6 +668,11 @@ function buildRuntimeCatalog() {
       maxOutputs: 3,
     }));
   }
+  audio.push(modelEntry('audio', 'seedance-nz', dec19.contract.lyria4.model, 'Lyria 4', 'lyria', {
+    endpoint: '/v1/audio/generations', modelField: 'lyriaModel', inputKinds: ['text','audio'],
+    promptMaxLength: dec19.contract.lyria4.promptMaxLength, maxRefAudios: 1,
+    maxReferenceBytes: dec19.contract.lyria4.maxBytes, referenceFormats: ['mp3','wav'], outputFormat:'mp3',
+  }));
   audio.push(modelEntry('audio', 'seedance-nz', seedanceNz.FLOWMUSIC_MODEL, 'Lyria / Flow Music', 'lyria', {
     description: 'Flow Music 官方九项音乐创作与处理能力；请求 model 固定为 flowmusic',
   }));

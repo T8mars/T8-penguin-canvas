@@ -642,6 +642,7 @@ const FLOWMUSIC_ACTION_SPECS = Object.freeze({
   'flowmusic-video-clip': flowMusicActionSpec('video-clip', ['clip_id', 'preset'], ['clip_id', 'preset'], 'video'),
 });
 const SEEDANCE_NZ_AUDIO_MODELS = new Set([
+  dec19.contract.lyria4.model,
   SEED_AUDIO_MODEL,
   NB_DOUBAO.audio.cloneModel,
   NB_DOUBAO.audio.iclModel,
@@ -2562,7 +2563,7 @@ async function probeSeedance25ReferenceDuration(buffer, file, kind, options = {}
       let stderr = '';
       const child = spawn(ffprobe, [
         '-v', 'error',
-        '-show_entries', 'format=duration:stream=codec_type',
+        '-show_entries', options.lyriaReference ? 'format=duration,format_name:stream=codec_type,channels,codec_name' : 'format=duration:stream=codec_type',
         '-of', 'json',
         inputPath,
       ], { windowsHide: true, stdio: ['ignore', 'pipe', 'pipe'] });
@@ -2596,6 +2597,14 @@ async function probeSeedance25ReferenceDuration(buffer, file, kind, options = {}
         }
         try {
           const probe = JSON.parse(stdout);
+          if (options.lyriaReference) {
+            const tracks = probe.streams?.filter(stream => stream.codec_type === 'audio') || [];
+            if (tracks.length !== 1 || ![1,2].includes(tracks[0].channels)
+              || (file.mime === 'audio/wav' ? probe.format?.format_name !== 'wav' : tracks[0].codec_name !== 'mp3')) {
+              finish(boundaryError('Lyria 4 requires one mono/stereo MP3 or WAV', 'LYRIA_TRACK', 400));
+              return;
+            }
+          }
           if (options.requiredReferenceStream && !probe.streams?.some(stream => stream.codec_type === kind)) {
             finish(Object.assign(new Error(`Reference file has no ${kind} track`), { status: 400 }));
             return;
@@ -6014,11 +6023,63 @@ function validMinimaxCustomVoiceId(value) {
     && /^\p{L}[\p{L}\p{N}_-]*[\p{L}\p{N}]$/u.test(text);
 }
 
+function requireLyriaUrl(value) {
+  let u;
+  try { u = new URL(value); } catch {}
+  const host = u?.hostname.replace(/^\[|\]$/g, '').replace(/\.$/, '').toLowerCase();
+  if (!host || u.protocol !== 'https:' || u.username || u.password ||
+    (net.isIP(host) ? isPrivateAddress(host) : !host.includes('.') || /(?:^|\.)(?:local|internal|localhost|home\.arpa)$/.test(host))) {
+    throw boundaryError('Lyria 4 requires a public HTTPS reference', 'LYRIA_URL', 400);
+  }
+  return value;
+}
+
+async function buildLyria4Payload(request, apiKey, options) {
+  const spec = dec19.contract.lyria4;
+  const prompt = typeof request.prompt === 'string' ? request.prompt.trim() : '';
+  if (!prompt || [...prompt].length > spec.promptMaxLength) {
+    throw boundaryError('Lyria 4 requires 1–5000 prompt characters', 'LYRIA_PROMPT', 400);
+  }
+  const refs = request.audioUrls ?? [];
+  if (!Array.isArray(refs) || refs.length > 1 || refs.some(x => typeof x !== 'string' || !x.trim())
+    || request.audioUrl || request.images?.length || request.videoUrls?.length) {
+    throw boundaryError('Lyria 4 accepts at most one instrumental reference', 'LYRIA_REFERENCE', 400);
+  }
+  const payload = { model: spec.model, prompt };
+  if (refs.length) {
+    const source = normalizeT8LocalMediaRef(refs[0].trim());
+    let url;
+    if (/^https?:\/\//i.test(source)) {
+      url = requireLyriaUrl(source);
+    } else {
+      const file = await mediaBuffer(source, 'audio', spec.maxBytes, options);
+      const b = file.buffer;
+      const wav = b.toString('ascii',0,4) === 'RIFF' && b.toString('ascii',8,12) === 'WAVE';
+      const mp3 = b.toString('ascii',0,3) === 'ID3' || (b[0] === 255 && (b[1]&224) === 224 && (b[1]&24) !== 8 && (b[1]&6) === 2);
+      if (!wav && !mp3) throw boundaryError('Lyria 4 requires MP3/WAV', 'LYRIA_FORMAT', 400);
+      const mime = wav ? 'audio/wav' : 'audio/mpeg';
+      const seconds = await probeSeedance25ReferenceDuration(b, {...file,mime}, 'audio', {
+        ...options, requiredReferenceStream:true, lyriaReference:true,
+      });
+      if (seconds < spec.minSeconds || seconds > spec.maxSeconds) {
+        throw boundaryError('Lyria 4 requires a 3–300 second reference', 'LYRIA_DURATION', 400);
+      }
+      const data = 'data:' + mime + ';base64,' + b.toString('base64');
+      url = requireLyriaUrl(await uploadMedia(data, 'audio', apiKey, {
+        ...options, maxBytes:spec.maxBytes, allowedMimes:[mime], cacheVariant:'lyria4-original',
+      }));
+    }
+    payload.metadata = {audio_urls:[url]};
+  }
+  return {model:spec.model, payload};
+}
+
 async function buildAudioPayload(request, apiKey, options = {}) {
   if (request.model === dec19.contract.tts.model) return { payload: dec19.buildTts(request), model: request.model };
   const model = String(request.model || SEED_AUDIO_MODEL).trim().toLowerCase();
   if (!SEEDANCE_NZ_AUDIO_MODELS.has(model)) throw new Error(`未知 seedance.nz 音频模型：${model}`);
 
+  if (model === dec19.contract.lyria4.model) return buildLyria4Payload(request, apiKey, options);
   if (dec02.audioModels.includes(model)) {
     const built = dec02.buildAudio({ ...request, model }), { payload } = built;
     const spec = dec02.contract.audio;
@@ -6817,7 +6878,7 @@ async function buildDec19VideoPayload(request, apiKey, options) {
   for (const [kind, sources] of Object.entries(references)) for (const source of sources) {
     const maxBytes = kind === 'image' ? SEEDANCE25_IMAGE_MAX_BYTES : SEEDANCE25_MEDIA_MAX_BYTES;
     const file = await mediaBuffer(source, kind, maxBytes, options);
-    if (!isMagi && kind !== 'image') {
+    if (!isMagi && model !== dec19.contract.sd.flashLowprice && kind !== 'image') {
       const duration = await probeSeedance25ReferenceDuration(file.buffer,file,kind,{...options, requiredReferenceStream:true});
       totals[kind] += duration;
       if (duration < 2 || duration > 30 || totals[kind] > 30.001

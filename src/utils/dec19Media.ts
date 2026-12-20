@@ -1,10 +1,11 @@
 import contract from '../../backend/src/shared/dec19MediaContract.json' with {type:'json'};
 export const DEC19 = contract;
 export const sd26Models = contract.sd.tiers.flatMap(tier => contract.sd.modes.map(mode => `${contract.sd.family}-${tier}-${mode}`));
-export const dec19VideoModels = [...sd26Models, contract.sd.lowprice, contract.magi];
+export const sd26LowpriceModels = [contract.sd.lowprice, contract.sd.flashLowprice];
+export const dec19VideoModels = [...sd26Models, ...sd26LowpriceModels, contract.magi];
 export const sd26Profile = (model: string) => {
   if (!dec19VideoModels.includes(model)) return null;
-  const lowprice = model === contract.sd.lowprice;
+  const lowprice = sd26LowpriceModels.includes(model);
   const magi = model === contract.magi, flash = model.includes('-flash-'), global = model.includes('-global-');
   const mode = magi || lowprice ? 'reference' : model.split('-').at(-1);
   return { magi, flash, global, lowprice, mode,

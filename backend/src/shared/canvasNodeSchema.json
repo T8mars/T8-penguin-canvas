@@ -5375,6 +5375,7 @@
       "generatable": true,
       "generation": {
         "allowedDataFields": {
+          "lyriaModel": {"type":"string","enum":["flowmusic","zhenzhen/lyria-4"]},
           "stepAudioVoice":{"type":"string","enum":["lively-girl","livelybreezy-female","elegantgentle-female","magnetic-voiced-male","vibrant-youth","soft-spoken-gentleman","zixinnansheng"]},
           "stepAudioSpeed":{"type":"number","minimum":0.5,"maximum":2},
           "maiTranscribeFormat": {"type": "string", "enum": ["json", "verbose_json"]},
@@ -5394,7 +5395,8 @@
               "gemini-tts",
               "mai-transcribe",
               "stepfun-asr",
-              "step-audio-tts"
+              "step-audio-tts",
+              "lyria"
             ]
           },
           "sunoPlatform": {

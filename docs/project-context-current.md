@@ -1,10 +1,10 @@
 # 当前项目上下文
 
-更新：2026-12-20。仅维护当前事实；规则见根 `SKILL.md` 和 `AGENTS.md`。预算80行/8 KiB，历史见专题。
+更新：2026-12-21。仅维护当前事实；规则见根 `SKILL.md` 和 `AGENTS.md`。预算80行/8 KiB，历史见专题。
 
 - 默认目录 `E:\PenguinPravite\T8-penguin-canvas`；branch `codex/release-v3.0.8-volcengine-assets-ux`，common dir `.git`。开工以 worktree 门为准。
-- v3.7.1 双平台已发，更新清单已验；现场/F8–F10 后补。[专题](release-v3.7.1.md)
-- [v3.7.0](release-v3.7.0.md)、[v3.6.9](release-v3.6.9.md) 双平台已发。
+- [v3.7.2](release-v3.7.2.md) 待发布，现场/F8–F10 后补。
+- [v3.7.1](release-v3.7.1.md)、[v3.7.0](release-v3.7.0.md)、[v3.6.9](release-v3.6.9.md) 双平台已发。
 
 ## 当前检查点
 
@@ -12,6 +12,7 @@
 
 | 事项 | 当前事实与下一步 |
 | --- | --- |
+| v3.7.2 | [Flash 特价版与 Lyria 4](flash-lyria4.md) 实网通过，5 份工作流。 |
 | 平价小屋 | [12/18](dec18-media.md) 已发；v3.7.1 [SD2.6、Magi、Step、GM](dec19-media.md)及[人像、放大、特价版](portrait-wonder-lowprice.md)，共 29 份工作流。 |
 | ComfyUI 参数选项 | 按目标实例同步，兼容 ResolutionSelector 旧比例值；隔离 HTTP/控件已验，用户现场待验。见[专题](comfyui-live-options-20261210.md)。 |
 | FLUX 3.1 / 去字幕 | v3.6.7 接入；FLUX 三模式实网解码，LTX 两个样片的去字幕效果未通过。见[合同与工作流](flux31-ltx-video.md)。 |

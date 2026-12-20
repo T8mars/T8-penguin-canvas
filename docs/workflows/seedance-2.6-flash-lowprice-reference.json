@@ -1,0 +1,109 @@
+{
+  "schema": "t8-workflow-fragment",
+  "version": 1,
+  "title": "seedance-2.6-flash-lowprice-reference",
+  "nodes": [
+    {
+      "id": "source-0",
+      "type": "upload",
+      "position": {
+        "x": 0,
+        "y": 60
+      },
+      "data": {
+        "label": "image",
+        "uploadType": "image",
+        "lockedUploadType": "image"
+      }
+    },
+    {
+      "id": "source-1",
+      "type": "upload",
+      "position": {
+        "x": 0,
+        "y": 300
+      },
+      "data": {
+        "label": "video",
+        "uploadType": "video",
+        "lockedUploadType": "video"
+      }
+    },
+    {
+      "id": "source-2",
+      "type": "upload",
+      "position": {
+        "x": 0,
+        "y": 540
+      },
+      "data": {
+        "label": "audio",
+        "uploadType": "audio",
+        "lockedUploadType": "audio"
+      }
+    },
+    {
+      "id": "generation",
+      "type": "video",
+      "position": {
+        "x": 400,
+        "y": 60
+      },
+      "data": {
+        "label": "seedance-2.6-flash-lowprice-reference",
+        "reuseResult": false,
+        "providerSource": "zhenzhen",
+        "videoBuiltinSource": "seedance-nz",
+        "mainId": "seedance-2.6",
+        "model": "seedance-2.6-flash-lowprice",
+        "duration": 4,
+        "resolution": "720p",
+        "ratio": "16:9",
+        "prompt": "Use @Image1 for the landscape, @Video1 for camera movement and @Audio1 for rhythm."
+      }
+    },
+    {
+      "id": "result",
+      "type": "output",
+      "position": {
+        "x": 850,
+        "y": 60
+      },
+      "data": {
+        "label": "输出素材",
+        "outputType": "video"
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "input-0",
+      "source": "source-0",
+      "target": "generation"
+    },
+    {
+      "id": "input-1",
+      "source": "source-1",
+      "target": "generation"
+    },
+    {
+      "id": "input-2",
+      "source": "source-2",
+      "target": "generation"
+    },
+    {
+      "id": "output",
+      "source": "generation",
+      "target": "result"
+    }
+  ],
+  "nodeCount": 5,
+  "edgeCount": 4,
+  "nodeTypes": [
+    "upload",
+    "upload",
+    "upload",
+    "video",
+    "output"
+  ]
+}

@@ -5,7 +5,7 @@ export function Dec19VideoControls({ profile, data, task, update }: {
   task: string; update: (patch: Record<string, unknown>) => void;
 }) {
   const { t } = useTranslation('nodes');
-  if (profile.lowprice) return <p className="text-xs">{t('generation.dec19.lowpriceHint')}</p>;
+  if (profile.lowprice) return <p className="text-xs">{t(profile.flash ? 'generation.dec19.flashLowpriceHint' : 'generation.dec19.lowpriceHint')}</p>;
   if (profile.magi) return <p className="text-xs">{t('generation.dec19.magiHint')}</p>;
   return (
     <div className="nodrag nowheel space-y-2 text-xs">

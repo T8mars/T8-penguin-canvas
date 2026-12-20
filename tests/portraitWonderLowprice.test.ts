@@ -50,7 +50,7 @@ test('budget-only placement; previous SD2.6 node, Moss and default choices uncha
   assert.equal(sd26Models.length,9);
   assert.ok(!sd26Models.includes(sd.lowprice));
   const family = videoModelsForSource('seedance-nz').find(m => m.id === sd.family)!;
-  assert.deepEqual(family.apiModelOptions.map(o => o.value), [...sd26Models, sd.lowprice]);
+  assert.deepEqual(family.apiModelOptions.map(o => o.value), [...sd26Models, sd.lowprice, sd.flashLowprice]);
   assert.ok(!videoModelsForSource('zhenzhen').some(m => m.apiModelOptions.some(o => o.value === sd.lowprice)));
   const spec = sd26Profile(sd.lowprice)!;
   assert.deepEqual(spec.resolutions,['720p','1080p']);

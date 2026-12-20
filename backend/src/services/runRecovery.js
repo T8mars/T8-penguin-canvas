@@ -178,7 +178,7 @@ function recoveryRequest(baseUrl, descriptor) {
   if (descriptor.kind === 'seed-audio') {
     const query = new URLSearchParams();
     const seed15 = dec02.audioModels.includes(descriptor.model);
-    if (seed15 || [...nov19.audio.models,seedTts3.model,nbDoubao.audio.cloneModel, nbDoubao.audio.iclModel].includes(descriptor.model)) query.set('model', descriptor.model);
+    if (seed15 || [dec19.contract.lyria4.model,...nov19.audio.models,seedTts3.model,nbDoubao.audio.cloneModel, nbDoubao.audio.iclModel].includes(descriptor.model)) query.set('model', descriptor.model);
     if ((seed15 || nov19.audio.models.includes(descriptor.model) || descriptor.model === nbDoubao.audio.iclModel) && descriptor.outputFormat === 'pcm') {
       query.set('outputFormat', 'pcm'); query.set('sampleRate', descriptor.sampleRate || (seed15 ? '44100' : '24000'));if(descriptor.channels)query.set('channels',descriptor.channels);
     }

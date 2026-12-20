@@ -1,0 +1,49 @@
+{
+  "schema": "t8-workflow-fragment",
+  "version": 1,
+  "title": "zhenzhen-lyria-4-text",
+  "nodes": [
+    {
+      "id": "generation",
+      "type": "audio",
+      "position": {
+        "x": 400,
+        "y": 60
+      },
+      "data": {
+        "label": "zhenzhen-lyria-4-text",
+        "reuseResult": false,
+        "audioProviderMode": "lyria",
+        "lyriaModel": "zhenzhen/lyria-4",
+        "apiModel": "zhenzhen/lyria-4",
+        "prompt": "Original instrumental jazz trio, warm piano and brushed drums, gentle 90 BPM, no vocals, 45 seconds."
+      }
+    },
+    {
+      "id": "result",
+      "type": "output",
+      "position": {
+        "x": 850,
+        "y": 60
+      },
+      "data": {
+        "label": "输出素材",
+        "outputType": "audio"
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "output",
+      "source": "generation",
+      "target": "result",
+      "sourceHandle": "audio-0"
+    }
+  ],
+  "nodeCount": 2,
+  "edgeCount": 1,
+  "nodeTypes": [
+    "audio",
+    "output"
+  ]
+}

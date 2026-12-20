@@ -2,7 +2,8 @@
 const contract = require('../shared/dec19MediaContract.json');
 const {sd, magi, tts, decision} = contract;
 const sdModels = sd.tiers.flatMap(tier => sd.modes.map(mode => sd.family + '-' + tier + '-' + mode));
-const videoModels = [...sdModels, sd.lowprice, magi];
+const lowpriceModels = [sd.lowprice, sd.flashLowprice];
+const videoModels = [...sdModels, ...lowpriceModels, magi];
 const fail = (message, status = 400) => { throw Object.assign(new Error(message), { status, code: 'DEC19_MEDIA_CONTRACT' }); };
 const isRecord = v => !!v && typeof v === 'object' && !Array.isArray(v) && Object.getPrototypeOf(v) === Object.prototype;
 const choose = (value, allowed, defaultValue, key) => {
@@ -24,7 +25,7 @@ const list = (value,name) => {
 function buildVideo(r) {
   const model = r.model;
   if (!videoModels.includes(model)) fail('Unsupported video model');
-  const lowprice = model === sd.lowprice;
+  const lowprice = lowpriceModels.includes(model);
   const isMagi = model === magi, flash = model.includes('-flash-'), global = model.includes('-global-');
   const mode = isMagi || lowprice ? 'reference' : model.split('-').at(-1);
   const references = { image: list(r.images,'images'), video: list(r.videos,'videos'), audio: list(r.audios,'audios') };
@@ -100,4 +101,4 @@ function decisionResult(data, request) {
   }
   return {answers,firstChoice:answers[Object.keys(request.questions)[0]].choice};
 }
-module.exports = {contract,sdModels,videoModels,buildVideo,buildTts,buildDecision,decisionResult};
+module.exports = {contract,sdModels,lowpriceModels,videoModels,buildVideo,buildTts,buildDecision,decisionResult};

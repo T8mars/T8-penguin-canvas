@@ -1,6 +1,6 @@
 {
   "schema": "t8-creative-runtime-catalog-v1",
-  "sourceDigest": "072858b901794856239dd5da3e7844ad14ac5c27da57126d5e57f50564c25b95",
+  "sourceDigest": "cf3caeee80a954eeb0a6129496980e548c3d67d3b38eb3dec438ae8760ffb0dc",
   "generatedFrom": [
     "backend/src/shared/grok15ImageEditContract.json",
     "backend/src/shared/relayBenContract.json",
@@ -12024,6 +12024,85 @@
       }
     },
     {
+      "id": "video:seedance-nz:seedance-2.6-flash-lowprice",
+      "provider": "seedance-nz",
+      "platformLabel": "贞贞的平价AI小屋",
+      "model": "seedance-2.6-flash-lowprice",
+      "label": "seedance-2.6-flash-lowprice",
+      "family": "seedance-2.6",
+      "available": true,
+      "parameters": {
+        "label": "seedance-2.6-flash-lowprice",
+        "platformLabel": "贞贞的平价AI小屋",
+        "family": "seedance-2.6",
+        "available": true,
+        "nodeKind": "seedance26",
+        "ratios": [
+          "16:9",
+          "9:16",
+          "1:1",
+          "4:3",
+          "3:4",
+          "21:9"
+        ],
+        "defaultRatio": "16:9",
+        "durations": [
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23,
+          24,
+          25,
+          26,
+          27,
+          28,
+          29,
+          30
+        ],
+        "defaultDuration": 5,
+        "resolutions": [
+          "720p",
+          "1080p"
+        ],
+        "defaultResolution": "720p",
+        "supportsImages": true,
+        "supportsVideos": true,
+        "supportsAudios": true,
+        "maxReferenceImages": 10,
+        "maxReferenceVideos": 5,
+        "maxReferenceAudios": 5,
+        "sharedParameterContract": "backend/src/shared/dec19MediaContract.json",
+        "endpoint": "/v1/video/generations",
+        "modes": [
+          "text",
+          "reference"
+        ],
+        "inputKinds": [
+          "text",
+          "image",
+          "video",
+          "audio"
+        ],
+        "promptMaxLength": 15000
+      }
+    },
+    {
       "id": "video:seedance-nz:seedance-2.6-flash-multi",
       "provider": "seedance-nz",
       "platformLabel": "贞贞的平价AI小屋",
@@ -17285,6 +17364,35 @@
       }
     },
     {
+      "id": "audio:seedance-nz:zhenzhen/lyria-4",
+      "provider": "seedance-nz",
+      "platformLabel": "贞贞的平价AI小屋",
+      "model": "zhenzhen/lyria-4",
+      "label": "Lyria 4",
+      "family": "lyria",
+      "available": true,
+      "parameters": {
+        "label": "Lyria 4",
+        "platformLabel": "贞贞的平价AI小屋",
+        "family": "lyria",
+        "available": true,
+        "endpoint": "/v1/audio/generations",
+        "modelField": "lyriaModel",
+        "inputKinds": [
+          "text",
+          "audio"
+        ],
+        "promptMaxLength": 5000,
+        "maxRefAudios": 1,
+        "maxReferenceBytes": 10485760,
+        "referenceFormats": [
+          "mp3",
+          "wav"
+        ],
+        "outputFormat": "mp3"
+      }
+    },
+    {
       "id": "audio:zhenzhen:suno-v5.5-cover",
       "provider": "zhenzhen",
       "platformLabel": "贞贞的AI工坊",
@@ -19895,8 +20003,8 @@
   "counts": {
     "llm": 34,
     "image": 113,
-    "video": 217,
-    "audio": 33,
+    "video": 218,
+    "audio": 34,
     "actions": 97
   }
 }

@@ -54,19 +54,19 @@
   },
   "sourceDigests": {
     "creativeCapabilityManifest": "04852b1ee723f5786686f51129bc3363ce6c6a931fba7041abe4d4fb6f6ba557",
-    "canvasNodeSchema": "df60c91b8b4ac23c1fee61ae0d97fa469a824883b9a8878c2fa2b75891069721",
-    "canvasNodeSchemaFile": "0a6f8308837da2d4ca15eb325951878756a490545dd185489a3f8afd6f13b169",
+    "canvasNodeSchema": "e59d4a8086cfa97f9c6877f08123210cc176fbda929de193cf495567cea567fe",
+    "canvasNodeSchemaFile": "23590deec4a1c2434a179cccc0bf82f05e0946e9bf8411e8f60649afd4026265",
     "i18nNodeCatalog": "12366bcdf2bdbf2ad0d6e441d2b9527b84a12dcfba6109ff88f4e83bcbddab82",
-    "i18nRendererResources": "d1ff00d0e429332ba76ec0e6fc0d5de3c5770ad22c5ba4b1c2cf4a84d46d36fc",
+    "i18nRendererResources": "28bd38398c577b56559e2309255e9f9336b72a44411de91a6c4c7aacb092b5d2",
     "i18nElectronCatalog": "bab981c4f10262117b0912e8be73c22b9a938b7fb232ba0f5b14b7efea0767ad",
-    "runtimeCatalogSources": "072858b901794856239dd5da3e7844ad14ac5c27da57126d5e57f50564c25b95",
-    "runtimeCatalogArtifact": "fa475cb203ea8d6660e6c766880ade81127aa8a653fba84f90cca23dc0609bfa",
+    "runtimeCatalogSources": "cf3caeee80a954eeb0a6129496980e548c3d67d3b38eb3dec438ae8760ffb0dc",
+    "runtimeCatalogArtifact": "e7ddf70e37ac6271ba8c349865dcf777813cd07b78b92e4849ee076b045688a5",
     "handlerBindings": "3cd8cde3c05d1642d72ce8cbfae2874d1bdf986592ae431ef7d66b043da257b5",
     "capabilityGraphCompiler": "a3716d239b91e1c4775f5996b3865ba3ab8fd652263138feef0a56de40851c24",
     "coverageReceiptCompiler": "68c02167cb5317107edd346223a5e5999168e447bacbb977ff8e9678e6753fe7",
     "canonicalTextDigestCompiler": "b0afcf28a257fbbd8f391edc117348f8f2ede1b4a039ae91bce25a8d563ac0cf"
   },
-  "aggregateDigest": "6fa54bed9cd4e57467cdc7f2bb15a1676a2a0a18326fcb78041d831c3205d690",
+  "aggregateDigest": "5b8de5f6889d57310a0f70bb10bd38af2d596d4ec5276e8e3f8ef8ad7d31b1b4",
   "principles": {
     "oneSentenceStart": true,
     "directCanvasMutation": false,
@@ -90,17 +90,17 @@
     "accountedNodes": 86,
     "unexplainedNodes": 0,
     "fullyOperableNodes": 22,
-    "runtimeEntries": 494,
+    "runtimeEntries": 496,
     "runtimeByKind": {
       "llm": 34,
       "image": 113,
-      "video": 217,
-      "audio": 33,
+      "video": 218,
+      "audio": 34,
       "actions": 97
     },
     "runtimeByProvider": {
       "grok-oauth": 2,
-      "seedance-nz": 417,
+      "seedance-nz": 419,
       "zhenzhen": 68,
       "fal": 7
     },
@@ -7589,7 +7589,7 @@
   ],
   "runtime": {
     "schema": "t8-creative-runtime-catalog-v1",
-    "sourceDigest": "072858b901794856239dd5da3e7844ad14ac5c27da57126d5e57f50564c25b95",
+    "sourceDigest": "cf3caeee80a954eeb0a6129496980e548c3d67d3b38eb3dec438ae8760ffb0dc",
     "platforms": [
       {
         "id": "zhenzhen",
@@ -9083,6 +9083,26 @@
         "model": "zhenzhen/gm-2.5-pro-tts",
         "label": "zhenzhen/gm-2.5-pro-tts",
         "family": "gemini-tts",
+        "available": true,
+        "catalogSection": "audio",
+        "compatibility": {
+          "known": true,
+          "installed": true,
+          "credentialReady": null,
+          "regionReady": true,
+          "executable": false,
+          "available": true,
+          "requiresRuntimeCheck": true
+        }
+      },
+      {
+        "id": "audio:seedance-nz:zhenzhen/lyria-4",
+        "kind": "audio",
+        "provider": "seedance-nz",
+        "platformLabel": "贞贞的平价AI小屋",
+        "model": "zhenzhen/lyria-4",
+        "label": "Lyria 4",
+        "family": "lyria",
         "available": true,
         "catalogSection": "audio",
         "compatibility": {
@@ -15811,6 +15831,26 @@
         }
       },
       {
+        "id": "video:seedance-nz:seedance-2.6-flash-lowprice",
+        "kind": "video",
+        "provider": "seedance-nz",
+        "platformLabel": "贞贞的平价AI小屋",
+        "model": "seedance-2.6-flash-lowprice",
+        "label": "seedance-2.6-flash-lowprice",
+        "family": "seedance-2.6",
+        "available": true,
+        "catalogSection": "video",
+        "compatibility": {
+          "known": true,
+          "installed": true,
+          "credentialReady": null,
+          "regionReady": true,
+          "executable": false,
+          "available": true,
+          "requiresRuntimeCheck": true
+        }
+      },
+      {
         "id": "video:seedance-nz:seedance-2.6-flash-multi",
         "kind": "video",
         "provider": "seedance-nz",
@@ -17874,6 +17914,7 @@
       "audio:seedance-nz:whisper-1",
       "audio:seedance-nz:zhenzhen/gm-2.5-flash-tts",
       "audio:seedance-nz:zhenzhen/gm-2.5-pro-tts",
+      "audio:seedance-nz:zhenzhen/lyria-4",
       "audio:zhenzhen:suno-v5.5-cover",
       "audio:zhenzhen:suno-v5.5-extend",
       "audio:zhenzhen:suno-v5.5-generate",
@@ -18207,6 +18248,7 @@
       "video:seedance-nz:seedance-2.5-standard-multi",
       "video:seedance-nz:seedance-2.5-standard-t2v",
       "video:seedance-nz:seedance-2.6-flash-i2v",
+      "video:seedance-nz:seedance-2.6-flash-lowprice",
       "video:seedance-nz:seedance-2.6-flash-multi",
       "video:seedance-nz:seedance-2.6-flash-t2v",
       "video:seedance-nz:seedance-2.6-global-standard-i2v",
@@ -18302,8 +18344,8 @@
     "schema": "t8-creative-capability-coverage-receipt-v1",
     "sourceDigests": {
       "capabilityManifest": "04852b1ee723f5786686f51129bc3363ce6c6a931fba7041abe4d4fb6f6ba557",
-      "nodeSchema": "df60c91b8b4ac23c1fee61ae0d97fa469a824883b9a8878c2fa2b75891069721",
-      "runtimeCatalog": "072858b901794856239dd5da3e7844ad14ac5c27da57126d5e57f50564c25b95",
+      "nodeSchema": "e59d4a8086cfa97f9c6877f08123210cc176fbda929de193cf495567cea567fe",
+      "runtimeCatalog": "cf3caeee80a954eeb0a6129496980e548c3d67d3b38eb3dec438ae8760ffb0dc",
       "handlerBindings": "3cd8cde3c05d1642d72ce8cbfae2874d1bdf986592ae431ef7d66b043da257b5",
       "receiptCompiler": "68c02167cb5317107edd346223a5e5999168e447bacbb977ff8e9678e6753fe7"
     },
@@ -18316,8 +18358,8 @@
       "runtime": {
         "llm": 34,
         "image": 113,
-        "video": 217,
-        "audio": 33,
+        "video": 218,
+        "audio": 34,
         "actions": 97
       },
       "capabilities": 39,
@@ -18332,6 +18374,6 @@
       "missingCompatibilityEdges": []
     },
     "complete": true,
-    "digest": "5c4ff0a373dc01cf32316480d3ea59d7e2eacda1fe38855b6a873148ef5ed9a8"
+    "digest": "8bf0bd6b4e207454fedfe522746c09b490d917e06ca380c23a56cf9016e56a3a"
   }
 }

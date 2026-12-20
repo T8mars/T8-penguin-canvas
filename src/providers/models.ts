@@ -17,7 +17,7 @@ import NOV21 from '../../backend/src/shared/nov21ModelsContract.json';
 import GK_V15_EDIT from '../../backend/src/shared/grok15ImageEditContract.json';
 import relayBen from '../../backend/src/shared/relayBenContract.json';
 import DEC06 from '../../backend/src/shared/dec06MediaContract.json';
-import { DEC19, sd26Models, sd26Profile } from '../utils/dec19Media.ts';
+import { DEC19, sd26Models, sd26LowpriceModels, sd26Profile } from '../utils/dec19Media.ts';
 import DEC18 from '../../backend/src/shared/dec18MediaContract.json';
 import DEC16 from '../../backend/src/shared/dec16MediaContract.json';
 import MAGI2 from '../../backend/src/shared/magi2Contract.json';
@@ -1940,7 +1940,7 @@ export const VIDEO_MODELS: VideoModelDef[] = [
   },
   {
     id: DEC19.sd.family, label: 'Seedance 2.6', kind: 'seedance26', provider: 'zhenzhen', builtinSource: 'seedance-nz',
-    apiModelOptions: [...sd26Models, DEC19.sd.lowprice].map(value => {
+    apiModelOptions: [...sd26Models, ...sd26LowpriceModels].map(value => {
       const p = sd26Profile(value)!;
       return {value,label:value,ratios:p.ratios,durations:p.durations,resolutions:p.resolutions,
         supportImages:!!p.images,supportVideos:!!p.videos,supportAudios:!!p.audios,

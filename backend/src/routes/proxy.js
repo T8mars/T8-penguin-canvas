@@ -5337,7 +5337,7 @@ router.get('/audio/seed-audio/status/:tid', async (req, res) => {
   if (!apiKey) return res.status(400).json({ success: false, error: '缺少贞贞的平价AI小屋 API Key' });
   try {
     const dec02 = require('../providers/dec02Media');
-    const recoveredModel = [...dec02.audioModels, ...nov19.audio.models, require('../shared/dec19MediaContract.json').tts.model, seedTts3.model, 'doubao-voice-clone', 'doubao-seed-icl-2.0'].includes(String(req.query.model)) ? String(req.query.model) : '';
+    const recoveredModel = [...dec02.audioModels, ...nov19.audio.models, require('../shared/dec19MediaContract.json').tts.model, require('../shared/dec19MediaContract.json').lyria4.model, seedTts3.model, 'doubao-voice-clone', 'doubao-seed-icl-2.0'].includes(String(req.query.model)) ? String(req.query.model) : '';
     const model = remembered?.model || recoveredModel;
     const seed15 = dec02.audioModels.includes(model);
     const result = await seedanceNz.queryAudioTask(req.params.tid, apiKey, { model, signal: req.t8AbortSignal,

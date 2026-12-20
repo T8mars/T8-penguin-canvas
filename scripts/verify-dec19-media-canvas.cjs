@@ -6,7 +6,10 @@ const {withDeadline}=require('./history-acceptance-safety.cjs');
 const spec=require('../backend/src/shared/dec19MediaContract.json');
 const root=p.resolve(__dirname,'..'), sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const chosen=['seedance-2.6-flash-t2v','seedance-2.6-standard-t2v-video-node','seedance-2.6-global-edit',spec.magi,spec.magi+'-reference','stepfun-stepaudio-3-asr-max','stepfun-stepaudio-3-tts','zhenzhen-gm-decision-latest'];
-const selected=process.env.T8_PWL_ONLY === '1'
+const checkFlashLyria = process.env.T8_FLASH_LYRIA_ONLY === '1';
+const selected=checkFlashLyria
+ ? require('./generate-flash-lyria-workflows.cjs').cases.filter(row=>row[3].length<=1)
+ : process.env.T8_PWL_ONLY === '1'
  ? require('./generate-portrait-wonder-lowprice-workflows.cjs').cases
  : chosen.map(name=>cases.find(c=>c[0]===name));
 async function port(){const s=net.createServer();await new Promise(r=>s.listen(0,'127.0.0.1',r));const v=s.address().port;await new Promise(r=>s.close(r));return v;}
@@ -46,7 +49,7 @@ async function child(){
   const id=String(url).split('/').at(-1),body=tasks.get(id);a.ok(body);
   if(['comfyui-moss-portrait','comfyui-wonder-3.5'].includes(body.model))
    return Response.json({data:{model:body.model,status:'SUCCESS',content:{image_urls:urls(id,'png',1)}}});
-  if(body.model===spec.tts.model)return Response.json({model:body.model,status:'SUCCESS',result_url:urls(id,'wav',1)[0]});
+  if(body.model===spec.tts.model || body.model===spec.lyria4.model)return Response.json({model:body.model,status:'SUCCESS',result_url:urls(id,'wav',1)[0]});
   if(body.metadata?.return_last_frame)return Response.json({model:body.model,status:'SUCCESS',data:{content:{video_url:urls(id,'mp4',1)[0],last_frame_url:urls(id,'png',1)[0]}}});
   return Response.json({model:body.model,status:'SUCCESS',result_url:urls(id,'mp4',1)[0]});
  };
@@ -108,13 +111,21 @@ async function main(){
   for(const [i,[name,type,fields,media]] of selected.entries()){
    const id='case'+i,node=n(id);
    console.log('running',name);
-   if (process.env.T8_PWL_ONLY === '1') {
+   if (checkFlashLyria || process.env.T8_PWL_ONLY === '1') {
     const selector = value => node.locator('select').filter({has:page.locator('option[value="'+value+'"]')}).first();
     const choose = async (menu, value) => {
      await menu.selectOption({value});
      await until(async()=>await menu.inputValue()===value,'selection failed: '+value);
     };
-    if(name==='comfyui-moss-portrait'){
+    if(fields.lyriaModel===spec.lyria4.model){
+     const model=selector(spec.lyria4.model);
+     a.equal(await model.inputValue(),spec.lyria4.model);
+     await choose(model,'flowmusic');
+     await selector('flowmusic-generation').waitFor();
+     await choose(model,spec.lyria4.model);
+     a.equal(await selector('flowmusic-generation').count(),0);
+     await until(async()=> (await state(id)).lyriaModel===spec.lyria4.model,'Lyria 4 setting not saved');
+    }else if(name==='comfyui-moss-portrait'){
      const models=selector(name);
      await choose(models,'moss-image-jc');await choose(models,name);
      a.equal(await selector('3:4').inputValue(),'3:4');
@@ -126,7 +137,7 @@ async function main(){
      const res=selector('2k');
      await choose(res,'4k');await choose(res,'2k');
      a.equal(await selector('3:4').count(),0);
-    }else if(fields.model===spec.sd.lowprice){
+    }else if([spec.sd.lowprice,spec.sd.flashLowprice].includes(fields.model)){
      const models=selector(fields.model);
      await choose(models,'seedance-2.6-global-standard-multi');await choose(models,fields.model);
      const res=selector('720p'),seconds=selector('30'),ratio=selector('16:9');
@@ -152,11 +163,22 @@ async function main(){
    if(name==='comfyui-wonder-3.5'){
     a.equal(body.images.length,1);a.deepEqual(body,{model:name,images:body.images,metadata:{resolution:'2k'}});
    }
-   if(fields.model===spec.sd.lowprice){
+   if([spec.sd.lowprice,spec.sd.flashLowprice].includes(fields.model)){
     a.deepEqual(body.metadata,{resolution:'720p',ratio:'16:9'});a.equal(body.seconds,'4');
     a.equal(body.images?.length||0,media.length);
    }
    const data=await state(id);
+   if(fields.lyriaModel===spec.lyria4.model){
+    a.ok(data.audioUrl||data.audioUrls?.length);
+    a.equal(data.apiModel,spec.lyria4.model);
+    const expected={model:spec.lyria4.model,prompt:fields.prompt};
+    if(media.length){
+     a.equal(body.metadata.audio_urls.length,1);
+     a.match(body.metadata.audio_urls[0],/^https:\/\/input\.example\.test\//);
+     expected.metadata={audio_urls:body.metadata.audio_urls};
+    }
+    a.deepEqual(body,expected);
+   }
    if(fields.sd26Task==='edit'){
     a.equal(body.seconds,undefined);a.equal(body.metadata.duration,-1);a.equal(body.metadata.omni_reference_task_type,'edit');
     a.equal(body.metadata.content[0].type,'video_url');a.ok(data.lastFrameUrl);

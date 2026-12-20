@@ -2448,6 +2448,7 @@ export interface SeedAudioSubmitRequest {
 }
 
 export type SeedanceNzAudioModel =
+  | 'zhenzhen/lyria-4'
   | 'stepfun/stepaudio-3-tts'
   | 'bytedance-seed/seed-tts-3-0'
   | 'dola-seed-audio-1.5' | 'dola-seed-audio-1.5-video-dubbing' | 'dola-seed-audio-1.5-separation'

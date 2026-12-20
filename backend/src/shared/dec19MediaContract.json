@@ -3,6 +3,7 @@
     "family": "seedance-2.6",
     "node": "seedance26",
     "lowprice": "seedance-2.6-lowprice",
+    "flashLowprice": "seedance-2.6-flash-lowprice",
     "lowpriceMaxPrompt": 15000,
     "tiers": [
       "flash",
@@ -38,6 +39,13 @@
     ]
   },
   "magi": "magi-2-per-task",
+  "lyria4": {
+    "model": "zhenzhen/lyria-4",
+    "promptMaxLength": 5000,
+    "maxBytes": 10485760,
+    "minSeconds": 3,
+    "maxSeconds": 300
+  },
   "asr": "stepfun/stepaudio-3-asr-max",
   "tts": {
     "model": "stepfun/stepaudio-3-tts",

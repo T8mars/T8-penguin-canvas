@@ -1,7 +1,7 @@
 import moss from '../../backend/src/shared/mossImageContract.json';
 import dec06 from '../../backend/src/shared/dec06MediaContract.json';
 import relayBen from '../../backend/src/shared/relayBenContract.json';
-import { DEC19, sd26Kinds } from '../utils/dec19Media';
+import { DEC19, sd26Kinds, sd26LowpriceModels } from '../utils/dec19Media';
 import dec18 from '../../backend/src/shared/dec18MediaContract.json';
 import dec16 from '../../backend/src/shared/dec16MediaContract.json';
 /**
@@ -319,6 +319,12 @@ export function resolveNodeConnectionPorts(node: Node | null | undefined): NodeC
   if (node.type === 'llm' && data.llmDecisionMode === true) {
     return { ...authority, inputs:authority.inputs.map(port=>portWithKinds(port,['text'])), outputs:authority.outputs.map(port=>portWithKinds(port,['text'])) };
   }
+  if (node.type === 'audio' && data.audioProviderMode === 'lyria' && data.lyriaModel === DEC19.lyria4.model) {
+    return { ...authority,
+      inputs: authority.inputs.filter(port => port.id == null).map(port => portWithKinds(port, ['text', 'audio'])),
+      outputs: authority.outputs.filter(port => port.id === 'audio-0').map(port => portWithKinds(port, ['audio'])),
+    };
+  }
   if (node.type === 'audio' && (data.audioProviderMode === 'stepfun-asr' || data.audioProviderMode === 'step-audio-tts')) {
     const asr = data.audioProviderMode === 'stepfun-asr';
     return { ...authority, inputs:authority.inputs.filter(port=>port.id==null).map(port=>({...portWithKinds(port,asr?['audio']:['text']),...(asr?{maxConnections:1}:{})})),
@@ -328,7 +334,7 @@ export function resolveNodeConnectionPorts(node: Node | null | undefined): NodeC
   if (authority.resolver === 'video') {
     const model = String(data.klingV4Pending && typeof data.klingV4Pending === 'object' ? (data.klingV4Pending as Record<string, unknown>).model : data.model || '');
     const sd26Ports = node.type === DEC19.sd.node
-      ? (model === DEC19.sd.lowprice ? null : sd26Kinds(model)) || ['text' as const]
+      ? (sd26LowpriceModels.includes(model) ? null : sd26Kinds(model)) || ['text' as const]
       : isBuiltIn ? sd26Kinds(model) : null;
     if (sd26Ports) return { ...authority, inputs:authority.inputs.map(port=>portWithKinds(port,sd26Ports)),
       outputs:[...authority.outputs.map(port=>portWithKinds(port,['video'])),

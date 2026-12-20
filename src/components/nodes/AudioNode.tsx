@@ -192,8 +192,10 @@ const AudioNode = ({ id, data, selected }: NodeProps) => {
   const isQwen3Tts = audioProviderMode === 'qwen3-tts';
   const isMinimaxAudio = audioProviderMode === 'minimax';
   const isMureka = audioProviderMode === 'mureka';
-  const isLyria = audioProviderMode === 'lyria';
-  const isSeedanceNzAudio = isStepTts || isGeminiTts || isQwen3Tts || isMinimaxAudio || isMureka || isDoubaoVoice || isSeedTts3 || isSeedAudio15;
+  const isLyriaTab = audioProviderMode === 'lyria';
+  const isLyria4 = isLyriaTab && d.lyriaModel === DEC19.lyria4.model;
+  const isLyria = isLyriaTab && !isLyria4; // Existing Flow Music actions keep their own protocol.
+  const isSeedanceNzAudio = isLyria4 || isStepTts || isGeminiTts || isQwen3Tts || isMinimaxAudio || isMureka || isDoubaoVoice || isSeedTts3 || isSeedAudio15;
   const isSuno = audioProviderMode === 'suno';
   const sunoPlatform: SunoPlatform = d?.sunoPlatform === 'seedance-nz' ? 'seedance-nz' : 'zhenzhen';
   const isSunoNz = isSuno && sunoPlatform === 'seedance-nz';
@@ -426,12 +428,12 @@ const AudioNode = ({ id, data, selected }: NodeProps) => {
     () => isSeedAudio15 ? ['text','image','video','audio']
       : isSeedTts3 || isDoubaoIcl ? ['text'] : isDoubaoClone ? ['text', 'audio'] : isSeedAudio
       ? ['text', 'image', 'audio']
-      : isMinimaxClone ? ['text', 'audio']
+      : isMinimaxClone || isLyria4 ? ['text', 'audio']
       : isSeedanceNzAudio ? ['text']
       : isLyria
         ? (['flowmusic-generation', 'flowmusic-lyrics'].includes(flowMusicOperation) ? ['text'] : ['text', 'audio'])
       : isStepAsr ? ['audio'] : isWhisper ? ['video', 'audio'] : isSunoNz ? ['text', 'audio'] : (mode === 'generate' ? ['text'] : ['text', 'audio']),
-    [isSeedAudio15, isSeedTts3, isDoubaoIcl, isDoubaoClone, isSeedAudio, isMinimaxClone, isSeedanceNzAudio, isLyria, flowMusicOperation, isStepAsr, isWhisper, isSunoNz, mode],
+    [isSeedAudio15, isSeedTts3, isDoubaoIcl, isDoubaoClone, isSeedAudio, isMinimaxClone, isSeedanceNzAudio, isLyria4, isLyria, flowMusicOperation, isStepAsr, isWhisper, isSunoNz, mode],
   );
   
   // Whisper 可直接转写 MP4；其余音频能力仍只消费音频素材。
@@ -444,7 +446,7 @@ const AudioNode = ({ id, data, selected }: NodeProps) => {
       ? [...orderedAudios.map((item) => item.url), ...sunoNzLocalRefAudios]
       : [...orderedAudios.map((item) => item.url), localRefAudio];
     const maxAudios = isMinimaxClone ? 1 : isSunoNzCreateModel ? 24 : isSunoNz ? 4 : 3;
-    const audioUrls = isSunoNzCreateModel || isDoubaoClone
+    const audioUrls = isLyria4 || isSunoNzCreateModel || isDoubaoClone
       ? audioCandidates.filter(Boolean)
       : audioCandidates.filter((value, index, values) => !!value && values.indexOf(value) === index).slice(0, maxAudios);
     return { prompt, audioUrl, audioClipId, imageUrls, audioUrls };
@@ -498,7 +500,7 @@ const AudioNode = ({ id, data, selected }: NodeProps) => {
         logBus.success(translate('nodes:audio.sunoCreateModelImported', { count: uploadedUrls.length }), src);
         return;
       }
-      if (isSeedAudio || isWhisper || isSunoNz || isMinimaxClone || isLyria) {
+      if (isSeedAudio || isWhisper || isSunoNz || isMinimaxClone || isLyriaTab) {
         setUploading(true);
         const uploaded = await uploadLocalFile(f);
         update({ localRefAudio: uploaded.url, uploadedClipId: '', uploadedFilename: f.name });
@@ -508,6 +510,7 @@ const AudioNode = ({ id, data, selected }: NodeProps) => {
             ? 'Seed Audio 参考音频'
             : isMinimaxClone
               ? 'MiniMax 声音克隆参考音频'
+              : isLyria4 ? translate('nodes:audio.lyria4Import')
               : isLyria ? 'Lyria / Flow Music 参考音频' : 'Suno 参考音频';
         logBus.success(`${targetLabel}已加入: ${f.name}`, src);
       } else {
@@ -1100,6 +1103,9 @@ const AudioNode = ({ id, data, selected }: NodeProps) => {
         return;
       }
     }
+    if (isLyria4 && (!finalPrompt || [...finalPrompt].length > DEC19.lyria4.promptMaxLength || upstream.audioUrls.length > 1)) {
+      setError(translate('nodes:audio.lyria4Error')); return;
+    }
     const sunoNzNeedsPrompt = sunoNzAction.requiredFields.includes('prompt');
     if (!isWhisper && !isSunoNz && !isLyria && !isSeedDub && !(isMureka && murekaInstrumentalId.trim()) && !finalPrompt) {
       setError(isSeedAudio ? '请填写音频提示词' : '请填写歌词 / 提示词');
@@ -1132,7 +1138,7 @@ const AudioNode = ({ id, data, selected }: NodeProps) => {
       setError(translate('nodes:audio.seedTts3.promptLimit'));
       return;
     }
-    const latestAudioModel = isStepTts ? DEC19.tts.model as 'stepfun/stepaudio-3-tts' : isGeminiTts ? geminiTtsModel : isQwen3Tts
+    const latestAudioModel = isLyria4 ? DEC19.lyria4.model as 'zhenzhen/lyria-4' : isStepTts ? DEC19.tts.model as 'stepfun/stepaudio-3-tts' : isGeminiTts ? geminiTtsModel : isQwen3Tts
       ? qwenTtsModel
       : isMinimaxAudio
         ? minimaxAudioModel
@@ -1336,7 +1342,9 @@ const AudioNode = ({ id, data, selected }: NodeProps) => {
         if (isMureka && Boolean(finalPrompt) === Boolean(murekaInstrumentalId.trim())) {
           throw new Error('Mureka 的 Prompt 与 instrumental_id 必须且只能填写一个');
         }
-        const request = isStepTts ? { model:'stepfun/stepaudio-3-tts' as const, prompt:finalPrompt,
+        const request = isLyria4 ? {
+          model: DEC19.lyria4.model as 'zhenzhen/lyria-4', prompt: finalPrompt, audioUrls: upstream.audioUrls,
+        } : isStepTts ? { model:'stepfun/stepaudio-3-tts' as const, prompt:finalPrompt,
           voice:d.stepAudioVoice || DEC19.tts.voices[0], speed:d.stepAudioSpeed ?? 1,
           audioUrls:upstream.audioUrls, images:upstream.imageUrls, videoUrls:orderedVideos.map(item=>item.url),
         } : isSeedAudio15 ? {
@@ -1602,6 +1610,8 @@ const AudioNode = ({ id, data, selected }: NodeProps) => {
       ? nodeData?.reuseResult === true && ((isMaiTranscribe || isStepAsr) ? nodeData?.apiModel === transcribeModel : (!nodeData?.apiModel || nodeData.apiModel === transcribeModel)) && typeof nodeData?.transcript === 'string' && nodeData.transcript.trim().length > 0
       : isSeedDub
         ? nodeData?.reuseResult === true && nodeData?.apiModel === dec02.audio.dub && hasReusableGenerationResult('video', nodeData)
+      : isLyria4
+        ? nodeData?.apiModel === DEC19.lyria4.model && shouldReuseGenerationResult('audio', nodeData)
       : isLyria
         ? nodeData?.reuseResult === true && (
             hasReusableGenerationResult('audio', nodeData)
@@ -1679,7 +1689,7 @@ const AudioNode = ({ id, data, selected }: NodeProps) => {
         ) : (
           <>
             <Handle type="source" id="audio-0" position={Position.Right} style={{ background: audioColor, border: 0, top: '48%' }} />
-            {!isStepTts && <Handle type="source" id="audio-1" position={Position.Right} style={{ background: audioColor, border: 0, top: '52%' }} />}
+            {!isStepTts && !isLyria4 && <Handle type="source" id="audio-1" position={Position.Right} style={{ background: audioColor, border: 0, top: '52%' }} />}
           </>
         )}
         <div className="t8-node-cold-shell__header">
@@ -1717,9 +1727,9 @@ const AudioNode = ({ id, data, selected }: NodeProps) => {
         <>
           {/* 双输出口: 轨道 1 / 轨道 2 */}
           <Handle type="source" id="audio-0" position={Position.Right} style={{ background: audioColor, border: 0, top: '48%' }} />
-          {!isStepTts && <Handle type="source" id="audio-1" position={Position.Right} style={{ background: audioColor, border: 0, top: '52%' }} />}
+          {!isStepTts && !isLyria4 && <Handle type="source" id="audio-1" position={Position.Right} style={{ background: audioColor, border: 0, top: '52%' }} />}
           <div className="absolute right-[-2px] text-[8px] font-bold text-violet-300/70 pointer-events-none" style={{ top: '48%', transform: 'translateX(100%) translateY(-50%)' }}>♪1</div>
-          <div className="absolute right-[-2px] text-[8px] font-bold text-violet-300/70 pointer-events-none" style={{ top: '52%', transform: 'translateX(100%) translateY(-50%)' }}>♪2</div>
+          {!isStepTts && !isLyria4 && <div className="absolute right-[-2px] text-[8px] font-bold text-violet-300/70 pointer-events-none" style={{ top: '52%', transform: 'translateX(100%) translateY(-50%)' }}>♪2</div>}
         </>
       )}
 
@@ -1737,7 +1747,7 @@ const AudioNode = ({ id, data, selected }: NodeProps) => {
                 : isGeminiTts ? 'Gemini 2.5 TTS' : isQwen3Tts ? 'Qwen-TTS'
                   : isMinimaxAudio ? 'MiniMax'
                     : isMureka ? 'Mureka'
-                      : isLyria ? 'Lyria' : 'Suno'
+                      : isLyriaTab ? 'Lyria' : 'Suno'
           })}</div>
           <div className="text-[10px] text-white/40 truncate">
             {isWhisper
@@ -1745,7 +1755,7 @@ const AudioNode = ({ id, data, selected }: NodeProps) => {
               : isSeedAudio
                 ? `${seedAudioModel} · ${translate('nodes:generation.budgetHouse')}`
                 : isSeedanceNzAudio
-                  ? `${isGeminiTts ? geminiTtsModel : isQwen3Tts ? qwenTtsModel : isMinimaxAudio ? minimaxAudioModel : murekaModel} · ${translate('nodes:generation.budgetHouse')}`
+                  ? `${isLyria4 ? DEC19.lyria4.model : isGeminiTts ? geminiTtsModel : isQwen3Tts ? qwenTtsModel : isMinimaxAudio ? minimaxAudioModel : murekaModel} · ${translate('nodes:generation.budgetHouse')}`
                 : isLyria
                   ? `${flowMusicOperation} · flowmusic · ${translate('nodes:generation.budgetHouse')}`
                 : isSunoNz
@@ -1885,6 +1895,23 @@ const AudioNode = ({ id, data, selected }: NodeProps) => {
           </div>
         )}
 
+        {isLyriaTab && (
+          <div className="nodrag nowheel space-y-1">
+            <label className="block text-[10px] text-white/60">{translate('nodes:audio.lyriaModel')}</label>
+            <select aria-label={translate('nodes:audio.lyriaModel')} disabled={isBusy}
+              className="w-full rounded border border-white/10 px-2 py-1 text-xs"
+              style={{background:'var(--t8-bg-panel)',color:'var(--t8-text-main)'}}
+              value={isLyria4 ? DEC19.lyria4.model : 'flowmusic'}
+              onChange={e => {
+                const lyriaModel = e.currentTarget.value;
+                update({ lyriaModel, status:'idle', error:null, taskId:undefined, reuseResult:false });
+              }}>
+              <option value="flowmusic">Flow Music · Lyria 3.5</option>
+              <option value={DEC19.lyria4.model}>{DEC19.lyria4.model}</option>
+            </select>
+            {isLyria4 && <p className="text-xs leading-relaxed">{translate('nodes:audio.lyria4Hint')}</p>}
+          </div>
+        )}
         {isLyria && (
           <div className="rounded border border-fuchsia-300/20 bg-fuchsia-400/[0.05] p-2 space-y-2">
             <div>
@@ -2093,9 +2120,9 @@ const AudioNode = ({ id, data, selected }: NodeProps) => {
           update={update}
           context={{
             providerSource: isSeedAudio || isWhisper || isSunoNz || isSeedanceNzAudio || isLyria ? 'seedance-nz' : 'zhenzhen',
-            model: isStepTts ? DEC19.tts.model : isGeminiTts ? geminiTtsModel : isWhisper ? transcribeModel : isSeedAudio ? seedAudioModel : isQwen3Tts ? qwenTtsModel : isMinimaxAudio ? minimaxAudioModel : isMureka ? murekaModel : isLyria ? flowMusicOperation : isSunoNz ? sunoNzOperation : version,
-            apiModel: isStepTts ? DEC19.tts.model : isGeminiTts ? geminiTtsModel : isWhisper ? transcribeModel : isSeedAudio ? seedAudioModel : isQwen3Tts ? qwenTtsModel : isMinimaxAudio ? minimaxAudioModel : isMureka ? murekaModel : isLyria ? 'flowmusic' : isSunoNz ? sunoNzOperation : `suno-${version}`,
-            providerKind: isStepTts ? 'step-audio-tts' : isGeminiTts ? 'gemini-tts' : isWhisper ? audioProviderMode : isSeedAudio ? 'seed-audio' : isQwen3Tts ? 'qwen3-tts' : isMinimaxAudio ? 'minimax' : isMureka ? 'mureka' : isLyria ? 'lyria' : 'suno',
+            model: isLyria4 ? DEC19.lyria4.model : isStepTts ? DEC19.tts.model : isGeminiTts ? geminiTtsModel : isWhisper ? transcribeModel : isSeedAudio ? seedAudioModel : isQwen3Tts ? qwenTtsModel : isMinimaxAudio ? minimaxAudioModel : isMureka ? murekaModel : isLyria ? flowMusicOperation : isSunoNz ? sunoNzOperation : version,
+            apiModel: isLyria4 ? DEC19.lyria4.model : isStepTts ? DEC19.tts.model : isGeminiTts ? geminiTtsModel : isWhisper ? transcribeModel : isSeedAudio ? seedAudioModel : isQwen3Tts ? qwenTtsModel : isMinimaxAudio ? minimaxAudioModel : isMureka ? murekaModel : isLyria ? 'flowmusic' : isSunoNz ? sunoNzOperation : `suno-${version}`,
+            providerKind: isLyria4 ? 'lyria' : isStepTts ? 'step-audio-tts' : isGeminiTts ? 'gemini-tts' : isWhisper ? audioProviderMode : isSeedAudio ? 'seed-audio' : isQwen3Tts ? 'qwen3-tts' : isMinimaxAudio ? 'minimax' : isMureka ? 'mureka' : isLyria ? 'lyria' : 'suno',
           }}
         />
 
@@ -2204,7 +2231,7 @@ const AudioNode = ({ id, data, selected }: NodeProps) => {
         {!isWhisper && !isSeedDub && (!isSunoNz || sunoNzAction.requiredFields.includes('prompt') || isSunoNzUploadExtend || (isSunoNzUploadCover && sunoCustom && !sunoInstrumental)) && (!isLyria || flowMusicNeedsPrompt) && (
         <div>
           <label className="text-[10px] text-white/50 block mb-1">{
-            isSeedAudio ? '音频提示词'
+            isLyria4 ? translate('nodes:audio.lyriaPrompt') : isSeedAudio ? '音频提示词'
               : isQwen3Tts ? '需要合成的文本'
                 : isMinimaxMusic ? '音乐风格 / 内容描述'
                   : isMinimaxClone ? '克隆任务说明 / 试听文本'
@@ -2233,7 +2260,7 @@ const AudioNode = ({ id, data, selected }: NodeProps) => {
                 ? '输入需要合成的语音文本'
                 : isMureka
                   ? '例如：温暖、轻盈的原声吉他背景音乐'
-                  : isLyria
+                  : isLyria4 ? translate('nodes:audio.lyriaPrompt') : isLyria
                     ? (flowMusicOperation === 'flowmusic-lyrics' ? '例如：写一首关于雨夜重逢的中文流行歌词' : '例如：电影感电子流行，女声，120 BPM')
                     : '[Verse]...'}
             isDark={isDark}
@@ -2494,7 +2521,7 @@ const AudioNode = ({ id, data, selected }: NodeProps) => {
               ? '上游素材 · Seed Audio 参考'
               : isMinimaxClone
                 ? '上游素材 · MiniMax 克隆参考音频'
-                : isSeedanceNzAudio
+                : isLyria4 ? translate('nodes:audio.lyria4Input') : isSeedanceNzAudio
                   ? '上游素材 · 文本提示'
                 : isLyria
                   ? '上游素材 · 文本 / 音频 / clip_id'
@@ -2505,7 +2532,7 @@ const AudioNode = ({ id, data, selected }: NodeProps) => {
                 : mode === 'generate' ? '上游素材 · 歌词提示' : '上游素材 · 参考音频'}
         />
 
-        {((isSeedAudio && !isSeedTts3) || isWhisper || isMinimaxClone || isLyria || showSunoNzAudioImport) && (localRefImage || localRefAudio || (isSunoNzCreateModel && sunoNzLocalRefAudios.length > 0)) && (
+        {((isSeedAudio && !isSeedTts3) || isWhisper || isMinimaxClone || isLyriaTab || showSunoNzAudioImport) && (localRefImage || localRefAudio || (isSunoNzCreateModel && sunoNzLocalRefAudios.length > 0)) && (
           <div className="rounded border border-cyan-300/20 bg-cyan-400/[0.05] p-2 space-y-1">
             <div className="flex items-center justify-between gap-2 text-[10px] text-cyan-100/75">
               <span>本地参考素材</span>
@@ -2530,13 +2557,13 @@ const AudioNode = ({ id, data, selected }: NodeProps) => {
           </div>
         )}
 
-        {(isLegacySeedAudio || isDoubaoClone || isWhisper || isMinimaxClone || isLyria || showSunoNzAudioImport) && (
+        {(isLegacySeedAudio || isDoubaoClone || isWhisper || isMinimaxClone || isLyriaTab || showSunoNzAudioImport) && (
           <div className="flex gap-1.5">
             <input
               ref={fileInputRef}
               type="file"
               multiple={isSunoNzCreateModel}
-              accept={isWhisper ? 'audio/*,video/mp4,.mp3,.wav,.flac,.m4a,.mp4,.ogg,.opus,.aac,.aiff,.aif' : 'audio/*,.mp3,.wav,.flac,.ogg'}
+              accept={isLyria4 ? '.mp3,.wav,audio/mpeg,audio/wav' : isWhisper ? 'audio/*,video/mp4,.mp3,.wav,.flac,.m4a,.mp4,.ogg,.opus,.aac,.aiff,.aif' : 'audio/*,.mp3,.wav,.flac,.ogg'}
               className="hidden"
               onChange={onSelectFile}
             />
@@ -2546,7 +2573,7 @@ const AudioNode = ({ id, data, selected }: NodeProps) => {
                 ? '导入中…'
                 : isWhisper ? '导入待转写音频 / MP4'
                   : isMinimaxClone ? '导入克隆参考音频（10 秒–5 分钟）'
-                    : isLyria ? '导入 Lyria 参考音频'
+                    : isLyria4 ? translate('nodes:audio.lyria4Import') : isLyria ? '导入 Lyria 参考音频'
                     : isSunoNzCreateModel ? translate('nodes:audio.sunoImportModelReferences')
                       : isSunoNzV6Upload ? translate('nodes:audio.sunoImportSingleReference')
                         : isSunoNz ? '导入 Suno 参考音频（至少 6 秒）' : '导入参考音频'}
@@ -2652,6 +2679,7 @@ const AudioNode = ({ id, data, selected }: NodeProps) => {
             ? transcript.trim().length > 0
             : isSeedDub
               ? d?.apiModel === dec02.audio.dub && hasReusableGenerationResult('video', d)
+            : isLyria4 ? d?.apiModel === DEC19.lyria4.model && hasReusableGenerationResult('audio', d)
             : isLyria
               ? hasReusableGenerationResult('audio', d) || seedanceNzAudioResultText.trim().length > 0 || (Array.isArray(d?.videos) && d.videos.length > 0) || (Array.isArray(d?.fileUrls) && d.fileUrls.length > 0)
             : isSeedanceNzAudio
