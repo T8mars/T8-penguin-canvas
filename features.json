@@ -1,15 +1,16 @@
 {
   "releaseV372": {
-    "status": "prepared",
+    "status": "released",
     "version": "3.7.2",
     "tag": "v3.7.2",
-    "windows": "pending",
-    "mac": "pending",
+    "sourceCommit": "60f31e1b46c890fb95610e87331bada3cf35cf0c",
+    "windows": "verified",
+    "mac": "success",
     "details": "docs/release-v3.7.2.md",
     "postReleaseEvidence": "owner-approved-post-release-v3.7.2"
   },
   "flashLyria420261221": {
-    "status": "prepared-v3.7.2",
+    "status": "released-v3.7.2",
     "releaseIncluded": true,
     "releaseVersion": "3.7.2",
     "summary": "视频 Seedance 2.6 新增 Flash 特价版，音频 Lyria 新增 Lyria 4；两条实网通过，五份工作流。",

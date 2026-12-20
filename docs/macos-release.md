@@ -12,7 +12,7 @@
 
 ## v3.7.2
 
-[同版发布](release-v3.7.2.md)的 Apple Silicon 预览待构建和回下载校验。
+Apple Silicon 预览已发布；DMG、ZIP 与 latest-mac.yml 已回下载核验。仅 ad-hoc 签名，未经公证。[构建记录](https://github.com/T8mars/T8-penguin-canvas/actions/runs/50690109168) [发布记录](release-v3.7.2.md)
 
 ## v3.7.1
 
