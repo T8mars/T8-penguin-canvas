@@ -1,0 +1,69 @@
+{
+  "schema": "t8-workflow-fragment",
+  "version": 1,
+  "title": "inworld-stt-1.5",
+  "nodes": [
+    {
+      "id": "source-0",
+      "type": "upload",
+      "position": {
+        "x": 0,
+        "y": 60
+      },
+      "data": {
+        "label": "audio",
+        "uploadType": "audio",
+        "lockedUploadType": "audio"
+      }
+    },
+    {
+      "id": "generation",
+      "type": "audio",
+      "position": {
+        "x": 400,
+        "y": 60
+      },
+      "data": {
+        "label": "inworld-stt-1.5",
+        "reuseResult": false,
+        "audioProviderMode": "inworld",
+        "apiModel": "inworld-stt-1.5",
+        "inworldModel": "inworld-stt-1.5",
+        "speechFormat": "verbose_json",
+        "speechLanguage": "zh"
+      }
+    },
+    {
+      "id": "result",
+      "type": "output",
+      "position": {
+        "x": 850,
+        "y": 60
+      },
+      "data": {
+        "label": "输出素材",
+        "outputType": "text"
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "input-0",
+      "source": "source-0",
+      "target": "generation"
+    },
+    {
+      "id": "output",
+      "source": "generation",
+      "target": "result",
+      "sourceHandle": "text"
+    }
+  ],
+  "nodeCount": 3,
+  "edgeCount": 2,
+  "nodeTypes": [
+    "upload",
+    "audio",
+    "output"
+  ]
+}

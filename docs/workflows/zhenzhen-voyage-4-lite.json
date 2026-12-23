@@ -1,0 +1,48 @@
+{
+  "schema": "t8-workflow-fragment",
+  "version": 1,
+  "title": "zhenzhen-voyage-4-lite",
+  "nodes": [
+    {
+      "id": "generation",
+      "type": "llm",
+      "position": {
+        "x": 400,
+        "y": 60
+      },
+      "data": {
+        "label": "zhenzhen-voyage-4-lite",
+        "reuseResult": false,
+        "llmDecisionMode": true,
+        "decisionModel": "zhenzhen/voyage-4-lite",
+        "embeddingInputMode": "lines",
+        "decisionState": "蓝色天空\n晴朗的蓝天\n热腾腾的面包"
+      }
+    },
+    {
+      "id": "result",
+      "type": "output",
+      "position": {
+        "x": 850,
+        "y": 60
+      },
+      "data": {
+        "label": "输出素材",
+        "outputType": "text"
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "output",
+      "source": "generation",
+      "target": "result"
+    }
+  ],
+  "nodeCount": 2,
+  "edgeCount": 1,
+  "nodeTypes": [
+    "llm",
+    "output"
+  ]
+}

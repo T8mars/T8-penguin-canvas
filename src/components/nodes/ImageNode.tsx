@@ -565,7 +565,8 @@ const ImageNode = ({ id, data, selected }: NodeProps) => {
   const needsDec06Source = isDec06Tab && apiModel !== dec06.image.recraft && apiModel !== dec16.ideogram.model;
   const isWonder = isDec06Tab && apiModel === dec06.image.wonder;
   const isMossPortrait = isMossImage && apiModel === MOSS_IMAGE_CONTRACT.portrait.model;
-  const isMossJc = isMossImage && apiModel === MOSS_IMAGE_CONTRACT.jc.model;
+  const isMossKrea = isMossImage && apiModel === MOSS_IMAGE_CONTRACT.krea.model;
+  const isMossJc = isMossKrea || isMossImage && apiModel === MOSS_IMAGE_CONTRACT.jc.model;
   const isZhenzhenImageG2 = isZhenzhenBudgetImageSelected && isZhenzhenImageG2Model(apiModel);
   const isZhenzhenImageG2I2I = apiModel === ZHENZHEN_IMAGE_G2_I2I_MODEL;
   const isZhenzhenApimartImage = isZhenzhenBudgetImageSelected && isZhenzhenApimartImageModel(apiModel);
@@ -882,7 +883,7 @@ const ImageNode = ({ id, data, selected }: NodeProps) => {
   const materialOrder: string[] = Array.isArray(d?.materialOrder) ? d.materialOrder : [];
   const orderedImages = useOrderedMaterials(allImagesUnordered, materialOrder);
   const orderedTexts = useOrderedMaterials(visibleUpstreamTexts, materialOrder);
-  const effectiveAspectRatios = banana3Tier && orderedImages.some(({ url }) => !!url)
+  const effectiveAspectRatios = isMossKrea ? MOSS_IMAGE_CONTRACT.krea.ratios : banana3Tier && orderedImages.some(({ url }) => !!url)
     ? [...baseEffectiveAspectRatios, ...BANANA3_WORKSHOP.nativeExtraRatios]
     : baseEffectiveAspectRatios;
   const effectiveAspectRatio = isAnima ? newImageSettings(apiModel, d || {}).animaRatio : effectiveAspectRatios.includes(aspectRatio)
@@ -1102,7 +1103,7 @@ const ImageNode = ({ id, data, selected }: NodeProps) => {
         aspectRatio: MOSS_IMAGE_CONTRACT.portrait.defaultRatio, sizeLevel: '' });
       return;
     }
-    if (nextApiModel === MOSS_IMAGE_CONTRACT.jc.model) {
+    if (nextApiModel === MOSS_IMAGE_CONTRACT.jc.model || nextApiModel === MOSS_IMAGE_CONTRACT.krea.model) {
       update({ model: MOSS_IMAGE_MODEL, apiModel: nextApiModel, imageBuiltinSource: 'seedance-nz',
         aspectRatio: MOSS_IMAGE_CONTRACT.jc.defaultRatio, sizeLevel: MOSS_IMAGE_CONTRACT.jc.defaultResolution });
       return;
@@ -1385,7 +1386,7 @@ const ImageNode = ({ id, data, selected }: NodeProps) => {
     if (isMossImage) {
       try {
         if (isMossPortrait) buildMossPortraitRequest(finalPrompt, upstreamImages, effectiveAspectRatio);
-        else if (isMossJc) buildMossJcRequest(finalPrompt, upstreamImages, effectiveAspectRatio, effectiveSizeLevel);
+        else if (isMossJc) buildMossJcRequest(finalPrompt, upstreamImages, effectiveAspectRatio, effectiveSizeLevel, apiModel);
         else buildMossImageRequest(finalPrompt, upstreamImages, effectiveAspectRatio);
       }
       catch (error: any) { setError(translate(error.message)); return; }
@@ -2288,7 +2289,7 @@ const ImageNode = ({ id, data, selected }: NodeProps) => {
           `${seedanceNzProviderLabel} ${imageFamilyLabel} 提交: model=${expectedModel} 参考图=${providerRefs.length} 尺寸=${sizeLabel}`,
           src,
         );
-        const submit = await submitSeedreamNz(banana3BudgetRequest ?? (isDec06Image ? buildDec06ImageRequest(apiModel, finalPrompt, providerRefs, d || {}) : isKlingImage ? (NOV21.isImage(apiModel)?buildLongImageRequest:buildKlingImageRequest)(finalPrompt,providerRefs,d || {}) : isH3TurboImage ? buildH3ImageRequest(apiModel,finalPrompt,providerRefs,d || {}) : isNewImageTab ? buildNewImageRequest(apiModel,finalPrompt,providerRefs,d || {}) : isPreviewImageTab || isFluxImage && isFluxVariant(apiModel) ? buildPreviewImageRequest(apiModel, finalPrompt, providerRefs, effectiveAspectRatio, effectiveSizeLevel, d || {}) : isMaiImage ? buildMaiImageRequest(apiModel, finalPrompt, providerRefs, maiSettings) : isMossImage ? (apiModel === MOSS_IMAGE_CONTRACT.portrait.model ? buildMossPortraitRequest(finalPrompt, providerRefs, effectiveAspectRatio) : apiModel === MOSS_IMAGE_CONTRACT.jc.model ? buildMossJcRequest(finalPrompt, providerRefs, effectiveAspectRatio, effectiveSizeLevel) : buildMossImageRequest(finalPrompt, providerRefs, effectiveAspectRatio)) : isSeedream55 ? buildSeedream55Request(isSeedreamLayerTab ? apiModel : seedreamNzUiModel, finalPrompt, providerRefs, d, isSeedreamLayerTab, translate) : isVosr2ImageTab ? {
+        const submit = await submitSeedreamNz(banana3BudgetRequest ?? (isDec06Image ? buildDec06ImageRequest(apiModel, finalPrompt, providerRefs, d || {}) : isKlingImage ? (NOV21.isImage(apiModel)?buildLongImageRequest:buildKlingImageRequest)(finalPrompt,providerRefs,d || {}) : isH3TurboImage ? buildH3ImageRequest(apiModel,finalPrompt,providerRefs,d || {}) : isNewImageTab ? buildNewImageRequest(apiModel,finalPrompt,providerRefs,d || {}) : isPreviewImageTab || isFluxImage && isFluxVariant(apiModel) ? buildPreviewImageRequest(apiModel, finalPrompt, providerRefs, effectiveAspectRatio, effectiveSizeLevel, d || {}) : isMaiImage ? buildMaiImageRequest(apiModel, finalPrompt, providerRefs, maiSettings) : isMossImage ? (apiModel === MOSS_IMAGE_CONTRACT.portrait.model ? buildMossPortraitRequest(finalPrompt, providerRefs, effectiveAspectRatio) : (apiModel === MOSS_IMAGE_CONTRACT.jc.model || apiModel === MOSS_IMAGE_CONTRACT.krea.model) ? buildMossJcRequest(finalPrompt, providerRefs, effectiveAspectRatio, effectiveSizeLevel, apiModel) : buildMossImageRequest(finalPrompt, providerRefs, effectiveAspectRatio)) : isSeedream55 ? buildSeedream55Request(isSeedreamLayerTab ? apiModel : seedreamNzUiModel, finalPrompt, providerRefs, d, isSeedreamLayerTab, translate) : isVosr2ImageTab ? {
           model: VOSR2_IMAGE_UPSCALE_MODEL,
           images: providerRefs,
         } : {
@@ -2429,8 +2430,8 @@ const ImageNode = ({ id, data, selected }: NodeProps) => {
         for (let i = 0; i < maxPoll; i++) {
           await new Promise((resolve) => setTimeout(resolve, interval));
           if (!generationActive()) return;
-          const query = isBanana3Layers || isBen || isWonder || isMossPortrait
-            ? await querySeedreamNz(taskId, { signal: reporter?.signal }, isBanana3Layers ? apiModel : isWonder ? 'comfyui-wonder-3.5' : isMossPortrait ? 'comfyui-moss-portrait' : 'comfyui-ben3-background-removal')
+          const query = isBanana3Layers || isBen || isWonder || isMossPortrait || isMossKrea
+            ? await querySeedreamNz(taskId, { signal: reporter?.signal }, isBanana3Layers ? apiModel : isWonder ? 'comfyui-wonder-3.5' : isMossKrea ? 'comfyui-moss-krea2' : isMossPortrait ? 'comfyui-moss-portrait' : 'comfyui-ben3-background-removal')
             : await querySeedreamNz(taskId);
           if (!generationActive()) return;
           await reporter?.polling({
@@ -3523,7 +3524,7 @@ const ImageNode = ({ id, data, selected }: NodeProps) => {
           <div className="rounded border border-cyan-400/25 bg-cyan-500/5 px-2 py-1.5 text-[10px] leading-4 text-cyan-100/80">
             <div>{`贞贞的平价AI小屋 · ${apiModel}`}</div>
             <div>
-              {isMossPortrait ? translate('nodes:generation.dec19.portraitHint')
+              {isMossKrea ? translate('nodes:generation.dec24.krea') : isMossPortrait ? translate('nodes:generation.dec19.portraitHint')
                 : isWonder ? translate('nodes:generation.dec19.wonderHint')
                 : isBen ? translate('nodes:generation.relayBen.benHint') : isDec06Image ? translate(apiModel === dec06.image.rmbg ? 'nodes:generation.dec06.rmbg'
                 : apiModel === dec06.image.kandinsky ? 'nodes:generation.dec06.kandinsky'
@@ -3565,7 +3566,7 @@ const ImageNode = ({ id, data, selected }: NodeProps) => {
         {(isPreviewImageTab || isFluxImage && isFluxVariant(apiModel)) && <PreviewImageControls model={apiModel} ratio={effectiveAspectRatio} data={d || {}} update={update} />}
         {isKlingImage && (NOV21.isImage(apiModel)?<LongImageControls data={d || {}} update={update}/>:<KlingImageControls data={d || {}} update={update} />)}
         {isMaiImage && <MaiImageControls model={apiModel} data={maiSettings} referenceCount={orderedImages.length} update={update} />}
-        {isMossImage && <MossImageControls ratio={effectiveAspectRatio} resolution={isMossJc ? effectiveSizeLevel : undefined} update={update} />}
+        {isMossImage && <MossImageControls ratios={effectiveAspectRatios} ratio={effectiveAspectRatio} resolution={isMossJc ? effectiveSizeLevel : undefined} update={update} />}
         {isDec06Image && !isBen && <Dec06ImageControls model={apiModel} data={d || {}} update={update} />}
         {isFluxImage && !isDec06Image && (
           <div className="nodrag nowheel rounded border border-cyan-400/25 p-2 space-y-2">

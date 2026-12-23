@@ -1,0 +1,67 @@
+{
+  "schema": "t8-workflow-fragment",
+  "version": 1,
+  "title": "zhenzhen-subq-snap-1.3-image",
+  "nodes": [
+    {
+      "id": "source-0",
+      "type": "upload",
+      "position": {
+        "x": 0,
+        "y": 60
+      },
+      "data": {
+        "label": "image",
+        "uploadType": "image",
+        "lockedUploadType": "image"
+      }
+    },
+    {
+      "id": "generation",
+      "type": "llm",
+      "position": {
+        "x": 400,
+        "y": 60
+      },
+      "data": {
+        "label": "zhenzhen-subq-snap-1.3-image",
+        "reuseResult": false,
+        "llmDecisionMode": true,
+        "decisionModel": "zhenzhen/subq-snap-1.3",
+        "decisionState": "Inspect the product photo.",
+        "snapQuestions": "{\n  \"color\": {\n    \"type\": \"choice\",\n    \"instructions\": \"Dominant color?\",\n    \"criteria\": {\n      \"red\": \"Red\",\n      \"blue\": \"Blue\"\n    }\n  }\n}"
+      }
+    },
+    {
+      "id": "result",
+      "type": "output",
+      "position": {
+        "x": 850,
+        "y": 60
+      },
+      "data": {
+        "label": "输出素材",
+        "outputType": "text"
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "input-0",
+      "source": "source-0",
+      "target": "generation"
+    },
+    {
+      "id": "output",
+      "source": "generation",
+      "target": "result"
+    }
+  ],
+  "nodeCount": 3,
+  "edgeCount": 2,
+  "nodeTypes": [
+    "upload",
+    "llm",
+    "output"
+  ]
+}

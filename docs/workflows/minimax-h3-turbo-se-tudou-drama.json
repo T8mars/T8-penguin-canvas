@@ -1,0 +1,53 @@
+{
+  "schema": "t8-workflow-fragment",
+  "version": 1,
+  "title": "minimax-h3-turbo-se-tudou-drama",
+  "nodes": [
+    {
+      "id": "generation",
+      "type": "video",
+      "position": {
+        "x": 400,
+        "y": 60
+      },
+      "data": {
+        "label": "minimax-h3-turbo-se-tudou-drama",
+        "reuseResult": false,
+        "providerSource": "zhenzhen",
+        "videoBuiltinSource": "seedance-nz",
+        "mainId": "minimax-h3-comfyui-max",
+        "model": "minimax-h3-turbo/se-tudou-drama",
+        "duration": 3,
+        "resolution": "480p",
+        "ratio": "16:9",
+        "h3ComfySeed": -1,
+        "prompt": "A red paper boat on a river at sunrise. Slow camera movement."
+      }
+    },
+    {
+      "id": "result",
+      "type": "output",
+      "position": {
+        "x": 850,
+        "y": 60
+      },
+      "data": {
+        "label": "输出素材",
+        "outputType": "video"
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "output",
+      "source": "generation",
+      "target": "result"
+    }
+  ],
+  "nodeCount": 2,
+  "edgeCount": 1,
+  "nodeTypes": [
+    "video",
+    "output"
+  ]
+}

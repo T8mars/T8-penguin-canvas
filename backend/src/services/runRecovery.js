@@ -155,14 +155,14 @@ function recoveryRequest(baseUrl, descriptor) {
   const taskId = encodeURIComponent(descriptor.taskId || '');
   if (descriptor.kind === 'runninghub') return get(`/api/proxy/runninghub/query?taskId=${taskId}&site=${encodeURIComponent(descriptor.site || 'cn')}`);
   if (descriptor.kind === 'seedance') return get(`/api/proxy/seedance/query?taskId=${taskId}&taskProvider=${encodeURIComponent(descriptor.taskProvider || 'seedance-nz')}`);
-  if (descriptor.kind === 'seedream-nz') return get(`/api/proxy/image/seedance-nz/status/${taskId}${[ben.model, require('../shared/dec06MediaContract.json').image.wonder, require('../shared/mossImageContract.json').portrait.model, ...['layers', 'layersLowprice'].map(key => require('../shared/banana3BudgetContract.json')[key])].includes(descriptor.model) ? '?model=' + encodeURIComponent(descriptor.model) : ''}`);
+  if (descriptor.kind === 'seedream-nz') return get(`/api/proxy/image/seedance-nz/status/${taskId}${[ben.model, require('../shared/dec06MediaContract.json').image.wonder, require('../shared/mossImageContract.json').portrait.model, require('../shared/mossImageContract.json').krea.model, ...['layers', 'layersLowprice'].map(key => require('../shared/banana3BudgetContract.json')[key])].includes(descriptor.model) ? '?model=' + encodeURIComponent(descriptor.model) : ''}`);
   if (descriptor.kind === 'model3d') return get(`/api/proxy/3d/seedance-nz/status/${taskId}${(descriptor.model==='miora-3d'||require('../providers/tripo3d').MODELS.includes(descriptor.model)||dec02.model3d.includes(descriptor.model)) ? `?model=${encodeURIComponent(descriptor.model)}` : ''}`);
   if (descriptor.kind === 'wan') return get(`/api/proxy/video/wan/status/${taskId}`);
   if (descriptor.kind === 'happyhorse') return get(`/api/proxy/video/happyhorse/status/${taskId}`);
   if (descriptor.kind === 'hailuo') return get(`/api/proxy/video/hailuo/status/${taskId}${descriptor.model ? `?model=${encodeURIComponent(descriptor.model)}` : ''}`);
   if (descriptor.kind === 'flux3') return get(`/api/proxy/video/flux3/status/${taskId}`);
   if (descriptor.kind === 'kling') return get(`/api/proxy/video/kling/status/${taskId}${klingV4.models.includes(descriptor.model) ? `?model=${encodeURIComponent(descriptor.model)}${descriptor.referenceType ? `&referenceType=${encodeURIComponent(descriptor.referenceType)}` : ''}` : ''}`);
-  if (descriptor.kind === 'upscaler') return get(`/api/proxy/video/upscaler/status/${taskId}`);
+  if (descriptor.kind === 'upscaler') return get(`/api/proxy/video/upscaler/status/${taskId}${descriptor.model === 'aliyun-video-superres' ? '?model=aliyun-video-superres' : ''}`);
   if (descriptor.kind === 'fashvsr') return get(`/api/proxy/video/fashvsr/status/${taskId}`);
   if (descriptor.kind === 'vosr2') return get(`/api/proxy/video/vosr2/status/${taskId}`);
   if (descriptor.kind === 'h3-lowprice') return get(`/api/proxy/video/h3-lowprice/status/${taskId}?model=${encodeURIComponent(descriptor.model)}`);
@@ -178,7 +178,7 @@ function recoveryRequest(baseUrl, descriptor) {
   if (descriptor.kind === 'seed-audio') {
     const query = new URLSearchParams();
     const seed15 = dec02.audioModels.includes(descriptor.model);
-    if (seed15 || [dec19.contract.lyria4.model,...nov19.audio.models,seedTts3.model,nbDoubao.audio.cloneModel, nbDoubao.audio.iclModel].includes(descriptor.model)) query.set('model', descriptor.model);
+    if (seed15 || [...require('../shared/dec24MediaContract.json').tts,dec19.contract.lyria4.model,...nov19.audio.models,seedTts3.model,nbDoubao.audio.cloneModel, nbDoubao.audio.iclModel].includes(descriptor.model)) query.set('model', descriptor.model);
     if ((seed15 || nov19.audio.models.includes(descriptor.model) || descriptor.model === nbDoubao.audio.iclModel) && descriptor.outputFormat === 'pcm') {
       query.set('outputFormat', 'pcm'); query.set('sampleRate', descriptor.sampleRate || (seed15 ? '44100' : '24000'));if(descriptor.channels)query.set('channels',descriptor.channels);
     }

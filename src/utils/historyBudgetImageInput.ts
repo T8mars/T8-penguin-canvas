@@ -45,13 +45,13 @@ export function readHistoryBudgetImageInput(data: Record<string, unknown>) {
     const keys = ['model', 'apiModel', 'aspectRatio', 'sizeLevel', 'imageBuiltinSource', 'providerSource', 'providerId', 'providerModel'];
     const context = data.historyResolvedInput as { prompt: string; referenceImages: string[] };
     const invalid = () => new Error('历史 Moss 输入不完整或已不兼容，未套用当前默认值');
-    const jc = settings.apiModel === MOSS_IMAGE_CONTRACT.jc.model;
+    const jc = settings.apiModel === MOSS_IMAGE_CONTRACT.jc.model || settings.apiModel === MOSS_IMAGE_CONTRACT.krea.model;
     if ((!jc && settings.apiModel !== MOSS_IMAGE_CONTRACT.model) || settings.imageBuiltinSource !== 'seedance-nz'
       || settings.providerSource !== 'zhenzhen' || settings.providerId !== '' || settings.providerModel !== ''
       || (!jc && settings.sizeLevel !== '') || keys.some(key => !Object.hasOwn(settings, key))
       || context.referenceImages.some(url => !url.trim())) throw invalid();
     try {
-      if (jc) buildMossJcRequest(context.prompt, context.referenceImages, String(settings.aspectRatio), String(settings.sizeLevel));
+      if (jc) buildMossJcRequest(context.prompt, context.referenceImages, String(settings.aspectRatio), String(settings.sizeLevel), String(settings.apiModel));
       else buildMossImageRequest(context.prompt, context.referenceImages, String(settings.aspectRatio));
     } catch { throw invalid(); }
     return { settings: Object.fromEntries(keys.map(key => [key, settings[key]])), prompt: context.prompt,

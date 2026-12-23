@@ -10,14 +10,17 @@ export function buildMossPortraitRequest(prompt: string, images: string[], ratio
 }
 
 export function buildMossJcRequest(prompt: string, images: string[], ratio: string = contract.jc.defaultRatio,
-  resolution: string = contract.jc.defaultResolution): SeedreamNzSubmitRequest {
+  resolution: string = contract.jc.defaultResolution, model: string = contract.jc.model): SeedreamNzSubmitRequest {
+  const krea = model === contract.krea.model;
+  if (krea && [...prompt.trim()].length > contract.krea.maxPrompt) throw new Error('nodes:generation.dec19.portraitPrompt');
+  if (krea && !contract.krea.ratios.includes(ratio)) throw new Error('nodes:generation.moss.invalidRatio');
   if (!prompt.trim()) throw new Error('nodes:generation.moss.promptRequired');
   if (images.length > contract.jc.maxImages) throw new Error('nodes:generation.moss.jcNoReferences');
   if (!contract.ratios.includes(ratio)) throw new Error('nodes:generation.moss.invalidRatio');
   if (resolution !== '1k' && resolution !== '2k' && resolution !== '4k') {
     throw new Error('nodes:generation.moss.jcInvalidResolution');
   }
-  return { model: 'moss-image-jc', prompt: prompt.trim(), ratio: ratio as SeedreamNzSubmitRequest['ratio'], resolution };
+  return { model: krea ? 'comfyui-moss-krea2' : 'moss-image-jc', prompt: prompt.trim(), ratio: ratio as SeedreamNzSubmitRequest['ratio'], resolution };
 }
 
 export function buildMossImageRequest(prompt: string, images: string[], ratio: string = contract.defaultRatio): SeedreamNzSubmitRequest {

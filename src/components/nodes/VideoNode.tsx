@@ -337,6 +337,7 @@ const VideoNode = ({ id, data, selected, type }: NodeProps) => {
   const kinds26 = useMemo(() => sd26Kinds(apiModel), [apiModel]);
   const isH3Lowprice = !isExternalSelected && modelDef.kind === 'h3-lowprice';
   const h3Spec = isH3Lowprice ? H3_TURBO.profile(apiModel) : undefined;
+  const isTudou = isH3Lowprice && apiModel === H3_TURBO.contract.tudou.model;
   const isH3FastSwap = apiModel === H3_TURBO.contract.charswapFastToken.model && isH3Lowprice;
   const isH3CharSwap = isH3FastSwap || isH3Lowprice && (apiModel === H3_TURBO.contract.charswap.model || apiModel === H3_TURBO.contract.charswapToken.model);
   const happyWan = !isExternalSelected && modelDef.kind === 'happywan' ? happyWanProfile(HAPPYWAN, apiModel) : null;
@@ -397,6 +398,7 @@ const VideoNode = ({ id, data, selected, type }: NodeProps) => {
   const isKlingV4 = Boolean(d.klingV4Pending) || isKling && isKlingV4Model(apiModel);
   const klingV4Model = d.klingV4Pending?.model || apiModel;
   const klingV4Aux = isKlingV4 && isKlingV4Aux(klingV4Model);
+  const isAliyunUpscale = !isExternalSelected && apiModel === 'aliyun-video-superres';
   const isUpscaler = !isExternalSelected && modelDef.kind === 'upscaler';
   const isFashVsr = isUpscaler && apiModel === FASHVSR_VIDEO_UPSCALE_MODEL;
   const isVosr2 = isUpscaler && apiModel === VOSR2_VIDEO_UPSCALE_MODEL;
@@ -861,9 +863,9 @@ const VideoNode = ({ id, data, selected, type }: NodeProps) => {
   const flux31Kinds = useMemo<ReadonlyArray<'text' | 'image' | 'video' | 'audio'> | null>(() => !isFlux31 ? null
     : flux31Mode === 'text' ? ['text'] : flux31Mode === 'frame' ? ['text', 'image'] : ['text', 'image', 'video', 'audio'], [isFlux31, flux31Mode]);
   const dec16Kinds = useMemo<ReadonlyArray<'text' | 'image' | 'video' | 'audio'> | null>(() =>
-    isPixverseV7 ? pv7Mode === 'text' ? ['text'] : pv7Mode === 'frame' ? ['text', 'image'] : ['text', 'image', 'video', 'audio']
+    isTudou ? ['text','image','audio'] : isAliyunUpscale ? ['video'] : isPixverseV7 ? pv7Mode === 'text' ? ['text'] : pv7Mode === 'frame' ? ['text', 'image'] : ['text', 'image', 'video', 'audio']
       : isKling45 ? isKling45Draft ? [] : isKling45Image ? ['text', 'image'] : ['text'] : isSegmentation ? ['video'] : null,
-    [isPixverseV7, pv7Mode, isKling45, isKling45Draft, isKling45Image, isSegmentation]);
+    [isTudou, isAliyunUpscale, isPixverseV7, pv7Mode, isKling45, isKling45Draft, isKling45Image, isSegmentation]);
   const previewGroups = useMemo<ReadonlyArray<'text' | 'image' | 'video' | 'audio'>>(
     () => kinds26 || flux31Kinds || happyWanKinds || (isH3FastSwap ? ['image','video'] : isHeygen ? ['text','audio'] : isH3Lowprice || isVivix || isMagi2 ? ['text','image','video','audio'] : isPixverse ? pixverseI2V ? ['text','image'] : ['text'] : isFlashVideo ? ['text', 'image', 'video'] : isKlingV4 ? ['text', 'image', 'video', 'audio'] : isAgnesExternalSelected ? ['text', 'image', 'video', 'audio'] : modelDef.kind === 'seedance' || isJimengSeedanceSelected
       ? ['text', 'image', 'video', 'audio']
@@ -1080,7 +1082,7 @@ const VideoNode = ({ id, data, selected, type }: NodeProps) => {
             : isKling
               ? await queryKling(tid)
             : isUpscaler
-              ? isTopaz ? await queryTopazVideo(tid, { signal: reporter?.signal }) : isVosr2 ? await queryVosr2Video(tid) : isFashVsr ? await queryFashVsr(tid) : await queryUpscaler(tid)
+              ? isTopaz ? await queryTopazVideo(tid, { signal: reporter?.signal }) : isVosr2 ? await queryVosr2Video(tid) : isFashVsr ? await queryFashVsr(tid) : await queryUpscaler(tid,apiModel)
             : isVidu
               ? await queryVidu(tid, apiModel)
             : isHappyHorse
@@ -1730,7 +1732,7 @@ const VideoNode = ({ id, data, selected, type }: NodeProps) => {
     }
     if(isHeygen){try{buildHeygenRequest(apiModel,finalPrompt,imageUrls,audioUrls,videoUrls,d);}catch(error:any){setError(error.message);return;}}
     if (isH3Lowprice) {
-      if ((isH3CharSwap || h3Spec.comfyMultiReference) && imageUrls.length > h3Spec.maxImages) {
+      if ((isH3CharSwap || isTudou || h3Spec.comfyMultiReference) && imageUrls.length > h3Spec.maxImages) {
         setError(translate('nodes:generation.newBudgetModels.tooManyImages', { count: h3Spec.maxImages }));
         return;
       }
@@ -1752,7 +1754,7 @@ const VideoNode = ({ id, data, selected, type }: NodeProps) => {
         ? translate('nodes:generation.vosr2.videoInputRequired')
         : isFashVsr
         ? 'FlashVSR 必须连接或拖入且只能保留 1 个 480P、3-15 秒视频'
-        : 'Zhenzhen Upscaler 必须连接或拖入且只能保留 1 个 MP4 视频');
+        : isAliyunUpscale ? translate('nodes:generation.dec24.aliyun') : 'Zhenzhen Upscaler 必须连接或拖入且只能保留 1 个 MP4 视频');
       logBus.error(`生成中止: ${isVosr2 ? 'Vosr2' : isFashVsr ? 'FlashVSR' : 'Zhenzhen Upscaler'} 输入视频数量必须为 1`, src);
       return;
     }
@@ -2512,10 +2514,10 @@ const VideoNode = ({ id, data, selected, type }: NodeProps) => {
         const targetResolution: UpscalerResolution = ['720p', '1080p', '2k', '4k'].includes(resolution)
           ? resolution as UpscalerResolution
           : '1080p';
-        logBus.info(`提交 Zhenzhen Upscaler: ${targetResolution} · videos=1`, src);
+        logBus.info(`${apiModel}: ${isAliyunUpscale ? (d.aliyunBitrate ?? 10) + ' Mbps' : targetResolution} · videos=1`, src);
         const result = await submitUpscaler({
-          model: 'zhenzhen-upscaler',
-          resolution: targetResolution,
+          ...(isAliyunUpscale ? {model:'aliyun-video-superres' as const, bitrate:d.aliyunBitrate ?? 10}
+            : {model:'zhenzhen-upscaler' as const, resolution:targetResolution}),
           videos: [videoUrls[0]],
         }, { submissionKey: reporter?.providerSubmissionKey });
         if (!isCurrentGenerationRun(runId) || reporter?.signal?.aborted) return;
@@ -2531,7 +2533,7 @@ const VideoNode = ({ id, data, selected, type }: NodeProps) => {
         });
         if (!isCurrentGenerationRun(runId) || reporter?.signal?.aborted) return;
         update({ status: 'polling', taskId: result.taskId, progress: '0%' });
-        logBus.info('Zhenzhen Upscaler 任务已提交，开始轮询', src);
+        logBus.info(`${apiModel} 任务已提交，开始轮询`, src);
         return await startPolling(result.taskId, runId, reporter, isUpscaler ? '' : finalPrompt);
       }
 
@@ -2920,6 +2922,7 @@ const VideoNode = ({ id, data, selected, type }: NodeProps) => {
             ...(falReg.paramKind === 'sora-fal' ? { soraMode, soraRatio, soraDuration, soraResolution, soraDeleteVideo, soraBlockIp } : {}),
           } : {}),
           ...(!isExternalSelected ? {
+            ...(isAliyunUpscale ? {aliyunBitrate:d.aliyunBitrate ?? 10} : {}),
             ...(h3Spec?.video ? {h3ComfySeed:d.h3ComfySeed ?? -1,h3ComfyDurationMode:d.h3ComfyDurationMode || 'seconds',h3ComfyFrames:d.h3ComfyFrames ?? 124} : {}),
             ...(h3Spec?.wuxiaToggle ? {h3ComfyWuxia:d.h3ComfyWuxia === true} : {}),
             ...(isSeedance25 && !discount ? {seedance25ReferenceTaskType:d.seedance25ReferenceTaskType || 'auto'} : {}),
@@ -3017,7 +3020,7 @@ const VideoNode = ({ id, data, selected, type }: NodeProps) => {
   const previewTitle = isKlingV4 ? translate('klingV4:title') : isWan
     ? `上游素材 · 首帧图 ${Math.min(refsCount, 1)}/1`
     : isUpscaler
-    ? `上游素材 · 输入 MP4 ${Math.min(videoRefsCount, 1)}/1`
+    ? isAliyunUpscale ? translate('nodes:generation.dec24.sourceVideo',{count:Math.min(videoRefsCount,1)}) : `上游素材 · 输入 MP4 ${Math.min(videoRefsCount, 1)}/1`
     : isFlux3
     ? flux3Mode === 't2v' || flux3Mode === 'draft-enhance'
       ? '上游素材 · 当前模式不使用参考素材'
@@ -3805,7 +3808,11 @@ const VideoNode = ({ id, data, selected, type }: NodeProps) => {
           <input className="nodrag w-full rounded border border-white/10 bg-white/5 px-2 py-1 text-xs" readOnly value={d.kling45DraftResult}
             onFocus={event => event.currentTarget.select()} />
         </label>}
-        {isUpscaler && !isFlashPlus && !isRelayVsr && !isSubtitleRemoval && !isSegmentation && (
+        {isAliyunUpscale && <label className="nodrag nowheel block text-xs">{translate('nodes:generation.dec24.aliyun')}
+          <select className="block w-full rounded border p-1" style={{background:'var(--t8-bg-panel)'}} value={d.aliyunBitrate ?? 10}
+            onChange={e=>update({aliyunBitrate:Number(e.target.value)})}>{Array.from({length:20},(_,i)=><option key={i} value={i+1}>{i+1} Mbps</option>)}</select>
+        </label>}
+        {isUpscaler && !isAliyunUpscale && !isFlashPlus && !isRelayVsr && !isSubtitleRemoval && !isSegmentation && (
           <div className="rounded border border-emerald-300/20 bg-emerald-400/[0.06] px-2 py-1.5 text-[10px] leading-relaxed text-white/55">
             {isTopaz ? translate('nodes:generation.topaz.description') : isVosr2
               ? translate('nodes:generation.vosr2.videoDescription')
@@ -4467,7 +4474,7 @@ const VideoNode = ({ id, data, selected, type }: NodeProps) => {
         )}
 
         {/* 分辨率(仅 grok 非FAL) */}
-        {showGenericVideoControls && !isHailuo && !isKling && !isVidu && !isAnimate && resolutionOptions.length > 0 && (
+        {showGenericVideoControls && !isHailuo && !isKling && !isVidu && !isAnimate && !isAliyunUpscale && resolutionOptions.length > 0 && (
           <div>
             <label className="text-[10px] text-white/50 block mb-1">{translate('nodes:generation.resolution')}</label>
             <select

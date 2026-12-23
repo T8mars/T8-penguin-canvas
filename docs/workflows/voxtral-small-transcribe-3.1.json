@@ -1,0 +1,69 @@
+{
+  "schema": "t8-workflow-fragment",
+  "version": 1,
+  "title": "voxtral-small-transcribe-3.1",
+  "nodes": [
+    {
+      "id": "source-0",
+      "type": "upload",
+      "position": {
+        "x": 0,
+        "y": 60
+      },
+      "data": {
+        "label": "audio",
+        "uploadType": "audio",
+        "lockedUploadType": "audio"
+      }
+    },
+    {
+      "id": "generation",
+      "type": "audio",
+      "position": {
+        "x": 400,
+        "y": 60
+      },
+      "data": {
+        "label": "voxtral-small-transcribe-3.1",
+        "reuseResult": false,
+        "audioProviderMode": "voxtral",
+        "apiModel": "voxtral-small-transcribe-3.1",
+        "voxtralModel": "voxtral-small-transcribe-3.1",
+        "speechFormat": "verbose_json",
+        "speechLanguage": "zh"
+      }
+    },
+    {
+      "id": "result",
+      "type": "output",
+      "position": {
+        "x": 850,
+        "y": 60
+      },
+      "data": {
+        "label": "输出素材",
+        "outputType": "text"
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "input-0",
+      "source": "source-0",
+      "target": "generation"
+    },
+    {
+      "id": "output",
+      "source": "generation",
+      "target": "result",
+      "sourceHandle": "text"
+    }
+  ],
+  "nodeCount": 3,
+  "edgeCount": 2,
+  "nodeTypes": [
+    "upload",
+    "audio",
+    "output"
+  ]
+}

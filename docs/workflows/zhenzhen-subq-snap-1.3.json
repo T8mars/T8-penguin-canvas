@@ -1,0 +1,48 @@
+{
+  "schema": "t8-workflow-fragment",
+  "version": 1,
+  "title": "zhenzhen-subq-snap-1.3",
+  "nodes": [
+    {
+      "id": "generation",
+      "type": "llm",
+      "position": {
+        "x": 400,
+        "y": 60
+      },
+      "data": {
+        "label": "zhenzhen-subq-snap-1.3",
+        "reuseResult": false,
+        "llmDecisionMode": true,
+        "decisionModel": "zhenzhen/subq-snap-1.3",
+        "decisionState": "A customer requests a refund.",
+        "snapQuestions": "{\n  \"team\": {\n    \"type\": \"choice\",\n    \"instructions\": \"Which team?\",\n    \"criteria\": {\n      \"billing\": \"Payments and refunds\",\n      \"support\": \"Technical support\"\n    }\n  },\n  \"refund\": {\n    \"type\": \"noul\",\n    \"instructions\": \"Refund requested?\"\n  },\n  \"urgency\": {\n    \"type\": \"score\",\n    \"instructions\": \"Urgency?\",\n    \"criteria\": [\n      \"low\",\n      \"medium\",\n      \"high\"\n    ]\n  }\n}"
+      }
+    },
+    {
+      "id": "result",
+      "type": "output",
+      "position": {
+        "x": 850,
+        "y": 60
+      },
+      "data": {
+        "label": "输出素材",
+        "outputType": "text"
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "output",
+      "source": "generation",
+      "target": "result"
+    }
+  ],
+  "nodeCount": 2,
+  "edgeCount": 1,
+  "nodeTypes": [
+    "llm",
+    "output"
+  ]
+}

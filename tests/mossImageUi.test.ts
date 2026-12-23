@@ -38,6 +38,8 @@ test('production Moss tab and API handlers select exact identity and 9:16 defaul
   for (const patch of patches) assert.deepEqual(patch, { model: 'moss-image', apiModel: 'moss-image', imageBuiltinSource: 'seedance-nz', aspectRatio: patch === patches[2] ? '21:9' : '9:16', sizeLevel: '' });
   closure('switchApiModel', '21:9')('moss-image-jc');
   assert.deepEqual(patches.at(-1), { model: 'moss-image', apiModel: 'moss-image-jc', imageBuiltinSource: 'seedance-nz', aspectRatio: '3:4', sizeLevel: '1k' });
+  closure('switchApiModel', '21:9')('comfyui-moss-krea2');
+  assert.deepEqual(patches.at(-1), { model: 'moss-image', apiModel: 'comfyui-moss-krea2', imageBuiltinSource: 'seedance-nz', aspectRatio: '3:4', sizeLevel: '1k' });
   closure('switchApiModel', '21:9')('comfyui-moss-portrait');
   assert.deepEqual(patches.at(-1), { model: 'moss-image', apiModel: 'comfyui-moss-portrait', imageBuiltinSource: 'seedance-nz', aspectRatio: '3:4', sizeLevel: '' });
   closure('switchModel')('comfyui-wonder-3.5');
@@ -82,6 +84,10 @@ test('ImageNode actual Moss submit expression uses no inherited model-specific f
     && node.arguments[0]?.getText(file).includes('buildMossJcRequest') ? node.arguments[0] : undefined,
     { apiModel: 'moss-image-jc', isMaiImage: false, isMossImage: true, finalPrompt: 'Blue teapot', providerRefs: [], effectiveAspectRatio: '3:2', effectiveSizeLevel: '2k' });
   assert.deepEqual(plain(jc), buildMossJcRequest('Blue teapot', [], '3:2', '2k'));
+  const krea = expression(file, (node) => ts.isCallExpression(node) && node.expression.getText(file) === 'submitSeedreamNz'
+    && node.arguments[0]?.getText(file).includes('buildMossJcRequest') ? node.arguments[0] : undefined,
+    { apiModel: 'comfyui-moss-krea2', isMaiImage: false, isMossImage: true, finalPrompt: 'Watercolor', providerRefs: [], effectiveAspectRatio: '3:4', effectiveSizeLevel: '4k' });
+  assert.deepEqual(plain(krea), {model:'comfyui-moss-krea2',prompt:'Watercolor',ratio:'3:4',resolution:'4k'});
   const portrait = expression(file, (node) => ts.isCallExpression(node) && node.expression.getText(file) === 'submitSeedreamNz'
     && node.arguments[0]?.getText(file).includes('buildMossPortraitRequest') ? node.arguments[0] : undefined,
     { apiModel: 'comfyui-moss-portrait', isMaiImage: false, isMossImage: true, finalPrompt: 'Studio', providerRefs: [], effectiveAspectRatio: '3:4', effectiveSizeLevel: '2k' });

@@ -10,6 +10,7 @@ export const VIDEO_HISTORY_EXTRA_FIELDS: Record<string, { label: string; type: '
   volcEraseMode: { label: 'Volc erase mode', type: 'string' },
   volcEraseType: { label: 'Volc erase scope', type: 'string' },
   volcEraseEncode: { label: 'Volc encoding priority', type: 'string' },
+  aliyunBitrate: { label:'Aliyun bitrate (Mbps)', type:'number' },
   relayVsrDetail: { label: 'RelayVSR detail', type: 'number' },
   pixverseV7Mode: { label: 'PixVerse V7 mode', type: 'string' },
   pixverseV7GenerateAudio: { label: 'PixVerse V7 audio', type: 'boolean' },

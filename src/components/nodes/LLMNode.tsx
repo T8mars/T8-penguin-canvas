@@ -32,6 +32,7 @@ import {
 } from '../../services/generation';
 import { useUpdateNodeData } from './useUpdateNodeData';
 import { DEC19 } from '../../utils/dec19Media';
+import { DEC24, embeddingInput, similarityToFirst } from '../../utils/dec24Media';
 import { requestStructuredDecision } from '../../services/generation';
 import { useRunTrigger } from '../../hooks/useRunTrigger';
 import { requestCanvasNodeRun } from '../../utils/canvasRunRequest';
@@ -210,6 +211,10 @@ const LLMNode = ({ id, data, selected }: NodeProps) => {
 
   const d = data as any;
   const decisionMode = d.llmDecisionMode === true;
+  const decisionModel = [DEC24.snap,...DEC24.embeddings].includes(d.decisionModel) ? d.decisionModel as string : DEC19.decision.model;
+  const embedding = DEC24.embeddings.includes(decisionModel);
+  const snap = decisionModel === DEC24.snap;
+  const resetDecision = {status:'idle',error:null,decisionResult:null,decisionFirstChoice:'',embeddingSummary:null,reply:'',prompt:'',text:'',texts:[],imageUrls:[],generatedImages:[]};
   const modelSelection = resolveLlmModelSelection({
     model: d?.model,
     customModel: d?.customModel,
@@ -457,25 +462,34 @@ const LLMNode = ({ id, data, selected }: NodeProps) => {
         if (ctrl.signal.aborted) throw new DOMException('Aborted','AbortError');
         const upstream = collectUpstream();
         const state = String(upstream.text || d.decisionState || '').trim();
-        if (!state || upstream.images.length || upstream.videos.length) throw new Error(t('generation.dec19.decisionInput'));
+        if (!state || upstream.images.length > (snap ? 16 : 0) || upstream.videos.length) throw new Error(t(snap ? 'generation.dec24.snap' : 'generation.dec19.decisionInput'));
         let questions: unknown;
-        try { questions = JSON.parse(d.decisionQuestions ?? JSON.stringify(DEC19.decision.questions)); }
-        catch { throw new Error(t('generation.dec19.decisionJson')); }
-        await reporter?.providerRequest({provider:'seedance-nz',model:DEC19.decision.model});
-        update({status:'generating',error:null,decisionResult:null,reply:'',prompt:'',text:'',texts:[]});
-        const result = await requestStructuredDecision({state,questions},{signal:ctrl.signal,submissionKey:reporter?.providerSubmissionKey});
+        let input:string|string[] = '';
+        try {
+          if (embedding) input = embeddingInput(state,d.embeddingInputMode);
+          else questions = JSON.parse((snap ? d.snapQuestions : d.decisionQuestions) ?? JSON.stringify(DEC19.decision.questions));
+        } catch { throw new Error(t(embedding?'generation.dec24.invalid':'generation.dec19.decisionJson')); }
+        await reporter?.providerRequest({provider:'seedance-nz',model:decisionModel});
+        update({...resetDecision,status:'generating'});
+        const result = await requestStructuredDecision(embedding ? {model:decisionModel,input} : {state,questions,...(snap ? {model:decisionModel,images:upstream.images} : {})},{signal:ctrl.signal,submissionKey:reporter?.providerSubmissionKey});
         if (ctrl.signal.aborted) throw new DOMException('Aborted','AbortError');
-        const json = JSON.stringify(result.answers,null,2);
-        update({status:'success',decisionResult:result.answers,decisionFirstChoice:result.firstChoice,
-          reply:json,prompt:json,text:json,texts:[json],generatedImages:[],imageUrls:[]});
-        await reporter?.providerResponse({provider:'seedance-nz',model:DEC19.decision.model,status:'succeeded',
+        const vectors = result.vectors;
+        if (embedding && !vectors?.length) throw new Error(t('generation.dec24.invalid'));
+        const json = vectors ? JSON.stringify({model:decisionModel,dimensions:result.dimensions,vectors}) : JSON.stringify(result.answers,null,2);
+        if (vectors) {
+          update({status:'success',reply:json,embeddingSummary:{count:vectors.length,dimensions:result.dimensions,similarities:similarityToFirst(vectors).slice(0,10)}});
+        } else {
+          update({status:'success',decisionResult:result.answers,decisionFirstChoice:result.firstChoice,
+            reply:json,prompt:json,text:json,texts:[json],generatedImages:[],imageUrls:[]});
+        }
+        await reporter?.providerResponse({provider:'seedance-nz',model:decisionModel,status:'succeeded',
           requestId:result.requestId,upstreamHttpStatus:result.upstreamHttpStatus,usage:result.usage,httpStatusSource:'local-backend'});
-        await reporter?.output({status:'succeeded',outputCount:1,assets:[{kind:'text',text:json,filename:'gemini-decision.json',mimeType:'application/json'}]});
+        await reporter?.output({status:'succeeded',outputCount:1,assets:[{kind:'text',text:json,filename:embedding?'vectors.json':snap?'subq.json':'gemini-decision.json',mimeType:'application/json'}]});
       } catch (e) {
         const message=e instanceof Error ? e.message : String(e);
         if (!ctrl.signal.aborted) {
           setError(message); update({status:'error',error:message});
-          await reporter?.providerResponse({provider:'seedance-nz',model:DEC19.decision.model,status:'failed',error:{message}});
+          await reporter?.providerResponse({provider:'seedance-nz',model:decisionModel,status:'failed',error:{message}});
         }
         throw e;
       } finally {
@@ -892,17 +906,36 @@ const LLMNode = ({ id, data, selected }: NodeProps) => {
     <div className="relative w-[320px] space-y-2 rounded-xl border border-white/20 p-3" style={{background:'var(--t8-bg-panel)'}}>
       <Handle type="target" position={Position.Left} className="!bg-sky-300 !border-0" />
       <Handle type="source" position={Position.Right} className="!bg-sky-300 !border-0" />
-      <strong>{t('generation.dec19.decision')}</strong>
-      <div className="text-[10px] opacity-70">{DEC19.decision.model}</div>
+      <strong>{t(embedding?'generation.dec24.embed':'generation.dec24.decision')}</strong>
+      <select className="nodrag nowheel block w-full rounded border p-1 text-xs" style={{background:'var(--t8-bg-panel)'}}
+        value={decisionModel} disabled={status==='generating'} aria-label={t('generation.dec24.model')}
+        onChange={e=>{setError(null);update({...resetDecision,decisionModel:e.target.value});}}>
+        <optgroup label={t('generation.dec24.decision')}>{[DEC19.decision.model,DEC24.snap].map(m=><option key={m}>{m}</option>)}</optgroup>
+        <optgroup label={t('generation.dec24.embed')}>{DEC24.embeddings.map(m=><option key={m}>{m}</option>)}</optgroup>
+      </select>
+      {embedding && <select className="nodrag nowheel block w-full rounded border p-1 text-xs" style={{background:'var(--t8-bg-panel)'}}
+        aria-label={t('generation.dec24.format')} value={d.embeddingInputMode ?? 'text'} onChange={e=>update({embeddingInputMode:e.target.value})}>
+        {(['text','lines','json'] as const).map(k=><option key={k} value={k}>{t(`generation.dec24.${k}`)}</option>)}
+      </select>}
+      {snap && <div className="text-xs opacity-80">{t('generation.dec24.snap')}</div>}
       <label className="block text-xs">{t('generation.dec19.state')}
         <textarea className="nodrag nowheel block w-full rounded bg-black/20 p-1" rows={3} value={d.decisionState || ''} onChange={e=>update({decisionState:e.target.value})}/>
       </label>
-      <label className="block text-xs">{t('generation.dec19.questions')}
+      {!embedding && <label className="block text-xs">{t('generation.dec19.questions')}
         <textarea className="nodrag nowheel block w-full rounded bg-black/20 p-1 font-mono" rows={7}
-          value={d.decisionQuestions ?? JSON.stringify(DEC19.decision.questions,null,2)} onChange={e=>update({decisionQuestions:e.target.value})}/>
-      </label>
+          value={(snap ? d.snapQuestions : d.decisionQuestions) ?? JSON.stringify(DEC19.decision.questions,null,2)}
+          onChange={e=>update({[snap?'snapQuestions':'decisionQuestions']:e.target.value})}/>
+      </label>}
       {status==='generating' ? <button className="nodrag text-xs" onClick={handleStop}>{t('generation.stop')}</button> :
-        <button className="nodrag w-full rounded bg-emerald-500/25 p-1 text-xs" onClick={()=>requestCanvasNodeRun(id)}>{t('generation.dec19.runDecision')}</button>}
+        <button className="nodrag w-full rounded bg-emerald-500/25 p-1 text-xs" onClick={()=>requestCanvasNodeRun(id)}>{t(embedding?'generation.dec24.run':'generation.dec19.runDecision')}</button>}
+      {embedding && d.embeddingSummary && d.reply && <div className="text-xs">
+        <div>{t('generation.dec24.summary',{count:d.embeddingSummary.count,dim:d.embeddingSummary.dimensions})}</div>
+        {d.embeddingSummary.similarities?.length > 0 && <div>{t('generation.dec24.cosine')} {d.embeddingSummary.similarities.map((r:{index:number;cosine:number|null})=>'#'+(r.index+1)+': '+(r.cosine?.toFixed(4) ?? '—')).join(' · ')}</div>}
+        <button className="nodrag underline" onClick={()=>{
+          const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([d.reply],{type:'application/json'}));
+          a.download='vectors.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),10000);
+        }}>{t('generation.dec24.download')}</button>
+      </div>}
       {(error || d.error) && <p className="text-xs text-rose-400">{error || d.error}</p>}
       {d.decisionResult && <pre className="nowheel max-h-48 overflow-auto whitespace-pre-wrap text-xs">{JSON.stringify(d.decisionResult,null,2)}</pre>}
       <button type="button" className="nodrag text-xs underline" disabled={status==='generating'}
@@ -966,7 +999,8 @@ const LLMNode = ({ id, data, selected }: NodeProps) => {
       </div>
 
       <div className="p-2.5 space-y-2" onMouseDown={(e) => e.stopPropagation()}>
-        <button type="button" className="nodrag text-xs underline" disabled={status==='generating'} onClick={()=>{setError(null);update({llmDecisionMode:true,status:'idle',error:null,reply:'',prompt:'',text:'',texts:[],imageUrls:[],generatedImages:[]});}}>{t('generation.dec19.decision')}</button>
+        <button type="button" className="nodrag text-xs underline" disabled={status==='generating'} onClick={()=>{setError(null);update({...resetDecision,llmDecisionMode:true,decisionModel:snap ? DEC24.snap : DEC19.decision.model});}}>{t('generation.dec24.decision')}</button>
+        <button type="button" className="nodrag text-xs underline" disabled={status==='generating'} onClick={()=>{setError(null);update({...resetDecision,llmDecisionMode:true,decisionModel:embedding ? decisionModel : DEC24.embeddings[0]});}}>{t('generation.dec24.embed')}</button>
         <div className="rounded border border-white/10 bg-white/[0.03] p-2 space-y-2">
             <button
               type="button"

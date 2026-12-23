@@ -354,7 +354,7 @@ export interface SeedreamNzSubmitRequest {
     | 'mai-image-2-6-flash' | 'mai-image-2-7' | 'mai-image-2-7-flash' | 'kling-v4-image' | 'kling-v4-long-image'
     | 'minimax-h3-image' | 'qwen-image-2.1-turbo'
     | 'moss-image'
-    | 'moss-image-jc' | 'comfyui-moss-portrait' | 'comfyui-wonder-3.5'
+    | 'moss-image-jc' | 'comfyui-moss-krea2' | 'comfyui-moss-portrait' | 'comfyui-wonder-3.5'
     | 'zhenzhen-image-nb-pro'
     | 'qwen-image-3.0-t2i'
     | 'qwen-image-3.0-i2i'
@@ -432,7 +432,7 @@ export async function submitSeedreamNz(
   return withProviderTransportTrace(data.data, r);
 }
 
-export async function querySeedreamNz(taskId: string, transport: ProviderSubmissionTransport = {}, model?: 'comfyui-ben3-background-removal' | 'comfyui-moss-portrait' | 'comfyui-wonder-3.5' | 'zhenzhen-image-nb-3-layer-decomposition'): Promise<ImageQueryResult> {
+export async function querySeedreamNz(taskId: string, transport: ProviderSubmissionTransport = {}, model?: 'comfyui-moss-krea2' | 'comfyui-ben3-background-removal' | 'comfyui-moss-portrait' | 'comfyui-wonder-3.5' | 'zhenzhen-image-nb-3-layer-decomposition'): Promise<ImageQueryResult> {
   const query = model ? '?model=' + encodeURIComponent(model) : '';
   const r = await fetch(`/api/proxy/image/seedance-nz/status/${encodeURIComponent(taskId)}${query}`, { signal: transport.signal });
   const data = await safeJsonResponse(r, '贞贞的平价AI小屋图像任务查询');
@@ -1427,14 +1427,15 @@ export async function queryKling(taskId: string, model?: string, transport: { si
 export type UpscalerResolution = '720p' | '1080p' | '2k' | '4k';
 
 export interface UpscalerSubmitRequest {
-  model: 'zhenzhen-upscaler';
-  resolution: UpscalerResolution;
+  model: 'zhenzhen-upscaler' | 'aliyun-video-superres';
+  resolution?: UpscalerResolution;
+  bitrate?: number;
   videos: string[];
 }
 
 export async function submitUpscaler(req: UpscalerSubmitRequest, transport: ProviderSubmissionTransport = {}): Promise<{
   taskId: string;
-  model: 'zhenzhen-upscaler';
+  model: 'zhenzhen-upscaler' | 'aliyun-video-superres';
   taskType: 'upscale';
 } & ProviderTransportTrace> {
   const r = await fetch('/api/proxy/video/upscaler/submit', {
@@ -1447,8 +1448,8 @@ export async function submitUpscaler(req: UpscalerSubmitRequest, transport: Prov
   return withProviderTransportTrace(data.data, r);
 }
 
-export async function queryUpscaler(taskId: string): Promise<HappyHorseQueryResult> {
-  const r = await fetch(`/api/proxy/video/upscaler/status/${encodeURIComponent(taskId)}`);
+export async function queryUpscaler(taskId: string, model?:string): Promise<HappyHorseQueryResult> {
+  const r = await fetch(`/api/proxy/video/upscaler/status/${encodeURIComponent(taskId)}${model==='aliyun-video-superres'?'?model=aliyun-video-superres':''}`);
   const data = await safeJsonResponse(r, 'Zhenzhen Upscaler 查询');
   if (!r.ok || !data.success) throw providerResponseError(r, data);
   return withProviderTransportTrace(data.data, r);
@@ -2046,27 +2047,27 @@ export async function queryMinimaxH3ContextIr(
 // 完全对齐主项目 gpt-image-2-web 的 runSuno / runSunoCover / runSunoExtend
 // ========================================================================
 export type AudioMode = 'generate' | 'cover' | 'extend';
-export type AudioProviderMode = 'suno' | 'seed-audio' | 'whisper' | 'qwen3-tts' | 'gemini-tts' | 'minimax' | 'mureka' | 'lyria' | 'mai-transcribe' | 'stepfun-asr' | 'step-audio-tts';
+export type AudioProviderMode = 'suno' | 'seed-audio' | 'whisper' | 'qwen3-tts' | 'gemini-tts' | 'minimax' | 'mureka' | 'lyria' | 'mai-transcribe' | 'stepfun-asr' | 'step-audio-tts' | 'inworld' | 'voxtral';
 export type SunoPlatform = 'zhenzhen' | 'seedance-nz';
 export type WhisperResponseFormat = 'json' | 'verbose_json' | 'srt' | 'text' | 'vtt';
 
 export interface WhisperTranscribeRequest {
   audioUrl: string;
-  model?: 'whisper-1' | 'mai-transcribe-2.5' | 'stepfun/stepaudio-3-asr-max';
+  model?: 'whisper-1' | 'mai-transcribe-2.5' | 'stepfun/stepaudio-3-asr-max' | 'inworld-stt-1.5' | 'voxtral-mini-transcribe-3.1' | 'voxtral-small-transcribe-3.1';
   language?: string;
   timestampGranularities?: ('word' | 'segment')[];
   diarize?: boolean;
   responseFormat?: WhisperResponseFormat;
 }
 
-export async function requestStructuredDecision(input: {state:string;questions:unknown}, options: ProviderSubmissionTransport = {}) {
+export async function requestStructuredDecision(input: {model?:string;state:string;questions:unknown;images?:string[]} | {model:string;input:string|string[]}, options: ProviderSubmissionTransport = {}) {
   const r = await fetch('/api/proxy/llm/structured-decision', {
     method:'POST', signal:options.signal, headers:providerSubmissionHeaders(options), body:JSON.stringify(input),
   });
   const json = await safeJsonResponse(r,'Gemini Decision');
   if (!r.ok || !json.success) throw providerResponseError(r,json);
   return withProviderTransportTrace(json.data,r) as ProviderTransportTrace & {
-    answers: Record<string,{type:'choice';choice:string;probabilities:Record<string,number>;confidence?:number}>; firstChoice:string;
+    answers: Record<string,unknown>; firstChoice:string; vectors?:number[][]; dimensions?:number;
   };
 }
 
@@ -2081,7 +2082,7 @@ export type WhisperTranscriptAttribution = 'provider-segments' | 'untimed';
 
 export interface WhisperTranscribeResult extends ProviderTransportTrace {
   text: string;
-  model: 'whisper-1' | 'mai-transcribe-2.5';
+  model: NonNullable<WhisperTranscribeRequest['model']>;
   words?: Array<{ start: number; end: number; word: string; speaker?: string }>;
   language?: string;
   duration?: number;
@@ -2129,7 +2130,7 @@ export function buildWhisperTranscriptEvidence(result: WhisperTranscribeResult):
   }
   return {
     text: [
-      result.model === 'mai-transcribe-2.5' ? 'MAI · transcript segments:' : '以下为 Whisper 返回的语音分段时间窗（非逐词时间戳）：',
+      result.model === 'mai-transcribe-2.5' ? 'MAI · transcript segments:' : result.model?.startsWith('inworld-') || result.model?.startsWith('voxtral-') ? `${result.model} · transcript segments:` : '以下为 Whisper 返回的语音分段时间窗（非逐词时间戳）：',
       ...segments.map((segment) => (
         `[${formatWhisperTimecode(segment.start)} - ${formatWhisperTimecode(segment.end)}] ${segment.speaker ? segment.speaker + ' · ' : ''}${segment.text}`
       )),
@@ -2144,6 +2145,7 @@ export function buildWhisperTranscribeRequestBody(req: WhisperTranscribeRequest)
     audioUrl: req.audioUrl,
     model: req.model || 'whisper-1',
     response_format: req.responseFormat || 'json',
+    ...(req.model?.startsWith('inworld-') || req.model?.startsWith('voxtral-') ? {language:req.language} : {}),
     ...(req.model === 'mai-transcribe-2.5' ? { language: req.language, timestampGranularities: req.timestampGranularities, diarize: req.diarize } : {}),
   };
 }
@@ -2448,6 +2450,7 @@ export interface SeedAudioSubmitRequest {
 }
 
 export type SeedanceNzAudioModel =
+  | 'inworld-tts-2-flash' | 'inworld-tts-2' | 'voxtral-mini-tts-3.1'
   | 'zhenzhen/lyria-4'
   | 'stepfun/stepaudio-3-tts'
   | 'bytedance-seed/seed-tts-3-0'
@@ -2552,7 +2555,7 @@ export async function querySeedanceNzAudio(
   const query = new URLSearchParams();
   const qwen31 = nov19Models.audio.models.includes(recipe.model || '');
   const seed15 = [dec02.audio.generate, dec02.audio.dub, dec02.audio.split, ...dec02.audio.voiceOver].includes(recipe.model || '');
-  if (seed15 || qwen31 || recipe.model === seedTts3.model || recipe.model === 'doubao-voice-clone' || recipe.model === 'doubao-seed-icl-2.0') query.set('model', recipe.model!);
+  if (seed15 || qwen31 || recipe.model?.startsWith('inworld-') || recipe.model?.startsWith('voxtral-') || recipe.model === seedTts3.model || recipe.model === 'doubao-voice-clone' || recipe.model === 'doubao-seed-icl-2.0') query.set('model', recipe.model!);
   if ((seed15 || recipe.model === 'doubao-seed-icl-2.0' || qwen31) && recipe.outputFormat === 'pcm') {
     query.set('outputFormat', 'pcm'); query.set('sampleRate', recipe.sampleRate || (seed15 ? '44100' : qwen31 ? recipe.model?.endsWith('-next') ? '48000' : '22050' : '24000'));if(recipe.channels)query.set('channels',recipe.channels);
   }

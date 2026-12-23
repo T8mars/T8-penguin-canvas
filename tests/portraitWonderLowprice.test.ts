@@ -45,7 +45,8 @@ test('budget-only placement; previous SD2.6 node, Moss and default choices uncha
   const moss = IMAGE_MODELS.find(m => m.id === 'moss-image')!;
   assert.equal(moss.apiModel,'moss-image');
   assert.equal(moss.defaultAspectRatio,'9:16');
-  assert.equal(moss.apiModelOptions.at(-1)?.value,portrait);
+  assert.equal(moss.apiModelOptions[2]?.value,portrait);
+  assert.equal(moss.apiModelOptions[3]?.value,'comfyui-moss-krea2');
   assert.equal(IMAGE_MODELS.find(m => m.id === wonder)?.tabLabel, '顶级图像放大');
   assert.equal(sd26Models.length,9);
   assert.ok(!sd26Models.includes(sd.lowprice));

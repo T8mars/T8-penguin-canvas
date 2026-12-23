@@ -435,7 +435,7 @@ function builtInCredentialNotice(node: Node, settings: ApiSettings): RunPrefligh
 
   if (node.type === 'audio') {
     if (
-      ['seed-audio', 'whisper', 'mai-transcribe', 'stepfun-asr', 'step-audio-tts', 'qwen3-tts', 'gemini-tts', 'minimax', 'mureka', 'lyria'].includes(String(data.audioProviderMode || ''))
+      ['seed-audio', 'whisper', 'mai-transcribe', 'stepfun-asr', 'step-audio-tts', 'inworld', 'voxtral', 'qwen3-tts', 'gemini-tts', 'minimax', 'mureka', 'lyria'].includes(String(data.audioProviderMode || ''))
       || (data.audioProviderMode === 'suno' && data.sunoPlatform === 'seedance-nz')
     ) {
       return configuredSecret(settings.zhenzhenSd2ApiKey)

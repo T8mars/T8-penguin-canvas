@@ -28,6 +28,7 @@ const TOPAZ_VIDEO_CONTRACT = require('../shared/topazVideoContract.json');
 const NOV19_CONTRACT = require('../shared/nov19ModelsContract.json');
 const NOV21_CONTRACT = require('../shared/nov21ModelsContract.json');
 const dec19 = require('./dec19Media');
+const dec24 = require('./dec24Media');
 const MAGI2_CONTRACT = require('../shared/magi2Contract.json');
 const HAPPYWAN_CONTRACT = require('../shared/happyWanContract.json');
 let nov21Promise;
@@ -172,6 +173,7 @@ const ZHENZHEN_APIMART_IMAGE_MODELS = new Set([
   MOSS_IMAGE_CONTRACT.model,
   MOSS_IMAGE_CONTRACT.jc.model,
   MOSS_IMAGE_CONTRACT.portrait.model,
+  MOSS_IMAGE_CONTRACT.krea.model,
   NOV19_CONTRACT.kling.model,
   NOV21_CONTRACT.longImage.model,
   ...MAI_IMAGE_MODELS,
@@ -642,6 +644,7 @@ const FLOWMUSIC_ACTION_SPECS = Object.freeze({
   'flowmusic-video-clip': flowMusicActionSpec('video-clip', ['clip_id', 'preset'], ['clip_id', 'preset'], 'video'),
 });
 const SEEDANCE_NZ_AUDIO_MODELS = new Set([
+  ...dec24.contract.tts,
   dec19.contract.lyria4.model,
   SEED_AUDIO_MODEL,
   NB_DOUBAO.audio.cloneModel,
@@ -2563,7 +2566,7 @@ async function probeSeedance25ReferenceDuration(buffer, file, kind, options = {}
       let stderr = '';
       const child = spawn(ffprobe, [
         '-v', 'error',
-        '-show_entries', options.lyriaReference ? 'format=duration,format_name:stream=codec_type,channels,codec_name' : 'format=duration:stream=codec_type',
+        '-show_entries', options.aliyunUpscale ? 'format=duration,format_name:stream=codec_type,width,height' : options.lyriaReference ? 'format=duration,format_name:stream=codec_type,channels,codec_name' : 'format=duration:stream=codec_type',
         '-of', 'json',
         inputPath,
       ], { windowsHide: true, stdio: ['ignore', 'pipe', 'pipe'] });
@@ -2597,6 +2600,14 @@ async function probeSeedance25ReferenceDuration(buffer, file, kind, options = {}
         }
         try {
           const probe = JSON.parse(stdout);
+          if (options.audioOnly && probe.streams?.some(s=>s.codec_type === 'video')) return finish(boundaryError('Expected audio only','AUDIO_ONLY',400));
+          if (options.aliyunUpscale) {
+            const track = probe.streams?.find(s=>s.codec_type === 'video');
+            if (!track || !(Math.min(track.width,track.height) >= 360) || track.width * track.height > 3584000
+                || !probe.format?.format_name?.split(',').includes('mp4')) {
+              return finish(boundaryError('Aliyun: MP4/MOV, short side ≥360, area ≤3584000','ALIYUN_VIDEO',400));
+            }
+          }
           if (options.lyriaReference) {
             const tracks = probe.streams?.filter(stream => stream.codec_type === 'audio') || [];
             if (tracks.length !== 1 || ![1,2].includes(tracks[0].channels)
@@ -3043,18 +3054,19 @@ async function buildApimartImagePayload(request, apiKey, options = {}) {
     }
     return {payload: {model, prompt, metadata: {ratio}}, model, taskType: 't2i'};
   }
-  if (model === MOSS_IMAGE_CONTRACT.jc.model) {
-    const jc = MOSS_IMAGE_CONTRACT.jc;
+  if ([MOSS_IMAGE_CONTRACT.jc.model,MOSS_IMAGE_CONTRACT.krea.model].includes(model)) {
+    const jc = model === MOSS_IMAGE_CONTRACT.jc.model ? MOSS_IMAGE_CONTRACT.jc : MOSS_IMAGE_CONTRACT.krea;
+    if (jc.maxPrompt && (!prompt.trim() || [...prompt.trim()].length > jc.maxPrompt)) throw boundaryError('Moss Krea2: expected 1–4000 characters', 'MOSS_PROMPT', 400);
     if ([request.images, request.refImages].some(value => value != null && (!Array.isArray(value) || value.length > jc.maxImages))) {
-      throw Object.assign(new Error('Moss Image JC does not accept reference images'), { status: 400 });
+      throw Object.assign(new Error('Moss Image does not accept reference images'), { status: 400 });
     }
     const ratio = request.ratio ?? request.metadata?.ratio ?? jc.defaultRatio;
     const resolution = request.resolution ?? request.metadata?.resolution ?? jc.defaultResolution;
-    if (!MOSS_IMAGE_CONTRACT.ratios.includes(ratio)) {
-      throw Object.assign(new Error('Moss Image JC does not support this ratio'), { status: 400 });
+    if (!(jc.ratios || MOSS_IMAGE_CONTRACT.ratios).includes(ratio)) {
+      throw Object.assign(new Error('Moss Image does not support this ratio'), { status: 400 });
     }
     if (!jc.resolutions.includes(resolution)) {
-      throw Object.assign(new Error('Moss Image JC resolution must be 1k, 2k or 4k'), { status: 400 });
+      throw Object.assign(new Error('Moss Image resolution must be 1k, 2k or 4k'), { status: 400 });
     }
     return { payload: { model, prompt, metadata: { ratio, resolution } }, model, taskType: 't2i' };
   }
@@ -4755,6 +4767,16 @@ function validateUpscalerMp4(buffer) {
 
 async function buildUpscalerPayload(request, apiKey, options = {}) {
   const model = String(request.model || ZHENZHEN_UPSCALER_MODEL).trim();
+  if (model === dec24.contract.upscale) {
+    const videos = normalizeList(request.videos);
+    const bitrate = request.bitrate ?? 10;
+    if (videos.length !== 1 || !Number.isInteger(bitrate) || bitrate < 1 || bitrate > 20) throw boundaryError('Aliyun requires one video and 1–20 Mbps','ALIYUN_INPUT',400);
+    const url = await uploadMedia(videos[0], 'video', apiKey, {
+      ...options,maxBytes:1024*1024*1024,allowedMimes:['video/mp4','video/quicktime'],cacheVariant:'aliyun-superres',
+      validateBuffer:(buffer,file)=>probeSeedance25ReferenceDuration(buffer,file,'video',{...options,aliyunUpscale:true}),
+    });
+    return {model,taskType:'upscale',payload:{model,metadata:{video_url:[url],bitrate}}};
+  }
   if (model !== ZHENZHEN_UPSCALER_MODEL) {
     throw new Error(`未知 Zhenzhen Upscaler 模型：${model || '(空)'}`);
   }
@@ -5324,12 +5346,18 @@ async function queryKlingV4Task(taskId, model, apiKey, options = {}) {
   return { ...klingV4.normalize(data, model), ...safeProviderTrace(response, data) };
 }
 
+async function queryUpscalerTask(id,key,options={}) {
+  return options.model === dec24.contract.upscale
+    ? queryNov21LegacyVideoTask(id,key,options,[options.model],options.model,'Aliyun query')
+    : queryTask(id,key,options);
+}
 async function submitUpscalerTask(request, apiKey, options = {}) {
   if (!String(apiKey || '').trim()) throw new Error('请先在 API 设置中填写“贞贞的平价AI小屋 API Key”');
   const fetchImpl = getFetchImpl(options);
   const baseUrl = cleanBaseUrl(options.baseUrl);
   const built = await buildUpscalerPayload(request, apiKey, options);
-  const response = await fetchProviderResponse(fetchImpl, `${baseUrl}/v1/videos`, {
+  const endpoint = built.model === dec24.contract.upscale ? '/v1/video/generations' : '/v1/videos';
+  const response = await fetchProviderResponse(fetchImpl, baseUrl + endpoint, {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
@@ -5339,7 +5367,7 @@ async function submitUpscalerTask(request, apiKey, options = {}) {
   }, options, 'seedance.nz Zhenzhen Upscaler 任务提交');
   const data = await responseJson(response, 'seedance.nz Zhenzhen Upscaler 任务提交');
   if (!response.ok) throw createUpstreamError(data, response);
-  const taskId = requiredTaskId(data?.id || data?.task_id || data?.data?.id, 'seedance.nz Zhenzhen Upscaler 任务提交', response);
+  const taskId = requiredTaskId(data?.id || data?.task_id || data?.data?.id || data?.data?.task_id, 'seedance.nz Zhenzhen Upscaler 任务提交', response);
   return { taskId, model: built.model, taskType: built.taskType, ...safeProviderTrace(response, data, { pollCount: 0 }) };
 }
 
@@ -6079,6 +6107,7 @@ async function buildAudioPayload(request, apiKey, options = {}) {
   const model = String(request.model || SEED_AUDIO_MODEL).trim().toLowerCase();
   if (!SEEDANCE_NZ_AUDIO_MODELS.has(model)) throw new Error(`未知 seedance.nz 音频模型：${model}`);
 
+  if (dec24.contract.tts.includes(model)) return {model,payload:dec24.buildSpeech({...request,model})};
   if (model === dec19.contract.lyria4.model) return buildLyria4Payload(request, apiKey, options);
   if (dec02.audioModels.includes(model)) {
     const built = dec02.buildAudio({ ...request, model }), { payload } = built;
@@ -6384,6 +6413,9 @@ async function queryAudioTask(taskId, apiKey, options = {}) {
     if (primary) audioUrls.push(primary);
   }
   const audioModel = String(record?.model || data?.model || options.model || '');
+  if (dec24.contract.tts.includes(options.model) && [record?.model,nested?.model].some(value=>value && value !== options.model)) {
+    throw boundaryError('Speech model mismatch','SPEECH_MODEL_MISMATCH',502);
+  }
   const resultText = status === 'succeeded'
     ? String(isDoubaoVoiceModel(audioModel) ? record?.result_text || '' : (
       content?.voice_id
@@ -6499,16 +6531,22 @@ async function transcribeAudio(request, apiKey, options = {}) {
   const model = String(request.model || WHISPER_MODEL).trim().toLowerCase();
   const mai = model === dec06.contract.transcribe;
   const step = model === dec19.contract.asr;
-  if (model !== WHISPER_MODEL && !mai && !step) throw new Error(`Unknown transcription model: ${model}`);
+  const speech = dec24.contract.asr.includes(model);
+  if (model !== WHISPER_MODEL && !mai && !step && !speech) throw new Error(`Unknown transcription model: ${model}`);
   const responseFormat = String(request.response_format || request.responseFormat || 'json').trim().toLowerCase();
   if (!WHISPER_RESPONSE_FORMATS.has(responseFormat)) {
     throw new Error('Whisper response_format 只支持 json、verbose_json、srt、text 或 vtt');
   }
   if (step && responseFormat !== 'json') throw boundaryError('Stepfun ASR only supports JSON', 'STEP_ASR_FORMAT', 400);
+  if (speech && (!['json','verbose_json'].includes(responseFormat) || request.diarize || request.timestamp_granularities
+    || (request.language && !/^[a-zA-Z-]{2,16}$/.test(request.language)))) throw boundaryError('Invalid speech transcription settings','ASR_SETTINGS',400);
   const maiSettings = mai ? dec06.transcriptionOptions(request, responseFormat) : null;
 
   const file = await mediaBuffer(source, 'audio', 50 * 1024 * 1024, options);
-  const extension = whisperExtension(file);
+  const webm = speech && ['audio/webm','video/webm'].includes(file.mime);
+  const extension = webm ? '.webm' : whisperExtension(file);
+  if (speech && (!webm && String(file.mime).startsWith('video/') || model === dec24.contract.asr[0] &&
+      !['.wav','.mp3','.m4a','.flac','.ogg','.webm'].includes(extension))) throw boundaryError('Expected audio file','ASR_MEDIA',400);
   if (step && String(file.mime || '').startsWith('video/')) throw boundaryError('Stepfun requires audio', 'STEP_ASR_MEDIA', 400);
   if (!extension) {
     throw new Error('Whisper 不支持该文件格式；仅支持 mp3、wav、flac、m4a、mp4、ogg、opus、aac、aiff，不支持 webm');
@@ -6521,6 +6559,7 @@ async function transcribeAudio(request, apiKey, options = {}) {
   form.append('file', new Blob([file.buffer], { type: file.mime || defaultMime('audio') }), fileName);
   form.append('model', model);
   form.append('response_format', responseFormat);
+  if (speech && request.language) form.append('language',request.language);
   if (maiSettings) {
     if (maiSettings.language) form.append('language', maiSettings.language);
     for (const value of maiSettings.timestamps) form.append('timestamp_granularities[]', value);
@@ -6555,7 +6594,7 @@ async function transcribeAudio(request, apiKey, options = {}) {
       if (wordItems.length >= 10000) break;
     }
   }
-  const words = mai && responseFormat === 'verbose_json' ? wordItems.slice(0, 10000).flatMap(item => {
+  const words = (mai || speech) && responseFormat === 'verbose_json' ? wordItems.slice(0, 10000).flatMap(item => {
     const start = Number(item?.start), end = Number(item?.end), word = String(item?.word ?? item?.text ?? '').trim().slice(0, 240);
     return word && Number.isFinite(start) && Number.isFinite(end) && start >= 0 && end >= start
       ? [{ start, end, word, ...(item.speaker != null ? { speaker: String(item.speaker).slice(0, 80) } : {}) }] : [];
@@ -6565,7 +6604,7 @@ async function transcribeAudio(request, apiKey, options = {}) {
     model,
     responseFormat,
     segments,
-    ...(mai && responseFormat === 'verbose_json' ? { words, language: typeof raw?.language === 'string' ? raw.language.slice(0, 80) : undefined,
+    ...((mai || speech) && responseFormat === 'verbose_json' ? { words, language: typeof raw?.language === 'string' ? raw.language.slice(0, 80) : undefined,
       duration: Number.isFinite(raw?.duration) ? raw.duration : undefined } : {}),
     ...safeProviderTrace(response, typeof data === 'object' ? data : {}),
   };
@@ -6650,15 +6689,22 @@ async function buildH3TurboPayload(request, apiKey, options = {}) {
     preparedImages.push({buffer:file.buffer,mime:info.format === 'jpeg' ? 'image/jpeg' : 'image/'+info.format});
   }
   if (video && preparedImages.reduce((sum,file)=>sum+file.buffer.length,0)>spec.imagesBytes) throw Object.assign(new Error('H3 image references exceed combined size limit'),{status:400});
+  let audioSeconds = 0;
   for (const source of request.audios || []) {
     const file = await mediaBuffer(source,'audio',spec.audioBytes,options), buffer = file.buffer;
     const wav = buffer.subarray(0,4).toString()==='RIFF' && buffer.subarray(8,12).toString()==='WAVE';
     const mp3 = buffer.subarray(0,3).toString()==='ID3' || buffer[0]===255 && (buffer[1]&224)===224;
-    if (!wav && !mp3) throw Object.assign(new Error('H3 audio references require MP3/WAV'),{status:400});
+    const extra = spec.maxAudioSeconds && (buffer.subarray(0,4).toString()==='fLaC' ? 'audio/flac'
+      : buffer.subarray(4,8).toString()==='ftyp' ? 'audio/mp4' : null);
+    if (spec.maxAudioSeconds) {
+      audioSeconds += await probeSeedance25ReferenceDuration(buffer,file,'audio',{...options,requiredReferenceStream:true,audioOnly:true});
+      if (audioSeconds > spec.maxAudioSeconds) throw boundaryError('Tudou: 15s total audio limit','TUDOU_DURATION',400);
+    }
+    if (!wav && !mp3 && !extra) throw Object.assign(new Error('H3 unsupported audio format'),{status:400});
     // Decode locally; do not upload a corrupt header or rename an unsupported container.
     await transcodeReferenceAudio(buffer,{...options,normalizeAudioWav:true,maxBytes:100*1024*1024});
     if(spec.audioCoversDuration && await probeSeedance25ReferenceDuration(buffer,file,'audio',options)>Number(payload.seconds)+0.05)throw Object.assign(new Error('H3 digital-human duration must cover the driving audio'),{status:400});
-    preparedAudios.push({buffer,mime:wav?'audio/wav':'audio/mpeg'});
+    preparedAudios.push({buffer,mime:extra || (wav?'audio/wav':'audio/mpeg')});
   }
   if (video && !spec.audioPerFile && preparedAudios.reduce((sum,file)=>sum+file.buffer.length,0)>spec.audioBytes) throw Object.assign(new Error('H3 audio references exceed 10 MiB'),{status:400});
   for (const source of request.videos || []) {
@@ -6860,15 +6906,26 @@ async function queryMagi2VideoTask(taskId, apiKey, options = {}) {
 }
 
 async function decideStructured(request, apiKey, options = {}) {
-  const payload = dec19.buildDecision(request);
   if (!String(apiKey || '').trim()) throw boundaryError('Missing budget-house API Key', 'DECISION_API_KEY', 400);
-  const r = await fetchProviderResponse(getFetchImpl(options), cleanBaseUrl(options.baseUrl) + '/v1/decisions', {
+  const embedding = dec24.contract.embeddings.includes(request.model);
+  const snap = request.model === dec24.contract.snap;
+  const payload = embedding ? dec24.buildEmbedding(request) : snap ? dec24.buildSnap(request) : dec19.buildDecision(request);
+  if (snap && request.images?.length) {
+    payload.state = [payload.state];
+    for (const source of request.images) {
+      const file = await mediaBuffer(source,'image',undefined,options);
+      const png = await sharp(file.buffer).png().toBuffer();
+      payload.state.push({type:'image_url',image_url:{url:'data:image/png;base64,'+png.toString('base64')}});
+    }
+  }
+  const r = await fetchProviderResponse(getFetchImpl(options), cleanBaseUrl(options.baseUrl) + (embedding ? '/v1/embeddings' : '/v1/decisions'), {
     method: 'POST', headers: {'Content-Type':'application/json', Authorization:`Bearer ${apiKey}`},
     body: JSON.stringify(payload),
   }, {...options,requestFamily:'llm'}, 'seedance.nz decisions');
   const data = await responseJson(r, 'seedance.nz decisions');
   if (!r.ok) throw createUpstreamError(data, r);
-  return { ...dec19.decisionResult(data, payload), ...safeProviderTrace(r, data) };
+  const parse = embedding ? dec24.embeddingResult : snap ? dec24.snapResult : dec19.decisionResult;
+  return { ...parse(data, payload), ...safeProviderTrace(r, data) };
 }
 
 async function buildDec19VideoPayload(request, apiKey, options) {
@@ -7041,7 +7098,7 @@ async function queryNov21LegacyVideoTask(taskId, apiKey, options, models, fallba
   if (!models.includes(model) || options.model && options.model !== model || [record.model,nested.model].filter(Boolean).some(value=>api.normalizeResultModel(value)!==model)) throw new Error('Video model mismatch');
   const statuses=[record.status,nested.status].filter(v=>typeof v==='string'&&v.trim()).map(normalizeImageTaskStatus);
   const status=statuses.includes('failed')?'failed':statuses.length&&statuses.every(v=>v==='succeeded')?'succeeded':statuses.includes('running')?'running':'pending';
-  return {taskId,model,status,progress:String(record.progress??''),videoUrl:record.result_url||nested.result_url||nested?.content?.video_url||'',failReason:record.fail_reason||record.error?.message||'',...safeProviderTrace(response,data)};
+  return {taskId,model,status,progress:String(record.progress??''),videoUrl:record.result_url||nested.result_url||record.content?.video_url||nested?.content?.video_url||'',failReason:record.fail_reason||record.error?.message||'',...safeProviderTrace(response,data)};
 }
 
 async function submitMuseVideoTask(request, apiKey, options = {}) {
@@ -7160,7 +7217,7 @@ async function queryImageTask(taskId, apiKey, options = {}) {
   const record = data?.data && typeof data.data === 'object' ? data.data : data;
   const status = normalizeImageTaskStatus(record?.status || data?.status);
   const nested = record?.data && typeof record.data === 'object' ? record.data : {};
-  if ([dec06.contract.image.wonder, MOSS_IMAGE_CONTRACT.portrait.model].includes(options.model)
+  if ([dec06.contract.image.wonder, MOSS_IMAGE_CONTRACT.portrait.model, MOSS_IMAGE_CONTRACT.krea.model].includes(options.model)
     && [record?.model, nested?.model].some(model => model && model !== options.model)) {
     throw boundaryError('Provider returned a different image model', 'IMAGE_MODEL_MISMATCH', 502);
   }
@@ -8018,6 +8075,7 @@ module.exports = {
   submitKlingTask,
   queryKlingV4Task,
   submitUpscalerTask,
+  queryUpscalerTask,
   submitFashVsrTask,
   submitVosr2VideoTask,
   submitAnimateMotionTransferTask,

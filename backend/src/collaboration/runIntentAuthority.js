@@ -1,4 +1,5 @@
 const h3Turbo = require('../shared/h3TurboContract.json');
+const dec24 = require('../shared/dec24MediaContract.json');
 const dec19 = require('../providers/dec19Media');
 const dec18 = require('../shared/dec18MediaContract.json');
 const pmf = require('../shared/previewMuseFluxContract.json');
@@ -77,7 +78,7 @@ const IMAGE_RUNTIME_MODELS = Object.freeze({
   [newModels.contract.anima.tab]:{defaultModel:newModels.contract.anima.model,models:[newModels.contract.anima.model,newModels.contract.anima.baseModel]},
   [pmf.hy.model]: { defaultModel: pmf.hy.model, models: [pmf.hy.model] },
   [pmf.muse.imageModel]: { defaultModel: pmf.muse.imageModel, models: [pmf.muse.imageModel, dec18.muse.image] },
-  [mossImageContract.model]: { defaultModel: mossImageContract.model, models: [mossImageContract.model, mossImageContract.jc.model, mossImageContract.portrait.model] },
+  [mossImageContract.model]: { defaultModel: mossImageContract.model, models: [mossImageContract.model, mossImageContract.jc.model, mossImageContract.krea.model, mossImageContract.portrait.model] },
   [nov19.kling.model]:{defaultModel:nov19.kling.model,models:[nov19.kling.model,nov21.longImage.model]},
   'mai-image-2-6': { defaultModel: maiImageContract.models[0], models: [...maiImageContract.models,...nov19.mai.models] },
   'gpt-image-2': {
@@ -176,6 +177,7 @@ const VIDEO_RUNTIME_MODELS = Object.freeze({
   'seedance-2.0': ['seedance-2.0'],
   'seedance-2.0-discount': require('../shared/seedanceDiscountContract.json').models.filter(model => model.startsWith('seedance-2.0-')),
   'seedance-2.5': require('../shared/creativeModelCatalog.json').video.filter(entry => entry.family === 'seedance-2.5' && entry.provider === 'seedance-nz').map(entry => entry.model),
+  'zhenzhen-upscaler': ['zhenzhen-upscaler',dec24.upscale],
   'vosr2-video-upscale': ['vosr2-video-upscale'],
   [h3Turbo.video.model]: Object.values(h3Turbo).filter(spec => spec === h3Turbo.video || spec.video).map(spec => spec.model),
   'magi-2': [...magi2.models, dec19.contract.magi],
@@ -212,7 +214,7 @@ const SEEDANCE_NZ_IMAGE_RUNTIME_MODELS = new Set([
   pmf.hy.model, pmf.muse.imageModel, dec18.muse.image, ...pmf.flux.models,
   mossImageContract.model,
   mossImageContract.jc.model,
-  mossImageContract.portrait.model,
+  mossImageContract.krea.model, mossImageContract.portrait.model,
   ...nbDoubaoContract.banana.models,
   nov21.longImage.model, nov19.kling.model,...nov19.mai.models,
   ...maiImageContract.models,
@@ -230,6 +232,7 @@ const SEEDANCE_NZ_IMAGE_RUNTIME_MODELS = new Set([
   'qwen-image-global-2.1',
 ]);
 const SEEDANCE_NZ_VIDEO_RUNTIME_MODELS = new Set([
+  ...VIDEO_RUNTIME_MODELS['zhenzhen-upscaler'],
   ...VIDEO_RUNTIME_MODELS['flux-3-video'],
   ...dec06Videos, 'FlashVSR_video_upscale',
   ...magi2.models, ...happyWan.models, ...nov21.heygen.models, ...VIDEO_RUNTIME_MODELS[h3Turbo.video.model],
@@ -562,6 +565,8 @@ function providerDeclarationForNode(node, context = {}) {
       'seed-audio': boundedString(data.seedAudioModel) || 'doubao-seed-audio-1.0',
       whisper: 'whisper-1',
       'mai-transcribe': dec06.transcribe,
+      inworld: [...dec24.tts.slice(0,2),dec24.asr[0]].includes(data.inworldModel) ? data.inworldModel : dec24.tts[0],
+      voxtral: [dec24.tts[2],...dec24.asr.slice(1)].includes(data.voxtralModel) ? data.voxtralModel : dec24.tts[2],
       'stepfun-asr': dec19.contract.asr,
       'step-audio-tts': dec19.contract.tts.model,
       lyria: data.lyriaModel === dec19.contract.lyria4.model ? dec19.contract.lyria4.model : 'flowmusic',
@@ -629,7 +634,7 @@ function providerDeclarationForNode(node, context = {}) {
   }
 
   if (type === 'llm') {
-    if (data.llmDecisionMode === true) return {provider:'seedance-nz',model:dec19.contract.decision.model};
+    if (data.llmDecisionMode === true) return {provider:'seedance-nz',model:[dec24.snap,...dec24.embeddings].includes(data.decisionModel) ? data.decisionModel : dec19.contract.decision.model};
     if (data.llmApiSource === 'seedance-nz') {
       const model = boundedString(data.providerModel) || 'bytedance/doubao-seed-2.0-mini';
       if (!SEEDANCE_NZ_LLM_MODEL_SET.has(model)) {

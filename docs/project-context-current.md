@@ -1,14 +1,14 @@
 # 当前项目上下文
 
-更新：2026-12-21。仅维护当前事实；规则见根 `SKILL.md` 和 `AGENTS.md`。预算80行/8 KiB，历史见专题。
+更新：2026-12-24。[v3.7.3](release-v3.7.3.md) 待发布：[小屋 20 模型及 22 工作流](dec24-media.md)。
 
 - 默认目录 `E:\PenguinPravite\T8-penguin-canvas`；branch `codex/release-v3.0.8-volcengine-assets-ux`，common dir `.git`。开工以 worktree 门为准。
-- [v3.7.2](release-v3.7.2.md) 双平台已发，清单已验；现场/F8–F10 后补。
+- [v3.7.2](release-v3.7.2.md) 双平台已发；现场/F8–F10 后补。
 - [v3.7.1](release-v3.7.1.md)、[v3.7.0](release-v3.7.0.md)、[v3.6.9](release-v3.6.9.md) 双平台已发。
 
 ## 当前检查点
 
-数据路径迁移与原目录保护见[专题](desktop-data-storage.md)。
+[数据路径迁移与保护](desktop-data-storage.md)。
 
 | 事项 | 当前事实与下一步 |
 | --- | --- |

@@ -3533,7 +3533,7 @@ router.get('/image/seedance-nz/status/:tid', async (req, res) => {
   const settings = loadRawSettings();
   const remembered = recallTaskMeta(req.params.tid, 'seedance-nz-image');
   const benModel = require('../shared/relayBenContract.json').ben.model;
-  const explicitModel = [benModel, require('../shared/dec06MediaContract.json').image.wonder, require('../shared/mossImageContract.json').portrait.model, banana3Budget.layers, banana3Budget.layersLowprice].includes(req.query.model) ? req.query.model : undefined;
+  const explicitModel = [benModel, require('../shared/dec06MediaContract.json').image.wonder, require('../shared/mossImageContract.json').portrait.model, require('../shared/mossImageContract.json').krea.model, banana3Budget.layers, banana3Budget.layersLowprice].includes(req.query.model) ? req.query.model : undefined;
   if (explicitModel && remembered?.model && remembered.model !== explicitModel) {
     return res.status(400).json({ success: false, error: '图像任务模型不匹配' });
   }
@@ -4396,10 +4396,13 @@ router.post('/video/upscaler/submit', async (req, res) => {
 router.get('/video/upscaler/status/:tid', async (req, res) => {
   const settings = loadRawSettings();
   const remembered = recallTaskMeta(req.params.tid, 'upscaler-nz');
+  const upscaleModel = remembered?.model || req.query.model;
   const apiKey = String(remembered?.apiKey || settings?.zhenzhenSd2ApiKey || '').trim();
   if (!apiKey) return res.status(400).json({ success: false, error: '缺少贞贞的平价AI小屋 API Key' });
   try {
-    const result = await seedanceNz.queryTask(req.params.tid, apiKey);
+    const result = upscaleModel === 'aliyun-video-superres'
+      ? await seedanceNz.queryUpscalerTask(req.params.tid, apiKey, {model:upscaleModel})
+      : await seedanceNz.queryTask(req.params.tid, apiKey);
     const materialized = await materializeRemoteTaskOutput({
       status: result.status,
       remoteUrl: result.videoUrl,
@@ -5337,7 +5340,7 @@ router.get('/audio/seed-audio/status/:tid', async (req, res) => {
   if (!apiKey) return res.status(400).json({ success: false, error: '缺少贞贞的平价AI小屋 API Key' });
   try {
     const dec02 = require('../providers/dec02Media');
-    const recoveredModel = [...dec02.audioModels, ...nov19.audio.models, require('../shared/dec19MediaContract.json').tts.model, require('../shared/dec19MediaContract.json').lyria4.model, seedTts3.model, 'doubao-voice-clone', 'doubao-seed-icl-2.0'].includes(String(req.query.model)) ? String(req.query.model) : '';
+    const recoveredModel = [...require('../shared/dec24MediaContract.json').tts, ...dec02.audioModels, ...nov19.audio.models, require('../shared/dec19MediaContract.json').tts.model, require('../shared/dec19MediaContract.json').lyria4.model, seedTts3.model, 'doubao-voice-clone', 'doubao-seed-icl-2.0'].includes(String(req.query.model)) ? String(req.query.model) : '';
     const model = remembered?.model || recoveredModel;
     const seed15 = dec02.audioModels.includes(model);
     const result = await seedanceNz.queryAudioTask(req.params.tid, apiKey, { model, signal: req.t8AbortSignal,

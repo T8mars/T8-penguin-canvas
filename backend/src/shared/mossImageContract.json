@@ -10,5 +10,6 @@
     "resolutions": ["1k", "2k", "4k"],
     "defaultResolution": "1k",
     "maxImages": 0
-  }
+  },
+  "krea": {"model": "comfyui-moss-krea2", "defaultRatio": "3:4", "resolutions": ["1k", "2k", "4k"], "defaultResolution": "1k", "maxImages": 0, "maxPrompt": 4000, "ratios": ["1:1", "3:4", "4:3", "16:9", "9:16"]}
 }

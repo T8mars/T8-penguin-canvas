@@ -1,0 +1,51 @@
+{
+  "schema": "t8-workflow-fragment",
+  "version": 1,
+  "title": "inworld-tts-2-flash",
+  "nodes": [
+    {
+      "id": "generation",
+      "type": "audio",
+      "position": {
+        "x": 400,
+        "y": 60
+      },
+      "data": {
+        "label": "inworld-tts-2-flash",
+        "reuseResult": false,
+        "audioProviderMode": "inworld",
+        "apiModel": "inworld-tts-2-flash",
+        "inworldModel": "inworld-tts-2-flash",
+        "prompt": "春天的花园里，几只小鸟正在唱歌。",
+        "inworldVoice": "Mei",
+        "inworldSpeed": 1
+      }
+    },
+    {
+      "id": "result",
+      "type": "output",
+      "position": {
+        "x": 850,
+        "y": 60
+      },
+      "data": {
+        "label": "输出素材",
+        "outputType": "audio"
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "output",
+      "source": "generation",
+      "target": "result",
+      "sourceHandle": "audio-0"
+    }
+  ],
+  "nodeCount": 2,
+  "edgeCount": 1,
+  "nodeTypes": [
+    "audio",
+    "output"
+  ]
+}

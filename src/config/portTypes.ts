@@ -310,14 +310,14 @@ export function resolveNodeConnectionPorts(node: Node | null | undefined): NodeC
   if (!authority.resolved) return authority;
   const data = ((node.data || {}) as Record<string, unknown>);
   const isBuiltIn = !data.providerId && (!data.providerSource || ['zhenzhen', 'seedance-nz'].includes(String(data.providerSource)));
-  if (node.type === 'image' && isBuiltIn && data.model === moss.model && data.apiModel === moss.portrait.model) {
+  if (node.type === 'image' && isBuiltIn && data.model === moss.model && (data.apiModel === moss.krea.model || data.apiModel === moss.portrait.model)) {
     return { ...authority, inputs: authority.inputs.map(port => portWithKinds(port, ['text'])) };
   }
   if (node.type === 'image' && isBuiltIn && (data.model === relayBen.ben.model || data.model === dec06.image.wonder)) {
     return { ...authority, inputs: authority.inputs.map(port => ({ ...portWithKinds(port, ['image']), maxConnections: 1 })) };
   }
   if (node.type === 'llm' && data.llmDecisionMode === true) {
-    return { ...authority, inputs:authority.inputs.map(port=>portWithKinds(port,['text'])), outputs:authority.outputs.map(port=>portWithKinds(port,['text'])) };
+    return { ...authority, inputs:authority.inputs.map(port=>portWithKinds(port,data.decisionModel === 'zhenzhen/subq-snap-1.3' ? ['text','image'] : ['text'])), outputs:authority.outputs.map(port=>portWithKinds(port,['text'])) };
   }
   if (node.type === 'audio' && data.audioProviderMode === 'lyria' && data.lyriaModel === DEC19.lyria4.model) {
     return { ...authority,
@@ -325,8 +325,9 @@ export function resolveNodeConnectionPorts(node: Node | null | undefined): NodeC
       outputs: authority.outputs.filter(port => port.id === 'audio-0').map(port => portWithKinds(port, ['audio'])),
     };
   }
-  if (node.type === 'audio' && (data.audioProviderMode === 'stepfun-asr' || data.audioProviderMode === 'step-audio-tts')) {
-    const asr = data.audioProviderMode === 'stepfun-asr';
+  if (node.type === 'audio' && (data.audioProviderMode === 'stepfun-asr' || data.audioProviderMode === 'step-audio-tts' || data.audioProviderMode === 'inworld' || data.audioProviderMode === 'voxtral')) {
+    const asr = data.audioProviderMode === 'stepfun-asr' || (data.audioProviderMode === 'inworld' && data.inworldModel === 'inworld-stt-1.5')
+      || (data.audioProviderMode === 'voxtral' && ['voxtral-mini-transcribe-3.1','voxtral-small-transcribe-3.1'].includes(String(data.voxtralModel)));
     return { ...authority, inputs:authority.inputs.filter(port=>port.id==null).map(port=>({...portWithKinds(port,asr?['audio']:['text']),...(asr?{maxConnections:1}:{})})),
       outputs:authority.outputs.filter(port=>asr ? port.id === 'text' : port.id === 'audio-0').map(port=>portWithKinds(port,asr?['text']:['audio'])) };
   }
@@ -339,7 +340,11 @@ export function resolveNodeConnectionPorts(node: Node | null | undefined): NodeC
     if (sd26Ports) return { ...authority, inputs:authority.inputs.map(port=>portWithKinds(port,sd26Ports)),
       outputs:[...authority.outputs.map(port=>portWithKinds(port,['video'])),
         ...(model.startsWith('seedance-2.6-global-') ? [{...authority.outputs[0],id:'last',kinds:['image' as const]}] : [])] };
-    if (isBuiltIn && (model === relayBen.relay.model || model === dec16.segment.model || model === dec18.erase.model)) {
+    if (isBuiltIn && model === 'minimax-h3-turbo/se-tudou-drama') {
+      return { ...authority, inputs:authority.inputs.map(port=>portWithKinds(port,['text','image','audio'])),
+        outputs:authority.outputs.map(port=>portWithKinds(port,['video'])) };
+    }
+    if (isBuiltIn && (model === 'aliyun-video-superres' || model === relayBen.relay.model || model === dec16.segment.model || model === dec18.erase.model)) {
       return { ...authority, inputs: authority.inputs.map(port => ({ ...portWithKinds(port, ['video']), maxConnections: 1 })), outputs: authority.outputs.map(port => portWithKinds(port, ['video'])) };
     }
     if (isBuiltIn && [dec16.kling.text, dec16.kling.image, dec16.kling.draft, dec16.pixverse.model].includes(model)) {

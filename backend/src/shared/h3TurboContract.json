@@ -383,5 +383,6 @@
     "minSeconds": 3,
     "audioTags": true,
     "wuxiaToggle": true
-  }
+  },
+  "tudou": {"model": "minimax-h3-turbo/se-tudou-drama", "video": true, "nativeSeed": true, "audioTags": true, "promptBytes": 10000, "maxImages": 9, "maxAudios": 3, "maxVideos": 0, "imageBytes": 20971520, "imagesBytes": 83886080, "audioBytes": 10485760, "maxAudioSeconds": 15, "ratios": ["16:9", "9:16", "1:1", "4:3", "3:4", "21:9"], "resolutions": ["480p", "608p", "672p", "704p", "768p", "1088p"], "defaultResolution": "480p", "minSeconds": 3}
 }
