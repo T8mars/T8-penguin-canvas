@@ -1,13 +1,17 @@
 {
   "releaseV373": {
-    "status": "prepared",
+    "status": "released",
+    "sourceCommit": "b99668ee3fc1165a48b5becc9d56a57a89c8eafb",
+    "windows": "verified",
+    "mac": "success",
     "version": "3.7.3",
     "tag": "v3.7.3",
     "details": "docs/release-v3.7.3.md",
     "postReleaseEvidence": "owner-approved-post-release-v3.7.3"
   },
   "budgetMediaDec24": {
-    "status": "prepared",
+    "status": "released-v3.7.3",
+    "releaseIncluded": true,
     "releaseVersion": "3.7.3",
     "modelCount": 20,
     "workflowCount": 22,

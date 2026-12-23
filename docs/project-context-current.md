@@ -1,6 +1,6 @@
 # 当前项目上下文
 
-更新：2026-12-24。[v3.7.3](release-v3.7.3.md) 待发布：[小屋 20 模型及 22 工作流](dec24-media.md)。
+更新：2026-12-24。[v3.7.3](release-v3.7.3.md) 双平台已发，清单已验：[小屋 20 模型及 22 工作流](dec24-media.md)。
 
 - 默认目录 `E:\PenguinPravite\T8-penguin-canvas`；branch `codex/release-v3.0.8-volcengine-assets-ux`，common dir `.git`。开工以 worktree 门为准。
 - [v3.7.2](release-v3.7.2.md) 双平台已发；现场/F8–F10 后补。
