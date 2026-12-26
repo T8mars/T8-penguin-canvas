@@ -15,6 +15,7 @@ export const VIDEO_HISTORY_EXTRA_FIELDS: Record<string, { label: string; type: '
   pixverseV7Mode: { label: 'PixVerse V7 mode', type: 'string' },
   pixverseV7GenerateAudio: { label: 'PixVerse V7 audio', type: 'boolean' },
   pixverseV7Nsfw: { label: 'PixVerse V7 content check', type: 'boolean' },
+  kling45Mode: { label: 'Kling 4.5 image mode', type: 'string' },
   kling45Watermark: { label: 'Kling 4.5 watermark', type: 'boolean' },
   kling45DraftId: { label: 'Kling 4.5 draft task ID', type: 'string' },
   vivixMode: { label: 'Vivix mode', type: 'string' }, vivixPeMode: { label: 'Vivix prompt enhancement', type: 'string' },

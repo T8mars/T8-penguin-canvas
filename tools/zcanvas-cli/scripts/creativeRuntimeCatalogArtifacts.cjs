@@ -540,7 +540,7 @@ function buildRuntimeCatalog() {
             } : {
               inputKinds: option.value === dec16.kling.image ? ['text', 'image'] : ['text'],
               minimumReferenceImages: option.value === dec16.kling.image ? 1 : 0,
-              watermarkField: 'kling45Watermark', draftResolution: '480p',
+              ...(option.value === dec16.kling.image ? {modes:dec16.kling.modes,modeField:'kling45Mode',maxFrameImages:2,referenceRatios:dec16.kling.ratios} : {}), prompt:true, draftResolution: '480p',
             }),
           } : dec06Videos.includes(option.value) && !dec19.videoModels.includes(option.value) && option.value !== relay.model ? {
             sharedParameterContract: 'backend/src/shared/dec06MediaContract.json', endpoint: '/v1/video/generations',
@@ -579,7 +579,7 @@ function buildRuntimeCatalog() {
           ...(family.kind==='heygen'?{sharedParameterContract:'backend/src/shared/nov21ModelsContract.mjs',endpoint:'/v1/video/generations',durationFromInput:true,defaultDuration:undefined,promptMaxCharacters:5000,avatarField:'heygenAvatar',voiceField:'heygenVoice',motionField:'heygenMotionPrompt',audioExcludesPromptAndVoice:true}:{}),
           ...(String(option.value).includes('-discount-') && family.kind === 'seedance25' ? { sharedParameterContract: 'backend/src/shared/seedanceDiscountContract.mjs', endpoint: '/v1/videos', supportsDraft: false, audioAlwaysOn: true, supportsLastFrameOutput: false, referenceTaskTypes: option.value.endsWith('-multi') ? ['reference'] : [] } : {}),
           ...(String(option.value).includes('-flash-') && family.kind === 'seedance25' ? {sharedParameterContract:'backend/src/shared/seedance25FlashContract.mjs',supportsDraft:false,referenceTaskTypes:['auto','reference','edit','extend'],referenceTaskTypeField:'seedance25ReferenceTaskType',referenceDuration:{min:2,max:30,totalMax:30}} : {}),
-          ...(String(option.value).endsWith('-draft-to-video') ? { noPrompt: true, inputMode: 'completed-draft-task-id', draftTaskIdField: 'seedance25DraftTaskId', outputFormats: ['mp4','mov'], outputResolution: 'native1080p', sharedParameterContract: 'backend/src/shared/seedream55DraftContract.mjs' } : {}),
+          ...(option.value !== dec16.kling.draft && String(option.value).endsWith('-draft-to-video') ? { noPrompt: true, inputMode: 'completed-draft-task-id', draftTaskIdField: 'seedance25DraftTaskId', outputFormats: ['mp4','mov'], outputResolution: 'native1080p', sharedParameterContract: 'backend/src/shared/seedream55DraftContract.mjs' } : {}),
           ...(option.value === models.TOPAZ_VIDEO_UPSCALE_MODEL ? {
             restorationModels: models.TOPAZ_VIDEO_CONTRACT.qualities,
             defaultRestorationModel: models.TOPAZ_VIDEO_CONTRACT.defaultQuality,
@@ -690,6 +690,14 @@ function buildRuntimeCatalog() {
 
   for(const model of nov21.gemini.models)audio.push(modelEntry('audio','seedance-nz',model,model,'gemini-tts',{tabLabel:'Gemini 2.5 TTS',sharedParameterContract:'backend/src/shared/nov21ModelsContract.mjs',format:'wav',sampleRate:24000,channels:1}));
   const actions = [];
+  for (const [model, spec] of Object.entries(require('../../../backend/src/shared/nzComfyApps.json'))) {
+    const fields = {
+      nodeType:'nzComfyApp', endpoint:'/v1/'+spec.kind+'/generations', group:spec.group,
+      inputKinds:[...(spec.prompt ? ['text'] : []),...Object.keys(spec.inputs).map(k=>k.slice(0,-1))],
+      outputCount:spec.outputs, sharedParameterContract:'backend/src/shared/nzComfyApps.json',
+    };
+    ({image,video,audio})[spec.kind].push(modelEntry(spec.kind,'seedance-nz',model,spec.en,'nzComfyApp',fields));
+  }
   actions.push(actionEntry('model3d','seedance-nz',nov21.miora.model,nov21.miora.model,'miora-3d','model3d',{tab:'Miora 3D',endpoint:'/v1/3d/generations',viewOrder:nov21.miora.views,maximumReferenceImages:8,sharedParameterContract:'backend/src/shared/nov21ModelsContract.mjs',preserveAllFiles:true}));
   for (const item of tripo3d.contract.models) actions.push(actionEntry('model3d', 'seedance-nz', item.id, item.id, 'tripo-3d', 'model3d', {
     tab: 'Tripo 3D', endpoint: '/v1/3d/generations', family: item.group, mode: item.mode,

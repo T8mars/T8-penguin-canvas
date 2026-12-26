@@ -1,0 +1,66 @@
+{
+  "schema": "t8-workflow-fragment",
+  "version": 1,
+  "title": "comfyui-voxcpm2",
+  "nodes": [
+    {
+      "id": "source-0",
+      "type": "upload",
+      "position": {
+        "x": 0,
+        "y": 60
+      },
+      "data": {
+        "label": "1 · audio",
+        "uploadType": "audio",
+        "lockedUploadType": "audio"
+      }
+    },
+    {
+      "id": "generation",
+      "type": "nzComfyApp",
+      "position": {
+        "x": 400,
+        "y": 60
+      },
+      "data": {
+        "label": "comfyui-voxcpm2",
+        "reuseResult": false,
+        "model": "comfyui-voxcpm2",
+        "appParams": {},
+        "prompt": "清晨的阳光洒在湖面上。"
+      }
+    },
+    {
+      "id": "result",
+      "type": "output",
+      "position": {
+        "x": 850,
+        "y": 60
+      },
+      "data": {
+        "label": "输出素材",
+        "outputType": "audio"
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "input-0",
+      "source": "source-0",
+      "target": "generation"
+    },
+    {
+      "id": "output",
+      "source": "generation",
+      "target": "result"
+    }
+  ],
+  "nodeCount": 3,
+  "edgeCount": 2,
+  "nodeTypes": [
+    "upload",
+    "nzComfyApp",
+    "output"
+  ]
+}

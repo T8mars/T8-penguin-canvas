@@ -3,22 +3,22 @@
 > Machine-generated from the real Canvas Node Schema, creative capability manifest,
 > runtime model/action catalog, and handler bindings. Do not edit by hand.
 
-- Aggregate SHA-256: `466b73a8879d4af83b10378c8d43abcecaa7280702701f33b6ca7e74b98f5762`
+- Aggregate SHA-256: `ff66131935441e8a7ed014559d659ee9105c9fc6ca7d9c201ce6d46bd31eb2e9`
 - Capabilities / handlers: **39 / 39**
-- Canvas nodes: **86**
-- Referenced / unreferenced nodes: **77 / 9**
-- Accounted / unexplained nodes: **86 / 0**
-- Direct capability nodes: **77**
+- Canvas nodes: **87**
+- Referenced / unreferenced nodes: **78 / 9**
+- Accounted / unexplained nodes: **87 / 0**
+- Direct capability nodes: **78**
 - Internal compatibility nodes: **1**
 - Semantically superseded nodes: **8**
 - Public capability gaps: **0**
 - Fully operable nodes: **22**
-- Runtime model/action entries: **516**
-- Dynamic node inventory (total / executable / generatable): **86 / 67 / 14**
-- Dynamic runtime inventory (LLM / image / video / audio / actions): **34 / 114 / 220 / 40 / 108**
+- Runtime model/action entries: **538**
+- Dynamic node inventory (total / executable / generatable): **87 / 68 / 14**
+- Dynamic runtime inventory (LLM / image / video / audio / actions): **34 / 119 / 235 / 42 / 108**
 - Operation risk contracts: **196** (L0 115, L1 53, L2 28, L3 0)
 - Unknown node references: **0**
-- Coverage receipt: `t8-creative-capability-coverage-receipt-v1` / `c54386e2fd551ffa48f7d8710f679638162bdbde70cec12c7ae337af0a53bf7c`
+- Coverage receipt: `t8-creative-capability-coverage-receipt-v1` / `f697f435d0ed4e3760de61108e85fda78120c846d6688c4e1f66c26a34d746bc`
 
 “Understand” means the node exists in the authoritative schema. Other columns are true only
 when at least one registered high-level capability explicitly advertises that operation.
@@ -44,6 +44,7 @@ when at least one registered high-level capability explicitly advertises that op
 | `video-edit` 视频剪辑 | core | direct-capability | — | — | `canvas.node-add`, `delivery.package`, `video-edit.compose` | yes | yes | yes | yes | yes | yes |
 | `seedance` SD2.0 | core | direct-capability | yes | — | `canvas.node-add`, `create.video`, `edit.video` | yes | yes | yes | yes | yes | yes |
 | `seedance26` SD2.6 | core | direct-capability | yes | — | `canvas.node-add`, `create.video` | yes | yes | yes | yes | yes | yes |
+| `nzComfyApp` 小屋 ComfyUI 应用 | core | direct-capability | yes | — | `canvas.node-add` | yes | yes | yes | — | yes | yes |
 | `seedance25` SD2.5 | core | direct-capability | yes | — | `canvas.node-add`, `create.video` | yes | yes | yes | yes | yes | yes |
 | `fashvsr-video-upscale` FlashVSR 视频超分 | core | direct-capability | yes | — | `canvas.node-add` | yes | yes | yes | — | yes | yes |
 | `director-storyboard` 导演分镜台 | core | direct-capability | yes | — | `canvas.node-add`, `director.materialize`, `video-edit.compose` | yes | yes | yes | yes | yes | yes |
@@ -118,9 +119,9 @@ Catalog presence only means “known”. Every runtime entry is generated fail-c
 receive installed / credential / region readiness at request time before it is executable.
 
 - llm: **34**
-- image: **114**
-- video: **220**
-- audio: **40**
+- image: **119**
+- video: **235**
+- audio: **42**
 - actions: **108**
 
 ## Coverage audit
@@ -130,7 +131,7 @@ receive installed / credential / region readiness at request time before it is e
 - Internal compatibility: `rh-config`
 - Semantically superseded: `multi-angle-3d`, `panorama-720`, `penguin-portrait`, `portrait-metadata`, `storyboard-grid`, `browser`, `edit`, `video-output`
 - Public capability gaps: none
-- Referenced without run coverage: `model-3d-upload`, `model-3d-preview`, `world-scene`, `model-3d`, `grok-image-tools`, `material-set`, `generation-target`, `feishu-bitable-input`, `volcengine-assets`, `feishu-bitable-output`, `video`, `fashvsr-video-upscale`, `script-master`, `mv-music-master`, `runninghub`, `runninghub-wallet`, `rh-tools`, `rh-toolbox`, `vibex`, `fal-toolbox`, `codex-cli-agent`, `codex-image-conjure`, `artist-style-master`, `anime-tag-master`, `comfyui-store`, `comfyui-app-maker`, `drawing-board`, `image-compare`, `frame-pair`, `loop`, `random-route`, `subflow`, `pick-from-set`, `text-split`, `resize`, `combine`, `grid-crop`, `grid-editor`, `idea`, `bp`, `relay`, `remove-ai-watermark`, `cinematic`, `video-motion`, `multi-angle-visual`, `portrait-master`, `pose-master`, `aggregate-parser`, `batch-processor`, `batch-tagger`, `topaz-image-upscale`, `topaz-video-upscale`, `face-expression-3d`, `previs-studio`, `panorama-3d`
+- Referenced without run coverage: `model-3d-upload`, `model-3d-preview`, `world-scene`, `model-3d`, `grok-image-tools`, `material-set`, `generation-target`, `feishu-bitable-input`, `volcengine-assets`, `feishu-bitable-output`, `video`, `nzComfyApp`, `fashvsr-video-upscale`, `script-master`, `mv-music-master`, `runninghub`, `runninghub-wallet`, `rh-tools`, `rh-toolbox`, `vibex`, `fal-toolbox`, `codex-cli-agent`, `codex-image-conjure`, `artist-style-master`, `anime-tag-master`, `comfyui-store`, `comfyui-app-maker`, `drawing-board`, `image-compare`, `frame-pair`, `loop`, `random-route`, `subflow`, `pick-from-set`, `text-split`, `resize`, `combine`, `grid-crop`, `grid-editor`, `idea`, `bp`, `relay`, `remove-ai-watermark`, `cinematic`, `video-motion`, `multi-angle-visual`, `portrait-master`, `pose-master`, `aggregate-parser`, `batch-processor`, `batch-tagger`, `topaz-image-upscale`, `topaz-video-upscale`, `face-expression-3d`, `previs-studio`, `panorama-3d`
 - Operations without risk contracts: none
 - Capabilities without handlers: none
 - Capabilities without verification contracts: none

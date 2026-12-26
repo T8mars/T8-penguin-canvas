@@ -30,9 +30,11 @@
         "mainId": "kling-v3.0",
         "model": "kling-v4.5-preview-i2v",
         "videoBuiltinSource": "seedance-nz",
-        "duration": 3,
+        "duration": 4,
         "resolution": "480p",
-        "ratio": "adaptive"
+        "ratio": "16:9",
+        "kling45Mode": "frame",
+        "prompt": "Slowly push in towards the subject"
       }
     },
     {

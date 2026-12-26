@@ -13,6 +13,7 @@ export type NodeType =
   | 'seedance'
   | 'seedance25'
   | 'seedance26'
+  | 'nzComfyApp'
   | 'fashvsr-video-upscale'
   | 'director-storyboard'
   | 'story'

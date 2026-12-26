@@ -8,8 +8,10 @@
     "tiers": [
       "flash",
       "standard",
-      "global-standard"
+      "global-standard",
+      "global-flash"
     ],
+    "globalFlashResolutions": ["720p", "480p", "native1080p"],
     "modes": [
       "t2v",
       "i2v",

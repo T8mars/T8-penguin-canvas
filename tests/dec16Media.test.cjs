@@ -66,11 +66,11 @@ test('Kling 4.5 isolates draft requests and sends real ordered JPG/PNG inputs fo
       uploads.push(init.body.get('file').type);
       return Response.json({ url: 'https://fixture.example/' + uploads.length + '.png' });
     } };
-  const result = await buildDec06VideoPayload({ model: kling.image, images, seconds: 3, resolution: '480p' }, 'kling-fixture', options);
+  const result = await buildDec06VideoPayload({ model: kling.image, images, prompt: "Motion", seconds: 4, resolution: '480p' }, 'kling-fixture', options);
   assert.deepEqual(uploads, ['image/png', 'image/png']);
-  assert.deepEqual(result.payload, { model: kling.image, seconds: '3', metadata: { resolution: '480p', watermark: false },
+  assert.deepEqual(result.payload, { model: kling.image, prompt: 'Motion', seconds: '4', metadata: { resolution: '480p', generation_type: 'frame' },
     images: ['https://fixture.example/1.png', 'https://fixture.example/2.png'] });
-  await assert.rejects(buildDec06VideoPayload({ model: kling.image, images: [images[0], await makeImage(299, 'black')] }, 'kling-fixture', options),
+  await assert.rejects(buildDec06VideoPayload({ model: kling.image, prompt: "Motion", images: [images[0], await makeImage(299, 'black')] }, 'kling-fixture', options),
     { code: 'VIDEO_REFERENCE_IMAGE_LIMIT' });
   assert.equal(uploads.length, 2);
 });

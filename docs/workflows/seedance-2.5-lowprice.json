@@ -1,0 +1,50 @@
+{
+  "schema": "t8-workflow-fragment",
+  "version": 1,
+  "title": "seedance-2.5-lowprice",
+  "nodes": [
+    {
+      "id": "generation",
+      "type": "nzComfyApp",
+      "position": {
+        "x": 400,
+        "y": 60
+      },
+      "data": {
+        "label": "seedance-2.5-lowprice",
+        "reuseResult": false,
+        "model": "seedance-2.5-lowprice",
+        "appParams": {
+          "seconds": 4,
+          "ratio": "16:9"
+        },
+        "prompt": "The subject moves gently. Soft daylight, steady camera."
+      }
+    },
+    {
+      "id": "result",
+      "type": "output",
+      "position": {
+        "x": 850,
+        "y": 60
+      },
+      "data": {
+        "label": "输出素材",
+        "outputType": "video"
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "output",
+      "source": "generation",
+      "target": "result"
+    }
+  ],
+  "nodeCount": 2,
+  "edgeCount": 1,
+  "nodeTypes": [
+    "nzComfyApp",
+    "output"
+  ]
+}

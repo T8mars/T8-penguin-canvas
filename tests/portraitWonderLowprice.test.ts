@@ -48,7 +48,7 @@ test('budget-only placement; previous SD2.6 node, Moss and default choices uncha
   assert.equal(moss.apiModelOptions[2]?.value,portrait);
   assert.equal(moss.apiModelOptions[3]?.value,'comfyui-moss-krea2');
   assert.equal(IMAGE_MODELS.find(m => m.id === wonder)?.tabLabel, '顶级图像放大');
-  assert.equal(sd26Models.length,9);
+  assert.equal(sd26Models.length,12);
   assert.ok(!sd26Models.includes(sd.lowprice));
   const family = videoModelsForSource('seedance-nz').find(m => m.id === sd.family)!;
   assert.deepEqual(family.apiModelOptions.map(o => o.value), [...sd26Models, sd.lowprice, sd.flashLowprice]);

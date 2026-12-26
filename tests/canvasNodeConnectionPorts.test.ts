@@ -60,6 +60,8 @@ const EXPECTED_SIGNATURES: Record<string, string> = {
   'video-edit': 'static|null[video]->null[video|audio]',
   seedance: 'static|null[text|image|video|audio]->null[video]',
   seedance25: 'static|null[text|image|video|audio]->null[video]',
+  seedance26: 'video|null[text|image|video|audio]->null[video]',
+  nzComfyApp: 'static|null[text|image|video|audio]->null[image|audio|video]',
   'fashvsr-video-upscale': 'static|null[video]->null[video]',
   'director-storyboard': 'static|null[text|image|video|audio]->null[video|text]',
   story: 'static|null[text|image|video|audio]->null[video|text]',

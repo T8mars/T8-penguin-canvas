@@ -1,5 +1,6 @@
 import dec24 from '../../backend/src/shared/dec24MediaContract.json';
 import { DEC19 } from './dec19Media';
+import { appSpec, recoveryKinds } from './nzComfyApps';
 import { dec06ImageModels, dec06VideoModels } from './dec06Media';
 import { isBanana3Budget } from '../../backend/src/shared/banana3BudgetContract.mjs';
 import happyWan from '../../backend/src/shared/happyWanContract.json';
@@ -104,7 +105,7 @@ function normalizeExplicitRecovery(value: unknown): RunRecoveryDescriptor | null
     maxPolls: Math.min(7200, minimumProviderMediaPollCount(pollIntervalMs, Number(raw.maxPolls) || 1200)),
   };
   if (kind === 'happywan' && !happyWan.models.includes(descriptor.model || '')) return null;
-  if (kind === 'media-dec06' && !dec06VideoModels.includes(descriptor.model || '')) return null;
+  if (kind === 'media-dec06' && appSpec(descriptor.model || '')?.kind !== 'video' && !dec06VideoModels.includes(descriptor.model || '')) return null;
   if (kind === 'motion' && (!descriptor.connectionRef || !motionVideo.models.includes(descriptor.model || ''))) return null;
   if (kind === 'midjourney-nz' && !midjourneyNz.versionedActions.includes(descriptor.model || '')) return null;
   if (kind === 'suno') return descriptor.taskIds?.length ? descriptor : null;
@@ -136,6 +137,8 @@ export function inferRunRecoveryDescriptor(payload: Record<string, unknown>): Ru
     return { version: 1, kind: 'runninghub', taskId, model, site, pollIntervalMs, maxPolls };
   }
   if (provider === 'seedance-nz') {
+    const app = appSpec(model);
+    if (app) return {version:1,kind:recoveryKinds[app.kind],taskId,model,pollIntervalMs,maxPolls};
     const lowerModel = model.toLowerCase();
     if (midjourneyNz.versionedActions.includes(lowerModel)) return { version: 1, kind: 'midjourney-nz', taskId, model: lowerModel, pollIntervalMs, maxPolls };
     if (flashVideoProfile(model)) return {version:1,kind:'seedance',taskId,model,taskProvider:'seedance-nz',pollIntervalMs,maxPolls};

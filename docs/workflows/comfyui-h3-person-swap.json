@@ -1,0 +1,91 @@
+{
+  "schema": "t8-workflow-fragment",
+  "version": 1,
+  "title": "comfyui-h3-person-swap",
+  "nodes": [
+    {
+      "id": "source-0",
+      "type": "upload",
+      "position": {
+        "x": 0,
+        "y": 60
+      },
+      "data": {
+        "label": "角色 PNG",
+        "uploadType": "image",
+        "lockedUploadType": "image"
+      }
+    },
+    {
+      "id": "source-1",
+      "type": "upload",
+      "position": {
+        "x": 0,
+        "y": 300
+      },
+      "data": {
+        "label": "原视频 MP4",
+        "uploadType": "video",
+        "lockedUploadType": "video"
+      }
+    },
+    {
+      "id": "generation",
+      "type": "nzComfyApp",
+      "position": {
+        "x": 400,
+        "y": 60
+      },
+      "data": {
+        "label": "comfyui-h3-person-swap",
+        "reuseResult": false,
+        "model": "comfyui-h3-person-swap",
+        "appParams": {
+          "context_enabled": false,
+          "duration_seconds": 5,
+          "resolution": "0.5MP",
+          "source_compression": "0.5MP",
+          "enhance_prompt": false
+        },
+        "prompt": "The subject moves gently. Soft daylight, steady camera."
+      }
+    },
+    {
+      "id": "result",
+      "type": "output",
+      "position": {
+        "x": 850,
+        "y": 60
+      },
+      "data": {
+        "label": "输出素材",
+        "outputType": "video"
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "input-0",
+      "source": "source-0",
+      "target": "generation"
+    },
+    {
+      "id": "input-1",
+      "source": "source-1",
+      "target": "generation"
+    },
+    {
+      "id": "output",
+      "source": "generation",
+      "target": "result"
+    }
+  ],
+  "nodeCount": 4,
+  "edgeCount": 3,
+  "nodeTypes": [
+    "upload",
+    "upload",
+    "nzComfyApp",
+    "output"
+  ]
+}

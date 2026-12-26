@@ -1,4 +1,8 @@
 const crypto = require('crypto');
+const comfyApps = require('./nzComfyApps');
+function buildComfyApp(request,key,options) {
+  return comfyApps.build(request,key,options,{read:mediaBuffer,upload:uploadMedia,probe:probeFashVsrInput,duration:probeSeedance25ReferenceDuration});
+}
 const { spawn } = require('child_process');
 const fs = require('fs');
 const net = require('node:net');
@@ -286,6 +290,7 @@ const WHISPER_MAX_SEGMENT_TEXT_LENGTH = 4000;
 const WHISPER_MAX_SEGMENT_TEXT_TOTAL = 1_000_000;
 const ZHENZHEN_IMAGE_G2_RATIOS = new Set(RATIOS);
 const IMAGE_MODELS = new Set([
+  ...comfyApps.image,
   ...dec06.imageModels,
   H3_TURBO_CONTRACT.minimax.model, H3_TURBO_CONTRACT.qwen.model,
   ...Object.values(IMAGE_MODEL_PAIRS).flat(),
@@ -644,6 +649,7 @@ const FLOWMUSIC_ACTION_SPECS = Object.freeze({
   'flowmusic-video-clip': flowMusicActionSpec('video-clip', ['clip_id', 'preset'], ['clip_id', 'preset'], 'video'),
 });
 const SEEDANCE_NZ_AUDIO_MODELS = new Set([
+  ...comfyApps.audio,
   ...dec24.contract.tts,
   dec19.contract.lyria4.model,
   SEED_AUDIO_MODEL,
@@ -1553,6 +1559,8 @@ function extensionFromMime(mime, kind) {
     'audio/mpeg': '.mp3',
     'audio/wav': '.wav',
     'audio/mp4': '.m4a',
+    'audio/m4a': '.m4a', 'audio/x-m4a': '.m4a', 'audio/aac': '.aac',
+    'audio/flac': '.flac', 'audio/ogg': '.ogg', 'audio/x-wav': '.wav', 'audio/mp3': '.mp3',
   };
   return map[mime] || (kind === 'image' ? '.png' : kind === 'video' ? '.mp4' : '.bin');
 }
@@ -3604,6 +3612,7 @@ function hasApngControl(buffer) {
 }
 
 async function buildImagePayload(request, apiKey, options = {}) {
+  if (comfyApps.image.includes(request.model)) return buildComfyApp(request,apiKey,options);
   const nb3 = await import('../shared/banana3BudgetContract.mjs');
   if (nb3.isBanana3Budget(request.model)) {
     const { payload, images } = nb3.buildBanana3Budget(request);
@@ -4815,6 +4824,7 @@ async function probeFashVsrInput(buffer, file, options = {}) {
       height: Number(injected?.height),
       duration: Number(injected?.duration),
       ...(options.readFrameRate ? { fps: Number(injected?.fps) } : {}),
+      ...(options.appProbe ? {frames:Number(injected?.frames),hasAudio:!!injected?.hasAudio} : {}),
     };
   }
   const tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), 't8-fashvsr-probe-'));
@@ -4828,8 +4838,8 @@ async function probeFashVsrInput(buffer, file, options = {}) {
       let stdout = '';
       const child = spawn(ffprobe, [
         '-v', 'error',
-        '-select_streams', 'v:0',
-        '-show_entries', options.readFrameRate ? 'stream=width,height,avg_frame_rate,r_frame_rate:format=duration' : 'stream=width,height:format=duration',
+        ...(options.appProbe ? [] : ['-select_streams', 'v:0']),
+        '-show_entries', options.appProbe ? 'stream=codec_type,width,height,duration,nb_frames,avg_frame_rate,r_frame_rate:format=duration' : options.readFrameRate ? 'stream=width,height,avg_frame_rate,r_frame_rate:format=duration' : 'stream=width,height:format=duration',
         '-of', 'json',
         inputPath,
       ], { windowsHide: true, stdio: ['ignore', 'pipe', 'ignore'] });
@@ -4860,18 +4870,20 @@ async function probeFashVsrInput(buffer, file, options = {}) {
         }
         try {
           const parsed = JSON.parse(stdout);
-          const stream = Array.isArray(parsed?.streams) ? parsed.streams[0] : null;
+          const stream = options.appProbe ? parsed.streams.find(s=>s.codec_type==='video') : Array.isArray(parsed?.streams) ? parsed.streams[0] : null;
           const result = {
             width: Number(stream?.width),
             height: Number(stream?.height),
-            duration: Number(parsed?.format?.duration),
+            duration: Number(options.appProbe && stream?.duration || parsed?.format?.duration),
+            ...(options.appProbe ? {frames:Number(stream?.nb_frames),hasAudio:parsed.streams.some(s=>s.codec_type==='audio')} : {}),
           };
           if (options.readFrameRate) {
             const toFps = value => {
               const [numerator, denominator] = String(value || '').split('/').map(Number);
               return denominator > 0 && numerator > 0 ? numerator / denominator : 0;
             };
-            result.fps = Math.max(toFps(stream?.avg_frame_rate), toFps(stream?.r_frame_rate));
+            const average = toFps(stream?.avg_frame_rate);
+            result.fps = options.appProbe && average ? average : Math.max(average, toFps(stream?.r_frame_rate));
           }
           if (!Number.isFinite(result.width) || !Number.isFinite(result.height) || !Number.isFinite(result.duration)) {
             throw new Error('invalid probe');
@@ -6103,6 +6115,7 @@ async function buildLyria4Payload(request, apiKey, options) {
 }
 
 async function buildAudioPayload(request, apiKey, options = {}) {
+  if (comfyApps.audio.includes(request.model)) return buildComfyApp(request,apiKey,options);
   if (request.model === dec19.contract.tts.model) return { payload: dec19.buildTts(request), model: request.model };
   const model = String(request.model || SEED_AUDIO_MODEL).trim().toLowerCase();
   if (!SEEDANCE_NZ_AUDIO_MODELS.has(model)) throw new Error(`未知 seedance.nz 音频模型：${model}`);
@@ -6413,7 +6426,7 @@ async function queryAudioTask(taskId, apiKey, options = {}) {
     if (primary) audioUrls.push(primary);
   }
   const audioModel = String(record?.model || data?.model || options.model || '');
-  if (dec24.contract.tts.includes(options.model) && [record?.model,nested?.model].some(value=>value && value !== options.model)) {
+  if ([...comfyApps.audio,...dec24.contract.tts].includes(options.model) && [record?.model,nested?.model].some(value=>value && value !== options.model)) {
     throw boundaryError('Speech model mismatch','SPEECH_MODEL_MISMATCH',502);
   }
   const resultText = status === 'succeeded'
@@ -6960,6 +6973,7 @@ async function buildDec19VideoPayload(request, apiKey, options) {
 }
 
 async function buildDec06VideoPayload(request, apiKey, options = {}) {
+  if (comfyApps.video.includes(request.model)) return buildComfyApp(request,apiKey,options);
   if (dec19.videoModels.includes(request.model)) return buildDec19VideoPayload(request, apiKey, options);
   const { images, videos, audios, ...built } = dec06.buildVideo(request);
   const { payload } = built;
@@ -7016,8 +7030,11 @@ async function buildDec06VideoPayload(request, apiKey, options = {}) {
     const prepared = { image: [], video: [], audio: [] };
     for (const source of images) {
       const file = await mediaBuffer(source, 'image', (isPixverse ? 10 : 30) * mb, options);
-      const { format, width, height } = await sharp(file.buffer, { failOn: 'error' }).metadata();
-      if (!((isPixverse ? ['png', 'jpeg', 'webp'] : ['png', 'jpeg']).includes(format) && width > 0 && height > 0
+      const { format, width, height, pages } = await sharp(file.buffer, { failOn: 'error' }).metadata();
+      if (payload.metadata.generation_type === 'reference' && !isPixverse) {
+        if (!['png','jpeg','webp'].includes(format) || pages > 1 || width * height > 32_000_000)
+          throw boundaryError('Kling 4.5 参考图需为静态 JPG/PNG/WebP，最多 3200 万像素', 'VIDEO_REFERENCE_IMAGE_LIMIT', 400);
+      } else if (!((isPixverse ? ['png', 'jpeg', 'webp'] : ['png', 'jpeg']).includes(format) && width > 0 && height > 0
         && (isPixverse ? Math.max(width, height) <= 4096 : Math.min(width, height) >= 300 && width / height >= 0.4 && width / height <= 2.5))) {
         throw boundaryError(isPixverse ? 'PixVerse V7 参考图需为 JPG/PNG/WebP，单边 ≤4096px' : 'Kling 4.5 首尾帧需为 JPG/PNG，短边 ≥300px，比例 2:5 至 5:2', 'VIDEO_REFERENCE_IMAGE_LIMIT', 400);
       }
@@ -7071,7 +7088,17 @@ async function submitDec06VideoTask(request, apiKey, options = {}) {
     method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${apiKey}` }, body: JSON.stringify(built.payload),
   }, options, label);
   const data = await responseJson(response, label);
-  if (!response.ok) throw createUpstreamError(data, response);
+  if (!response.ok) {
+    const error = createUpstreamError(data, response);
+    if (['comfyui-h3-person-swap', 'comfyui-h3-continue'].includes(built.model) &&
+        built.payload.metadata?.video_url?.length && response.status === 400 &&
+        data?.code === 'invalid_parameter' && data.message === 'Use an MP4 file up to 40 MiB' &&
+        !data.task_id && !data.id && !data.data?.task_id && !data.data?.id) {
+      error.code = 'NZ_H3_MP4_REJECTED';
+      error.message = 'H3 视频预检未通过（HTTP 400），未返回任务 ID。请核对素材，勿重复提交。';
+    }
+    throw error;
+  }
   const taskId = requiredTaskId(data?.task_id || data?.id || data?.data?.task_id || data?.data?.id, label, response);
   return { taskId, model: built.model, taskType: built.taskType, ...safeProviderTrace(response, data, { pollCount: 0 }) };
 }
@@ -7217,7 +7244,7 @@ async function queryImageTask(taskId, apiKey, options = {}) {
   const record = data?.data && typeof data.data === 'object' ? data.data : data;
   const status = normalizeImageTaskStatus(record?.status || data?.status);
   const nested = record?.data && typeof record.data === 'object' ? record.data : {};
-  if ([dec06.contract.image.wonder, MOSS_IMAGE_CONTRACT.portrait.model, MOSS_IMAGE_CONTRACT.krea.model].includes(options.model)
+  if ([...comfyApps.image, dec06.contract.image.wonder, MOSS_IMAGE_CONTRACT.portrait.model, MOSS_IMAGE_CONTRACT.krea.model].includes(options.model)
     && [record?.model, nested?.model].some(model => model && model !== options.model)) {
     throw boundaryError('Provider returned a different image model', 'IMAGE_MODEL_MISMATCH', 502);
   }
@@ -7235,6 +7262,8 @@ async function queryImageTask(taskId, apiKey, options = {}) {
     ? nb3.readBanana3Layers([nested.content, record.content].find(value => Array.isArray(value?.image_urls)))
     : undefined;
   const imageUrls = nb3LayerResults?.urls ?? (status === 'succeeded' ? imageTaskResultUrls(record, nested) : []);
+  if (status==='succeeded' && comfyApps.image.includes(options.model) && imageUrls.length !== comfyApps.apps[options.model].outputs)
+    throw boundaryError('Incomplete ComfyUI image result', 'COMFY_IMAGE_COUNT', 502);
   const rawLayers = nested?.content?.layers;
   let layers = nb3LayerResults?.layers;
   if (rawLayers !== undefined && require('../shared/seedream55DraftContract.json').layerModels.includes(record.model || options.model)) {

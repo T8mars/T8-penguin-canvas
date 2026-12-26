@@ -1679,7 +1679,7 @@ export const VIDEO_MODELS: VideoModelDef[] = [
       { value: 'kling-v4-custom-voice', label: 'kling-v4-custom-voice' },
       ...[DEC16.kling.text, DEC16.kling.image, DEC16.kling.draft].map(value => ({
         value, label: value, ratios: value === DEC16.kling.text ? DEC16.kling.ratios : [],
-        defaultRatio: 'adaptive', supportImages: value === DEC16.kling.image, maxRefImages: value === DEC16.kling.image ? 2 : 0,
+        defaultRatio: '16:9', supportImages: value === DEC16.kling.image, maxRefImages: value === DEC16.kling.image ? DEC16.kling.maxReferences : 0,
         ...(value === DEC16.kling.draft ? { durations: [], resolutions: [] } : {
           durations: Array.from({ length: DEC16.kling.maxSeconds - DEC16.kling.minSeconds + 1 }, (_, i) => i + DEC16.kling.minSeconds),
           defaultDuration: 5, resolutions: DEC16.kling.resolutions, defaultResolution: '1080p',

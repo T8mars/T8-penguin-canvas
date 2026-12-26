@@ -8,6 +8,7 @@ const IMAGE_OUTPUT_NODE_TYPES = new Set(['image', 'edit']);
  * without rewriting their documents.
  */
 export function shouldCollectNodeTextOutput(nodeType: unknown, data: unknown, routedData?: unknown): boolean {
+  if (nodeType === 'nzComfyApp') return false;
   if (nodeType === 'video' && data && typeof data === 'object' && klingV4.auxiliaryModels.includes(String((data as Record<string, unknown>).model))) {
     const output = (routedData ?? data) as Record<string, unknown>;
     return typeof output.outputText === 'string' && output.outputText.length > 0;

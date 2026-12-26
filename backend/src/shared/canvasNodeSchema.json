@@ -531,6 +531,36 @@
         }
       ]
     },
+    "nzComfyApp": {
+      "resolver": "static",
+      "inputs": [
+        {
+          "id": null,
+          "kinds": [
+            "text",
+            "image",
+            "video",
+            "audio"
+          ],
+          "required": false,
+          "minConnections": 0,
+          "maxConnections": null
+        }
+      ],
+      "outputs": [
+        {
+          "id": null,
+          "kinds": [
+            "image",
+            "audio",
+            "video"
+          ],
+          "required": false,
+          "minConnections": 0,
+          "maxConnections": null
+        }
+      ]
+    },
     "seedance26": {
       "resolver": "video",
       "inputs": [
@@ -4596,7 +4626,10 @@
           "pixverseV7Mode": {"type": "string", "enum": ["auto", "text", "frame", "reference"]},
           "pixverseV7GenerateAudio": {"type": "boolean"},
           "pixverseV7Nsfw": {"type": "boolean"},
-          "kling45Watermark": {"type": "boolean"},
+          "kling45Mode": {"type":"string","enum":["frame","reference"]},
+          "generateAudio": {"type":"boolean"},
+          "returnLastFrame": {"type":"boolean"},
+          "seed": {"type":"integer","minimum":-1,"maximum":2147483647},
           "muse2Mode": {"type": "string", "enum": ["auto", "frame", "reference"]},
           "volcEraseMode": {"type": "string", "enum": ["standard", "high_precision"]},
           "volcEraseType": {"type": "string", "enum": ["subtitle", "text"]},
@@ -4661,6 +4694,9 @@
               "seedance-2.6-global-standard-t2v",
               "seedance-2.6-global-standard-i2v",
               "seedance-2.6-global-standard-multi",
+              "seedance-2.6-global-flash-t2v",
+              "seedance-2.6-global-flash-i2v",
+              "seedance-2.6-global-flash-multi",
               "magi-2-per-task",
               "seedance-2.5-standard-t2v",
               "seedance-2.5-standard-i2v",
@@ -4716,12 +4752,15 @@
           },
           "duration": {
             "type": "integer",
-            "minimum": 1,
+            "minimum": -1,
             "maximum": 60
           },
           "resolution": {
             "type": "string",
             "enum": [
+              "native1080p",
+              "native4k",
+              "4k",
               "720P",
               "720p",
               "1080p",
@@ -5015,7 +5054,7 @@
       "type": "seedance26",
       "label": "SD2.6",
       "category": "core",
-      "description": "Seedance 2.6 Flash / Standard 视频生成",
+      "description": "Seedance 2.6 Flash / Standard · 国内与 Global 视频生成",
       "icon": "Film",
       "color": "fuchsia",
       "ports": {
@@ -5044,7 +5083,10 @@
               "seedance-2.6-standard-multi",
               "seedance-2.6-global-standard-t2v",
               "seedance-2.6-global-standard-i2v",
-              "seedance-2.6-global-standard-multi"
+              "seedance-2.6-global-standard-multi",
+              "seedance-2.6-global-flash-t2v",
+              "seedance-2.6-global-flash-i2v",
+              "seedance-2.6-global-flash-multi"
             ]
           },
           "sd26Task": {
@@ -5076,6 +5118,7 @@
           "resolution": {
             "type": "string",
             "enum": [
+              "480p",
               "720p",
               "1080p",
               "4k",
@@ -5101,6 +5144,66 @@
           "ratio": "16:9",
           "resolution": "720p",
           "sd26Task": "auto"
+        }
+      }
+    },
+    {
+      "type": "nzComfyApp",
+      "label": "小屋 ComfyUI 应用",
+      "category": "core",
+      "description": "平价 AI 小屋 · 图像、语音、H3、动作迁移与视频工具",
+      "icon": "Boxes",
+      "color": "fuchsia",
+      "ports": {
+        "inputs": [
+          "text",
+          "image",
+          "video",
+          "audio"
+        ],
+        "outputs": [
+          "image",
+          "audio",
+          "video"
+        ]
+      },
+      "executable": true,
+      "generatable": false,
+      "generation": {
+        "allowedDataFields": {
+          "model": {
+            "type": "string",
+            "enum": [
+              "comfyui-qwen-2511-tryon",
+              "comfyui-character-card",
+              "comfyui-anime-to-photo",
+              "comfyui-flux-2-klein-inpaint",
+              "comfyui-moss-guanlan",
+              "comfyui-indextts2",
+              "comfyui-voxcpm2",
+              "comfyui-h3-selflift-avatar",
+              "comfyui-h3-selflift-scene",
+              "comfyui-h3-audio",
+              "comfyui-h3-continue",
+              "comfyui-h3-selflift-dual",
+              "comfyui-h3-selflift-mv",
+              "comfyui-h3-character-swap",
+              "comfyui-h3-person-swap",
+              "comfyui-wan-animate-dance",
+              "comfyui-wan-animate-motion",
+              "seedance-2.5-lowprice",
+              "comfyui-depthcrafter"
+            ]
+          },
+          "prompt": {
+            "type": "string"
+          },
+          "appParams": {
+            "type": "object"
+          }
+        },
+        "defaults": {
+          "model": "comfyui-qwen-2511-tryon"
         }
       }
     },

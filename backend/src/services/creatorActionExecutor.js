@@ -4,6 +4,7 @@ const isDec18Video = model => model === dec18.muse.video || model === dec18.eras
 const pmf = require('../shared/previewMuseFluxContract.json');
 const { image: { wonder }, video: { ltxSubtitle, flux31 } } = require('../shared/dec06MediaContract.json');
 const { current: dec16, kling45Models } = require('../providers/dec06Media');
+const comfyApps = require('../providers/nzComfyApps');
 const dec16Videos = [dec16.segment.model, dec16.pixverse.model, ...kling45Models];
 const newModels=require('../providers/g26Krea3d');
 'use strict';
@@ -615,7 +616,8 @@ class CreatorActionExecutor {
           taskType: submitted.taskType || action.type,
           recovery: {
             version: 1,
-            kind: isDec18Video(action.modelSnapshot.modelId) ? 'media-dec06' : action.modelSnapshot.modelId === pmf.muse.videoModel ? 'muse' : action.modelSnapshot.modelId === seedanceNz.TOPAZ_VIDEO_CONTRACT.model ? 'topaz' : action.type === 'image' ? 'image' : 'video',
+            kind: comfyApps.image.includes(action.modelSnapshot.modelId) ? 'seedream-nz' :
+              (isDec18Video(action.modelSnapshot.modelId) || dec16Videos.includes(action.modelSnapshot.modelId) || comfyApps.video.includes(action.modelSnapshot.modelId)) ? 'media-dec06' : action.modelSnapshot.modelId === pmf.muse.videoModel ? 'muse' : action.modelSnapshot.modelId === seedanceNz.TOPAZ_VIDEO_CONTRACT.model ? 'topaz' : action.type === 'image' ? 'image' : 'video',
             taskId: submitted.taskId,
             model: action.modelSnapshot.modelId,
             taskProvider: 'seedance-nz',
@@ -1002,6 +1004,15 @@ class CreatorActionExecutor {
     this._guardSkillAction(action);
     const baseUrl = bounded(settings.zhenzhenSd2BaseUrl, 2_000) || undefined;
     const grouped = preflightActionReferences(action, modelEntry, inputPaths);
+    const appId = action.modelSnapshot.modelId;
+    if (Object.hasOwn(comfyApps.apps,appId)) {
+      const spec = comfyApps.apps[appId];
+      if (action.type !== spec.kind || !['video','image'].includes(spec.kind))
+        throw new CreatorActionExecutorError('CREATOR_COMFY_APP_KIND','请在小屋 ComfyUI 应用节点运行此应用',400);
+      const req = {model:appId,images:grouped.images,videos:grouped.videos,audios:grouped.audios,
+        prompt:action.prompt,params:action.parameters?.appParams};
+      return spec.kind==='image'?this.provider.submitImageTask(req,apiKey,{baseUrl}):this.provider.submitDec06VideoTask(req,apiKey,{baseUrl});
+    }
     if (action.type==='image'&&newModels.imageModels.includes(action.modelSnapshot.modelId)) {
       const model=action.modelSnapshot.modelId,parameters=action.parameters||{},krea=newModels.contract.krea.models.includes(model);
       const preset=newModels.contract.krea.presets[parameters.ratio]||[1024,1024];
@@ -1074,7 +1085,10 @@ class CreatorActionExecutor {
         Object.assign(request, { prompt: action.prompt, seconds: params.duration, resolution: params.resolution });
         if (modelId === dec16.pixverse.model) Object.assign(request, { ratio, generate_audio: params.pixverseV7GenerateAudio,
           nsfw_check: params.pixverseV7Nsfw, generation_type: params.pixverseV7Mode === 'auto' ? undefined : params.pixverseV7Mode });
-        else Object.assign(request, { ratio: modelId === dec16.kling.text ? ratio : undefined, watermark: params.kling45Watermark });
+        else if (modelId === dec16.kling.image) {
+          request.generation_type = params.kling45Mode ?? 'frame';
+          if (request.generation_type === 'reference') request.ratio = ratio;
+        } else request.ratio = ratio;
       }
       return this.provider.submitDec06VideoTask(request, apiKey, { baseUrl });
     }
@@ -1177,9 +1191,9 @@ class CreatorActionExecutor {
     while (Date.now() < deadline) {
       const result = action.type === 'image'
         ? await this.provider.queryImageTask(taskId, apiKey, { baseUrl,
-          ...([wonder, seedanceNz.MOSS_IMAGE_CONTRACT.portrait.model].includes(modelId) ? { model: modelId } : {}) })
+          ...([...comfyApps.image,wonder, seedanceNz.MOSS_IMAGE_CONTRACT.portrait.model].includes(modelId) ? { model: modelId } : {}) })
         : modelId === pmf.muse.videoModel ? await this.provider.queryMuseVideoTask(taskId,apiKey,{baseUrl})
-        : isDec18Video(modelId) || modelId === ltxSubtitle.model || modelId === flux31.model || dec16Videos.includes(modelId)
+        : comfyApps.video.includes(modelId) || isDec18Video(modelId) || modelId === ltxSubtitle.model || modelId === flux31.model || dec16Videos.includes(modelId)
           ? await this.provider.queryDec06VideoTask(taskId, apiKey, { baseUrl, model: modelId })
         : modelId === seedanceNz.TOPAZ_VIDEO_CONTRACT.model
           ? await this.provider.queryTopazVideoTask(taskId, apiKey, { baseUrl })
@@ -1192,7 +1206,7 @@ class CreatorActionExecutor {
       if (result.status === 'failed') throw new CreatorActionExecutorError('CREATOR_PROVIDER_TASK_FAILED', bounded(result.failReason, 500) || '生成任务失败');
       if (result.status === 'succeeded') {
         const urls = action.type === 'image'
-          ? [...new Set([...(Array.isArray(result.imageUrls) ? result.imageUrls : []), result.imageUrl].map((url) => bounded(url, 4_000)).filter(Boolean))].slice(0, 4)
+          ? [...new Set([...(Array.isArray(result.imageUrls) ? result.imageUrls : []), result.imageUrl].map((url) => bounded(url, 4_000)).filter(Boolean))].slice(0, comfyApps.apps[modelId]?.outputs || 4)
           : ((modelId === seedanceNz.TOPAZ_VIDEO_CONTRACT.model || modelId === dec16.segment.model) && result.videoUrls?.length
             ? result.videoUrls.map((url) => bounded(url, 4_000)) : [bounded(result.videoUrl, 4_000)]).filter(Boolean);
         if (!urls.length) throw new CreatorActionExecutorError('CREATOR_PROVIDER_RESULT_MISSING', '生成任务完成但没有返回结果');
@@ -1352,7 +1366,8 @@ class CreatorActionExecutor {
           taskType: submitted.taskType || action.type,
           recovery: {
             version: 1,
-            kind: isDec18Video(action.modelSnapshot.modelId) ? 'media-dec06' : action.modelSnapshot.modelId === pmf.muse.videoModel ? 'muse' : action.modelSnapshot.modelId === seedanceNz.TOPAZ_VIDEO_CONTRACT.model ? 'topaz' : action.type === 'image' ? 'image' : 'video',
+            kind: comfyApps.image.includes(action.modelSnapshot.modelId) ? 'seedream-nz' :
+              (isDec18Video(action.modelSnapshot.modelId) || dec16Videos.includes(action.modelSnapshot.modelId) || comfyApps.video.includes(action.modelSnapshot.modelId)) ? 'media-dec06' : action.modelSnapshot.modelId === pmf.muse.videoModel ? 'muse' : action.modelSnapshot.modelId === seedanceNz.TOPAZ_VIDEO_CONTRACT.model ? 'topaz' : action.type === 'image' ? 'image' : 'video',
             taskId: submitted.taskId,
             model: snapshot.modelId,
             taskProvider: 'seedance-nz',

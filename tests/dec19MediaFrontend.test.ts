@@ -9,8 +9,8 @@ import { selectSingleSourceHandleData, selectSourceHandleData } from '../src/uti
 const require = createRequire(import.meta.url);
 const { cases, fragment } = require('../scripts/generate-dec19-media-workflows.cjs');
 
-test('all 25 saved workflows import with their original models, handles and valid connections', () => {
-  assert.equal(cases.length,25);
+test('all 31 saved workflows import with their original models, handles and valid connections', () => {
+  assert.equal(cases.length,31);
   for (const row of cases) {
     const title = row[0];
     const saved = JSON.parse(readFileSync(new URL('../docs/workflows/'+title+'.json', import.meta.url),'utf8'));

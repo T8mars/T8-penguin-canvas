@@ -1,3 +1,4 @@
+import { appSpec, appInputKinds } from '../utils/nzComfyApps';
 import moss from '../../backend/src/shared/mossImageContract.json';
 import dec06 from '../../backend/src/shared/dec06MediaContract.json';
 import relayBen from '../../backend/src/shared/relayBenContract.json';
@@ -310,6 +311,12 @@ export function resolveNodeConnectionPorts(node: Node | null | undefined): NodeC
   if (!authority.resolved) return authority;
   const data = ((node.data || {}) as Record<string, unknown>);
   const isBuiltIn = !data.providerId && (!data.providerSource || ['zhenzhen', 'seedance-nz'].includes(String(data.providerSource)));
+  if (node.type === 'nzComfyApp') {
+    const spec = appSpec(data.model);
+    if (!spec) return unresolvedConnectionPorts('unknown ComfyUI app');
+    return { ...authority, inputs: authority.inputs.map(port=>portWithKinds(port,appInputKinds(spec))),
+      outputs: authority.outputs.map(port=>portWithKinds(port,[spec.kind])) };
+  }
   if (node.type === 'image' && isBuiltIn && data.model === moss.model && (data.apiModel === moss.krea.model || data.apiModel === moss.portrait.model)) {
     return { ...authority, inputs: authority.inputs.map(port => portWithKinds(port, ['text'])) };
   }

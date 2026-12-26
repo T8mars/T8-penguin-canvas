@@ -13,7 +13,7 @@ export const sd26Profile = (model: string) => {
     videos: mode === 't2v' || mode === 'i2v' ? 0 : flash || magi ? 5 : 10,
     audios: mode === 't2v' || mode === 'i2v' ? 0 : magi ? 3 : flash ? 5 : 10,
     ratios: mode === 'i2v' ? ['adaptive'] : magi || lowprice ? contract.sd.ratios.slice(1) : contract.sd.ratios,
-    resolutions: magi ? ['1080p'] : flash || lowprice ? contract.sd.resolutions.slice(0,2)
+    resolutions: magi ? ['1080p'] : global && flash ? contract.sd.globalFlashResolutions : flash || lowprice ? contract.sd.resolutions.slice(0,2)
       : global ? contract.sd.resolutions : contract.sd.resolutions.slice(0,3),
     durations: [...(global ? [-1] : []), ...Array.from({length:27},(_,i)=>i+4)],
     tasks: mode === 'multi' ? global ? contract.sd.tasks : contract.sd.tasks.slice(0,3) : [],

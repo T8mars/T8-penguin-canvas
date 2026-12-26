@@ -1,4 +1,22 @@
 {
+  "releaseV374": {
+    "status": "pending",
+    "windows": "pending",
+    "mac": "pending",
+    "version": "3.7.4",
+    "tag": "v3.7.4",
+    "details": "docs/release-v3.7.4.md",
+    "postReleaseEvidence": "owner-approved-post-release-v3.7.4"
+  },
+  "budgetComfyAppsDec26": {
+    "status": "included-with-known-limitation",
+    "releaseIncluded": true,
+    "releaseVersion": "3.7.4",
+    "knownIssue": "comfyui-h3-person-swap / comfyui-h3-continue: video precheck HTTP 400",
+    "appCount": 19,
+    "workflowCount": 28,
+    "details": "docs/nz-comfy-apps.md"
+  },
   "releaseV373": {
     "status": "released",
     "sourceCommit": "b99668ee3fc1165a48b5becc9d56a57a89c8eafb",

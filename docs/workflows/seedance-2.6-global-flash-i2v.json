@@ -1,0 +1,110 @@
+{
+  "schema": "t8-workflow-fragment",
+  "version": 1,
+  "title": "seedance-2.6-global-flash-i2v",
+  "nodes": [
+    {
+      "id": "source-0",
+      "type": "upload",
+      "position": {
+        "x": 0,
+        "y": 60
+      },
+      "data": {
+        "label": "首帧（必填）",
+        "uploadType": "image",
+        "lockedUploadType": "image"
+      }
+    },
+    {
+      "id": "source-1",
+      "type": "upload",
+      "position": {
+        "x": 0,
+        "y": 300
+      },
+      "data": {
+        "label": "尾帧（选填）",
+        "uploadType": "image",
+        "lockedUploadType": "image"
+      }
+    },
+    {
+      "id": "generation",
+      "type": "seedance26",
+      "position": {
+        "x": 400,
+        "y": 60
+      },
+      "data": {
+        "label": "seedance-2.6-global-flash-i2v",
+        "reuseResult": false,
+        "prompt": "A blue ceramic cup on a white table. Slow camera move.",
+        "videoBuiltinSource": "seedance-nz",
+        "providerSource": "zhenzhen",
+        "duration": 5,
+        "ratio": "adaptive",
+        "resolution": "720p",
+        "mainId": "seedance-2.6",
+        "model": "seedance-2.6-global-flash-i2v",
+        "returnLastFrame": true
+      }
+    },
+    {
+      "id": "result",
+      "type": "output",
+      "position": {
+        "x": 850,
+        "y": 60
+      },
+      "data": {
+        "label": "输出素材",
+        "outputType": "video"
+      }
+    },
+    {
+      "id": "last",
+      "type": "output",
+      "position": {
+        "x": 850,
+        "y": 280
+      },
+      "data": {
+        "label": "尾帧",
+        "outputType": "image"
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "input-0",
+      "source": "source-0",
+      "target": "generation"
+    },
+    {
+      "id": "input-1",
+      "source": "source-1",
+      "target": "generation"
+    },
+    {
+      "id": "output",
+      "source": "generation",
+      "target": "result"
+    },
+    {
+      "id": "last",
+      "source": "generation",
+      "sourceHandle": "last",
+      "target": "last"
+    }
+  ],
+  "nodeCount": 5,
+  "edgeCount": 4,
+  "nodeTypes": [
+    "upload",
+    "upload",
+    "seedance26",
+    "output",
+    "output"
+  ]
+}

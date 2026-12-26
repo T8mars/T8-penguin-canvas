@@ -1,0 +1,123 @@
+{
+  "schema": "t8-workflow-fragment",
+  "version": 1,
+  "title": "comfyui-h3-selflift-mv",
+  "nodes": [
+    {
+      "id": "source-0",
+      "type": "upload",
+      "position": {
+        "x": 0,
+        "y": 60
+      },
+      "data": {
+        "label": "1 · image",
+        "uploadType": "image",
+        "lockedUploadType": "image"
+      }
+    },
+    {
+      "id": "source-1",
+      "type": "upload",
+      "position": {
+        "x": 0,
+        "y": 300
+      },
+      "data": {
+        "label": "2 · image",
+        "uploadType": "image",
+        "lockedUploadType": "image"
+      }
+    },
+    {
+      "id": "source-2",
+      "type": "upload",
+      "position": {
+        "x": 0,
+        "y": 540
+      },
+      "data": {
+        "label": "3 · image",
+        "uploadType": "image",
+        "lockedUploadType": "image"
+      }
+    },
+    {
+      "id": "source-3",
+      "type": "upload",
+      "position": {
+        "x": 0,
+        "y": 780
+      },
+      "data": {
+        "label": "4 · audio",
+        "uploadType": "audio",
+        "lockedUploadType": "audio"
+      }
+    },
+    {
+      "id": "generation",
+      "type": "nzComfyApp",
+      "position": {
+        "x": 400,
+        "y": 60
+      },
+      "data": {
+        "label": "comfyui-h3-selflift-mv",
+        "reuseResult": false,
+        "model": "comfyui-h3-selflift-mv",
+        "appParams": {},
+        "prompt": "The subject moves gently. Soft daylight, steady camera."
+      }
+    },
+    {
+      "id": "result",
+      "type": "output",
+      "position": {
+        "x": 850,
+        "y": 60
+      },
+      "data": {
+        "label": "输出素材",
+        "outputType": "video"
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "input-0",
+      "source": "source-0",
+      "target": "generation"
+    },
+    {
+      "id": "input-1",
+      "source": "source-1",
+      "target": "generation"
+    },
+    {
+      "id": "input-2",
+      "source": "source-2",
+      "target": "generation"
+    },
+    {
+      "id": "input-3",
+      "source": "source-3",
+      "target": "generation"
+    },
+    {
+      "id": "output",
+      "source": "generation",
+      "target": "result"
+    }
+  ],
+  "nodeCount": 6,
+  "edgeCount": 5,
+  "nodeTypes": [
+    "upload",
+    "upload",
+    "upload",
+    "upload",
+    "nzComfyApp",
+    "output"
+  ]
+}

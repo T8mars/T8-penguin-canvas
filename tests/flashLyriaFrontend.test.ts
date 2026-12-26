@@ -42,7 +42,7 @@ test('five saved workflows import and recover with exact model, source, ports an
 });
 
 test('Flash LowPrice is video-only at the budget house; single Lyria 4 track alongside Flow Music',()=>{
-  assert.equal(sd26Models.length,9);
+  assert.equal(sd26Models.length,12);
   assert.ok(!sd26Models.includes(sd.flashLowprice));
   assert.ok(!videoModelsForSource('zhenzhen').some(m=>m.apiModelOptions.some(o=>o.value===sd.flashLowprice)));
   const profile=sd26Profile(sd.flashLowprice)!;

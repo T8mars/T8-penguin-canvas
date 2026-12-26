@@ -504,6 +504,11 @@ function providerDeclarationForNode(node, context = {}) {
     return { provider: 'seedance-nz-3d', model };
   }
 
+  if (type === 'nzComfyApp') {
+    const apps = require('../shared/nzComfyApps.json');
+    const model = data.model ?? Object.keys(apps)[0];
+    return Object.hasOwn(apps,model) ? {provider:'seedance-nz',model} : null;
+  }
   if (type === 'seedance26') return {provider:'seedance-nz',model:dec19.sdModels.includes(data.model)?data.model:dec19.sdModels[0]};
   if (type === 'video') {
     const resolved = resolvedVideoRuntimeModel(data);

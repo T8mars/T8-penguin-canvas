@@ -26,10 +26,13 @@ const CANVAS_REQUEST_COMPONENTS: ComponentAudit[] = [
   { file: 'FeishuBitableInputNode.tsx', types: ['feishu-bitable-input'], requestBoundaryCalls: 1, directClickHandlers: ['fetchRecords'] },
   { file: 'FeishuBitableOutputNode.tsx', types: ['feishu-bitable-output'], requestBoundaryCalls: 1, directClickHandlers: ['writeRecords'] },
   { file: 'ImageNode.tsx', types: ['image', 'edit'], requestBoundaryCalls: 1, directClickHandlers: ['handleGenerate'] },
-  { file: 'VideoNode.tsx', types: ['video', 'fashvsr-video-upscale'], requestBoundaryCalls: 1, directClickHandlers: ['handleGenerate'] },
+  { file: 'CodeAnimationNode.tsx', types: ['code-animation'], requestBoundaryCalls: 1, directClickHandlers: [] },
+  { file: 'WorldSceneNode.tsx', types: ['world-scene'], requestBoundaryCalls: 1, directClickHandlers: [] },
+  { file: 'NzComfyAppNode.tsx', types: ['nzComfyApp'], requestBoundaryCalls: 1, directClickHandlers: [] },
+  { file: 'VideoNode.tsx', types: ['video', 'fashvsr-video-upscale','seedance26'], requestBoundaryCalls: 1, directClickHandlers: ['handleGenerate'] },
   { file: 'SeedanceNode.tsx', types: ['seedance', 'seedance25'], requestBoundaryCalls: 1, directClickHandlers: ['handleGenerate'] },
   { file: 'AudioNode.tsx', types: ['audio'], requestBoundaryCalls: 1, directClickHandlers: ['handleGenerate'] },
-  { file: 'LLMNode.tsx', types: ['llm'], requestBoundaryCalls: 1, directClickHandlers: ['handleSend'] },
+  { file: 'LLMNode.tsx', types: ['llm'], requestBoundaryCalls: 2, directClickHandlers: ['handleSend'] },
   { file: 'MiniMaxH3PromptEnhancerNode.tsx', types: ['minimax-h3-prompt-enhancer'], requestBoundaryCalls: 1, directClickHandlers: ['runEnhancer'] },
   { file: 'MinimaxH3OfficialPromptEnhancerNode.tsx', types: ['minimax-h3-official-prompt-enhancer'], requestBoundaryCalls: 1, directClickHandlers: [] },
   { file: 'MiniMaxMusic3PromptEnhancerNode.tsx', types: ['minimax-music3-prompt-enhancer'], requestBoundaryCalls: 1, directClickHandlers: ['runEnhancer'] },
@@ -127,7 +130,7 @@ test('primary node run audit classifies every shared executable type exactly onc
   assert.equal(containsIdentifier('{handleRun}', 'handleRun'), true, 'handler audit must detect exact identifiers');
   assert.equal(containsIdentifier('{handleRunner}', 'handleRun'), false, 'handler audit must not match identifier prefixes');
   const audited = [...CANVAS_REQUEST_COMPONENTS, ...NO_NODE_PRIMARY_COMPONENTS].flatMap((entry) => entry.types);
-  assert.equal(audited.length, 64, 'shared executable audit count changed; classify every new or removed type explicitly');
+  assert.equal(audited.length, 68, 'shared executable audit count changed; classify every new or removed type explicitly');
   assert.equal(new Set(audited).size, audited.length, 'audit matrix must not classify an executable type twice');
   assert.deepEqual([...audited].sort(), [...EXECUTABLE_NODE_TYPES].sort());
 });

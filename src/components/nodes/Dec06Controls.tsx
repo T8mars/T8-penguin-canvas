@@ -72,9 +72,15 @@ export function Kling45Controls({ model, data, update }: Controls & { model: str
       value={String(data.kling45DraftId || '')} placeholder="task_…" onChange={event => update({ kling45DraftId: event.target.value })} />
   </label>;
   return <div className="space-y-1 text-[10px] text-white/65">
-    <p>{t(model === kling.image ? 'generation.dec16.klingImage' : 'generation.dec16.klingText')}</p>
-    <label><input type="checkbox" checked={data.kling45Watermark === true}
-      onChange={event => update({ kling45Watermark: event.currentTarget.checked })} /> {t('generation.dec16.watermark')}</label>
+    {model === kling.image ? <>
+      <select className="t8-input nodrag nowheel w-full" aria-label={t('generation.dec16.klingMode')}
+        value={data.kling45Mode === 'reference' ? 'reference' : 'frame'}
+        onChange={event => update({ kling45Mode: event.currentTarget.value })}>
+        <option value="frame">{t('generation.dec16.klingFrame')}</option>
+        <option value="reference">{t('generation.dec16.klingMulti')}</option>
+      </select>
+      <p>{t(data.kling45Mode === 'reference' ? 'generation.dec16.klingReference' : 'generation.dec16.klingImage')}</p>
+    </> : <p>{t('generation.dec16.klingText')}</p>}
   </div>;
 }
 

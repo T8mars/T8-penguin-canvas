@@ -353,6 +353,7 @@ const VideoNode = ({ id, data, selected, type }: NodeProps) => {
   const isKling45 = !isExternalSelected && kling45Models.includes(apiModel);
   const isKling45Draft = isKling45 && apiModel === dec16.kling.draft;
   const isKling45Image = isKling45 && apiModel === dec16.kling.image;
+  const isKlingReference = isKling45Image && d.kling45Mode === 'reference';
   const isSegmentation = !isExternalSelected && apiModel === dec16.segment.model;
   const pixverseI2V = isPixverse && apiModel.endsWith('-i2v');
   const isFlashPlus = !isExternalSelected && apiModel === dec06.video.flash;
@@ -474,7 +475,7 @@ const VideoNode = ({ id, data, selected, type }: NodeProps) => {
     : spec26.ratios.includes(rawRatio) ? rawRatio : spec26.ratios[0]
     : isMuse && !(isMuse2 ? dec18.muse.ratios : PREVIEW_MUSE_FLUX.muse.ratios).includes(rawRatio) ? 'auto'
     : isPixverseV7 && !dec16.pixverse.ratios.includes(rawRatio) ? pv7Mode === 'text' ? '16:9' : 'auto'
-    : isKling45 && !dec16.kling.ratios.includes(rawRatio) ? 'adaptive'
+    : isKling45 && !dec16.kling.ratios.includes(rawRatio) ? '16:9'
     : isFlux31 && !dec06.video.flux31.ratios.includes(rawRatio) ? 'auto'
     : happyWanAdaptiveOnly ? 'adaptive' : isAgnesExternalSelected && !AGNES_VIDEO.ratios.includes(rawRatio) ? '16:9'
     : isApimartBudgetVideo && !apimartRatioOptions.includes(rawRatio) ? '16:9' : rawRatio;
@@ -614,7 +615,7 @@ const VideoNode = ({ id, data, selected, type }: NodeProps) => {
   const isVeoOmni = !isExternalSelected && apiModel === 'veo-omni-10s';
   const showBuiltinFalControls = !isExternalSelected && isFal && !!falReg;
   const showGenericVideoControls = !isHeygen && !isSubtitleRemoval && !isSegmentation && !isKling45Draft && (isExternalSelected || !isFal) && !isSeedance25Draft;
-  const ratioOptions = spec26 && ['edit','extend'].includes(sd26Task) ? ['adaptive'] : isPixverseV7 && pv7Mode === 'frame' ? [] : isPixverseV7 && pv7Mode === 'text' ? dec16.pixverse.ratios
+  const ratioOptions = isKlingReference ? dec16.kling.ratios : spec26 && ['edit','extend'].includes(sd26Task) ? ['adaptive'] : isPixverseV7 && pv7Mode === 'frame' ? [] : isPixverseV7 && pv7Mode === 'text' ? dec16.pixverse.ratios
     : happyWanAdaptiveOnly ? ['adaptive'] : h3Spec ? H3_TURBO.ratios(h3Spec, resolution) : isSeedance25Flash && seedance25Mode === 'i2v' ? ['adaptive'] : isJimengSeedanceSelected
     ? ['16:9', '9:16', '1:1', '4:3', '3:4', '21:9']
     : isAgnesExternalSelected
@@ -765,7 +766,7 @@ const VideoNode = ({ id, data, selected, type }: NodeProps) => {
   );
   const maxMentionRefs = spec26 ? spec26.images :
     isPixverseV7 ? pv7Mode === 'text' ? 0 : pv7Mode === 'frame' ? 1 : dec16.pixverse.maxImages :
-    isKling45 ? isKling45Image ? 2 : 0 :
+    isKling45 ? isKlingReference ? dec16.kling.maxReferences : isKling45Image ? 2 : 0 :
     isFlux31 ? flux31Mode === 'text' ? 0 : flux31Mode === 'frame' ? 1 : dec06.video.flux31.maxReferences :
     happyWan ? happyWan.images : isVivix ? 8 : isPixverse ? pixverseI2V ? 1 : 0 : isMagi2 ? MAGI2.reference.images : isHeygen ? 0 : isH3Lowprice ? h3Spec.maxImages : flashProfile ? flashProfile.maxImages : isMuse2 ? muse2Mode === 'frame' ? 1 : dec18.muse.maxImages : isMuse ? 9 : isAgnesExternalSelected ? isAgnesFlash ? AGNES_VIDEO.limits.flashImages : AGNES_VIDEO.limits.images : isUpscaler
       ? 0
@@ -1387,6 +1388,10 @@ const VideoNode = ({ id, data, selected, type }: NodeProps) => {
       setError(translate('nodes:generation.dec16.segmentHint'));
       return;
     }
+    if (isKling45Image && (!imageUrls.length || imageUrls.length > maxMentionRefs || videoUrls.length || audioUrls.length)) {
+      setError(translate(isKlingReference ? 'nodes:generation.dec16.klingReference' : 'nodes:generation.dec16.klingImage'));
+      return;
+    }
     if (isKling45Draft && (imageUrls.length || videoUrls.length || audioUrls.length || orderedTexts.length || !/^task_[A-Za-z0-9_-]{1,150}$/.test(String(d.kling45DraftId || '').trim()))) {
       setError(translate('nodes:generation.dec16.klingDraft'));
       return;
@@ -1429,7 +1434,7 @@ const VideoNode = ({ id, data, selected, type }: NodeProps) => {
       !finalPrompt && !(isHeygen && audioUrls.length === 1)
       && !isH3FastSwap
       && !isKlingV4
-      && !isKling45Draft && !isKling45Image && !pv7Frame
+      && !isKling45Draft && !pv7Frame
       && !isAnimate
       && !(isWan && (!isWan30 || wan30Mode === 'i2v'))
       && !isUpscaler
@@ -2902,7 +2907,7 @@ const VideoNode = ({ id, data, selected, type }: NodeProps) => {
           ...(isPixverseV7 ? { pixverseV7Mode: pv7Mode, pixverseV7GenerateAudio: d.pixverseV7GenerateAudio === true, pixverseV7Nsfw: d.pixverseV7Nsfw === true }
             : isPixverse ? { pixverseGenerateAudio: d.pixverseGenerateAudio !== false } : {}),
           ...(isKling45 ? isKling45Draft ? { kling45DraftId: String(d.kling45DraftId || '').trim() }
-            : { kling45Watermark: d.kling45Watermark === true } : {}),
+            : isKling45Image ? { kling45Mode: isKlingReference ? 'reference' : 'frame' } : {} : {}),
           ...(happyWan ? { happyWanOperation, happyWanGenerateAudio: d.happyWanGenerateAudio !== false } : {}),
           ...(isMagi2 ? {
             magi2Mode: d.magi2Mode ?? 'auto', magi2GenerateAudio: d.magi2GenerateAudio ?? true, magi2Seed: d.magi2Seed ?? -1,
@@ -3246,7 +3251,7 @@ const VideoNode = ({ id, data, selected, type }: NodeProps) => {
                   ...(sd26Profile(nextModel) ? sd26Defaults(nextModel) : {}),
                   ...(nextModel === dec18.muse.video || apiModel === dec18.muse.video ? { ratio: 'auto', duration: 10, resolution: '720p' } : {}),
                   ...(nextModel === dec16.pixverse.model ? { ratio: 'auto', duration: 5, resolution: '720p' }
-                    : kling45Models.includes(nextModel) ? { ratio: 'adaptive', duration: 5, resolution: '1080p',
+                    : kling45Models.includes(nextModel) ? { ratio: '16:9', duration: 5, resolution: '1080p',
                       ...(nextModel === dec16.kling.draft && d.kling45DraftResult ? { kling45DraftId: d.kling45DraftResult } : {}) }
                     : apiModel === dec16.pixverse.model ? { ratio: '16:9', duration: 5, resolution: '720p' } : {}),
                   ...(nextModel === 'grok-imagine-video-1.5' ? { gkfMode: 'image_to_video' } : {}),

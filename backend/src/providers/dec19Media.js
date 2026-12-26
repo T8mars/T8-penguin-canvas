@@ -33,7 +33,7 @@ function buildVideo(r) {
   if (Object.values(references).some((items,i) => items.length > caps[i])) fail('Reference count exceeds the model limit');
   if (mode === 'i2v' && !references.image.length) fail('I2V requires its first frame');
   if (mode === 'multi' && !Object.values(references).some(items=>items.length)) fail('Multi requires a reference');
-  const resolution = choose(r.resolution, isMagi ? ['1080p'] : flash || lowprice ? sd.resolutions.slice(0,2) : sd.resolutions, isMagi ? '1080p' : '720p', 'resolution');
+  const resolution = choose(r.resolution, isMagi ? ['1080p'] : global && flash ? sd.globalFlashResolutions : flash || lowprice ? sd.resolutions.slice(0,2) : sd.resolutions, isMagi ? '1080p' : '720p', 'resolution');
   const task = mode === 'multi' ? choose(r.referenceTask, global ? sd.tasks : sd.tasks.slice(0,3), 'auto', 'reference task') : undefined;
   if (['extend','edit'].includes(task) && !references.video.length) fail('Extend/Edit requires a source video');
   const ratio = mode === 'i2v' || ['extend','edit'].includes(task) ? 'adaptive' : choose(r.ratio, isMagi || lowprice ? sd.ratios.slice(1) : sd.ratios, '16:9', 'ratio');

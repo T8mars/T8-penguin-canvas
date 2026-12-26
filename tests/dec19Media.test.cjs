@@ -4,15 +4,15 @@ const provider=require('../backend/src/providers/seedanceNz');
 const {contract,sdModels,buildVideo,buildTts,buildDecision,decisionResult}=require('../backend/src/providers/dec19Media');
 const {sd,magi,asr,tts,decision}=contract;
 const fixture = {prompt:'A cup',seconds:4};
-test('all nine SD2.6 request profiles match the reference node independently',()=>{
- a.equal(new Set(sdModels).size,9);
+test('all twelve SD2.6 request profiles match the reference node independently',()=>{
+ a.equal(new Set(sdModels).size,12);
  for(const model of sdModels) {
    const global=model.includes('-global-'), mode=model.split('-').at(-1), flash=model.includes('-flash-');
    const r=buildVideo({model,...fixture,generate_audio:false,seed:0,return_last_frame:true,
-     resolution:flash?'1080p':global?'native4k':'native1080p',
+     resolution:flash&&global?'native1080p':flash?'1080p':global?'native4k':'native1080p',
      images:mode==='i2v'?['a','b']:mode==='multi'?['a','b','a']:[],videos:mode==='multi'?['v']:[]});
    a.equal(r.payload.seconds,'4');a.equal(r.payload.model,model);a.equal(r.payload.metadata.generate_audio,false);
-   a.equal(r.payload.metadata.resolution,global?'native4k':'1080p');
+   a.equal(r.payload.metadata.resolution,global?(flash?'native1080p':'native4k'):'1080p');
    a.equal('seed' in r.payload.metadata,global);a.equal('return_last_frame' in r.payload.metadata,global);
    if(mode==='i2v')a.equal(r.payload.metadata.ratio,'adaptive');
    if(mode==='multi')a.deepEqual(r.references.image,['a','b','a']);

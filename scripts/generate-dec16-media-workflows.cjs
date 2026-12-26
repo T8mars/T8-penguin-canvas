@@ -6,7 +6,7 @@ const { ideogram, pixverse, kling, segment, sunoVersion } = spec;
 const video = (mainId, model) => ({ mainId, model, videoBuiltinSource: 'seedance-nz' });
 const idea = { model: ideogram.model, apiModel: ideogram.model, imageBuiltinSource: 'seedance-nz', dec06AspectRatio: '3:4', dec06Resolution: '1k' };
 const pv = { ...video('pixverse', pixverse.model), duration: 3, resolution: '480p', ratio: 'auto' };
-const kl = { duration: 3, resolution: '480p', ratio: 'adaptive' };
+const kl = { duration: 4, resolution: '480p', ratio: '16:9' };
 const cases = [
   ['suno-v6.1', 'audio', [], { audioProviderMode: 'suno', sunoPlatform: 'seedance-nz', apiModel: 'suno-generation',
     sunoNzOperation: 'suno-generation', sunoNzVersion: sunoVersion, sunoCustom: false, sunoInstrumental: true,
@@ -19,7 +19,7 @@ const cases = [
     prompt: '@image1 as an abstract design; camera slowly pans across the scene' }],
   [kling.text, 'video', [], { ...video('kling-v3.0', kling.text), ...kl, ratio: '16:9',
     prompt: 'A red ball slowly rolls across a plain white studio floor' }],
-  [kling.image, 'video', ['image'], { ...video('kling-v3.0', kling.image), ...kl }],
+  [kling.image, 'video', ['image'], { ...video('kling-v3.0', kling.image), ...kl, kling45Mode: 'frame', prompt: 'Slowly push in towards the subject' }],
   [kling.draft, 'video', [], { ...video('kling-v3.0', kling.draft), kling45DraftId: '' }],
   [segment.model, 'video', ['video'], video(segment.family, segment.model)],
 ];

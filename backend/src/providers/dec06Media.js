@@ -10,7 +10,7 @@ const V = contract.video;
 const imageModels = [I.rmbg, I.kandinsky, I.wonder, I.flux, I.recraft, ben.model, current.ideogram.model];
 const kling45Models = [current.kling.text, current.kling.image, current.kling.draft];
 const videoModels = [V.flash, ...V.vivix, ...V.pixverse, relay.model, V.ltxSubtitle.model, V.flux31.model,
-  current.pixverse.model, current.segment.model, ...kling45Models, dec18.muse.video, dec18.erase.model, ...dec19.videoModels];
+  current.pixverse.model, current.segment.model, ...kling45Models, dec18.muse.video, dec18.erase.model, ...dec19.videoModels, ...require('./nzComfyApps').video];
 const fail = message => { throw Object.assign(new Error(message), { status: 400 }); };
 const list = (value, label) => {
   if (value == null) return [];
@@ -161,17 +161,25 @@ function buildVideo(r) {
       return { payload, model, images, videos, audios, taskType: 'draft-to-video' };
     }
     const i2v = model === kling.image;
-    const keys = i2v ? ['resolution', 'watermark'] : ['resolution', 'watermark', 'ratio'];
+    const mode = i2v ? choice(setting(r,'generation_type'), kling.modes, 'frame', 'generation_type') : null;
+    const reference = mode === 'reference';
+    const keys = ['resolution', ...(i2v ? ['generation_type'] : []), ...(!i2v || reference ? ['ratio'] : [])];
     acceptsOnly(['prompt', 'seconds', ...keys], keys);
-    if (i2v ? images.length < 1 || images.length > 2 : images.length) fail(i2v ? 'Kling 4.5 需要首帧，第二张可作为尾帧' : 'Kling 4.5 文生视频不接受参考图');
-    const text = prompt(r.prompt, i2v ? 0 : 1, 52000);
+    if (reference && (images.length < 1 || images.length > kling.maxReferences)) fail('Kling 4.5 多图参考需 1–9 张图片');
+    if (!reference && (i2v ? images.length < 1 || images.length > 2 : images.length)) fail(i2v ? 'Kling 4.5 需要首帧，第二张可作为尾帧' : 'Kling 4.5 文生视频不接受参考图');
+    const text = prompt(r.prompt, 1, 52000);
+    if (reference) {
+      for (const [,index] of text.matchAll(/(?:图|\bImage)\s*(\d+)/gi)) {
+        if (Number(index) < 1 || Number(index) > images.length) fail('Kling 4.5 参考图编号超出已连接的图片数量');
+      }
+    }
     const ascii = [...text].filter(character => /^[\x00-\x7F]$/.test(character)).length;
     if (ascii / 52000 + ([...text].length - ascii) / 22000 > 1) fail('Kling 4.5 Preview 提示词超出混合字符长度上限');
     if (text) payload.prompt = text;
     payload.seconds = String(integer(r.seconds ?? 5, kling.minSeconds, kling.maxSeconds, 'seconds'));
     payload.metadata.resolution = choice(setting(r, 'resolution'), kling.resolutions, '1080p', 'resolution');
-    payload.metadata.watermark = bool('watermark');
-    if (!i2v && setting(r, 'ratio') != null) payload.metadata.ratio = choice(setting(r, 'ratio'), kling.ratios, 'adaptive', 'ratio');
+    if (i2v) payload.metadata.generation_type = mode;
+    if (!i2v || reference) payload.metadata.ratio = choice(setting(r, 'ratio'), kling.ratios, '16:9', 'ratio');
     return { payload, model, images, videos, audios, taskType: i2v ? 'i2v' : 't2v' };
   }
   if (model === V.ltxSubtitle.model) {

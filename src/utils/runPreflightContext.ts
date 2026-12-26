@@ -416,7 +416,7 @@ function builtInCredentialNotice(node: Node, settings: ApiSettings): RunPrefligh
     return capabilityNotice(node, 'provider.zhenzhen-credential-missing', missingOverseasCredentialMessage('视频模型', apiModel));
   }
 
-  if (node.type === 'seedance26' || node.type === 'llm' && data.llmDecisionMode === true) {
+  if (node.type === 'nzComfyApp' || node.type === 'seedance26' || node.type === 'llm' && data.llmDecisionMode === true) {
     return configuredSecret(settings.zhenzhenSd2ApiKey) ? null : capabilityNotice(node,'provider.seedance-nz-credential-missing',missingDomesticCredentialMessage());
   }
   if (node.type === 'seedance' || node.type === 'seedance25') {

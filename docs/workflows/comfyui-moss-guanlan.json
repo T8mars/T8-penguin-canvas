@@ -1,0 +1,50 @@
+{
+  "schema": "t8-workflow-fragment",
+  "version": 1,
+  "title": "comfyui-moss-guanlan",
+  "nodes": [
+    {
+      "id": "generation",
+      "type": "nzComfyApp",
+      "position": {
+        "x": 400,
+        "y": 60
+      },
+      "data": {
+        "label": "comfyui-moss-guanlan",
+        "reuseResult": false,
+        "model": "comfyui-moss-guanlan",
+        "appParams": {
+          "ratio": "3:4",
+          "resolution": "1k"
+        },
+        "prompt": "A watercolor of a tiny sailboat at sunrise."
+      }
+    },
+    {
+      "id": "result",
+      "type": "output",
+      "position": {
+        "x": 850,
+        "y": 60
+      },
+      "data": {
+        "label": "输出素材",
+        "outputType": "image"
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "output",
+      "source": "generation",
+      "target": "result"
+    }
+  ],
+  "nodeCount": 2,
+  "edgeCount": 1,
+  "nodeTypes": [
+    "nzComfyApp",
+    "output"
+  ]
+}

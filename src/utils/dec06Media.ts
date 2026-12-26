@@ -84,8 +84,11 @@ export function buildDec06VideoRequest(
   }
   if (model === V.ltxSubtitle.model || model === segment.model) return request;
   if (model === kling.draft) return { ...request, draft_task_id: String(data.kling45DraftId || '').trim() };
-  if (model === kling.text || model === kling.image) return { ...request, prompt, seconds: duration, resolution,
-    ratio: model === kling.text ? ratio : undefined, watermark: data.kling45Watermark === true };
+  if (model === kling.text || model === kling.image) {
+    const mode = model === kling.image ? (data.kling45Mode === 'reference' ? 'reference' : 'frame') : undefined;
+    return { ...request, prompt, seconds: duration, resolution, ...(mode ? { generation_type: mode } : {}),
+      ...(mode === 'frame' ? {} : {ratio: kling.ratios.includes(ratio) ? ratio : '16:9'}) };
+  }
   if (model === pixverse.model) {
     const mode = pixverseV7Mode(data.pixverseV7Mode);
     return { ...request, prompt, seconds: duration, resolution, ratio: ratio === 'auto' ? undefined : ratio,

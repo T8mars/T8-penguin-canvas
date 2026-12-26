@@ -418,7 +418,7 @@ export interface SeedreamNzSubmitRequest {
 }
 
 export async function submitSeedreamNz(
-  req: SeedreamNzSubmitRequest,
+  req: SeedreamNzSubmitRequest | import('../utils/nzComfyApps').ComfyAppRequest,
   transport: ProviderSubmissionTransport = {},
 ): Promise<ImageSubmitResult & { model?: string }> {
   const r = await fetch('/api/proxy/image/seedance-nz/submit', {
@@ -432,7 +432,7 @@ export async function submitSeedreamNz(
   return withProviderTransportTrace(data.data, r);
 }
 
-export async function querySeedreamNz(taskId: string, transport: ProviderSubmissionTransport = {}, model?: 'comfyui-moss-krea2' | 'comfyui-ben3-background-removal' | 'comfyui-moss-portrait' | 'comfyui-wonder-3.5' | 'zhenzhen-image-nb-3-layer-decomposition'): Promise<ImageQueryResult> {
+export async function querySeedreamNz(taskId: string, transport: ProviderSubmissionTransport = {}, model?: keyof typeof import('../../backend/src/shared/nzComfyApps.json') | 'comfyui-moss-krea2' | 'comfyui-ben3-background-removal' | 'comfyui-moss-portrait' | 'comfyui-wonder-3.5' | 'zhenzhen-image-nb-3-layer-decomposition'): Promise<ImageQueryResult> {
   const query = model ? '?model=' + encodeURIComponent(model) : '';
   const r = await fetch(`/api/proxy/image/seedance-nz/status/${encodeURIComponent(taskId)}${query}`, { signal: transport.signal });
   const data = await safeJsonResponse(r, '贞贞的平价AI小屋图像任务查询');
@@ -1766,7 +1766,7 @@ export async function queryHappyWanVideo(
 }
 
 export async function submitDec06Video(
-  request: import('../utils/dec06Media').Dec06VideoRequest,
+  request: import('../utils/dec06Media').Dec06VideoRequest | import('../utils/nzComfyApps').ComfyAppRequest,
   transport: ProviderSubmissionTransport = {},
 ): Promise<{ taskId: string; model: string; taskType: string } & ProviderTransportTrace> {
   const response = await fetch('/api/proxy/video/media-dec06/submit', {
@@ -2533,7 +2533,7 @@ export interface SeedanceNzAudioQueryResult extends ProviderTransportTrace {
 }
 
 export async function submitSeedanceNzAudio(
-  req: SeedanceNzAudioSubmitRequest,
+  req: SeedanceNzAudioSubmitRequest | import('../utils/nzComfyApps').ComfyAppRequest,
   transport: ProviderSubmissionTransport = {},
 ): Promise<{ taskId: string; model: string; outputFormat?: string; sampleRate?: string; channels?: string } & ProviderTransportTrace> {
   const r = await fetch('/api/proxy/audio/seed-audio/submit', {
@@ -2555,7 +2555,7 @@ export async function querySeedanceNzAudio(
   const query = new URLSearchParams();
   const qwen31 = nov19Models.audio.models.includes(recipe.model || '');
   const seed15 = [dec02.audio.generate, dec02.audio.dub, dec02.audio.split, ...dec02.audio.voiceOver].includes(recipe.model || '');
-  if (seed15 || qwen31 || recipe.model?.startsWith('inworld-') || recipe.model?.startsWith('voxtral-') || recipe.model === seedTts3.model || recipe.model === 'doubao-voice-clone' || recipe.model === 'doubao-seed-icl-2.0') query.set('model', recipe.model!);
+  if (seed15 || qwen31 || recipe.model==='comfyui-voxcpm2' || recipe.model==='comfyui-indextts2' || recipe.model?.startsWith('inworld-') || recipe.model?.startsWith('voxtral-') || recipe.model === seedTts3.model || recipe.model === 'doubao-voice-clone' || recipe.model === 'doubao-seed-icl-2.0') query.set('model', recipe.model!);
   if ((seed15 || recipe.model === 'doubao-seed-icl-2.0' || qwen31) && recipe.outputFormat === 'pcm') {
     query.set('outputFormat', 'pcm'); query.set('sampleRate', recipe.sampleRate || (seed15 ? '44100' : qwen31 ? recipe.model?.endsWith('-next') ? '48000' : '22050' : '24000'));if(recipe.channels)query.set('channels',recipe.channels);
   }
