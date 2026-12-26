@@ -13,8 +13,17 @@ Windows x64 支持安装包和自动更新。Apple Silicon 版为 ad-hoc 签名�
 
 ## 验证范围
 
-24 个型号中 23 个已获真实结果并完整解码。254 项 Node 测试及 39 项 Electron 运行时验证通过。完整画布、用户设备升级和 F8–F10 证据后补，严格进度 27/32。
+24 个型号中 23 个已获真实结果并完整解码。305 项回归测试（含 51 项打包及更新相关测试）和 39 项 Electron 运行时验证通过。完整画布、用户设备升级和 F8–F10 证据后补，严格进度 27/32。
 
 ## 发布与验证
 
-待执行正式打包与远端验证。
+- 北京时间 2026-12-27 01:32，[GitHub Latest](https://github.com/T8mars/T8-penguin-canvas/releases/tag/v3.7.4) 已发布，标签固定在 [原始构建提交](https://github.com/T8mars/T8-penguin-canvas/commit/98cddac609e858fe8732fa8a507acf766aad5562)。上版 v3.7.3 标签与资产摘要未变。
+- 正式包的隔离探针验证 19 个小屋应用、3 个 Global Flash 型号、Kling 九图参考、实例注册与移除、存储关闭。未发外部生成请求。
+- Windows x64 安装包、blockmap、latest.yml 已完整回下载核验。通过 3.7.3 打包配置和 electron-updater 的 GitHubProvider 只读查询公开更新源，解析到 3.7.4，安装包地址、大小和 SHA-512 匹配。未在用户设备覆盖安装。
+- Windows 发布时 [Apple Silicon 任务](https://github.com/T8mars/T8-penguin-canvas/actions/runs/51983198825) 已提交，等待 GitHub 分配构建机，未确认额度不足。以发布页实际资产为准。
+
+| 文件 | 字节数 | SHA-256 |
+| --- | ---: | --- |
+| `latest.yml` | 362 | `519238e7aa887e88bea9de64d18ba9e65246eafabdfb9c73eb10ccbcf7edd625` |
+| `T8-PenguinCanvas-Setup-3.7.4.exe` | 1383226674 | `313961976d4a210af75055da71b032ab6b7455bf10aca85210ca1cc664fb8180` |
+| `T8-PenguinCanvas-Setup-3.7.4.exe.blockmap` | 1441955 | `bcbdd26165bffb96018fbfb4c7aedd2991a11e48dd9de2ce5e55c3289e510a58` |

@@ -12,7 +12,7 @@
 
 ## v3.7.4
 
-同标签 Apple Silicon 技术预览待执行，未公证。[版本说明](release-v3.7.4.md)
+Windows 发布时 [Apple Silicon 任务](https://github.com/T8mars/T8-penguin-canvas/actions/runs/51983198825) 已提交，等待 GitHub 分配构建机，未确认额度不足。以发布页实际资产为准。 [版本说明](release-v3.7.4.md)
 
 ## v3.7.3
 

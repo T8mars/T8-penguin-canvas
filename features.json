@@ -1,7 +1,8 @@
 {
   "releaseV374": {
-    "status": "pending",
-    "windows": "pending",
+    "status": "released",
+    "sourceCommit": "98cddac609e858fe8732fa8a507acf766aad5562",
+    "windows": "verified",
     "mac": "pending",
     "version": "3.7.4",
     "tag": "v3.7.4",
