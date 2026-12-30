@@ -1,0 +1,51 @@
+{
+  "schema": "t8-workflow-fragment",
+  "version": 1,
+  "title": "comfyui-mj-25d",
+  "nodes": [
+    {
+      "id": "generation",
+      "type": "nzComfyApp",
+      "position": {
+        "x": 400,
+        "y": 60
+      },
+      "data": {
+        "label": "comfyui-mj-25d",
+        "reuseResult": false,
+        "model": "comfyui-mj-25d",
+        "appParams": {
+          "ratio": "9:16",
+          "megapixels": 2,
+          "scale_by": 2
+        },
+        "prompt": "A small ceramic lighthouse on a grassy cliff at sunset, stylized 2.5D illustration, warm colors."
+      }
+    },
+    {
+      "id": "result",
+      "type": "output",
+      "position": {
+        "x": 850,
+        "y": 60
+      },
+      "data": {
+        "label": "输出素材",
+        "outputType": "image"
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "output",
+      "source": "generation",
+      "target": "result"
+    }
+  ],
+  "nodeCount": 2,
+  "edgeCount": 1,
+  "nodeTypes": [
+    "nzComfyApp",
+    "output"
+  ]
+}

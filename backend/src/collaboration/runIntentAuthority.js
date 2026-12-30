@@ -458,9 +458,9 @@ function providerDeclarationForNode(node, context = {}) {
     const resolved = resolvedImageRuntimeModel(data);
     if (resolved.familyId === banana3Workshop.family) {
       const savedModel = boundedString(data.apiModel);
-      const budgetLayers = [banana3Budget.layers, banana3Budget.layersLowprice];
-      if (budgetLayers.includes(savedModel) || savedModel === banana3Budget.lowprice || data.imageBuiltinSource === 'seedance-nz') {
-        return { provider: 'seedance-nz', model: budgetLayers.includes(savedModel) ? savedModel : banana3Budget.lowprice };
+      const budgetModels = [banana3Budget.standard, banana3Budget.lowprice, banana3Budget.layers, banana3Budget.layersLowprice];
+      if (budgetModels.includes(savedModel) || data.imageBuiltinSource === 'seedance-nz') {
+        return { provider: 'seedance-nz', model: budgetModels.includes(savedModel) ? savedModel : banana3Budget.lowprice };
       }
       return { provider: 'zhenzhen', model: resolved.model };
     }

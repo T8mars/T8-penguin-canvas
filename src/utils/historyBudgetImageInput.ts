@@ -5,6 +5,7 @@ import { ZHENZHEN_IMAGE_G25_MODELS, ZHENZHEN_IMAGE_G25_LOWPRICE_MODEL, ZHENZHEN_
   ZHENZHEN_IMAGE_G25_OUTPUT_FORMATS, ZHENZHEN_IMAGE_G25_BACKGROUNDS, ZHENZHEN_IMAGE_G25_MODERATION,
   ZHENZHEN_IMAGE_G25_PROMPT_MAX_LENGTH, ZHENZHEN_IMAGE_G25_LOWPRICE_MAX_IMAGES,
   ZHENZHEN_IMAGE_G25_OFFICIAL_MAX_IMAGES, validateGptImage25Size } from '../providers/models';
+import { banana3Budget, buildBanana3Budget } from '../../backend/src/shared/banana3BudgetContract.mjs';
 import { historyImageBasicSettings } from './historyImageBasicSettings';
 import {NOV21,buildLongImageRequest,longImageSettings} from './nov21Models';
 import {NOV19,buildKlingImageRequest,klingImageSettings} from './nov19Models';
@@ -21,6 +22,22 @@ const officialKeys = ['zhenzhenImageG25CustomWidth', 'zhenzhenImageG25CustomHeig
 export function readHistoryBudgetImageInput(data: Record<string, unknown>) {
   const settings = historyImageBasicSettings(data);
   if (!settings) throw new Error('历史未记录完整图像输入，未套用当前默认值');
+  if (settings.apiModel === banana3Budget.standard || settings.apiModel === banana3Budget.lowprice) {
+    const invalid = () => new Error('历史香蕉3输入不完整或已不兼容，未套用当前默认值');
+    const { prompt, referenceImages } = data.historyResolvedInput as { prompt: string; referenceImages: string[] };
+    if (settings.model !== 'nano-banana-3' || settings.imageBuiltinSource !== 'seedance-nz'
+      || settings.providerSource !== 'zhenzhen' || settings.providerId !== '' || settings.providerModel !== '') throw invalid();
+    // The legacy low-price model could only produce opaque images.
+    const background = settings.banana3Background ?? (settings.apiModel === banana3Budget.lowprice ? 'opaque' : undefined);
+    if (!background) throw invalid();
+    try {
+      buildBanana3Budget({ model: settings.apiModel, prompt, images: referenceImages, background,
+        aspect_ratio: settings.aspectRatio, resolution: settings.sizeLevel });
+    } catch { throw invalid(); }
+    const keys = ['model', 'apiModel', 'aspectRatio', 'sizeLevel', 'imageBuiltinSource', 'providerSource', 'providerId', 'providerModel'];
+    return { settings: { ...Object.fromEntries(keys.map(k => [k, settings[k]])), banana3Background: background }, prompt,
+      media: referenceImages.map((url, index) => ({ kind: 'image' as const, url, label: '图片 ' + (index + 1) })) };
+  }
   if(isNewImageModel(String(settings.apiModel))){
     const model=String(settings.apiModel),family=nc.g26.models.includes(model)?nc.g26.tab:nc.krea.models.includes(model)?nc.krea.tab:isAnimaModel(model)?nc.anima.tab:nc.zimage.tab;
     const keys=['model','apiModel','aspectRatio','sizeLevel','imageBuiltinSource','providerSource','providerId','providerModel',...Object.keys(newImageSettings(model,{}))];

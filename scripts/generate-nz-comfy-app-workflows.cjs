@@ -13,7 +13,10 @@ workflows.push(fragment(['kling-v4.5-preview-i2v-reference','video',{
 for (const [model,spec] of Object.entries(apps)) {
   const media = Object.entries(spec.inputs).flatMap(([key,[min]])=>Array(min).fill(key.slice(0,-1)));
   const appParams = Object.fromEntries(Object.entries(spec.fields).map(([k,v])=>[k,Array.isArray(v)?v[0]:v]));
-  const prompt = spec.kind==='audio' ? '清晨的阳光洒在湖面上。' : model==='comfyui-flux-2-klein-inpaint' ? 'A small wooden boat.'
+  if (model==='comfyui-yue2-v2') appParams.lyrics='[instrumental]';
+  const prompt = model==='comfyui-yue2-v2' ? 'Acoustic folk, gentle guitar, brushed drums, no vocals'
+    : model==='comfyui-mj-25d' ? 'A small ceramic lighthouse on a grassy cliff at sunset, stylized 2.5D illustration, warm colors.'
+    : spec.kind==='audio' ? '清晨的阳光洒在湖面上。' : model==='comfyui-flux-2-klein-inpaint' ? 'A small wooden boat.'
     : model==='comfyui-moss-guanlan' ? 'A watercolor of a tiny sailboat at sunrise.' : 'The subject moves gently. Soft daylight, steady camera.';
   const flow = fragment([model,'nzComfyApp',{model,appParams,...(spec.prompt>0?{prompt}:{})},media,spec.kind]);
   flow.nodes.forEach((node,i)=>{
@@ -28,6 +31,10 @@ for (const [model,spec] of Object.entries(apps)) {
   });
   workflows.push(flow);
 }
+workflows.push(fragment(['comfyui-yue2-v2-song','nzComfyApp',{
+  model:'comfyui-yue2-v2', prompt:'Warm acoustic folk, soft female vocal, gentle piano and acoustic guitar, short song',
+  appParams:{max_seconds:60,cot:'melody',lyrics:"[Verse]\nMorning sunlight on the bay\nLittle boats are on their way\n[Chorus]\nFollow the tide, follow the sun\nHere is where our day begins",abc:''},
+},[],'audio']));
 if (require.main===module) for (const flow of workflows)
   fs.writeFileSync(path.join(__dirname,'..','docs','workflows',flow.title+'.json'),JSON.stringify(flow,null,2)+'\n');
 module.exports={workflows};

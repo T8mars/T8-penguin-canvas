@@ -2,6 +2,12 @@
 
 2026-12-26 · [v3.7.4](release-v3.7.4.md)。对照[官方索引](https://api.seedance.nz/docs/llms.txt)与[参考节点 v0.28.35](https://github.com/T8mars/ComfyUI_Seedance/blob/acca28e423231830b0c083da8a086572562159f6/core/studio_models.py)。24 个型号中 23 个取得实网结果并完整解码。**H3 人物替换未通过，作为已知限制保留，待渠道排查。**
 
+## 12 月 28 日新增应用：MJ 2.5D 与 YuE2 V2
+
+- **图像创作 → MJ 2.5D 文生图**：[工作流](workflows/comfyui-mj-25d.json) · [完整文档，搜索 `comfyui-mj-25d`](https://api.seedance.nz/docs/llms-full.txt)。只接收文本（最多 4000 字符），画幅默认 9:16，像素量 0.1–2 MP，放大倍数 1–2，后两项默认 2。实网已返回单张 PNG，下载并完整解码为 2176×3840。
+- **音乐生成 → YuE2 V2**：[纯音乐](workflows/comfyui-yue2-v2.json) · [分段歌词歌曲](workflows/comfyui-yue2-v2-song.json) · [接口文档](https://api.seedance.nz/docs/guide-comfyui-yue2-v2.txt)。提示词描述曲风、乐器和人声，歌词与 ABC 乐谱可选，关闭规划时不可填乐谱。时长上限 0–360 秒，默认 120，0 使用模型默认值。结果为 FLAC。
+- **12 月 30 日 YuE2 实网复测通过（2/2）**：两份工作流各提交一次，经画布生成服务和本地代理完成轮询、下载与完整解码。纯音乐约 120 秒，分段歌词歌曲约 60 秒，均为 48 kHz 双声道 FLAC，音量检测均非静音。12 月 28 日两次任务均失败，其中歌曲返回 `provider_unavailable`；本次未改请求参数。此结果不代表安装版界面或歌曲听感验收。
+
 ## 入口与工作流
 
 - 视频创作 → Kling：旧图生流程仍用首帧和可选尾帧。切到多图参考后按顺序使用 1–9 张图，提示词中用图1、图2 或 Image 1、Image 2 引用。实测两张图生成 480p 样片，再用样片任务号转出 1080p。正片只接受同账号 14 天内成功的 480p 样片，不能重传素材或改提示词。[首尾帧](workflows/kling-v4.5-preview-i2v.json) · [多图参考](workflows/kling-v4.5-preview-i2v-reference.json) · [样片转正片](workflows/kling-v4.5-preview-draft-to-video.json)。
@@ -64,6 +70,6 @@
 
 ## 实现与验证边界
 
-应用定义见 [nzComfyApps.json](../backend/src/shared/nzComfyApps.json)，工作流由[生成器](../scripts/generate-nz-comfy-app-workflows.cjs)维护，28 份均不带真实素材、密钥、任务号或下载地址。扩展应用需同步接口校验、端口、共享能力清单、历史与恢复、工作流和测试。
+应用定义见 [nzComfyApps.json](../backend/src/shared/nzComfyApps.json)，工作流由[生成器](../scripts/generate-nz-comfy-app-workflows.cjs)维护，31 份均不带真实素材、密钥、任务号或下载地址。扩展应用需同步接口校验、端口、共享能力清单、历史与恢复、工作流和测试。
 
-回归覆盖[导入与协议](../tests/nzComfyApps.test.ts)、[客户端到代理及上游拒绝](../tests/nzComfyAppRoutes.test.ts)、[双语界面与运行回调](../tests/nzComfyAppUi.test.ts)。Node 254 项、Electron 运行时临时库及 Creator 39 项通过。补齐历史面板 39 个既有参数的中英文标签。界面测试使用隔离组件和模拟网络，非完整画布或安装包实测。后续需确认渠道修复或取得成功样片，再按原模型验证任务受理、轮询、下载和解码。
+回归覆盖[导入与协议](../tests/nzComfyApps.test.ts)、[客户端到代理及上游拒绝](../tests/nzComfyAppRoutes.test.ts)、[双语界面与运行回调](../tests/nzComfyAppUi.test.ts)。Node 254 项、Electron 运行时临时库及 Creator 39 项通过。补齐历史面板 39 个既有参数的中英文标签。界面测试使用隔离组件和模拟网络，非完整画布或安装包实测。H3 人物替换后续需确认渠道修复或取得成功样片，再按原模型验证任务受理、轮询、下载和解码。

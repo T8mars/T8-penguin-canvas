@@ -3837,6 +3837,7 @@
             "type": "string",
             "enum": [
               "gpt-image-2",
+              "nano-banana-3",
               "zhenzhen-image-hy-v3.5-preview",
               "zhenzhen-image-muse",
               "flux-3-image",
@@ -3922,6 +3923,9 @@
               "flux-3.1-image",
               "recraft-v2",
               "zhenzhen-ideogram-4.6",
+              "zhenzhen-image-nb-3",
+              "zhenzhen-image-nb-3-lowprice",
+              "zhenzhen-image-nb-3-layer-decomposition",
               "zhenzhen-image-nb-3-layer-decomposition-lowprice"
             ]
           },
@@ -3961,7 +3965,11 @@
               "7:5",
               "9:21",
               "1:3",
-              "3:1"
+              "3:1",
+              "1:4",
+              "4:1",
+              "1:8",
+              "8:1"
             ]
           },
           "sizeLevel": {
@@ -3970,6 +3978,7 @@
               "1K",
               "2K",
               "4K",
+              "8K",
               "",
               "768sq",
               "1k",
@@ -4371,6 +4380,7 @@
             "minimum": -1,
             "maximum": 9007199254740991
           },
+          "banana3Background": { "type": "string", "enum": ["opaque", "transparent"] },
           "seedream55Background": {
             "type": "string",
             "enum": [
@@ -5151,7 +5161,7 @@
       "type": "nzComfyApp",
       "label": "小屋 ComfyUI 应用",
       "category": "core",
-      "description": "平价 AI 小屋 · 图像、语音、H3、动作迁移与视频工具",
+      "description": "平价 AI 小屋 · 图像、语音、音乐、H3、动作迁移与视频工具",
       "icon": "Boxes",
       "color": "fuchsia",
       "ports": {
@@ -5179,8 +5189,10 @@
               "comfyui-anime-to-photo",
               "comfyui-flux-2-klein-inpaint",
               "comfyui-moss-guanlan",
+              "comfyui-mj-25d",
               "comfyui-indextts2",
               "comfyui-voxcpm2",
+              "comfyui-yue2-v2",
               "comfyui-h3-selflift-avatar",
               "comfyui-h3-selflift-scene",
               "comfyui-h3-audio",

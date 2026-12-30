@@ -13,7 +13,11 @@ import { useOrderedMaterials } from './useOrderedMaterials';
 
 const groups = [...new Set(Object.values(apps).map(spec=>spec.group))];
 const words:Record<string,[string,string]> = {
-  image:['图像创作','Image'],voice:['语音合成','Speech'],h3:['H3 视频','H3 Video'],motion:['动作与换角','Motion & swap'],video:['视频生成与处理','Video tools'],
+  image:['图像创作','Image'],voice:['语音合成','Speech'],music:['音乐生成','Music'],h3:['H3 视频','H3 Video'],motion:['动作与换角','Motion & swap'],video:['视频生成与处理','Video tools'],
+  megapixels:['像素量 (MP)','Megapixels'],scale_by:['放大倍数','Scale factor'],
+  lyrics:['歌词（可选）','Lyrics (optional)'],abc:['ABC 乐谱（可选）','ABC score (optional)'],
+  max_seconds:['时长上限 (秒)','Max seconds'],cot:['创作规划','Planning'],
+  full:['完整规划','Full'],melody:['旋律规划','Melody'],off:['关闭规划','Off'],
   images:['图片','Images'],audios:['音频','Audio'],videos:['视频','Video'],texts:['文本','Text'],
   resolution:['分辨率','Resolution'],ratio:['画幅','Aspect'],seconds:['时长 (秒)','Duration (s)'],duration_seconds:['时长 (秒)','Duration (s)'],
   start_time:['起点 (秒)','Start (s)'],end_time:['终点 (秒)','End (s)'],lip_sync:['对口型','Lip sync'],
@@ -67,6 +71,17 @@ export default function NzComfyAppNode({id,data,selected}:NodeProps) {
       }
       if(!spec.prompt && media.texts.length) throw Error(tr('请断开文本输入','Disconnect text input'));
       if(Number(spec.prompt)>0 && !prompt) throw Error(tr('请输入提示词或文本','Prompt or text required'));
+      if(model==='comfyui-yue2-v2' && params.cot==='off' && String(params.abc).trim())
+        throw Error(tr('填写 ABC 乐谱时请选择完整规划或旋律规划。','ABC scores require full or melody planning.'));
+      for(const [key,def] of Object.entries(spec.fields)){
+        if(!Array.isArray(def) || !isNumberRange(model,key)) continue;
+        const value=params[key];
+        if(typeof value!=='number' || !Number.isFinite(value) || value<Number(def[1]) || value>Number(def[2])
+          || (key==='max_seconds' && !Number.isInteger(value)))
+          throw Error(label(key)+': '+def[1]+'–'+def[2]+(key==='max_seconds'?tr('（整数）',' (integer)'):''));
+      }
+      if(typeof spec.prompt==='number' && spec.prompt && Array.from(prompt).length>Math.abs(spec.prompt))
+        throw Error(tr('提示词过长，最多 ','Prompt too long. Maximum: ')+Math.abs(spec.prompt));
       update({status:'generating',error:'',progress:'',taskId:''});
       await reporter.providerRequest({provider,model});
       const submit=kind==='image'?submitSeedreamNz:kind==='video'?submitDec06Video:submitSeedanceNzAudio;
@@ -86,7 +101,10 @@ export default function NzComfyAppNode({id,data,selected}:NodeProps) {
         signal?.throwIfAborted();
         if(r.status==='failed' && !r.recoverable){
           await reporter.providerResponse({provider,model,upstreamTaskId:taskId,status:'failed',pollCount:n});
-          throw Error(('failReason' in r && r.failReason)||r.error||tr('生成失败','Generation failed'));
+          const reason=('failReason' in r && r.failReason)||r.error;
+          if(model==='comfyui-yue2-v2' && reason==='provider_unavailable')
+            throw Error(tr('YuE2 上游服务暂不可用，未生成音频。请稍后再试，勿重复提交。','YuE2 is temporarily unavailable. No audio was generated. Try again later, not repeatedly.'));
+          throw Error(reason||tr('生成失败','Generation failed'));
         }
         if(!['completed','succeeded'].includes(r.status)){update({progress:String(r.progress||'')});continue;}
         const outputs=('urls' in r?r.urls:'audioUrl' in r?r.audioUrls||[r.audioUrl]:'videoUrls' in r && r.videoUrls?.length?r.videoUrls:'videoUrl' in r?[r.videoUrl]:[])?.filter((s):s is string=>!!s);
@@ -136,14 +154,22 @@ export default function NzComfyAppNode({id,data,selected}:NodeProps) {
             </div>)}</div>
           </div>;
         })}
+        {spec.group==='music' && <div style={{color:'var(--text-secondary)'}}>
+          {tr('提示词描述曲风、乐器和人声。纯音乐请注明无人声，歌词填 [instrumental]。时长填 0 使用模型默认值，实际时长可能更短。',
+            'Describe style, instruments and vocals. For instrumentals, specify no vocals and use [instrumental] as lyrics. Set 0 for the default duration; music may end earlier.')}
+        </div>}
         {!!spec.prompt && <textarea rows={3} style={field} value={String(data.prompt||'')}
           placeholder={media.texts.length?tr('上游文本优先','Using upstream text'):tr('提示词 / 文本','Prompt / Text')+(spec.prompt===true?'':' · ≤'+Math.abs(Number(spec.prompt)))}
           onChange={e=>update({prompt:e.currentTarget.value})}/>}
         <div className="grid grid-cols-2 gap-2">{Object.entries(spec.fields).map(([k,def])=>
-          Array.isArray(def)?<label key={k}>{label(k)}
-            {isNumberRange(model,k)?<input type="number" style={field} min={def[1]} max={def[2]} value={String(params[k])} onChange={e=>change(k,e.currentTarget.value===''?'':Number(e.currentTarget.value))}/>:
+          typeof def==='string'?<label key={k} className="col-span-2">{label(k)}
+            <textarea rows={3} style={field} value={String(params[k])} onChange={e=>change(k,e.currentTarget.value)}
+              placeholder={k==='abc'?tr('填写乐谱需开启创作规划','Requires full or melody planning'):tr('分段歌词或 [instrumental]','Section lyrics or [instrumental]')}/>
+          </label>:Array.isArray(def)?<label key={k}>{label(k)}
+            {isNumberRange(model,k)?<input type="number" style={field} min={def[1]} max={def[2]}
+              step={k==='megapixels'||k==='scale_by'?'any':1} value={String(params[k])} onChange={e=>change(k,e.currentTarget.value===''?'':Number(e.currentTarget.value))}/>:
               <select style={field} value={String(params[k])} onChange={e=>change(k,typeof def[0]==='number'?Number(e.currentTarget.value):e.currentTarget.value)}>
-                {def.map(v=><option key={v} value={v}>{v}</option>)}</select>}
+                {def.map(v=><option key={v} value={v}>{k==='cot'?label(String(v)):v}</option>)}</select>}
           </label>:<label key={k} className="col-span-2 flex gap-2"><input type="checkbox" checked={params[k]===true} onChange={e=>change(k,e.currentTarget.checked)}/>{label(k)}</label>
         )}</div>
       </fieldset>

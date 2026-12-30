@@ -308,11 +308,14 @@ function buildRuntimeCatalog() {
     }
   }
   for (const option of models.BANANA3_BUDGET_OPTIONS) {
+    const standard = option.value === models.BANANA3_BUDGET.standard;
     const layered = [models.BANANA3_BUDGET.layers, models.BANANA3_BUDGET.layersLowprice].includes(option.value);
     image.push(modelEntry('image', 'seedance-nz', option.value, option.label, models.BANANA3_WORKSHOP.family, {
       tabLabel: '香蕉3', capabilities: layered ? ['i2i'] : ['t2i', 'i2i', 'edit'],
       endpoint: '/v1/image/generations', sharedParameterContract: 'backend/src/shared/banana3BudgetContract.mjs',
-      aspectRatios: models.BANANA3_BUDGET.ratios, defaultAspectRatio: 'auto',
+      aspectRatios: standard ? models.BANANA3_BUDGET.ratios.filter(ratio => ratio !== 'auto') : models.BANANA3_BUDGET.ratios,
+      defaultAspectRatio: standard ? '1:1' : 'auto',
+      ...(!layered ? { backgrounds: models.BANANA3_BUDGET.backgrounds, defaultBackground: 'opaque' } : {}),
       sizes: option.sizes, defaultSize: layered ? '2K' : '1K',
       supportsReference: true, maxReferenceImages: layered ? 1 : 14,
       ...(layered ? { exactReferenceImages: 1, outputFormat: 'png', outputs: [3, 6], preservesAllLayers: true, promptOptional: true, nativeSeed: option.value !== models.BANANA3_BUDGET.layersLowprice } : { outputs: [1, 1] }),

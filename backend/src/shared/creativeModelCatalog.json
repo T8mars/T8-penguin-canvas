@@ -1,6 +1,6 @@
 {
   "schema": "t8-creative-runtime-catalog-v1",
-  "sourceDigest": "1a1e6b13ff486a14edef09c17720267c96ac1dca590fad285c61603b2831bed2",
+  "sourceDigest": "0fb2628efbd3072664da03dabb59d18fc8ecc57f46b5d057d1c39897f451d24c",
   "generatedFrom": [
     "backend/src/shared/grok15ImageEditContract.json",
     "backend/src/shared/relayBenContract.json",
@@ -993,6 +993,29 @@
           "4k"
         ],
         "exactReferenceImages": 1
+      }
+    },
+    {
+      "id": "image:seedance-nz:comfyui-mj-25d",
+      "provider": "seedance-nz",
+      "platformLabel": "贞贞的平价AI小屋",
+      "model": "comfyui-mj-25d",
+      "label": "MJ 2.5D",
+      "family": "nzComfyApp",
+      "available": true,
+      "parameters": {
+        "label": "MJ 2.5D",
+        "platformLabel": "贞贞的平价AI小屋",
+        "family": "nzComfyApp",
+        "available": true,
+        "nodeType": "nzComfyApp",
+        "endpoint": "/v1/image/generations",
+        "group": "image",
+        "inputKinds": [
+          "text"
+        ],
+        "outputCount": 1,
+        "sharedParameterContract": "backend/src/shared/nzComfyApps.json"
       }
     },
     {
@@ -3602,6 +3625,64 @@
       }
     },
     {
+      "id": "image:seedance-nz:zhenzhen-image-nb-3",
+      "provider": "seedance-nz",
+      "platformLabel": "贞贞的平价AI小屋",
+      "model": "zhenzhen-image-nb-3",
+      "label": "zhenzhen-image-nb-3",
+      "family": "nano-banana-3",
+      "available": true,
+      "parameters": {
+        "label": "zhenzhen-image-nb-3",
+        "platformLabel": "贞贞的平价AI小屋",
+        "family": "nano-banana-3",
+        "available": true,
+        "tabLabel": "香蕉3",
+        "capabilities": [
+          "t2i",
+          "i2i",
+          "edit"
+        ],
+        "endpoint": "/v1/image/generations",
+        "sharedParameterContract": "backend/src/shared/banana3BudgetContract.mjs",
+        "aspectRatios": [
+          "1:1",
+          "1:4",
+          "1:8",
+          "2:3",
+          "3:2",
+          "3:4",
+          "4:1",
+          "4:3",
+          "4:5",
+          "5:4",
+          "8:1",
+          "9:16",
+          "16:9",
+          "21:9"
+        ],
+        "defaultAspectRatio": "1:1",
+        "backgrounds": [
+          "opaque",
+          "transparent"
+        ],
+        "defaultBackground": "opaque",
+        "sizes": [
+          "1K",
+          "2K",
+          "4K",
+          "8K"
+        ],
+        "defaultSize": "1K",
+        "supportsReference": true,
+        "maxReferenceImages": 14,
+        "outputs": [
+          1,
+          1
+        ]
+      }
+    },
+    {
       "id": "image:seedance-nz:zhenzhen-image-nb-3-layer-decomposition",
       "provider": "seedance-nz",
       "platformLabel": "贞贞的平价AI小屋",
@@ -3752,6 +3833,11 @@
           "21:9"
         ],
         "defaultAspectRatio": "auto",
+        "backgrounds": [
+          "opaque",
+          "transparent"
+        ],
+        "defaultBackground": "opaque",
         "sizes": [
           "1K",
           "2K",
@@ -17361,6 +17447,29 @@
       }
     },
     {
+      "id": "audio:seedance-nz:comfyui-yue2-v2",
+      "provider": "seedance-nz",
+      "platformLabel": "贞贞的平价AI小屋",
+      "model": "comfyui-yue2-v2",
+      "label": "YuE2 V2 Song & Instrumental",
+      "family": "nzComfyApp",
+      "available": true,
+      "parameters": {
+        "label": "YuE2 V2 Song & Instrumental",
+        "platformLabel": "贞贞的平价AI小屋",
+        "family": "nzComfyApp",
+        "available": true,
+        "nodeType": "nzComfyApp",
+        "endpoint": "/v1/audio/generations",
+        "group": "music",
+        "inputKinds": [
+          "text"
+        ],
+        "outputCount": 1,
+        "sharedParameterContract": "backend/src/shared/nzComfyApps.json"
+      }
+    },
+    {
       "id": "audio:seedance-nz:dola-seed-audio-1.5",
       "provider": "seedance-nz",
       "platformLabel": "贞贞的平价AI小屋",
@@ -21220,9 +21329,9 @@
   ],
   "counts": {
     "llm": 34,
-    "image": 119,
+    "image": 121,
     "video": 235,
-    "audio": 42,
+    "audio": 43,
     "actions": 108
   }
 }

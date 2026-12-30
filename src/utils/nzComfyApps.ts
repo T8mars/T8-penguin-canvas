@@ -1,7 +1,7 @@
 import catalog from '../../backend/src/shared/nzComfyApps.json' with {type:'json'};
 
 type Media = 'video'|'audio'|'image';
-type Field = string[] | number[] | boolean;
+type Field = string[] | number[] | boolean | string;
 export type AppParams = Record<string, string|number|boolean>;
 export interface AppSpec {
   group:string; title:string; en:string; hint:string; kind:Media; outputs:number;
@@ -21,7 +21,7 @@ export function appInputKinds(spec:AppSpec): ('text'|Media)[] {
   return kinds;
 }
 export const isNumberRange = (model:string,key:string) =>
-  ['seconds','start_time','end_time','frame_load_cap','skip_first_frames'].includes(key) ||
+  ['megapixels','scale_by','max_seconds','seconds','start_time','end_time','frame_load_cap','skip_first_frames'].includes(key) ||
   key==='reference_resolution' && model==='comfyui-h3-character-swap';
 
 export function appDefaults(spec:AppSpec):AppParams {

@@ -1,4 +1,6 @@
 {
+  "standard": "zhenzhen-image-nb-3",
+  "backgrounds": ["opaque", "transparent"],
   "lowprice": "zhenzhen-image-nb-3-lowprice",
   "layers": "zhenzhen-image-nb-3-layer-decomposition",
   "layersLowprice": "zhenzhen-image-nb-3-layer-decomposition-lowprice",

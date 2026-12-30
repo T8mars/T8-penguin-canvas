@@ -8,6 +8,7 @@ import { normalizeProviderErrorMessage } from '../utils/providerErrorMessage.ts'
 import nov19Models from '../../backend/src/shared/nov19ModelsContract.json';
 import seedTts3 from '../../backend/src/shared/seedTts3Contract.json';
 import dec02 from '../../backend/src/shared/dec02MediaContract.json';
+import { appSpec } from '../utils/nzComfyApps';
 
 export interface ProviderTransportTrace {
   /** 上游或本地代理显式返回的请求 ID；绝不从通用 id 字段猜测。 */
@@ -328,7 +329,7 @@ export interface SeedreamNzSubmitRequest {
   prompt?: string;
   images?: string[];
   model?:
-    | 'zhenzhen-image-nb-3-lowprice' | 'zhenzhen-image-nb-3-layer-decomposition'
+    | import('../../backend/src/shared/banana3BudgetContract.mjs').Banana3BudgetModel
     | 'seedream-v5.5-t2i' | 'seedream-v5.5-i2i' | 'dola-seedream-5.5-t2i' | 'dola-seedream-5.5-i2i' | 'seedream-v5.5-layer-decomposition' | 'dola-seedream-5.5-layer-decomposition'
     | 'zhenzhen-image-g2-t2i'
     | 'zhenzhen-image-g2-i2i'
@@ -432,8 +433,8 @@ export async function submitSeedreamNz(
   return withProviderTransportTrace(data.data, r);
 }
 
-export async function querySeedreamNz(taskId: string, transport: ProviderSubmissionTransport = {}, model?: keyof typeof import('../../backend/src/shared/nzComfyApps.json') | 'comfyui-moss-krea2' | 'comfyui-ben3-background-removal' | 'comfyui-moss-portrait' | 'comfyui-wonder-3.5' | 'zhenzhen-image-nb-3-layer-decomposition'): Promise<ImageQueryResult> {
-  const query = model ? '?model=' + encodeURIComponent(model) : '';
+export async function querySeedreamNz(taskId: string, transport: ProviderSubmissionTransport = {}, model?: keyof typeof import('../../backend/src/shared/nzComfyApps.json') | 'comfyui-moss-krea2' | 'comfyui-ben3-background-removal' | 'comfyui-moss-portrait' | 'comfyui-wonder-3.5' | import('../../backend/src/shared/banana3BudgetContract.mjs').Banana3BudgetModel, background?: 'transparent'): Promise<ImageQueryResult> {
+  const query = model ? '?model=' + encodeURIComponent(model) + (background === 'transparent' ? '&background=transparent' : '') : '';
   const r = await fetch(`/api/proxy/image/seedance-nz/status/${encodeURIComponent(taskId)}${query}`, { signal: transport.signal });
   const data = await safeJsonResponse(r, '贞贞的平价AI小屋图像任务查询');
   if (!r.ok) throw providerResponseError(r, data);
@@ -2555,7 +2556,7 @@ export async function querySeedanceNzAudio(
   const query = new URLSearchParams();
   const qwen31 = nov19Models.audio.models.includes(recipe.model || '');
   const seed15 = [dec02.audio.generate, dec02.audio.dub, dec02.audio.split, ...dec02.audio.voiceOver].includes(recipe.model || '');
-  if (seed15 || qwen31 || recipe.model==='comfyui-voxcpm2' || recipe.model==='comfyui-indextts2' || recipe.model?.startsWith('inworld-') || recipe.model?.startsWith('voxtral-') || recipe.model === seedTts3.model || recipe.model === 'doubao-voice-clone' || recipe.model === 'doubao-seed-icl-2.0') query.set('model', recipe.model!);
+  if (seed15 || qwen31 || appSpec(recipe.model || '')?.kind === 'audio' || recipe.model?.startsWith('inworld-') || recipe.model?.startsWith('voxtral-') || recipe.model === seedTts3.model || recipe.model === 'doubao-voice-clone' || recipe.model === 'doubao-seed-icl-2.0') query.set('model', recipe.model!);
   if ((seed15 || recipe.model === 'doubao-seed-icl-2.0' || qwen31) && recipe.outputFormat === 'pcm') {
     query.set('outputFormat', 'pcm'); query.set('sampleRate', recipe.sampleRate || (seed15 ? '44100' : qwen31 ? recipe.model?.endsWith('-next') ? '48000' : '22050' : '24000'));if(recipe.channels)query.set('channels',recipe.channels);
   }

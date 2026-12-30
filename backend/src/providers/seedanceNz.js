@@ -165,7 +165,7 @@ const ZHENZHEN_IMAGE_NB_2_MODEL = 'zhenzhen-image-nb-2';
 const ZHENZHEN_IMAGE_NB_PRO_MODEL = 'zhenzhen-image-nb-pro';
 const ZHENZHEN_IMAGE_NB_MODELS = new Set([
   ...NB_LOWPRICE_MODELS,
-  BANANA3_BUDGET.lowprice, BANANA3_BUDGET.layers, BANANA3_BUDGET.layersLowprice,
+  BANANA3_BUDGET.lowprice, BANANA3_BUDGET.standard, BANANA3_BUDGET.layers, BANANA3_BUDGET.layersLowprice,
   ZHENZHEN_IMAGE_NB_21_MODEL,
   ZHENZHEN_IMAGE_NB_2_LITE_MODEL,
   ZHENZHEN_IMAGE_NB_2_MODEL,
@@ -3616,10 +3616,11 @@ async function buildImagePayload(request, apiKey, options = {}) {
   const nb3 = await import('../shared/banana3BudgetContract.mjs');
   if (nb3.isBanana3Budget(request.model)) {
     const { payload, images } = nb3.buildBanana3Budget(request);
+    const maxBytes = request.model === nb3.banana3Budget.standard ? maxBytesForKind('image') : nb3.banana3Budget.maxReferenceBytes;
     const prepared = [];
     const allowedMimes = ['image/png', 'image/jpeg', 'image/webp'];
     for (const source of images) {
-      const file = await mediaBuffer(source, 'image', nb3.banana3Budget.maxReferenceBytes, options);
+      const file = await mediaBuffer(source, 'image', maxBytes, options);
       const info = await sharp(file.buffer, { failOn: 'error' }).metadata();
       const mime = info.format === 'jpeg' ? 'image/jpeg' : 'image/' + info.format;
       if (!allowedMimes.includes(mime)) throw boundaryError('参考图仅支持 PNG、JPEG、WebP', 'NB3_IMAGE_FORMAT', 400);
@@ -3629,7 +3630,7 @@ async function buildImagePayload(request, apiKey, options = {}) {
       payload.images = [];
       for (const { buffer, mime } of prepared) {
         const url = await uploadMedia(`data:${mime};base64,${buffer.toString('base64')}`, 'image', apiKey,
-          { ...options, maxBytes: nb3.banana3Budget.maxReferenceBytes, allowedMimes, cacheVariant: 'banana3-budget' });
+          { ...options, maxBytes, allowedMimes, cacheVariant: 'banana3-budget' });
         if (!/^https:\/\//i.test(url)) throw boundaryError('参考图上传未返回 HTTPS 地址', 'NB3_IMAGE_URL', 502);
         payload.images.push(url);
       }
@@ -6446,10 +6447,14 @@ async function queryAudioTask(taskId, apiKey, options = {}) {
       || ''
     )).trim()
     : '';
+  const musicUnavailable = options.model === 'comfyui-yue2-v2'
+    && [record, nested, data].some(item => item?.error?.code === 'provider_unavailable');
   const failReason = status === 'failed'
     ? String(
-      record?.fail_reason
+      (musicUnavailable && 'provider_unavailable')
+      || record?.fail_reason
       || record?.failReason
+      || (options.model === 'comfyui-yue2-v2' && record?.error?.message)
       || nested?.error?.message
       || nested?.message
       || data?.message
@@ -7255,8 +7260,8 @@ async function queryImageTask(taskId, apiKey, options = {}) {
   const nb3 = await import('../shared/banana3BudgetContract.mjs');
   const layerModel = options.model || record.model || nested.model;
   const layered = nb3.isBanana3Layers(layerModel);
-  if (layered && [record.model, nested.model].filter(Boolean).some(model => model !== layerModel)) {
-    throw boundaryError('Provider returned a different image model', 'NB3_LAYER_MODEL_MISMATCH', 502);
+  if (nb3.isBanana3Budget(layerModel) && [record.model, nested.model].filter(Boolean).some(model => model !== layerModel)) {
+    throw boundaryError('Provider returned a different image model', layered ? 'NB3_LAYER_MODEL_MISMATCH' : 'IMAGE_MODEL_MISMATCH', 502);
   }
   const nb3LayerResults = layered && status === 'succeeded'
     ? nb3.readBanana3Layers([nested.content, record.content].find(value => Array.isArray(value?.image_urls)))

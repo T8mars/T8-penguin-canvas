@@ -55,19 +55,19 @@
   },
   "sourceDigests": {
     "creativeCapabilityManifest": "04852b1ee723f5786686f51129bc3363ce6c6a931fba7041abe4d4fb6f6ba557",
-    "canvasNodeSchema": "459715109ed5754786015757078fcad0833430695da80692c2d8d215d0210a75",
-    "canvasNodeSchemaFile": "7ef4562f0a50b233b95ed1cb9f559d22d773a45853866dd5016f1cebe62a52da",
-    "i18nNodeCatalog": "6c3d13f740a5759b93c0656d0c2891f7bc78f6a97f46dbe7d0fdfbcabbd4137c",
-    "i18nRendererResources": "c070bb13f1c258e906a6d7af811f4016998bfec5dea6b7b095003c4d9d734c25",
+    "canvasNodeSchema": "b9f4abb5815feb14824b16ea0bac78b8a8b48a6710707178b2b3ab04b628f110",
+    "canvasNodeSchemaFile": "5bdd63d322b70fda52e5094ee45cff08849e81796daac8c028fc07d744e61e08",
+    "i18nNodeCatalog": "91c349bd97c07759748d47182644492c77de5cdf5c04c2cede9e48b4ab45a135",
+    "i18nRendererResources": "ba7ed96643a31139a6c7add9bc98d0dbd43cce1df6f20140bc9a6e4de0711514",
     "i18nElectronCatalog": "bab981c4f10262117b0912e8be73c22b9a938b7fb232ba0f5b14b7efea0767ad",
-    "runtimeCatalogSources": "1a1e6b13ff486a14edef09c17720267c96ac1dca590fad285c61603b2831bed2",
-    "runtimeCatalogArtifact": "fdac18c5dd975e61d9cdabf81fc09192a7c82a0008752f719b9a9e7dcb4ae3b2",
+    "runtimeCatalogSources": "0fb2628efbd3072664da03dabb59d18fc8ecc57f46b5d057d1c39897f451d24c",
+    "runtimeCatalogArtifact": "3e0e9362bc38aa0c9a542c3f00b732e04e009f6db973b8bae7cb7d67d144a5b0",
     "handlerBindings": "3cd8cde3c05d1642d72ce8cbfae2874d1bdf986592ae431ef7d66b043da257b5",
     "capabilityGraphCompiler": "a3716d239b91e1c4775f5996b3865ba3ab8fd652263138feef0a56de40851c24",
     "coverageReceiptCompiler": "68c02167cb5317107edd346223a5e5999168e447bacbb977ff8e9678e6753fe7",
     "canonicalTextDigestCompiler": "b0afcf28a257fbbd8f391edc117348f8f2ede1b4a039ae91bce25a8d563ac0cf"
   },
-  "aggregateDigest": "ff66131935441e8a7ed014559d659ee9105c9fc6ca7d9c201ce6d46bd31eb2e9",
+  "aggregateDigest": "f6b4538c3d1351dfb2ce71bee4a1670c60cbd526c8c9108e36f82642e048572c",
   "principles": {
     "oneSentenceStart": true,
     "directCanvasMutation": false,
@@ -91,17 +91,17 @@
     "accountedNodes": 87,
     "unexplainedNodes": 0,
     "fullyOperableNodes": 22,
-    "runtimeEntries": 538,
+    "runtimeEntries": 541,
     "runtimeByKind": {
       "llm": 34,
-      "image": 119,
+      "image": 121,
       "video": 235,
-      "audio": 42,
+      "audio": 43,
       "actions": 108
     },
     "runtimeByProvider": {
       "grok-oauth": 2,
-      "seedance-nz": 461,
+      "seedance-nz": 464,
       "zhenzhen": 68,
       "fal": 7
     },
@@ -4470,7 +4470,7 @@
     {
       "type": "nzComfyApp",
       "label": "小屋 ComfyUI 应用",
-      "description": "平价 AI 小屋 · 图像、语音、H3、动作迁移与视频工具",
+      "description": "平价 AI 小屋 · 图像、语音、音乐、H3、动作迁移与视频工具",
       "category": "core",
       "hidden": false,
       "executable": true,
@@ -7640,7 +7640,7 @@
   ],
   "runtime": {
     "schema": "t8-creative-runtime-catalog-v1",
-    "sourceDigest": "1a1e6b13ff486a14edef09c17720267c96ac1dca590fad285c61603b2831bed2",
+    "sourceDigest": "0fb2628efbd3072664da03dabb59d18fc8ecc57f46b5d057d1c39897f451d24c",
     "platforms": [
       {
         "id": "zhenzhen",
@@ -7751,6 +7751,26 @@
         "platformLabel": "贞贞的平价AI小屋",
         "model": "comfyui-voxcpm2",
         "label": "Voice clone",
+        "family": "nzComfyApp",
+        "available": true,
+        "catalogSection": "audio",
+        "compatibility": {
+          "known": true,
+          "installed": true,
+          "credentialReady": null,
+          "regionReady": true,
+          "executable": false,
+          "available": true,
+          "requiresRuntimeCheck": true
+        }
+      },
+      {
+        "id": "audio:seedance-nz:comfyui-yue2-v2",
+        "kind": "audio",
+        "provider": "seedance-nz",
+        "platformLabel": "贞贞的平价AI小屋",
+        "model": "comfyui-yue2-v2",
+        "label": "YuE2 V2 Song & Instrumental",
         "family": "nzComfyApp",
         "available": true,
         "catalogSection": "audio",
@@ -9574,6 +9594,26 @@
         "model": "comfyui-kandinsky-imagesr-2",
         "label": "comfyui-kandinsky-imagesr-2",
         "family": "comfyui-kandinsky-imagesr-2",
+        "available": true,
+        "catalogSection": "image",
+        "compatibility": {
+          "known": true,
+          "installed": true,
+          "credentialReady": null,
+          "regionReady": true,
+          "executable": false,
+          "available": true,
+          "requiresRuntimeCheck": true
+        }
+      },
+      {
+        "id": "image:seedance-nz:comfyui-mj-25d",
+        "kind": "image",
+        "provider": "seedance-nz",
+        "platformLabel": "贞贞的平价AI小屋",
+        "model": "comfyui-mj-25d",
+        "label": "MJ 2.5D",
+        "family": "nzComfyApp",
         "available": true,
         "catalogSection": "image",
         "compatibility": {
@@ -11468,6 +11508,26 @@
         "model": "zhenzhen-image-nb-2.1-lowprice",
         "label": "zhenzhen-image-nb-2.1-lowprice",
         "family": "nano-banana-2",
+        "available": true,
+        "catalogSection": "image",
+        "compatibility": {
+          "known": true,
+          "installed": true,
+          "credentialReady": null,
+          "regionReady": true,
+          "executable": false,
+          "available": true,
+          "requiresRuntimeCheck": true
+        }
+      },
+      {
+        "id": "image:seedance-nz:zhenzhen-image-nb-3",
+        "kind": "image",
+        "provider": "seedance-nz",
+        "platformLabel": "贞贞的平价AI小屋",
+        "model": "zhenzhen-image-nb-3",
+        "label": "zhenzhen-image-nb-3",
+        "family": "nano-banana-3",
         "available": true,
         "catalogSection": "image",
         "compatibility": {
@@ -18750,6 +18810,7 @@
       "audio:seedance-nz:bytedance-seed/seed-tts-3-0",
       "audio:seedance-nz:comfyui-indextts2",
       "audio:seedance-nz:comfyui-voxcpm2",
+      "audio:seedance-nz:comfyui-yue2-v2",
       "audio:seedance-nz:dola-seed-audio-1.5",
       "audio:seedance-nz:dola-seed-audio-1.5-separation",
       "audio:seedance-nz:dola-seed-audio-1.5-video-dubbing",
@@ -18839,6 +18900,7 @@
       "image:seedance-nz:comfyui-character-card",
       "image:seedance-nz:comfyui-flux-2-klein-inpaint",
       "image:seedance-nz:comfyui-kandinsky-imagesr-2",
+      "image:seedance-nz:comfyui-mj-25d",
       "image:seedance-nz:comfyui-moss-guanlan",
       "image:seedance-nz:comfyui-moss-krea2",
       "image:seedance-nz:comfyui-moss-portrait",
@@ -18933,6 +18995,7 @@
       "image:seedance-nz:zhenzhen-image-nb-2-lite",
       "image:seedance-nz:zhenzhen-image-nb-2.1",
       "image:seedance-nz:zhenzhen-image-nb-2.1-lowprice",
+      "image:seedance-nz:zhenzhen-image-nb-3",
       "image:seedance-nz:zhenzhen-image-nb-3-layer-decomposition",
       "image:seedance-nz:zhenzhen-image-nb-3-layer-decomposition-lowprice",
       "image:seedance-nz:zhenzhen-image-nb-3-lowprice",
@@ -19289,8 +19352,8 @@
     "schema": "t8-creative-capability-coverage-receipt-v1",
     "sourceDigests": {
       "capabilityManifest": "04852b1ee723f5786686f51129bc3363ce6c6a931fba7041abe4d4fb6f6ba557",
-      "nodeSchema": "459715109ed5754786015757078fcad0833430695da80692c2d8d215d0210a75",
-      "runtimeCatalog": "1a1e6b13ff486a14edef09c17720267c96ac1dca590fad285c61603b2831bed2",
+      "nodeSchema": "b9f4abb5815feb14824b16ea0bac78b8a8b48a6710707178b2b3ab04b628f110",
+      "runtimeCatalog": "0fb2628efbd3072664da03dabb59d18fc8ecc57f46b5d057d1c39897f451d24c",
       "handlerBindings": "3cd8cde3c05d1642d72ce8cbfae2874d1bdf986592ae431ef7d66b043da257b5",
       "receiptCompiler": "68c02167cb5317107edd346223a5e5999168e447bacbb977ff8e9678e6753fe7"
     },
@@ -19302,9 +19365,9 @@
       },
       "runtime": {
         "llm": 34,
-        "image": 119,
+        "image": 121,
         "video": 235,
-        "audio": 42,
+        "audio": 43,
         "actions": 108
       },
       "capabilities": 39,
@@ -19319,6 +19382,6 @@
       "missingCompatibilityEdges": []
     },
     "complete": true,
-    "digest": "f697f435d0ed4e3760de61108e85fda78120c846d6688c4e1f66c26a34d746bc"
+    "digest": "ee962d507c1ce61b55b5da5572acda3272a50c2ec10133c8a33da8c015a4dee8"
   }
 }

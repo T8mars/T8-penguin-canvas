@@ -1,5 +1,5 @@
 import { ben } from '../../../backend/src/shared/relayBenContract.json';
-import { banana3Budget, buildBanana3Budget, isBanana3Layers as isBanana3LayerModel } from '../../../backend/src/shared/banana3BudgetContract.mjs';
+import { type Banana3BudgetModel, banana3Budget, banana3Ratios, buildBanana3Budget, isBanana3Layers as isBanana3LayerModel } from '../../../backend/src/shared/banana3BudgetContract.mjs';
 import dec06 from '../../../backend/src/shared/dec06MediaContract.json';
 import dec16 from '../../../backend/src/shared/dec16MediaContract.json';
 import { buildDec06ImageRequest, dec06ImageMaxRefs, dec06ImageSettings } from '../../utils/dec06Media';
@@ -557,6 +557,8 @@ const ImageNode = ({ id, data, selected }: NodeProps) => {
   const isMuse2Image = isPreviewImageTab && apiModel === dec18.muse.image;
   const isBanana3Budget = isZhenzhenBudgetImageSelected && modelDef.id === BANANA3_WORKSHOP.family;
   const isBanana3Layers = isBanana3Budget && isBanana3LayerModel(apiModel);
+  const isBanana3Generation = isBanana3Budget && !isBanana3Layers;
+  const banana3Background = d?.banana3Background === 'transparent' ? 'transparent' : 'opaque';
   const banana3Tier = !isExternalSelected && !isBanana3Budget && modelDef.id === BANANA3_WORKSHOP.family
     ? BANANA3_WORKSHOP.models.find(({ id }) => id === apiModel)
     : undefined;
@@ -599,7 +601,7 @@ const ImageNode = ({ id, data, selected }: NodeProps) => {
   const seedanceNzProviderLabel = isZhenzhenBudgetPlatformSelected
     ? '贞贞的平价AI小屋'
     : '贞贞的平价AI小屋';
-  const baseEffectiveAspectRatios = isMuse2Image ? dec18.muse.ratios : isBanana3Budget ? banana3Budget.ratios : isZhenzhenImageG2
+  const baseEffectiveAspectRatios = isMuse2Image ? dec18.muse.ratios : isBanana3Budget ? banana3Ratios(apiModel) : isZhenzhenImageG2
     ? ZHENZHEN_IMAGE_G2_RATIOS
     : isNbLowprice ? (apiModel === NB_LOWPRICE_DOUBAO_CONTRACT.banana.models[0] ? NB_LOWPRICE_DOUBAO_CONTRACT.banana.proRatios : NB_LOWPRICE_DOUBAO_CONTRACT.banana.nb21Ratios)
     : isZhenzhenNb21 ? NB_FLUX_VIDU_CONTRACT.banana21.ratios
@@ -1071,7 +1073,9 @@ const ImageNode = ({ id, data, selected }: NodeProps) => {
 
   const switchApiModel = (nextApiModel: string) => {
     if (BANANA3_BUDGET_OPTIONS.some(({ value }) => value === nextApiModel)) {
-      update({ model: BANANA3_WORKSHOP.family, apiModel: nextApiModel, imageBuiltinSource: 'seedance-nz', sizeLevel: isBanana3LayerModel(nextApiModel) ? '2K' : '1K' });
+      update({ model: BANANA3_WORKSHOP.family, apiModel: nextApiModel, imageBuiltinSource: 'seedance-nz',
+        ...(nextApiModel === banana3Budget.standard && aspectRatio === 'auto' ? { aspectRatio: '1:1' } : {}),
+        sizeLevel: isBanana3LayerModel(nextApiModel) ? '2K' : '1K' });
       return;
     }
     const nextBanana3Tier = BANANA3_WORKSHOP.models.find(({ id }) => id === nextApiModel);
@@ -1356,7 +1360,8 @@ const ImageNode = ({ id, data, selected }: NodeProps) => {
       return;
     }
     const banana3BudgetRequest = isBanana3Budget ? {
-      model: apiModel as 'zhenzhen-image-nb-3-lowprice' | 'zhenzhen-image-nb-3-layer-decomposition',
+      model: apiModel as Banana3BudgetModel,
+      ...(isBanana3Generation && banana3Background === 'transparent' ? { background: 'transparent' as const } : {}),
       images: upstreamImages, prompt: finalPrompt, aspect_ratio: effectiveAspectRatio, resolution: effectiveSizeLevel as '1K' | '2K' | '4K' | '8K',
       ...(isBanana3Layers ? { num_layers: d?.banana3LayerCount ?? 4, layer_descriptions: d?.banana3LayerDescriptions ?? '', ...(apiModel === banana3Budget.layers ? { seed: d?.banana3LayerSeed ?? -1 } : {}) } : {}),
     } : undefined;
@@ -2232,7 +2237,7 @@ const ImageNode = ({ id, data, selected }: NodeProps) => {
           : isZhenzhenBudgetImageSelected
           ? apiModel
           : seedreamNzRuntimeModel(seedreamNzModelFamily, providerRefs.length);
-        const imageFamilyLabel = isAnima || isH3TurboImage ? modelDef.tabLabel : isMossImage ? 'Moss Image' : isKlingImage ? 'Kling Image' : isMaiImage ? 'Mai' : isVosr2ImageTab
+        const imageFamilyLabel = isBanana3Budget ? 'Nano Banana 3' : isAnima || isH3TurboImage ? modelDef.tabLabel : isMossImage ? 'Moss Image' : isKlingImage ? 'Kling Image' : isMaiImage ? 'Mai' : isVosr2ImageTab
           ? 'Vosr2 图片超分'
           : isSeedreamLayerTab
           ? 'Seedream 分层'
@@ -2251,7 +2256,7 @@ const ImageNode = ({ id, data, selected }: NodeProps) => {
           : isZhenzhenApimartImage
             ? 'APIMart Image'
             : 'Seedream';
-        const sizeLabel = isAnima ? effectiveAspectRatio : isH3TurboImage || isMossJc ? `${effectiveSizeLevel} · ${effectiveAspectRatio}` : isMossImage ? effectiveAspectRatio : isMaiImage
+        const sizeLabel = isBanana3Budget ? [effectiveSizeLevel, effectiveAspectRatio, banana3BudgetRequest?.background].filter(Boolean).join(' · ') : isAnima ? effectiveAspectRatio : isH3TurboImage || isMossJc ? `${effectiveSizeLevel} · ${effectiveAspectRatio}` : isMossImage ? effectiveAspectRatio : isMaiImage
           ? providerRefs.length ? '参考图决定尺寸 · 单张 PNG'
             : maiSettings.maiAutoAspectRatio ? `auto · ${maiSettings.maiResolution}`
             : maiSettings.maiSize === 'custom_pixels' ? `${maiSettings.maiWidth}x${maiSettings.maiHeight}`
@@ -2430,8 +2435,8 @@ const ImageNode = ({ id, data, selected }: NodeProps) => {
         for (let i = 0; i < maxPoll; i++) {
           await new Promise((resolve) => setTimeout(resolve, interval));
           if (!generationActive()) return;
-          const query = isBanana3Layers || isBen || isWonder || isMossPortrait || isMossKrea
-            ? await querySeedreamNz(taskId, { signal: reporter?.signal }, isBanana3Layers ? apiModel : isWonder ? 'comfyui-wonder-3.5' : isMossKrea ? 'comfyui-moss-krea2' : isMossPortrait ? 'comfyui-moss-portrait' : 'comfyui-ben3-background-removal')
+          const query = isBanana3Budget || isBen || isWonder || isMossPortrait || isMossKrea
+            ? await querySeedreamNz(taskId, { signal: reporter?.signal }, isBanana3Budget ? apiModel as Banana3BudgetModel : isWonder ? 'comfyui-wonder-3.5' : isMossKrea ? 'comfyui-moss-krea2' : isMossPortrait ? 'comfyui-moss-portrait' : 'comfyui-ben3-background-removal', banana3BudgetRequest?.background)
             : await querySeedreamNz(taskId);
           if (!generationActive()) return;
           await reporter?.polling({
@@ -2657,7 +2662,9 @@ const ImageNode = ({ id, data, selected }: NodeProps) => {
       throw new Error(`超时:${maxPoll * interval / 1000}s 未完成`);
     } catch (e: any) {
       if (!generationActive()) return;
-      const msg = e?.message || '生成失败';
+      const msg = e?.code === 'NB3_TRANSPARENCY_MISSING'
+        ? translate('nodes:generation.banana3Budget.missingTransparency')
+        : e?.message || '生成失败';
       setError(msg);
       logBus.error(`生成失败: ${msg}`, src);
       update({ status: 'error', error: msg });
@@ -2712,6 +2719,7 @@ const ImageNode = ({ id, data, selected }: NodeProps) => {
           providerSource: isExternalSelected ? providerSelection.providerSource : 'zhenzhen',
           providerId: isExternalSelected ? providerSelection.providerId : '',
           providerModel: isExternalSelected ? externalProviderModel : '',
+          ...(isBanana3Generation ? { banana3Background } : {}),
           ...(isSeedream ? { seedreamApiSource } : {}),
           ...(!isExternalSelected && isMj && !isZhenzhenBudgetMjSelected
             ? { mjVersion, mjAr, mjSpeed, mjC, mjS, mjIw, mjSw, mjSv, mjNo, mjSeed, mjMaxPoll, mjPollInt } : {}),
@@ -3498,6 +3506,13 @@ const ImageNode = ({ id, data, selected }: NodeProps) => {
             {translate('nodes:generation.banana3.hint', { size: banana3Tier.size, count: BANANA3_WORKSHOP.maxReferences })}
           </div>
         )}
+        {isBanana3Generation && (
+          <label className="nodrag nopan flex cursor-pointer items-center gap-2 text-xs">
+            <input type="checkbox" checked={banana3Background === 'transparent'}
+              onChange={event => update({ banana3Background: event.currentTarget.checked ? 'transparent' : 'opaque' })} />
+            {translate('nodes:generation.banana3Budget.transparent')}
+          </label>
+        )}
         {isBanana3Layers && (
           <div className="nodrag nowheel space-y-2 rounded border border-white/10 p-2 text-xs">
             <p>{translate('nodes:generation.banana3Budget.layersHint')}</p>
@@ -3524,7 +3539,9 @@ const ImageNode = ({ id, data, selected }: NodeProps) => {
           <div className="rounded border border-cyan-400/25 bg-cyan-500/5 px-2 py-1.5 text-[10px] leading-4 text-cyan-100/80">
             <div>{`贞贞的平价AI小屋 · ${apiModel}`}</div>
             <div>
-              {isMossKrea ? translate('nodes:generation.dec24.krea') : isMossPortrait ? translate('nodes:generation.dec19.portraitHint')
+              {isBanana3Generation ? translate('nodes:generation.banana3Budget.generateHint', { count: maxRefs })
+                : isBanana3Layers ? null
+                : isMossKrea ? translate('nodes:generation.dec24.krea') : isMossPortrait ? translate('nodes:generation.dec19.portraitHint')
                 : isWonder ? translate('nodes:generation.dec19.wonderHint')
                 : isBen ? translate('nodes:generation.relayBen.benHint') : isDec06Image ? translate(apiModel === dec06.image.rmbg ? 'nodes:generation.dec06.rmbg'
                 : apiModel === dec06.image.kandinsky ? 'nodes:generation.dec06.kandinsky'

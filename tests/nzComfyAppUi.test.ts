@@ -38,7 +38,7 @@ function setup(model:string, language='zh-CN'){
       submitSeedreamNz:submit,submitDec06Video:submit,submitSeedanceNzAudio:submit,
       querySeedreamNz:async()=>({status:'completed',urls:Array.from({length:catalog.apps[data.model].outputs},(_,i)=>'img'+i)}),
       queryDec06Video:async()=>({status:'succeeded',videoUrls:['clip']}),
-      querySeedanceNzAudio:async()=>({status:'succeeded',audioUrl:'voice',audioUrls:['voice']}),
+      querySeedanceNzAudio:async()=>data.unavailable?{status:'failed',failReason:'provider_unavailable'}:({status:'succeeded',audioUrl:'voice',audioUrls:['voice']}),
     }
   };
   const mod:any={exports:{}};
@@ -58,7 +58,7 @@ function change(control:any,value:string){
   e.currentTarget=null;
 }
 
-test('both languages render 5 categories and 19 real controls, with the selected model preserved',()=>{
+test('both languages render 6 categories and 21 real controls, with the selected model preserved',()=>{
   for(const language of ['zh-CN','en-US']){
     const x=setup(catalog.appModels[0],language);
     const seen=new Set<string>();
@@ -70,11 +70,11 @@ test('both languages render 5 categories and 19 real controls, with the selected
         const tree=x.render();
         assert.equal(find(tree,'select')[1].value,opt.value);
         assert.ok(renderToStaticMarkup(tree).includes(opt.value));
-        assert.equal(find(tree,'textarea').length,Number(!!catalog.apps[opt.value].prompt));
+        assert.equal(find(tree,'textarea').length,Number(!!catalog.apps[opt.value].prompt)+(opt.value==='comfyui-yue2-v2'?2:0));
         seen.add(opt.value);
       }
     }
-    assert.equal(find(x.render(),'select')[0].children.length,5);
+    assert.equal(find(x.render(),'select')[0].children.length,6);
     assert.deepEqual(seen,new Set(catalog.appModels));
   }
 });
@@ -103,7 +103,7 @@ test('swap reordering, MP4 error and switching applications never submit a secon
   assert.equal(x.requests.length,1);
 });
 
-test('all 19 run handlers emit the expected media, including 3/7 images and both speech apps',async()=>{
+test('all 21 run handlers emit the expected media, including 3/7 images and both speech apps',async()=>{
   for(const [model,spec] of Object.entries(catalog.apps)){
     const x=setup(model);
     for(const [key,range] of Object.entries(spec.inputs))x.media[key]=Array.from({length:range[0]},(_,i)=>({id:key+i,url:key+i}));
@@ -116,4 +116,32 @@ test('all 19 run handlers emit the expected media, including 3/7 images and both
     assert.equal(shouldCollectNodeTextOutput('nzComfyApp',x.data),false);
     assert.ok(renderToStaticMarkup(x.render()).includes(x.data[spec.kind+'Url']));
   }
+});
+
+test('fractional MJ inputs, music text, zero duration and planning are captured synchronously; changes reset parameters',async()=>{
+  const x=setup('comfyui-mj-25d');
+  change(find(x.render(),'input')[0],'0.75');
+  change(find(x.render(),'input')[1],'1.5');
+  x.render();await x.run();
+  assert.deepEqual(x.requests[0].params,{ratio:'9:16',megapixels:0.75,scale_by:1.5});
+  change(find(x.render(),'select')[0],'music');
+  assert.equal(x.data.model,'comfyui-yue2-v2');
+  assert.deepEqual(x.data.appParams,{});
+  change(find(x.render(),'input')[0],'0');
+  change(find(x.render(),'textarea')[1],'[Verse]\nA new day');
+  change(find(x.render(),'textarea')[2],'X:1\nK:C\nCDEF');
+  change(find(x.render(),'select')[2],'off');
+  x.render();await assert.rejects(x.run(),/ABC/);
+  assert.equal(x.requests.length,1);
+  change(find(x.render(),'select')[2],'full');
+  x.render();await x.run();
+  assert.deepEqual(x.requests[1].params,{max_seconds:0,lyrics:'[Verse]\nA new day',abc:'X:1\nK:C\nCDEF',cot:'full'});
+  change(find(x.render(),'input')[0],'1.5');
+  x.render();await assert.rejects(x.run(),/整数/);
+  assert.equal(x.requests.length,2);
+  const y=setup('comfyui-yue2-v2');
+  y.data.unavailable=true;
+  y.render();await assert.rejects(y.run(),/上游服务暂不可用/);
+  assert.equal(y.requests.length,1);
+  assert.equal(y.outputs.length,0);
 });

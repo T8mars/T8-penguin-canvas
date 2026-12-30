@@ -5,7 +5,7 @@ const models = kind => Object.keys(apps).filter(id => apps[id].kind === kind);
 const image = models('image'), video = models('video'), audio = models('audio');
 const required = (valid, message) => { if (!valid) throw Object.assign(new Error(message), { status: 400 }); };
 const MiB = 1024 ** 2;
-const ranges = ['seconds','start_time','end_time','frame_load_cap','skip_first_frames'];
+const ranges = ['max_seconds','seconds','start_time','end_time','frame_load_cap','skip_first_frames'];
 
 function prepare(request) {
   const { model, images = [], audios = [], videos = [], params = {} } = request;
@@ -29,7 +29,14 @@ function prepare(request) {
     Object.keys(params).every(k => Object.hasOwn(spec.fields,k)), 'Unsupported ComfyUI parameter');
   for (const [k, field] of Object.entries(spec.fields)) {
     const v = Object.hasOwn(params,k) ? params[k] : Array.isArray(field) ? field[0] : field;
-    if (!Array.isArray(field)) required(typeof v === 'boolean', k);
+    if (typeof field === 'string') {
+      required(typeof v === 'string', k);
+      if (v.trim()) meta[k] = v.trim();
+      continue;
+    }
+    if (k === 'megapixels' || k === 'scale_by')
+      required(Number.isFinite(v) && v >= field[1] && v <= field[2], k);
+    else if (!Array.isArray(field)) required(typeof v === 'boolean', k);
     else if (ranges.includes(k) || k === 'reference_resolution' && model === 'comfyui-h3-character-swap')
       required(Number.isInteger(v) && v >= field[1] && v <= field[2], k);
     else required(field.includes(v), k);
@@ -37,6 +44,8 @@ function prepare(request) {
     else if (k === 'enhance_prompt') { if (v) payload.enhance_prompt = true; }
     else meta[k] = v;
   }
+  if (model === 'comfyui-yue2-v2')
+    required(!(meta.cot === 'off' && meta.abc), 'ABC score requires full or melody planning');
   if ('start_time' in meta) {
     const cap = model === 'comfyui-h3-audio' ? 15 : meta.resolution === '1024p' ? 5 : 14;
     required(meta.end_time > meta.start_time && meta.end_time - meta.start_time <= cap, 'Audio clip: 1–' + cap + 's');
@@ -129,7 +138,7 @@ async function checkVideo(file,model,meta,index,options,probe) {
 async function build(request,key,options,io) {
   const {payload,meta,spec,inputs}=prepare(request);
   const {model}=payload;
-  const tts=spec.kind==='audio';
+  const tts=spec.group==='voice';
   for (const [name,list] of Object.entries(inputs)) {
     if (!list.length) continue;
     const kind=name.slice(0,-1), urls=[], maxBytes=limit(model,kind);

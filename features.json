@@ -1,4 +1,22 @@
 {
+  "budgetComfyAppsDec30": {
+    "status": "source-verified",
+    "appCount": 21,
+    "workflowCount": 31,
+    "added": [
+      "comfyui-mj-25d",
+      "comfyui-yue2-v2"
+    ],
+    "liveDecoded": {
+      "png": 1,
+      "flac": 2
+    },
+    "details": "docs/nz-comfy-apps.md"
+  },
+  "banana3TransparentDec27": {
+    "status": "offline-verified",
+    "details": "docs/banana3-budget-h3-fast.md"
+  },
   "releaseV374": {
     "status": "released",
     "sourceCommit": "98cddac609e858fe8732fa8a507acf766aad5562",

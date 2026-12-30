@@ -24,7 +24,7 @@ async function png(width:number,height:number,mask=false){
   if(mask)img.ensureAlpha().composite([{input:Buffer.from('<svg width="60" height="60"><circle cx="30" cy="30" r="15"/></svg>'),blend:'dest-out'}]);
   return 'data:image/png;base64,'+(await img.png().toBuffer()).toString('base64');
 }
-test('19 production client → proxy → provider round trips, ordered uploads and GET-only recovery',async t=>{
+test('21 production client → proxy → provider round trips, ordered uploads and GET-only recovery',async t=>{
   const dir=fs.mkdtempSync(path.join(os.tmpdir(),'t8-nz-apps-'));
   const cfg=require('../backend/src/config.js');
   const files={SETTINGS_FILE:cfg.SETTINGS_FILE,OUTPUT_DIR:cfg.OUTPUT_DIR};
@@ -42,6 +42,7 @@ test('19 production client → proxy → provider round trips, ordered uploads a
       const model=sent[Number(u.pathname.split('/').pop()!.split('_')[1])].model;
       polls.push(model);
       assert.equal(u.pathname.split('/')[2],apps[model].kind);
+      if(model==='comfyui-yue2-v2')return Response.json({data:{model,status:'SUCCESS',result_url:'https://example.test/song.flac'}});
       return Response.json({model,status:'RUNNING',progress:20});
     }
     if(u.pathname==='/v1/files/upload')return Response.json({url:'https://example.test/input/'+(++upload)});
@@ -54,11 +55,23 @@ test('19 production client → proxy → provider round trips, ordered uploads a
     originals[name]=provider[name];provider[name]=(input:any,key:string,opts:any)=>originals[name](input,key,{...opts,fetchImpl:transport,uploadIntervalMs:0,uploadCacheTtlMs:0,seedance25DurationProbe:()=>5,
       fashVsrProbe:()=>input.model==='comfyui-wan-animate-dance'?{width:512,height:512,fps:24,duration:49/24,frames:49}:{width:640,height:360,fps:24,duration:5,hasAudio:true,frames:120}});
   }
+  const remote=require('../backend/src/utils/safeRemoteMediaFetch.js');
+  const originalDownload=remote.safeRemoteMediaFetch;
+  // A complete 100 ms, 8 kHz mono FLAC of silence, not a provider result.
+  const flac=Buffer.from('ZkxhQwAAACICQAJAAAALAAAMAfQA8AAAAyBq0A9H2K1PEgBbIrLKpI94hAAADgYAAABmZm1wZWcAAAAA//gkCADKAAAAznb/+GQIAd/lAAAAzwo=','base64');
+  remote.safeRemoteMediaFetch=async(url:string,options:any)=>{
+    assert.equal(options.trustedProviderOutput,true);
+    assert.equal(url,'https://example.test/song.flac');
+    return {buffer:flac,contentType:'audio/flac',url};
+  };
+  t.after(()=>{remote.safeRemoteMediaFetch=originalDownload;});
   const app=express();app.use(express.json({limit:'8mb'}));app.use('/api/proxy',require('../backend/src/routes/proxy.js'));
   const server=await new Promise<any>(resolve=>{const s=app.listen(0,'127.0.0.1',()=>resolve(s));});
   const http=globalThis.fetch;
   globalThis.fetch=(input,init)=>{
     assert.ok(String(input).startsWith('/api/proxy/'));
+    if(String(input).includes('/audio/seed-audio/status/'))
+      assert.equal(new URL(String(input),'http://localhost').searchParams.get('model'),sent.at(-1).model);
     return http('http://127.0.0.1:'+server.address().port+input,init);
   };
   t.after(()=>{globalThis.fetch=http;server.close();Object.assign(cfg,files);Object.assign(provider,originals);fs.rmSync(dir,{recursive:true,force:true});});
@@ -85,7 +98,14 @@ test('19 production client → proxy → provider round trips, ordered uploads a
     assert.equal(new URL(get.url).searchParams.get('model'),model);
     if(kind==='image')await client.querySeedreamNz(task,{},model as keyof typeof import('../backend/src/shared/nzComfyApps.json'));
     else if(kind==='video')await client.queryDec06Video(task,model);
-    else await client.querySeedanceNzAudio(task,{},{model});
+    else {
+      const result=await client.querySeedanceNzAudio(task,{},{model});
+      if(model==='comfyui-yue2-v2'){
+        assert.equal(result.status,'succeeded');
+        assert.match(result.audioUrl!,/\.flac$/);
+        assert.deepEqual(fs.readFileSync(path.join(dir,path.basename(result.audioUrl!))),flac);
+      }
+    }
   }
   assert.deepEqual(sent.map(b=>b.model),Object.keys(apps));
   assert.deepEqual(polls,Object.keys(apps));

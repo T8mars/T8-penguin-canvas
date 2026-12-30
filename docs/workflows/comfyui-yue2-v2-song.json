@@ -1,0 +1,52 @@
+{
+  "schema": "t8-workflow-fragment",
+  "version": 1,
+  "title": "comfyui-yue2-v2-song",
+  "nodes": [
+    {
+      "id": "generation",
+      "type": "nzComfyApp",
+      "position": {
+        "x": 400,
+        "y": 60
+      },
+      "data": {
+        "label": "comfyui-yue2-v2-song",
+        "reuseResult": false,
+        "model": "comfyui-yue2-v2",
+        "prompt": "Warm acoustic folk, soft female vocal, gentle piano and acoustic guitar, short song",
+        "appParams": {
+          "max_seconds": 60,
+          "cot": "melody",
+          "lyrics": "[Verse]\nMorning sunlight on the bay\nLittle boats are on their way\n[Chorus]\nFollow the tide, follow the sun\nHere is where our day begins",
+          "abc": ""
+        }
+      }
+    },
+    {
+      "id": "result",
+      "type": "output",
+      "position": {
+        "x": 850,
+        "y": 60
+      },
+      "data": {
+        "label": "输出素材",
+        "outputType": "audio"
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "output",
+      "source": "generation",
+      "target": "result"
+    }
+  ],
+  "nodeCount": 2,
+  "edgeCount": 1,
+  "nodeTypes": [
+    "nzComfyApp",
+    "output"
+  ]
+}

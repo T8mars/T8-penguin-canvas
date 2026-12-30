@@ -28,6 +28,7 @@ export { BANANA3_WORKSHOP };
 export { BANANA3_BUDGET };
 export const BANANA3_BUDGET_OPTIONS = [
   { value: BANANA3_BUDGET.lowprice, label: BANANA3_BUDGET.lowprice, sizes: BANANA3_BUDGET.resolutions },
+  { value: BANANA3_BUDGET.standard, label: BANANA3_BUDGET.standard, sizes: BANANA3_BUDGET.resolutions },
   { value: BANANA3_BUDGET.layers, label: BANANA3_BUDGET.layers, sizes: BANANA3_BUDGET.layerResolutions, maxReferenceImages: 1 },
   { value: BANANA3_BUDGET.layersLowprice, label: BANANA3_BUDGET.layersLowprice, sizes: BANANA3_BUDGET.layerResolutions, maxReferenceImages: 1 },
 ];
@@ -259,7 +260,7 @@ export const ZHENZHEN_APIMART_IMAGE_MODELS = [
 ] as const;
 export const VOSR2_IMAGE_UPSCALE_MODEL = 'vosr2-image-upscale';
 export const ZHENZHEN_BUDGET_IMAGE_MODELS = [
-  BANANA3_BUDGET.lowprice, BANANA3_BUDGET.layers, BANANA3_BUDGET.layersLowprice,
+  BANANA3_BUDGET.lowprice, BANANA3_BUDGET.standard, BANANA3_BUDGET.layers, BANANA3_BUDGET.layersLowprice,
   ...ZHENZHEN_IMAGE_G2_MODELS,
   ...ZHENZHEN_APIMART_IMAGE_MODELS,
   'qwen-image-global-2.1',

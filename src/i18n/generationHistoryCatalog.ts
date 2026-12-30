@@ -84,6 +84,7 @@ const entries = {
   field_apiModel: ['子模型', 'Model variant'], field_mainId: ['模型分类', 'Model family'],
   field_imageBuiltinSource: ['内置渠道', 'Built-in provider'], field_videoBuiltinSource: ['内置渠道', 'Built-in provider'],
   field_seedreamApiSource: ['Seedream 渠道', 'Seedream provider'],
+  field_banana3Background: ['香蕉3 背景', 'Banana 3 background'],
   field_seedream55Background: ['Seedream 5.5 背景', 'Seedream 5.5 background'],
   field_seedream55Watermark: ['Seedream 5.5 水印', 'Seedream 5.5 watermark'],
   field_seedream55SafetyIdentifier: ['Seedream 5.5 安全标识', 'Seedream 5.5 safety identifier'],

@@ -2177,7 +2177,7 @@ function retryableImageOutputError(error) {
   return retryableRemoteOutputError(error);
 }
 
-async function saveRemoteImageDetailed(url, _providerFetchImpl, materializationKey = '', signal, dimensions) {
+async function saveRemoteImageDetailed(url, _providerFetchImpl, materializationKey = '', signal, { dimensions, requireTransparentPng } = {}) {
   let lastError = null;
   const deadlineAt = remoteOutputDeadlineAt();
   const retryDelays = remoteOutputRetryDelays();
@@ -2203,6 +2203,14 @@ async function saveRemoteImageDetailed(url, _providerFetchImpl, materializationK
       throwIfProxyRequestAborted(signal);
       const buf = remote.buffer;
       const ext = verifiedProxyMediaExtension(remote);
+      if (requireTransparentPng) {
+        // An alpha channel alone is not proof of transparency. Inspect pixels but store the original bytes.
+        const transparent = ext === 'png' && (await require('sharp')(buf, { failOn: 'error' }).stats()).isOpaque === false;
+        if (!transparent) {
+          return { url: '', error: { code: 'NB3_TRANSPARENCY_MISSING', recoverable: false,
+            message: '上游未返回含透明像素的 PNG，请保留任务 ID 联系平台核查，勿重复提交。' } };
+        }
+      }
       if (dimensions) {
         if (ext !== 'png') throw Object.assign(new Error('香蕉3图层输出不是 PNG'), { status: 502 });
         const { width, height } = await require('sharp')(buf, { failOn: 'error' }).metadata();
@@ -3505,6 +3513,8 @@ router.post('/image/seedance-nz/submit', async (req, res) => {
       provider: 'seedance-nz-image',
       model: result.model,
       taskType: result.taskType,
+      banana3Transparent: [banana3Budget.standard, banana3Budget.lowprice].includes(result.model)
+        && req.body?.background === 'transparent',
     });
     return res.json({
       success: true,
@@ -3533,7 +3543,7 @@ router.get('/image/seedance-nz/status/:tid', async (req, res) => {
   const settings = loadRawSettings();
   const remembered = recallTaskMeta(req.params.tid, 'seedance-nz-image');
   const benModel = require('../shared/relayBenContract.json').ben.model;
-  const explicitModel = [...require('../providers/nzComfyApps').image, benModel, require('../shared/dec06MediaContract.json').image.wonder, require('../shared/mossImageContract.json').portrait.model, require('../shared/mossImageContract.json').krea.model, banana3Budget.layers, banana3Budget.layersLowprice].includes(req.query.model) ? req.query.model : undefined;
+  const explicitModel = [...require('../providers/nzComfyApps').image, benModel, require('../shared/dec06MediaContract.json').image.wonder, require('../shared/mossImageContract.json').portrait.model, require('../shared/mossImageContract.json').krea.model, banana3Budget.standard, banana3Budget.lowprice, banana3Budget.layers, banana3Budget.layersLowprice].includes(req.query.model) ? req.query.model : undefined;
   if (explicitModel && remembered?.model && remembered.model !== explicitModel) {
     return res.status(400).json({ success: false, error: '图像任务模型不匹配' });
   }
@@ -3572,13 +3582,15 @@ router.get('/image/seedance-nz/status/:tid', async (req, res) => {
       const urls = [];
       const failures = [];
       const layerDimensions = [banana3Budget.layers, banana3Budget.layersLowprice].includes(resultModel) ? {} : undefined;
+      const requireTransparentPng = [banana3Budget.standard, banana3Budget.lowprice].includes(resultModel)
+        && (remembered?.banana3Transparent ?? (req.query.background === 'transparent'));
       for (const [index, remoteUrl] of remoteImageUrls.entries()) {
         const saved = await saveRemoteImageDetailed(
           remoteUrl,
           seedanceNz.fetchRemote,
           `seedance-nz-image:${req.params.tid}:${index}`,
           req.t8AbortSignal,
-          layerDimensions,
+          { dimensions: layerDimensions, requireTransparentPng },
         );
         if (saved.url) urls.push(saved.url);
         else if (saved.error) failures.push(saved.error);

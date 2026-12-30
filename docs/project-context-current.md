@@ -1,6 +1,6 @@
 # 当前项目上下文
 
-更新：2026-12-27。[v3.7.4](release-v3.7.4.md) Windows已发，Mac待核验；H3 视频预检 400 待查。上版 [v3.7.3](release-v3.7.3.md) 已发：[小屋](dec24-media.md)。
+更新：2026-12-30。[v3.7.4](release-v3.7.4.md) Windows已发，Mac待核验；H3 视频预检 400 待查。
 
 - 默认目录 `E:\PenguinPravite\T8-penguin-canvas`；branch `codex/release-v3.0.8-volcengine-assets-ux`，common dir `.git`。开工以 worktree 门为准。
 - [v3.7.2](release-v3.7.2.md)、[v3.7.1](release-v3.7.1.md)、[v3.7.0](release-v3.7.0.md)、[v3.6.9](release-v3.6.9.md) 双平台已发。
@@ -11,7 +11,7 @@
 
 | 事项 | 当前事实与下一步 |
 | --- | --- |
-| v3.7.2 | [Flash 特价版与 Lyria 4](flash-lyria4.md) 实网通过，5 份工作流。 |
+| 待发布 | [MJ 2.5D、YuE2](nz-comfy-apps.md) 实网通过；[香蕉3透明 PNG](banana3-budget-h3-fast.md) 离线通过。 |
 | 平价小屋 | [12/18](dec18-media.md) 已发；v3.7.1 [SD2.6、Magi、Step、GM](dec19-media.md)及[人像、放大、特价版](portrait-wonder-lowprice.md)，共 29 份工作流。 |
 | ComfyUI 参数选项 | 按目标实例同步，兼容 ResolutionSelector 旧比例值；隔离 HTTP/控件已验，用户现场待验。见[专题](comfyui-live-options-20261210.md)。 |
 | FLUX 3.1 / 去字幕 | v3.6.7 接入；FLUX 三模式实网解码，LTX 两个样片的去字幕效果未通过。见[合同与工作流](flux31-ltx-video.md)。 |
@@ -35,7 +35,7 @@
 | RH 媒体误判 | 已随v3.2.6双平台发布：媒体保留上传；专项18/18、相邻40/40通过。两个应用真实元数据确认误判，一个真实素材上传/任务/结果完整解码成功；安装版未复验。见[专题](rh-media-field-validation-20261007.md)。 |
 | 画布归档/新建默认来源 | v3.2.5双平台已发布：schema33、大管理窗、归档只读/恢复与权威写入门；默认来源仅初始化空白image/edit/video，不改旧节点。功能/持久化/保真/处理器专项通过；端到端UI未验。见[专题](canvas-archive-media-defaults.md)。 |
 | Seedream Flash | 已随v3.2.4双平台发布；国内/海外六路径、六份工作流，Pro默认不变。六任务成功、13结果完整解码；263项回归及同步门通过，见[专题](seedream-v5-flash.md)。 |
-| GitHub PR / Issues | 12/07：0 PR、7开放；#34升级指引已随v3.6.5发布；其余保留现场验收，见[复查](github-issues-20261207.md)。 |
+| GitHub PR / Issues | 12/30：0 PR、7 开放，相关回归 77/77，未复现新问题。[详情](github-issues-20261207.md)。 |
 | 文档轻量化 | 原文逐字节归档、按需查询；证据见`local-private/context-maintenance/verification.json`。 |
 | 生成历史 | 当前支持范围已随 v3.1.6 发布；19个完整客户端场景/25项、React UI 13项、限定回归56/56通过，通过进程正常退出/强制0/残留0。完整状态与剩余范围见[验收清单](generation-history-acceptance-status.md)及[证据索引](generation-history-acceptance-20260912.md)。 |
 | Provider 超时策略 | 已随 v3.1.7 发布：移除媒体生成通用代理 90 秒边界，并覆盖扩展适配器、工具箱自定义轮询、导演分镜与崩溃恢复；媒体全链路最低 15 分钟，LLM 默认且最长 3 分钟，连接探测/重试间隔不变。详情用 `feature providerTimeoutPolicy20260913` 查询。 |

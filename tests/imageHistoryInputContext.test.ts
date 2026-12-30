@@ -55,7 +55,9 @@ const factory = new Function('scope', `with (scope) { ${compiled} }`);
 const material = (id: string, url: string, kind = 'image') => ({ id, url, kind, sourceNodeId: 'upstream', origin: 'upstream' });
 function render(d: Record<string, unknown>, images: ReturnType<typeof material>[] = [], texts: ReturnType<typeof material>[] = [], maxRefs = 14,
   extra: Record<string, unknown> = {}) {
-  return factory({ isPreviewImageTab:false,isMossImage:false,isNbLowprice:false, ...pmf, id: 'image', d, upstream: { images, texts }, maxRefs,
+  return factory({ rejectExcessReferences: false, isBanana3Generation: false, isSeedream55: false,
+    isDec06Image: false, isKlingImage: false, isH3TurboImage: false, isNewImageTab: false,
+    isPreviewImageTab:false,isMossImage:false,isNbLowprice:false, ...pmf, id: 'image', d, upstream: { images, texts }, maxRefs,
     getEdges() { throw new Error('collector must not reread live edges'); },
     getNodes() { throw new Error('collector must not reread live nodes'); },
     useMemo: (read: () => unknown) => read(), useOrderedMaterials: orderMaterials,
@@ -69,6 +71,22 @@ function render(d: Record<string, unknown>, images: ReturnType<typeof material>[
     isZhenzhenBudgetImageSelected: false, isQwenImageTab: false, isWanImageTab: false, isSeedreamLayerTab: false, ...extra,
   });
 }
+
+test('Banana 3 history captures the selected background, not another model’s retained setting', () => {
+  for (const apiModel of [models.BANANA3_BUDGET.standard, models.BANANA3_BUDGET.lowprice]) {
+    for (const banana3Background of ['transparent','opaque']) {
+      const capture = render({prompt:'leaf'}, [], [], 14, {
+        modelDef:{id:'nano-banana-3'}, apiModel, isBanana3Generation:true, banana3Background,
+        isZhenzhenBudgetPlatformSelected:true, isZhenzhenBudgetImageSelected:true,
+        isZhenzhenImageG25:false,isZhenzhenGrokImageV2:false,isZhenzhenGrokImageV2Edit:false,isZhenzhenNb:false,
+      }).capture();
+      const restored = readHistoryBudgetImageInput({historyResolvedInput:capture});
+      assert.equal(restored.settings.banana3Background,banana3Background);
+      assert.equal(restored.settings.apiModel,apiModel);
+    }
+  }
+  assert.equal(render({banana3Background:'transparent'}).capture().basicSettings.banana3Background,undefined);
+});
 
 test('Mai history executes production capture, retains inactive sizing and ordered duplicate slots, and restores exact request', () => {
   const maiSettings = maiImageSettings({ maiSize: 'custom_pixels', maiWidth: 0, maiWebGrounding: true });
@@ -306,7 +324,8 @@ test('Budget Image G history preparation and final fixed-asset draft round-trip 
   const request = new Function('scope', `with(scope) { ${requestCode} }`);
   for (const apiModel of models.ZHENZHEN_IMAGE_G25_MODELS) for (const custom of [false, true]) {
     const lowprice = apiModel === models.ZHENZHEN_IMAGE_G25_LOWPRICE_MODEL;
-    const flags = { isPreviewImageTab:false,isMossImage:false, ...pmf, isZhenzhenBudgetPlatformSelected: true, isZhenzhenBudgetImageSelected: true, isZhenzhenImageG25: true,
+    const flags = { banana3BudgetRequest: undefined, isDec06Image: false, isKlingImage: false, isH3TurboImage: false,
+      isNewImageTab: false, isSeedream55: false, isPreviewImageTab:false,isMossImage:false, ...pmf, isZhenzhenBudgetPlatformSelected: true, isZhenzhenBudgetImageSelected: true, isZhenzhenImageG25: true,
       isZhenzhenImageG25Lowprice: lowprice, isZhenzhenImageG25Official: !lowprice, isZhenzhenGrokImageV2: false,
       isZhenzhenGrokImageV2Edit: false, isZhenzhenNb: false, isVosr2ImageTab: false, isSeedreamLayerTab: false,
       isWanImageTab: false, isQwenImageTab: false, isQwenImage21Tab: false, isZhenzhenImageG2: false,

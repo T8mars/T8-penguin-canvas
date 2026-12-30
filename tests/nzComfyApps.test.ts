@@ -14,10 +14,10 @@ const authority=require('../backend/src/collaboration/runIntentAuthority');
 const {prepare}=require('../backend/src/providers/nzComfyApps');
 const {buildVideo,current:{kling}}=require('../backend/src/providers/dec06Media');
 
-test('28 workflows: provider identity, input order, connections and persisted data',()=>{
-  assert.equal(workflows.length,28);
-  assert.equal(new Set(workflows.map((flow:any)=>flow.title)).size,28);
-  assert.equal(appModels.length,19);
+test('31 workflows: provider identity, input order, connections and persisted data',()=>{
+  assert.equal(workflows.length,31);
+  assert.equal(new Set(workflows.map((flow:any)=>flow.title)).size,31);
+  assert.equal(appModels.length,21);
   for(const flow of workflows){
     const raw=readFileSync(new URL('../docs/workflows/'+flow.title+'.json',import.meta.url),'utf8');
     assert.doesNotMatch(raw,/https?:\/\/|sk-[a-zA-Z0-9]{8}|task_[a-zA-Z0-9]/);
@@ -34,7 +34,16 @@ test('28 workflows: provider identity, input order, connections and persisted da
     const spec=apps[model];
     assert.deepEqual(getNodePortKinds(node as never,'input'),appInputKinds(spec));
     assert.deepEqual(getNodePortKinds(node as never,'output'),[spec.kind]);
-    assert.deepEqual(node.data.appParams,appDefaults(spec));
+    if (model==='comfyui-yue2-v2') {
+      const {lyrics,...values}=node.data.appParams as Record<string,unknown>;
+      if(flow.title.endsWith('-song')){
+        assert.match(String(lyrics),/\[Verse\][\s\S]+\[Chorus\]/);
+        assert.deepEqual(values,{max_seconds:60,cot:'melody',abc:''});
+      } else {
+        assert.equal(lyrics,'[instrumental]');
+        assert.deepEqual({...values,lyrics:''},appDefaults(spec));
+      }
+    } else assert.deepEqual(node.data.appParams,appDefaults(spec));
     const media=Object.fromEntries(Object.entries(spec.inputs).map(([k,[min]])=>[k,Array(min).fill('x')]));
     const req={model,params:node.data.appParams,prompt:node.data.prompt,...media};
     prepare(req);
@@ -83,4 +92,36 @@ test('Context ordering, duration ranges, enhancement opt-in, non-prompt and fram
   assert.throws(()=>prepare({...req,model:'comfyui-h3-selflift-scene',audios:['a'],params:{resolution:'1024p',end_time:6}}));
   assert.throws(()=>prepare({...req,model:'comfyui-wan-animate-motion',prompt:'',videos:['v'],params:{frame_load_cap:721}}));
   assert.throws(()=>prepare({...req,model:'comfyui-character-card'}));
+});
+
+test('MJ 2.5D and YuE2: strict metadata, fractional settings, score compatibility and optional text',async()=>{
+  const provider=require('../backend/src/providers/seedanceNz.js');
+  const mj='comfyui-mj-25d', music='comfyui-yue2-v2';
+  const schema=require('../backend/src/shared/canvasNodeSchema.json').types.find((s:any)=>s.type==='nzComfyApp');
+  assert.deepEqual(schema.generation.allowedDataFields.model.enum,appModels);
+  const image=(params:any={},prompt='test')=>prepare({model:mj,params,prompt});
+  const song=(params:any={})=>prepare({model:music,params,prompt:'folk'});
+  assert.deepEqual(image().meta,{ratio:'9:16',megapixels:2,scale_by:2});
+  for(const ratio of ['1:1','2:3','3:2','3:4','4:3','9:16','16:9','21:9']) {
+    const params={ratio,megapixels:0.1,scale_by:1.25};
+    assert.deepEqual(image(params,'图'.repeat(4000)).meta,params);
+  }
+  for(const params of [{ratio:'auto'},{megapixels:0.09},{megapixels:2.01},{megapixels:'1'},{scale_by:0.99},{scale_by:2.1},{seed:4},{n:2}])
+    assert.throws(()=>image(params),{status:400});
+  for(const model of [mj,music]) assert.throws(()=>prepare({model,prompt:' '}),{status:400});
+  assert.throws(()=>image({},'a'.repeat(4001)),{status:400});
+  assert.deepEqual(song().meta,{max_seconds:120,cot:'full'});
+  assert.deepEqual(song({lyrics:'   ',abc:'',cot:'off',max_seconds:0}).meta,{cot:'off',max_seconds:0});
+  const score='X:1\nK:C\nCDEF|', lyrics='[Verse]\nMorning light';
+  for(const cot of ['melody','full']){
+    const params={lyrics,abc:score,cot,max_seconds:360};
+    const built=await provider.buildAudioPayload({model:music,prompt:'folk',params},'fixture');
+    assert.deepEqual(built.payload,{model:music,prompt:'folk',metadata:params});
+  }
+  for(const params of [{max_seconds:1.5},{max_seconds:-1},{max_seconds:361},{max_seconds:'0'},{cot:'none'},{cot:'off',abc:score},{lyrics:true},{abc:2}])
+    assert.throws(()=>song(params),{status:400});
+  const result=await provider.queryAudioTask('test-id','fixture',{model:music,fetchImpl:async()=>Response.json({
+    data:{model:music,status:'FAILURE',error:{code:'provider_unavailable',message:'temporary outage'}}})});
+  assert.equal(result.status,'failed');
+  assert.equal(result.failReason,'provider_unavailable');
 });
