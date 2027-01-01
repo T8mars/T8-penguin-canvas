@@ -1,12 +1,14 @@
 {
   "releaseV375": {
-    "status": "pending",
-    "windows": "pending",
-    "mac": "pending",
+    "status": "released",
+    "windows": "verified",
+    "mac": "verified-preview",
     "version": "3.7.5",
     "tag": "v3.7.5",
     "details": "docs/release-v3.7.5.md",
-    "postReleaseEvidence": "owner-approved-post-release-v3.7.5"
+    "postReleaseEvidence": "owner-approved-post-release-v3.7.5",
+    "sourceCommit": "74b97913cc31e9b57ee80af58ed512221f6c7070",
+    "macRun": "https://github.com/T8mars/T8-penguin-canvas/actions/runs/53115955135"
   },
   "jan01HouseModels": {
     "appCount": 27,
