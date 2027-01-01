@@ -23,6 +23,7 @@ import {
   queryFlowMusic,
   submitSeedAudio,
   querySeedAudio,
+  submitQwen4Speech,
   submitSeedanceNzAudio,
   querySeedanceNzAudio,
   transcribeWhisper,
@@ -140,7 +141,7 @@ function audioUploadExtension(mime: string, preferredName: string, url: string):
 }
 
 const AudioNode = ({ id, data, selected }: NodeProps) => {
-  const { t: translate } = useTranslation(['nodes', 'common']);
+  const { t: translate, i18n:audioI18n } = useTranslation(['nodes', 'common']);
   const canvasRenderMode = useCanvasNodeRenderMode();
   const update = useUpdateNodeData(id);
   const hasAutoOutput = useHasAutoOutput(id);
@@ -182,13 +183,15 @@ const AudioNode = ({ id, data, selected }: NodeProps) => {
   }, [id, isDoubaoVoice, isDoubaoClone, isDoubaoIcl, isSeedDub, canvasRenderMode, updateNodeInternals]);
   const doubaoVoiceParams = d?.doubaoVoiceParams && typeof d.doubaoVoiceParams === 'object' && !Array.isArray(d.doubaoVoiceParams) ? d.doubaoVoiceParams : EMPTY_DOUBAO_PARAMS;
   const speech = speechSelection(audioProviderMode,d || {});
-  const isStepAsr = audioProviderMode === 'stepfun-asr';
+  const isQwen4Asr = audioProviderMode === 'qwen3-tts' && d?.qwenTtsModel === 'qwen-audio-4-asr';
+  const isQwen4Tts = audioProviderMode === 'qwen3-tts' && d?.qwenTtsModel === 'qwen-audio-4-tts';
+  const isSingleAsr = isQwen4Asr || audioProviderMode === 'stepfun-asr';
   const isStepTts = audioProviderMode === 'step-audio-tts';
   const isMaiTranscribe = audioProviderMode === 'mai-transcribe';
-  const isWhisper = audioProviderMode === 'whisper' || isMaiTranscribe || isStepAsr || speech.asr;
+  const isWhisper = audioProviderMode === 'whisper' || isMaiTranscribe || isSingleAsr || speech.asr;
   const legacyTranscribeModel = isMaiTranscribe ? 'mai-transcribe-2.5' : 'whisper-1';
-  const transcribeModel = speech.asr ? speech.asrModel : isStepAsr ? DEC19.asr as 'stepfun/stepaudio-3-asr-max' : legacyTranscribeModel;
-  const transcribeLabel = speech.active ? (speech.inworld ? 'Inworld' : 'Voxtral') : isStepAsr ? 'Stepfun' : isMaiTranscribe ? 'MAI' : 'Whisper';
+  const transcribeModel = isQwen4Asr ? 'qwen-audio-4-asr' : speech.asr ? speech.asrModel : isSingleAsr ? DEC19.asr as 'stepfun/stepaudio-3-asr-max' : legacyTranscribeModel;
+  const transcribeLabel = isQwen4Asr ? 'Qwen 4' : speech.active ? (speech.inworld ? 'Inworld' : 'Voxtral') : isSingleAsr ? 'Stepfun' : isMaiTranscribe ? 'MAI' : 'Whisper';
   const maiVerbose = d?.maiTranscribeFormat === 'verbose_json';
   const isGeminiTts=audioProviderMode==='gemini-tts';
   const geminiTtsModel=NOV21.contract.gemini.models.includes(d.geminiTtsModel)?d.geminiTtsModel:NOV21.contract.gemini.models[0];
@@ -198,7 +201,7 @@ const AudioNode = ({ id, data, selected }: NodeProps) => {
   const isLyriaTab = audioProviderMode === 'lyria';
   const isLyria4 = isLyriaTab && d.lyriaModel === DEC19.lyria4.model;
   const isLyria = isLyriaTab && !isLyria4; // Existing Flow Music actions keep their own protocol.
-  const isSeedanceNzAudio = speech.tts || isLyria4 || isStepTts || isGeminiTts || isQwen3Tts || isMinimaxAudio || isMureka || isDoubaoVoice || isSeedTts3 || isSeedAudio15;
+  const isSeedanceNzAudio = speech.tts || isLyria4 || isStepTts || isGeminiTts || (isQwen3Tts && !isQwen4Asr) || isMinimaxAudio || isMureka || isDoubaoVoice || isSeedTts3 || isSeedAudio15;
   const isSuno = audioProviderMode === 'suno';
   const sunoPlatform: SunoPlatform = d?.sunoPlatform === 'seedance-nz' ? 'seedance-nz' : 'zhenzhen';
   const isSunoNz = isSuno && sunoPlatform === 'seedance-nz';
@@ -435,14 +438,14 @@ const AudioNode = ({ id, data, selected }: NodeProps) => {
       : isSeedanceNzAudio ? ['text']
       : isLyria
         ? (['flowmusic-generation', 'flowmusic-lyrics'].includes(flowMusicOperation) ? ['text'] : ['text', 'audio'])
-      : isStepAsr || speech.asr ? ['audio'] : isWhisper ? ['video', 'audio'] : isSunoNz ? ['text', 'audio'] : (mode === 'generate' ? ['text'] : ['text', 'audio']),
-    [isSeedAudio15, isSeedTts3, isDoubaoIcl, isDoubaoClone, isSeedAudio, isMinimaxClone, isSeedanceNzAudio, isLyria4, isLyria, flowMusicOperation, isStepAsr, speech.asr, isWhisper, isSunoNz, mode],
+      : isSingleAsr || speech.asr ? ['audio'] : isWhisper ? ['video', 'audio'] : isSunoNz ? ['text', 'audio'] : (mode === 'generate' ? ['text'] : ['text', 'audio']),
+    [isSeedAudio15, isSeedTts3, isDoubaoIcl, isDoubaoClone, isSeedAudio, isMinimaxClone, isSeedanceNzAudio, isLyria4, isLyria, flowMusicOperation, isSingleAsr, speech.asr, isWhisper, isSunoNz, mode],
   );
   
   // Whisper 可直接转写 MP4；其余音频能力仍只消费音频素材。
   const collectUpstream = (): { prompt: string; audioUrl: string; audioClipId: string; imageUrls: string[]; audioUrls: string[] } => {
     const prompt = orderedTexts.filter(item => !isSpeakerMaterial(item)).map((t) => t.url).filter((s) => !!s).join('\n').trim();
-    const audioUrl = orderedAudios[0]?.url || (isWhisper && !isStepAsr && !speech.asr ? orderedVideos[0]?.url : '') || localRefAudio || '';
+    const audioUrl = orderedAudios[0]?.url || (isWhisper && !isSingleAsr && !speech.asr ? orderedVideos[0]?.url : '') || localRefAudio || '';
     const audioClipId = orderedAudios.map((item) => String(item.clipId || '').trim()).find(Boolean) || '';
     const imageUrls = [...orderedImages.map((item) => item.url), localRefImage].filter(Boolean).slice(0, 1);
     const audioCandidates = isSunoNzCreateModel
@@ -1184,11 +1187,11 @@ const AudioNode = ({ id, data, selected }: NodeProps) => {
     });
     try {
       if (isWhisper) {
-        if ((isStepAsr || speech.asr) && (orderedAudios.length + Number(!!localRefAudio) !== 1 || orderedVideos.length)) throw new Error(translate('nodes:generation.dec19.asrInput'));
+        if ((isSingleAsr || speech.asr) && (orderedAudios.length + Number(!!localRefAudio) !== 1 || orderedVideos.length)) throw new Error(translate('nodes:generation.dec19.asrInput'));
         if (!upstream.audioUrl) {
           throw new Error(translate('nodes:generation.dec06.transcribeInput'));
         }
-        const responseFormat = speech.asr ? (d.speechFormat === 'verbose_json' ? 'verbose_json' : 'json') : isStepAsr ? 'json' : isMaiTranscribe ? (maiVerbose ? 'verbose_json' : 'json') : whisperResponseFormat;
+        const responseFormat = speech.asr ? (d.speechFormat === 'verbose_json' ? 'verbose_json' : 'json') : isSingleAsr ? 'json' : isMaiTranscribe ? (maiVerbose ? 'verbose_json' : 'json') : whisperResponseFormat;
         logBus.info(transcribeModel + ' · response_format=' + responseFormat, src);
         const result = await transcribeWhisper({
           audioUrl: upstream.audioUrl,
@@ -1338,6 +1341,14 @@ const AudioNode = ({ id, data, selected }: NodeProps) => {
         return;
       }
       if (isSeedanceNzAudio) {
+        if (isQwen4Tts) {
+          const result = await submitQwen4Speech({model:'qwen-audio-4-tts',input:finalPrompt,
+            speed:d.qwen4Speed ?? 1,response_format:d.qwen4Format || 'wav'},
+            {signal:reporter?.signal,submissionKey:reporter?.providerSubmissionKey});
+          if (reporter?.signal?.aborted) return;
+          await finishSeedanceNzAudioResult({...result,status:'succeeded',audioUrls:[result.audioUrl]},'qwen-audio-4-tts','',reporter);
+          return;
+        }
         if (isQwen3Tts && !isQwenAudio31 && !qwenTtsVoice.trim()) throw new Error('Qwen-TTS 必须填写音色 ID');
         if (isMinimaxMusic && !minimaxInstrumental && !minimaxLyrics.trim() && !minimaxLyricsOptimizer) {
           throw new Error('MiniMax Music 非纯音乐模式必须填写歌词或启用歌词生成');
@@ -1613,7 +1624,8 @@ const AudioNode = ({ id, data, selected }: NodeProps) => {
   }, 'audio', {
     lifecycleAware: true,
     shouldReuseResult: (nodeData) => isWhisper
-      ? nodeData?.reuseResult === true && ((isMaiTranscribe || isStepAsr || speech.asr) ? nodeData?.apiModel === transcribeModel : (!nodeData?.apiModel || nodeData.apiModel === transcribeModel)) && typeof nodeData?.transcript === 'string' && nodeData.transcript.trim().length > 0
+      ? nodeData?.reuseResult === true && ((isMaiTranscribe || isSingleAsr || speech.asr) ? nodeData?.apiModel === transcribeModel : (!nodeData?.apiModel || nodeData.apiModel === transcribeModel)) && typeof nodeData?.transcript === 'string' && nodeData.transcript.trim().length > 0
+      : isQwen4Tts ? nodeData?.apiModel === qwenTtsModel && shouldReuseGenerationResult('audio',nodeData)
       : speech.tts ? nodeData?.apiModel === speech.model && shouldReuseGenerationResult('audio', nodeData)
       : isSeedDub
         ? nodeData?.reuseResult === true && nodeData?.apiModel === dec02.audio.dub && hasReusableGenerationResult('video', nodeData)
@@ -1652,7 +1664,7 @@ const AudioNode = ({ id, data, selected }: NodeProps) => {
       logBus.info('已接受拖入参考音频, 生成时将自动上传', src);
     } else if ((isSeedDub || isSeedVoiceOver) && payload.kind === 'video' && payload.url) {
       update({ seedAudio15LocalVideo: payload.url });
-    } else if (isWhisper && !isStepAsr && !speech.asr && payload.kind === 'video' && payload.url) {
+    } else if (isWhisper && !isSingleAsr && !speech.asr && payload.kind === 'video' && payload.url) {
       update({ localRefAudio: payload.url, uploadedClipId: '', uploadedFilename: payload.name || '' });
       logBus.info('已接受拖入 MP4 视频，Whisper 将直接转写其中的语音', src);
     } else if ((isLegacySeedAudio || isSeedAudio15 && seedAudioModel === dec02.audio.generate) && payload.kind === 'image' && payload.url) {
@@ -1664,7 +1676,7 @@ const AudioNode = ({ id, data, selected }: NodeProps) => {
   };
   const { dropProps, isAccepting } = useMaterialDropTarget({
     id,
-    accepts: speech.asr || isStepAsr ? ['audio'] : speech.tts || isStepTts ? ['text'] : isSeedDub ? ['video'] : isSeedVoiceOver ? ['video','audio','text'] : isSeedSplit ? ['audio','text']
+    accepts: speech.asr || isSingleAsr ? ['audio'] : speech.tts || isStepTts || isQwen4Tts ? ['text'] : isSeedDub ? ['video'] : isSeedVoiceOver ? ['video','audio','text'] : isSeedSplit ? ['audio','text']
       : isSeedTts3 || isDoubaoIcl ? ['text'] : isDoubaoClone ? ['audio', 'text'] : isSeedAudio
       ? ['image', 'audio', 'text']
       : isWhisper
@@ -2003,7 +2015,10 @@ const AudioNode = ({ id, data, selected }: NodeProps) => {
                 {QWEN_TTS_MODELS.map((item) => <option key={item} value={item} className="bg-zinc-900">{item}</option>)}
               </select>
             </div>
-            {isQwenAudio31 ? <QwenAudio31Controls model={qwenTtsModel} data={qwenAudio31Params} referenceCount={upstream.audios.length} update={update} /> : <><div className="grid grid-cols-2 gap-2">
+            {isQwen4Asr ? null : isQwen4Tts ? <div className="nodrag nowheel grid grid-cols-2 gap-2 text-xs">
+              <label>{audioI18n?.language?.startsWith('en')?'Speed':'语速'}<input type="number" step={0.1} min={0.01} className="w-full bg-zinc-900" value={d.qwen4Speed ?? 1} onChange={e=>update({qwen4Speed:e.currentTarget.valueAsNumber || 0})}/></label>
+              <label>{audioI18n?.language?.startsWith('en')?'Format':'格式'}<select className="w-full bg-zinc-900" value={d.qwen4Format || 'wav'} onChange={e=>update({qwen4Format:e.currentTarget.value})}><option value="wav">WAV</option><option value="mp3">MP3</option></select></label>
+            </div> : isQwenAudio31 ? <QwenAudio31Controls model={qwenTtsModel} data={qwenAudio31Params} referenceCount={upstream.audios.length} update={update} /> : <><div className="grid grid-cols-2 gap-2">
               <div>
                 <label className="text-[10px] text-white/50 block mb-1">{translate('nodes:audio.voiceId')}</label>
                 <input value={qwenTtsVoice} onChange={(e) => update({ qwenTtsVoice: e.target.value })} placeholder="Cherry" className="w-full rounded bg-white/5 border border-white/10 px-2 py-1 text-xs text-white outline-none" />
@@ -2600,8 +2615,8 @@ const AudioNode = ({ id, data, selected }: NodeProps) => {
           </select></label>
           <label className="block">{translate('nodes:generation.dec19.speed')}<input type="number" min={0.5} max={2} step={0.05} className="block w-full rounded bg-zinc-900 p-1" value={d.stepAudioSpeed ?? 1} onChange={e=>update({stepAudioSpeed:e.target.valueAsNumber})} /></label>
         </div>}
-        {isStepAsr && <div className="text-xs">{DEC19.asr} · JSON</div>}
-        {isWhisper && !speech.asr && !isMaiTranscribe && !isStepAsr && (
+        {isSingleAsr && <div className="text-xs">{transcribeModel} · JSON</div>}
+        {isWhisper && !speech.asr && !isMaiTranscribe && !isSingleAsr && (
           <div className="rounded border border-cyan-300/20 bg-cyan-400/[0.05] p-2 space-y-2">
             <div className="flex items-center justify-between gap-2">
               <div>

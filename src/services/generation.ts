@@ -357,6 +357,7 @@ export interface SeedreamNzSubmitRequest {
     | 'moss-image'
     | 'moss-image-jc' | 'comfyui-moss-krea2' | 'comfyui-moss-portrait' | 'comfyui-wonder-3.5'
     | 'zhenzhen-image-nb-pro'
+    | 'qwen-image-3.5-t2i' | 'qwen-image-3.5-i2i'
     | 'qwen-image-3.0-t2i'
     | 'qwen-image-3.0-i2i'
     | 'qwen-image-3.0-pro-t2i'
@@ -396,6 +397,7 @@ export interface SeedreamNzSubmitRequest {
   moderation?: 'low' | 'auto';
   custom_size?: string;
   negative_prompt?: string;
+  prompt_extend_mode?: 'agent'|'direct'; enable_thinking?: boolean; consistent_edit?: boolean; force_rgba?: boolean;
   prompt_extend?: boolean;
   sizing_mode?: 'auto' | 'ratio' | 'custom_size';
   seed?: number;
@@ -487,7 +489,7 @@ export interface MidjourneyNzSubmitRequest {
   end_url?: string;
   quality?: '0.25' | '0.5' | '1' | '2';
   style?: string;
-  version?: '5' | '5.1' | '5.2' | '6' | '6.1' | '7' | '8' | '8.1' | '8.2' | 'niji 6' | 'niji 7' | 'niji 8';
+  version?: '5' | '5.1' | '5.2' | '6' | '6.1' | '7' | '8' | '8.1' | '8.2' | '9' | 'niji 6' | 'niji 7' | 'niji 8';
   seed?: number;
   negative_prompt?: string;
   stylize?: number;
@@ -495,6 +497,7 @@ export interface MidjourneyNzSubmitRequest {
   weird?: number;
   tile?: boolean;
   niji?: boolean;
+  thinking?: boolean;
   iw?: number;
   cw?: number;
   sw?: number;
@@ -1781,7 +1784,7 @@ export async function submitDec06Video(
 
 export async function queryDec06Video(
   taskId: string, model: string, transport: ProviderSubmissionTransport = {},
-): Promise<HappyHorseQueryResult & { draftTaskId?: string; lastFrameUrl?: string }> {
+): Promise<HappyHorseQueryResult & { draftTaskId?: string; lastFrameUrl?: string; resultText?: string; fileUrls?: string[] }> {
   const response = await fetch(
     '/api/proxy/video/media-dec06/status/' + encodeURIComponent(taskId) + '?model=' + encodeURIComponent(model),
     { signal: transport.signal },
@@ -2054,7 +2057,7 @@ export type WhisperResponseFormat = 'json' | 'verbose_json' | 'srt' | 'text' | '
 
 export interface WhisperTranscribeRequest {
   audioUrl: string;
-  model?: 'whisper-1' | 'mai-transcribe-2.5' | 'stepfun/stepaudio-3-asr-max' | 'inworld-stt-1.5' | 'voxtral-mini-transcribe-3.1' | 'voxtral-small-transcribe-3.1';
+  model?: 'qwen-audio-4-asr' | 'whisper-1' | 'mai-transcribe-2.5' | 'stepfun/stepaudio-3-asr-max' | 'inworld-stt-1.5' | 'voxtral-mini-transcribe-3.1' | 'voxtral-small-transcribe-3.1';
   language?: string;
   timestampGranularities?: ('word' | 'segment')[];
   diarize?: boolean;
@@ -2531,6 +2534,18 @@ export interface SeedanceNzAudioQueryResult extends ProviderTransportTrace {
   code?: string;
   recoverable?: boolean;
   retryAfterMs?: number;
+}
+
+export async function submitQwen4Speech(
+  req:{model:'qwen-audio-4-tts'; input:string; speed:number; response_format:'wav'|'mp3'},
+  transport: ProviderSubmissionTransport = {},
+):Promise<{model:string;audioUrl:string} & ProviderTransportTrace> {
+  const r = await fetch('/api/proxy/audio/seed-audio/submit', {
+    method:'POST', headers:providerSubmissionHeaders(transport),body:JSON.stringify(req),signal:transport.signal,
+  });
+  const data = await safeJsonResponse(r,'Qwen 4 TTS');
+  if (!r.ok || !data.success || !data.data?.audioUrl) throw providerResponseError(r,data);
+  return withProviderTransportTrace(data.data,r);
 }
 
 export async function submitSeedanceNzAudio(

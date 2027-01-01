@@ -1,0 +1,54 @@
+{
+  "schema": "t8-workflow-fragment",
+  "version": 1,
+  "title": "midjourney-v9",
+  "nodes": [
+    {
+      "id": "generation",
+      "type": "image",
+      "position": {
+        "x": 400,
+        "y": 60
+      },
+      "data": {
+        "label": "midjourney-v9",
+        "reuseResult": false,
+        "providerSource": "zhenzhen",
+        "imageBuiltinSource": "seedance-nz",
+        "imageOnlyOutput": true,
+        "model": "midjourney",
+        "apiModel": "midjourney",
+        "prompt": "A small red sailboat crosses a calm blue lake at sunrise.",
+        "mjNzOperation": "midjourney-imagine",
+        "mjNzSpeed": "fast",
+        "mjNzAdvancedOpen": true,
+        "mjNzVersion": "9"
+      }
+    },
+    {
+      "id": "result",
+      "type": "output",
+      "position": {
+        "x": 850,
+        "y": 60
+      },
+      "data": {
+        "label": "输出素材",
+        "outputType": "image"
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "output",
+      "source": "generation",
+      "target": "result"
+    }
+  ],
+  "nodeCount": 2,
+  "edgeCount": 1,
+  "nodeTypes": [
+    "image",
+    "output"
+  ]
+}

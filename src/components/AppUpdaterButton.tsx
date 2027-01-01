@@ -56,7 +56,7 @@ function statusTone(status: T8UpdaterStatusCode): 'idle' | 'busy' | 'good' | 'wa
 
 function statusLabel(status: T8UpdaterStatus, t: TFunction<'electron'>): string {
   if (status.status === 'checking') return t('updater.labels.checking');
-  if (status.status === 'available') return t('updater.labels.available');
+  if (status.status === 'available') return status.progress?.transferred ? t('updater.labels.resume') : t('updater.labels.available');
   if (status.status === 'downloading') {
     const percent = status.progress?.percent ?? 0;
     return `${Math.max(0, Math.min(100, percent)).toFixed(0)}%`;
@@ -71,9 +71,10 @@ function statusLabel(status: T8UpdaterStatus, t: TFunction<'electron'>): string 
 }
 
 function primaryLabel(status: T8UpdaterStatus, t: TFunction<'electron'>): string {
+  if (status.status === 'installing') return t('updater.labels.installing');
   if (status.status === 'preparing-install') return t('updater.labels.preparingInstall');
-  if (status.status === 'available') return t('updater.labels.download');
-  if (status.status === 'downloaded' || status.downloaded) return t('updater.labels.openInstaller');
+  if (status.status === 'available') return status.progress?.transferred ? t('updater.labels.resume') : t('updater.labels.download');
+  if (status.status === 'downloaded' || (status.status === 'error' && status.downloaded)) return t('updater.labels.openInstaller');
   if (status.status === 'checking') return t('updater.labels.checking');
   if (status.status === 'downloading') return t('updater.labels.downloading');
   return t('updater.labels.check');
@@ -95,6 +96,8 @@ export default function AppUpdaterButton({ isPixel, isDark }: AppUpdaterButtonPr
   const rootRef = useRef<HTMLDivElement | null>(null);
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
+  const pendingAction = useRef(false);
+  const statusEvents = useRef(0);
   const [status, setStatus] = useState<T8UpdaterStatus>(fallbackStatus);
   const hasUpdater = typeof window !== 'undefined' && Boolean(window.t8pc?.updater);
   const desktopShellDetected =
@@ -105,12 +108,14 @@ export default function AppUpdaterButton({ isPixel, isDark }: AppUpdaterButtonPr
   useEffect(() => {
     if (!hasUpdater || !window.t8pc?.updater) return;
     let mounted = true;
+    const initial = statusEvents.current;
     window.t8pc.updater.getStatus()
       .then((next) => {
-        if (mounted && next) setStatus(next);
+        if (mounted && next && initial === statusEvents.current) setStatus(next);
       })
       .catch(() => {});
     const unsubscribe = window.t8pc.updater.onStatus((next) => {
+      statusEvents.current++;
       setStatus((prev) => ({ ...prev, ...next }));
     });
     return () => {
@@ -155,6 +160,7 @@ export default function AppUpdaterButton({ isPixel, isDark }: AppUpdaterButtonPr
 
   const tone = statusTone(status.status);
   const progressPercent = Math.max(0, Math.min(100, status.progress?.percent ?? 0));
+  const showProgress = status.status === 'downloading' || (status.status === 'available' && !!status.progress);
   const nextVersion = status.availableVersion ? `v${status.availableVersion}` : null;
   const localizedStatusMessage = status.messageKey
     ? t(status.messageKey as any, status.messageParams || {})
@@ -222,11 +228,19 @@ export default function AppUpdaterButton({ isPixel, isDark }: AppUpdaterButtonPr
       setOpen(true);
       return;
     }
+    if (pendingAction.current) return;
+    pendingAction.current = true;
+    const before = statusEvents.current;
     setBusy(true);
     try {
       const result = await api[action]();
-      if (result?.status) setStatus((prev) => ({ ...prev, ...result.status }));
+      if (result?.status && before === statusEvents.current) setStatus((prev) => ({ ...prev, ...result.status }));
+    } catch {
+      if (before === statusEvents.current) {
+        setStatus((prev) => ({ ...prev, status: 'error', messageKey: 'updater.failed', messageParams: {} }));
+      }
     } finally {
+      pendingAction.current = false;
       setBusy(false);
     }
   };
@@ -294,7 +308,15 @@ export default function AppUpdaterButton({ isPixel, isDark }: AppUpdaterButtonPr
             </div>
           )}
 
-          {status.status === 'downloading' && (
+          {showProgress && (
+            <div className="mt-2 text-[11px] tabular-nums">
+              {progressPercent.toFixed(1)}%
+              {!!status.progress?.total && (
+                <span> · {(status.progress.transferred / 1048576).toFixed(1)} / {(status.progress.total / 1048576).toFixed(1)} MiB</span>
+              )}
+            </div>
+          )}
+          {showProgress && (
             <div className={isPixel ? 'mt-3 h-2 overflow-hidden rounded-full bg-black/20' : `mt-3 h-2 overflow-hidden rounded-full ${isDark ? 'bg-white/10' : 'bg-zinc-100'}`}>
               <div
                 className={isPixel ? 'h-full bg-cyan-300' : 'h-full bg-sky-500 transition-[width]'}

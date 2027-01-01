@@ -1,4 +1,27 @@
 {
+  "releaseV375": {
+    "status": "pending",
+    "windows": "pending",
+    "mac": "pending",
+    "version": "3.7.5",
+    "tag": "v3.7.5",
+    "details": "docs/release-v3.7.5.md",
+    "postReleaseEvidence": "owner-approved-post-release-v3.7.5"
+  },
+  "jan01HouseModels": {
+    "appCount": 27,
+    "newWorkflows": 18,
+    "liveModels": 14,
+    "offlineOnly": [
+      "MJ V9",
+      "magi-2-5"
+    ],
+    "details": "docs/jan01-house-models.md"
+  },
+  "updaterResume375": {
+    "version": "3.7.5",
+    "details": "docs/release-v3.7.5.md#更新下载"
+  },
   "budgetComfyAppsDec30": {
     "status": "source-verified",
     "appCount": 21,
@@ -21,7 +44,7 @@
     "status": "released",
     "sourceCommit": "98cddac609e858fe8732fa8a507acf766aad5562",
     "windows": "verified",
-    "mac": "pending",
+    "mac": "runner-unavailable",
     "version": "3.7.4",
     "tag": "v3.7.4",
     "details": "docs/release-v3.7.4.md",

@@ -24,10 +24,11 @@ export default function MidjourneyNzPanel({
   imageCount,
   hasApiKey,
 }: MidjourneyNzPanelProps) {
-  const { t } = useTranslation('nodes');
+  const { t, i18n } = useTranslation('nodes');
   const operation = (MIDJOURNEY_NZ_ACTIONS.some((item) => item.value === data?.mjNzOperation)
     ? data.mjNzOperation
     : 'midjourney-imagine') as MidjourneyNzOperation;
+  const v9 = operation === 'midjourney-imagine' && data?.mjNzVersion === '9';
   const action = MIDJOURNEY_NZ_ACTIONS.find((item) => item.value === operation)!;
   const videoSource: 'image' | 'task' = data?.mjNzVideoSource === 'task' ? 'task' : 'image';
   const needsTask = MIDJOURNEY_NZ_TASK_ACTIONS.has(operation)
@@ -58,6 +59,7 @@ export default function MidjourneyNzPanel({
           value={operation}
           onChange={(event) => update({
             mjNzOperation: event.currentTarget.value,
+            ...(v9 && event.currentTarget.value !== 'midjourney-imagine' ? {mjNzVersion:'unset'} : {}),
             error: null,
           })}
           className={fieldClass}
@@ -76,7 +78,7 @@ export default function MidjourneyNzPanel({
         <div>
           <label className={labelClass}>速度</label>
           <select
-            value={data?.mjNzSpeed || 'fast'}
+            disabled={v9} value={data?.mjNzSpeed || 'fast'}
             onChange={(event) => update({ mjNzSpeed: event.currentTarget.value })}
             className={fieldClass}
           >
@@ -299,11 +301,13 @@ export default function MidjourneyNzPanel({
                   <select
                     aria-label="Version"
                     value={data?.mjNzVersion || 'unset'}
-                    onChange={(event) => update({ mjNzVersion: event.currentTarget.value })}
+                    onChange={(event) => update({ mjNzVersion: event.currentTarget.value,
+                      ...(event.currentTarget.value === '9' ? {mjNzSpeed:'fast',mjNzQuality:'unset',mjNzNiji:false,
+                        mjNzDraft:false,mjNzCref:'',mjNzDref:'',mjNzCw:-1,mjNzDw:-1,mjNzStop:0} : {}) })}
                     className={fieldClass}
                   >
                     <option value="unset">{t('generation.mjNiji.auto')}</option>
-                    {MIDJOURNEY_NZ_VERSION_CONTRACT.mainVersions.map((value) => <option key={value} value={value}>{value}</option>)}
+                    {MIDJOURNEY_NZ_VERSION_CONTRACT.mainVersions.filter(x=>x!=='9' || operation==='midjourney-imagine').map((value) => <option key={value} value={value}>{value}</option>)}
                     {MIDJOURNEY_NZ_VERSION_CONTRACT.nijiVersions.map((value) => <option key={value} value={value}>{value.replace('niji', 'Niji')}</option>)}
                     {data?.mjNzVersion === '8' && <option value="8">8 (Niji)</option>}
                   </select>
@@ -311,7 +315,7 @@ export default function MidjourneyNzPanel({
                 <div>
                   <label className={labelClass}>Quality</label>
                   <select
-                    aria-label="Quality"
+                    disabled={v9} aria-label="Quality"
                     value={data?.mjNzQuality || 'unset'}
                     onChange={(event) => update({ mjNzQuality: event.currentTarget.value })}
                     className={fieldClass}
@@ -332,7 +336,9 @@ export default function MidjourneyNzPanel({
                 </div>
               </div>
               <div className="text-[10px] leading-4 text-cyan-50/70">
-                {t('generation.mjNiji.defaultHint')}{' '}{t('generation.mjNiji.compatibility')}
+                {v9 ? (i18n?.language?.startsWith('en') ? 'V9 · Fast only. HD and Thinking cost extra. HD aspect: 1:4–4:1.'
+                  : 'V9 仅支持 Fast。高清、思考分别加价；高清比例范围 1:4 至 4:1。')
+                  : <>{t('generation.mjNiji.defaultHint')}{' '}{t('generation.mjNiji.compatibility')}</>}
               </div>
               <div className="grid grid-cols-3 gap-2">
                 {[
@@ -345,7 +351,7 @@ export default function MidjourneyNzPanel({
                   ['DW', 'mjNzDw', -1],
                   ['Repeat', 'mjNzRepeat', 0],
                   ['Stop', 'mjNzStop', 0],
-                ].map(([label, key, fallback]) => (
+                ].filter(([name])=>!v9 || !["CW","DW","Stop"].includes(String(name))).map(([label, key, fallback]) => (
                   <div key={String(key)}>
                     <label className={labelClass}>{label}</label>
                     <input
@@ -364,7 +370,8 @@ export default function MidjourneyNzPanel({
                   ['Raw', 'mjNzRaw'],
                   ['Draft', 'mjNzDraft'],
                   ['HD', 'mjNzHd'],
-                ].map(([label, key]) => (
+                  ...(v9 ? [['Thinking','mjNzThinking']] : []),
+                ].filter(([name])=>!v9 || !["Niji","Draft"].includes(String(name))).map(([label, key]) => (
                   <label key={key} className="flex items-center gap-1">
                     <input
                       type="checkbox"
@@ -382,7 +389,7 @@ export default function MidjourneyNzPanel({
                 ['Sref', 'mjNzSref', '风格参考图片地址（可选）'],
                 ['Dref', 'mjNzDref', '材质参考图片地址（可选）'],
                 ['Extra', 'mjNzExtra', '额外官方参数字符串（可选）'],
-              ].map(([label, key, placeholder]) => (
+              ].filter(([name])=>!v9 || !["Cref","Dref"].includes(String(name))).map(([label, key, placeholder]) => (
                 <div key={key}>
                   <label className={labelClass}>{label}</label>
                   <input

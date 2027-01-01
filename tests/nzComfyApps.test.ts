@@ -14,10 +14,10 @@ const authority=require('../backend/src/collaboration/runIntentAuthority');
 const {prepare}=require('../backend/src/providers/nzComfyApps');
 const {buildVideo,current:{kling}}=require('../backend/src/providers/dec06Media');
 
-test('31 workflows: provider identity, input order, connections and persisted data',()=>{
-  assert.equal(workflows.length,31);
-  assert.equal(new Set(workflows.map((flow:any)=>flow.title)).size,31);
-  assert.equal(appModels.length,21);
+test('37 workflows: provider identity, input order, connections and persisted data',()=>{
+  assert.equal(workflows.length,37);
+  assert.equal(new Set(workflows.map((flow:any)=>flow.title)).size,37);
+  assert.equal(appModels.length,27);
   for(const flow of workflows){
     const raw=readFileSync(new URL('../docs/workflows/'+flow.title+'.json',import.meta.url),'utf8');
     assert.doesNotMatch(raw,/https?:\/\/|sk-[a-zA-Z0-9]{8}|task_[a-zA-Z0-9]/);
@@ -33,7 +33,7 @@ test('31 workflows: provider identity, input order, connections and persisted da
     if(node.type!=='nzComfyApp')continue;
     const spec=apps[model];
     assert.deepEqual(getNodePortKinds(node as never,'input'),appInputKinds(spec));
-    assert.deepEqual(getNodePortKinds(node as never,'output'),[spec.kind]);
+    assert.deepEqual(getNodePortKinds(node as never,'output'),[model==='drama-script'?'text':spec.kind]);
     if (model==='comfyui-yue2-v2') {
       const {lyrics,...values}=node.data.appParams as Record<string,unknown>;
       if(flow.title.endsWith('-song')){

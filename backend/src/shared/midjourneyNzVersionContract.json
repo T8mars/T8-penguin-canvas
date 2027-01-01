@@ -1,5 +1,5 @@
 {
-  "mainVersions": ["5", "5.1", "5.2", "6", "6.1", "7", "8.1", "8.2"],
+  "mainVersions": ["5", "5.1", "5.2", "6", "6.1", "7", "8.1", "8.2", "9"],
   "nijiVersions": ["niji 6", "niji 7", "niji 8"],
   "nijiDefault": "niji 8",
   "versionedActions": ["midjourney-imagine", "midjourney-edits"],

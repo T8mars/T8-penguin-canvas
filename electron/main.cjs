@@ -1891,35 +1891,23 @@ function ensureAutoUpdater() {
     autoUpdater.autoDownload = false;
     autoUpdater.autoInstallOnAppQuit = false;
     autoUpdater.allowPrerelease = false;
+    updateTransfer = require('./updateTransfer.cjs').attach(autoUpdater, process.platform);
 
     autoUpdater.on('checking-for-update', () => {
       dbgLog('[updater] checking GitHub Releases');
       emitUpdaterStatus({
-        status: 'checking',
-        messageKey: 'updater.checking',
-        messageParams: {},
-        progress: null,
-        downloaded: false,
-        error: null,
+        status: 'checking', messageKey: 'updater.checking', messageParams: {},
+        progress: null, error: null,
       });
     });
+    // Don't flash "Download" between feed selection and cache verification.
     autoUpdater.on('update-available', (info) => {
-      const version = info && info.version ? info.version : null;
-      dbgLog(`[updater] update available: ${version || 'unknown'}`);
-      emitUpdaterStatus({
-        status: 'available',
-        availableVersion: version,
-        messageKey: version ? 'updater.availableVersion' : 'updater.available',
-        messageParams: version ? { version } : {},
-        progress: null,
-        downloaded: false,
-        error: null,
-      });
+      dbgLog('[updater] update available: ' + (info?.version || 'unknown'));
     });
     autoUpdater.on('update-not-available', () => {
       dbgLog('[updater] no update available');
       emitUpdaterStatus({
-        status: 'not-available',
+        status: 'not-available', availableVersion: null,
         messageKey: 'updater.notAvailable',
         messageParams: {},
         progress: null,
@@ -1930,7 +1918,7 @@ function ensureAutoUpdater() {
     autoUpdater.on('download-progress', (progress) => {
       emitUpdaterStatus({
         status: 'downloading',
-        messageKey: 'updater.downloading',
+        messageKey: progress?.percent >= 100 ? 'updater.verifying' : 'updater.downloading',
         messageParams: {},
         progress: {
           percent: Number(progress && progress.percent ? progress.percent : 0),
@@ -1960,6 +1948,9 @@ function ensureAutoUpdater() {
     autoUpdater.on('error', (error) => {
       const message = normalizeError(error);
       dbgLog(`[updater] error: ${message}`);
+      // The operation owns retry / cached status; avoid a transient, clickable
+      // error event between rejection and recovery of a partial file.
+      if (updateOperation) return;
       const installFailed = updaterInstallQueued;
       updaterInstallQueued = false;
       if (installFailed) {
@@ -1979,6 +1970,7 @@ function ensureAutoUpdater() {
     return { ok: true, updater: autoUpdater };
   } catch (error) {
     const message = normalizeError(error);
+    autoUpdater = null;
     dbgLog(`[updater] init failed: ${message}`);
     return {
       ok: false,
@@ -1991,71 +1983,94 @@ function ensureAutoUpdater() {
 }
 
 async function checkForUpdatesByUser() {
+  return runUpdaterOperation('check');
+}
+
+let updateTransfer = null;
+let updateOperation = null;
+
+function runUpdaterOperation(action) {
   if (updaterInstallPromise || updaterInstallQueued) return updaterInstallBusyResult();
   if (backendShutdownPromise) return updaterInstallFailure('UPDATER_RESTART_REQUIRED', 'updater.installFailedRestart');
-  const ready = ensureAutoUpdater();
-  if (!ready.ok) {
-    return {
-      success: false,
-      code: ready.code,
-      messageKey: ready.messageKey,
-      params: ready.messageParams,
-      message: ready.message,
-      status: emitUpdaterStatus({
-        status: 'disabled',
-        messageKey: ready.messageKey || 'updater.disabled',
-        messageParams: ready.messageParams || {},
-        error: ready.code === 'UPDATER_INIT_FAILED' ? ready.message : null,
-      }),
-    };
+  // The delayed startup check, manual checks and IPC from other windows
+  // must not replace electron-updater's selected artifact during a transfer.
+  if (updateOperation) {
+    if (updateOperation.action === action) return updateOperation.promise;
+    return { success: false, code: 'UPDATER_BUSY', status: updaterState };
   }
-  try {
-    const result = await ready.updater.checkForUpdates();
-    return { success: true, info: result && result.updateInfo ? result.updateInfo : null, status: updaterState };
-  } catch (error) {
-    const message = normalizeError(error);
-    return {
-      success: false,
-      code: 'UPDATER_CHECK_FAILED',
-      messageKey: 'updater.checkFailed',
-      params: {},
-      message,
-      status: emitUpdaterStatus({ status: 'error', messageKey: 'updater.checkFailed', messageParams: {}, error: message }),
-    };
-  }
+  const promise = Promise.resolve().then(() => performUpdaterOperation(action)).finally(() => {
+    updateOperation = null;
+  });
+  updateOperation = { action, promise };
+  return promise;
 }
 
 async function downloadAvailableUpdate() {
-  if (updaterInstallPromise || updaterInstallQueued) return updaterInstallBusyResult();
-  if (backendShutdownPromise) return updaterInstallFailure('UPDATER_RESTART_REQUIRED', 'updater.installFailedRestart');
+  return runUpdaterOperation('download');
+}
+
+async function performUpdaterOperation(action) {
   const ready = ensureAutoUpdater();
   if (!ready.ok) {
     return {
-      success: false,
-      code: ready.code,
-      messageKey: ready.messageKey,
-      params: ready.messageParams,
-      message: ready.message,
+      success: false, code: ready.code, messageKey: ready.messageKey, params: ready.messageParams, message: ready.message,
       status: emitUpdaterStatus({
-        status: 'disabled',
-        messageKey: ready.messageKey || 'updater.disabled',
-        messageParams: ready.messageParams || {},
+        status: 'disabled', messageKey: ready.messageKey || 'updater.disabled', messageParams: {},
         error: ready.code === 'UPDATER_INIT_FAILED' ? ready.message : null,
       }),
     };
   }
+  if (action === 'check') {
+    let selected = false;
+    try {
+      const result = await ready.updater.checkForUpdates();
+      const info = result?.updateInfo;
+      selected = true;
+      if (result?.isUpdateAvailable && info) {
+        emitUpdaterStatus({ status: 'checking', availableVersion: info.version, messageKey: 'updater.verifying',
+          messageParams: {}, downloaded: false, error: null });
+        if (!await updateTransfer?.select(info)) {
+          const progress = await updateTransfer?.progress();
+          emitUpdaterStatus({
+            status: 'available', availableVersion: info.version, progress: progress || null, downloaded: false,
+            messageKey: progress ? 'updater.resumeAvailable' : 'updater.availableVersion',
+            messageParams: { version: info.version }, error: null,
+          });
+        }
+      } else {
+        await updateTransfer?.select(null);
+      }
+      return { success: true, info: info || null, status: updaterState };
+    } catch (error) {
+      const message = normalizeError(error);
+      const keep = !selected && updaterState.downloaded && await updateTransfer?.valid().catch(() => false);
+      return {
+        success: false, code: 'UPDATER_CHECK_FAILED', messageKey: 'updater.checkFailed', params: {}, message,
+        status: emitUpdaterStatus({ status: keep ? 'downloaded' : 'error', downloaded: !!keep,
+          messageKey: keep ? 'updater.checkFailedCached' : 'updater.checkFailed', messageParams: {}, error: message }),
+      };
+    }
+  }
+
+  if (updaterState.downloaded) return { success: true, status: updaterState };
+  if (updaterState.status !== 'available') {
+    return { success: false, code: 'UPDATER_CHECK_REQUIRED', status: updaterState };
+  }
+  emitUpdaterStatus({ status: 'downloading', messageKey: 'updater.downloading', messageParams: {}, error: null });
   try {
     await ready.updater.downloadUpdate();
+    if (!updaterState.downloaded) throw new Error('Missing update completion');
     return { success: true, status: updaterState };
   } catch (error) {
     const message = normalizeError(error);
+    const progress = await updateTransfer?.progress().catch(() => null);
+    const messageKey = error?.code === 'ENOSPC' ? 'updater.diskFull'
+      : error?.code === 'UPDATE_INTEGRITY' ? 'updater.invalidCache'
+      : progress ? 'updater.interrupted' : 'updater.downloadFailed';
     return {
-      success: false,
-      code: 'UPDATER_DOWNLOAD_FAILED',
-      messageKey: 'updater.downloadFailed',
-      params: {},
-      message,
-      status: emitUpdaterStatus({ status: 'error', messageKey: 'updater.downloadFailed', messageParams: {}, error: message }),
+      success: false, code: 'UPDATER_DOWNLOAD_FAILED', messageKey, params: {}, message,
+      status: emitUpdaterStatus({ status: 'available', downloaded: false, messageKey, messageParams: {},
+        progress: progress || null, error: message }),
     };
   }
 }
@@ -2086,6 +2101,7 @@ function recordUpdateShutdownPhase(phase) {
 }
 
 function installDownloadedUpdate() {
+  if (updateOperation) return { success: false, code: 'UPDATER_BUSY', status: updaterState };
   if (updaterInstallPromise) return updaterInstallPromise;
   if (updaterInstallQueued) return { success: true, status: updaterState };
   if (!ELECTRON_SINGLE_INSTANCE_OWNER || electronQuitRequested || electronQuitFinalizationPromise || dataStorageRestartPending) {
@@ -2125,6 +2141,16 @@ function installDownloadedUpdate() {
   // race the renderer's save receipt or the backend's storage-close lifecycle.
   let backendStopping = false;
   updaterInstallPromise = (async () => {
+    // A cache can be removed/replaced after the check. Refuse it before
+    // initiating a canvas save, shutting down storage or launching NSIS.
+    if (updateTransfer) {
+      emitUpdaterStatus({ status: 'preparing-install', messageKey: 'updater.verifying', messageParams: {}, error: null });
+    }
+    if (updateTransfer && !await updateTransfer.valid().catch(() => false)) {
+      return { success: false, code: 'UPDATER_INVALID_CACHE',
+        status: emitUpdaterStatus({ status: 'error', downloaded: false, messageKey: 'updater.invalidCache',
+          messageParams: {}, progress: null, error: null }) };
+    }
     emitUpdaterStatus({ status: 'preparing-install', messageKey: 'updater.preparingInstall', messageParams: {}, error: null });
     recordUpdateShutdownPhase('save-requested');
     if (mainWindowCloseGate && !(await mainWindowCloseGate.request())) {
@@ -2203,9 +2229,10 @@ function startInitialUpdateCheck() {
     emitUpdaterStatus({ status: 'disabled', messageKey: 'updater.disabled', messageParams: {}, error: null });
     return;
   }
+  if (updaterState.status !== 'idle' || updateOperation) return;
   emitUpdaterStatus({ status: 'idle', messageKey: 'updater.idle', messageParams: {}, error: null });
   setTimeout(() => {
-    void checkForUpdatesByUser();
+    if (updaterState.status === 'idle') void checkForUpdatesByUser();
   }, 2500);
 }
 

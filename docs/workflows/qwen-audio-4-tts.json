@@ -1,0 +1,51 @@
+{
+  "schema": "t8-workflow-fragment",
+  "version": 1,
+  "title": "qwen-audio-4-tts",
+  "nodes": [
+    {
+      "id": "generation",
+      "type": "audio",
+      "position": {
+        "x": 400,
+        "y": 60
+      },
+      "data": {
+        "label": "qwen-audio-4-tts",
+        "reuseResult": false,
+        "audioProviderMode": "qwen3-tts",
+        "providerSource": "zhenzhen",
+        "qwenTtsModel": "qwen-audio-4-tts",
+        "prompt": "春天到了，小船从安静的湖面驶过。",
+        "qwen4Format": "wav",
+        "qwen4Speed": 1
+      }
+    },
+    {
+      "id": "result",
+      "type": "output",
+      "position": {
+        "x": 850,
+        "y": 60
+      },
+      "data": {
+        "label": "输出素材",
+        "outputType": "audio"
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "output",
+      "source": "generation",
+      "target": "result",
+      "sourceHandle": "audio-0"
+    }
+  ],
+  "nodeCount": 2,
+  "edgeCount": 1,
+  "nodeTypes": [
+    "audio",
+    "output"
+  ]
+}

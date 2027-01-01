@@ -37,7 +37,7 @@ const MINIMAX_MODELS = [
   'minimax-h3-ow-t2v-fast',
 ] as const;
 
-test('Qwen Image tab exposes the exact documented 8-model catalog and controls', () => {
+test('Qwen Image tab exposes the exact documented 10-model catalog and controls', () => {
   assert.deepEqual(QWEN_IMAGE_30_MODELS, QWEN_MODELS);
   assert.deepEqual(QWEN_IMAGE_30_RATIOS, [
     '1:1', '2:3', '3:2', '3:4', '4:3', '4:5', '5:4', '9:16', '16:9', '21:9',
@@ -46,8 +46,8 @@ test('Qwen Image tab exposes the exact documented 8-model catalog and controls',
   assert.ok(tab);
   assert.equal(tab.tabLabel, 'Qwen Image');
   assert.equal(tab.paramKind, 'qwen-image-3.0');
-  assert.equal(tab.maxReferenceImages, 3);
-  assert.deepEqual(tab.apiModelOptions.map((item) => item.value), QWEN_MODELS);
+  assert.equal(tab.maxReferenceImages, 10);
+  assert.deepEqual(tab.apiModelOptions.map((item) => item.value), [...QWEN_MODELS,'qwen-image-3.5-t2i','qwen-image-3.5-i2i']);
 
   const ui = source('src/components/nodes/ImageNode.tsx');
   for (const field of ['qwenSizingMode', 'qwenResolution', 'qwenCustomSize', 'qwenImageCount', 'qwenSeed', 'qwenNegativePrompt', 'qwenPromptExtend']) {

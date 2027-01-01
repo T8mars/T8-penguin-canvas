@@ -198,7 +198,7 @@ function buildRuntimeCatalog() {
   const h3Turbo = require(path.join(ROOT,'backend/src/shared/h3TurboContract.json'));
   const budgetImageModels = new Set([h3Turbo.minimax.model,h3Turbo.qwen.model,
     ...(models.ZHENZHEN_BUDGET_IMAGE_MODELS || []),
-    ...(models.QWEN_IMAGE_30_MODELS || []),
+    ...(models.QWEN_ALL_MODELS || []),
     ...dec06Images,
     ...(models.SEEDREAM_LAYER_DECOMPOSITION_MODELS || []),
     ...(models.WAN27_GLOBAL_IMAGE_MODELS || []),
@@ -254,6 +254,7 @@ function buildRuntimeCatalog() {
       const provider = optionProvider(option, 'zhenzhen', budgetImageModels);
       const fluxVariant = pmf.flux.models.includes(option.value);
       const maxReferences = provider === 'fal' ? models.FAL_REGISTRY?.[option.value]?.maxRefs ?? option.maxReferenceImages ?? family.maxReferenceImages
+        : family.paramKind==='qwen-image-3.0' ? option.value.endsWith('-t2i') ? 0 : option.value.startsWith('qwen-image-3.5-') ? 10 : 3
         : fluxVariant && option.value.endsWith('-t2i') ? 0 : option.maxReferenceImages ?? family.maxReferenceImages;
       const textOnly = maxReferences === 0;
       image.push(modelEntry(
@@ -324,7 +325,7 @@ function buildRuntimeCatalog() {
   for (const rawModel of seedanceNz.IMAGE_MODELS || []) {
     const model = String(rawModel || '').trim();
     if (!model || dec06Images.includes(model) || models.BANANA3_BUDGET_OPTIONS.some(option => option.value === model)) continue;
-    if ([nov21.longImage.model,h3Turbo.minimax.model,h3Turbo.qwen.model,...newModels.imageModels,pmf.hy.model, pmf.muse.imageModel, dec18.muse.image, ...pmf.flux.models].includes(model)) continue;
+    if ([...models.QWEN35_MODELS,nov21.longImage.model,h3Turbo.minimax.model,h3Turbo.qwen.model,...newModels.imageModels,pmf.hy.model, pmf.muse.imageModel, dec18.muse.image, ...pmf.flux.models].includes(model)) continue;
     const mossPortrait = model === seedanceNz.MOSS_IMAGE_CONTRACT.portrait.model;
     const mossKrea = model === seedanceNz.MOSS_IMAGE_CONTRACT.krea.model;
     const mossJc = mossKrea || model === seedanceNz.MOSS_IMAGE_CONTRACT.jc.model;
@@ -519,7 +520,8 @@ function buildRuntimeCatalog() {
           ...(dec19.videoModels.includes(option.value) ? {
             sharedParameterContract: 'backend/src/shared/dec19MediaContract.json', endpoint: '/v1/video/generations',
             ...(dec19.lowpriceModels.includes(option.value) ? {modes:['text','reference'],inputKinds:['text','image','video','audio'],promptMaxLength:dec19.contract.sd.lowpriceMaxPrompt}
-              : option.value === dec19.contract.magi ? {fixedResolution:'1080p',referenceOnly:true} : {referenceTaskTypeField:'sd26Task',globalLastFrame:option.value.includes('-global-')})
+              : [dec19.contract.magi,dec19.contract.magi25].includes(option.value) ? {fixedResolution:'1080p'}
+              : dec19.contract.sd.discount.includes(option.value) ? {promptMaxLength:7000} : {referenceTaskTypeField:'sd26Task',globalLastFrame:option.value.includes('-global-')})
           } : {}),
           ...(option.value === dec18.muse.video ? {
             sharedParameterContract: 'backend/src/shared/dec18MediaContract.json', endpoint: '/v1/video/generations',
@@ -571,7 +573,7 @@ function buildRuntimeCatalog() {
               referenceDurationRange: { min: happyWan.reference.minSeconds, max: happyWan.reference.maxSeconds },
             } : {}),
           } : {}),
-          ...(family.kind === 'magi' ? {
+          ...(family.kind === 'magi' && !dec19.videoModels.includes(option.value) ? {
             sharedParameterContract: 'backend/src/shared/magi2Contract.mjs',
             endpoint: '/v1/video/generations', fixedResolution: magi2.resolution,
             promptMaxCharacters: magi2.maxPromptCharacters, modeField: 'magi2Mode', modes: magi2.modes,
@@ -636,6 +638,10 @@ function buildRuntimeCatalog() {
     modelEntry('audio', 'grok-oauth', 'xai-tts', 'Grok TTS', 'grok-oauth'),
     modelEntry('audio', 'grok-oauth', 'xai-stt', 'Grok STT', 'grok-oauth'),
   );
+  audio.push(modelEntry('audio','seedance-nz','qwen-audio-4-tts','Qwen 4 TTS','qwen3-tts',{
+    inputKinds:['text'], outputKinds:['audio'],endpoint:'/v1/audio/speech',formats:['wav','mp3'],promptMaxLength:2000}),
+    modelEntry('audio','seedance-nz','qwen-audio-4-asr','Qwen 4 ASR','qwen3-tts',{
+    inputKinds:['audio'], outputKinds:['text'],endpoint:'/v1/audio/transcriptions'}));
   for (const model of [...seedanceNz.QWEN3_TTS_MODELS,...seedanceNz.NOV19_AUDIO_MODELS]) {
     audio.push(modelEntry('audio', 'seedance-nz', model, model, 'qwen3-tts'));
   }
@@ -784,7 +790,7 @@ function buildRuntimeCatalog() {
       {
         summary: item.summary,
         ...(['midjourney-imagine', 'midjourney-edits'].includes(item.value) ? {
-          versions: [...midjourney.MIDJOURNEY_NZ_VERSION_CONTRACT.mainVersions, ...midjourney.MIDJOURNEY_NZ_VERSION_CONTRACT.nijiVersions],
+          versions: [...midjourney.MIDJOURNEY_NZ_VERSION_CONTRACT.mainVersions.filter(v=>v!=='9' || item.value==='midjourney-imagine'), ...midjourney.MIDJOURNEY_NZ_VERSION_CONTRACT.nijiVersions],
           nijiDefault: midjourney.MIDJOURNEY_NZ_VERSION_CONTRACT.nijiDefault,
           niji8Unsupported: midjourney.MIDJOURNEY_NZ_VERSION_CONTRACT.niji8Unsupported,
         } : {}),

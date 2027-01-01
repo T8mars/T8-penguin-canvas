@@ -24,6 +24,10 @@ const words:Record<string,[string,string]> = {
   enhance_prompt:['优化提示词（额外收费）','Enhance prompt (extra charge)'],context_enabled:['使用上一段视频','Use previous clip'],
   action_enabled:['武戏模式','Action mode'],source_compression:['原视频压缩','Source compression'],
   skip_first_frames:['跳过帧数','Skip frames'],frame_load_cap:['加载帧数','Load frames'],reference_resolution:['参考分辨率','Reference resolution'],
+  motion_strength:['运动强度','Motion strength'],compare:['对比视频','Comparison video'],
+  output_language:['剧本语言','Script language'],voice_language:['对白语言','Dialogue language'],
+  script_format_example:['格式示例','Format example'],script_format_instructions:['格式要求','Formatting instructions'],
+  return_pkg:['附带文件包','Include package'],
   landscape:['横屏','Landscape'],jitter_model:['抖动模型','Jitter model'],jitter_prompt:['抖动提示词','Jitter prompt'],motion_restore:['动作还原增强','Restore motion'],
 };
 const field = {width:'100%',minWidth:0,padding:6,borderRadius:6,background:'var(--bg-secondary)',border:'1px solid var(--border-primary)',color:'inherit'};
@@ -77,7 +81,8 @@ export default function NzComfyAppNode({id,data,selected}:NodeProps) {
         if(!Array.isArray(def) || !isNumberRange(model,key)) continue;
         const value=params[key];
         if(typeof value!=='number' || !Number.isFinite(value) || value<Number(def[1]) || value>Number(def[2])
-          || (key==='max_seconds' && !Number.isInteger(value)))
+          || (['max_seconds','motion_strength','duration_seconds'].includes(key) && !Number.isInteger(value))
+          || (model==='comfyui-h3-singularity-v3' && key==='duration_seconds' && params.resolution==='0.7MP' && value>15))
           throw Error(label(key)+': '+def[1]+'–'+def[2]+(key==='max_seconds'?tr('（整数）',' (integer)'):''));
       }
       if(typeof spec.prompt==='number' && spec.prompt && Array.from(prompt).length>Math.abs(spec.prompt))
@@ -107,8 +112,20 @@ export default function NzComfyAppNode({id,data,selected}:NodeProps) {
           throw Error(reason||tr('生成失败','Generation failed'));
         }
         if(!['completed','succeeded'].includes(r.status)){update({progress:String(r.progress||'')});continue;}
+        if (model==='drama-script') {
+          const text=('resultText' in r && r.resultText || '').trim();
+          const fileUrls=('fileUrls' in r && r.fileUrls || []).filter(url=>url.startsWith('/files/output/'));
+          if (!text && !fileUrls.length) throw Error(tr('剧本为空，请恢复原任务','Empty script. Recover the original task.'));
+          await reporter.providerResponse({provider,model,upstreamTaskId:taskId,status:'succeeded',pollCount:n,usage:r.usage});
+          signal?.throwIfAborted();
+          update({...emptyAppOutputs,text,texts:text?[text]:[],fileUrls,status:'success',progress:'100%',error:''});
+          const assets=[...(text?[{kind:'text',text}]:[]),...fileUrls.map(sourceUrl=>({kind:'file',sourceUrl}))];
+          await reporter.output({status:'succeeded',outputCount:assets.length,assets});
+          return;
+        }
         const outputs=('urls' in r?r.urls:'audioUrl' in r?r.audioUrls||[r.audioUrl]:'videoUrls' in r && r.videoUrls?.length?r.videoUrls:'videoUrl' in r?[r.videoUrl]:[])?.filter((s):s is string=>!!s);
-        if(!outputs || outputs.length!==spec.outputs) throw Error(tr('结果不完整，请恢复原任务','Incomplete results. Recover the original task.'));
+        const expected=model==='comfyui-h3-video-edit' && params.compare ? 2 : spec.outputs;
+        if(!outputs || outputs.length!==expected) throw Error(tr('结果不完整，请恢复原任务','Incomplete results. Recover the original task.'));
         await reporter.providerResponse({provider,model,upstreamTaskId:taskId,status:'succeeded',pollCount:n,usage:r.usage});
         signal?.throwIfAborted();
         update({...appOutput(kind,outputs),status:'success',progress:'100%',error:''});
@@ -164,13 +181,13 @@ export default function NzComfyAppNode({id,data,selected}:NodeProps) {
         <div className="grid grid-cols-2 gap-2">{Object.entries(spec.fields).map(([k,def])=>
           typeof def==='string'?<label key={k} className="col-span-2">{label(k)}
             <textarea rows={3} style={field} value={String(params[k])} onChange={e=>change(k,e.currentTarget.value)}
-              placeholder={k==='abc'?tr('填写乐谱需开启创作规划','Requires full or melody planning'):tr('分段歌词或 [instrumental]','Section lyrics or [instrumental]')}/>
+              placeholder={model==='drama-script'?tr('可选','Optional'):k==='abc'?tr('填写乐谱需开启创作规划','Requires full or melody planning'):tr('分段歌词或 [instrumental]','Section lyrics or [instrumental]')}/>
           </label>:Array.isArray(def)?<label key={k}>{label(k)}
-            {isNumberRange(model,k)?<input type="number" style={field} min={def[1]} max={def[2]}
+            {isNumberRange(model,k)?<input type="number" style={field} min={def[1]} max={model==='comfyui-h3-singularity-v3' && k==='duration_seconds' && params.resolution==='0.7MP'?15:def[2]}
               step={k==='megapixels'||k==='scale_by'?'any':1} value={String(params[k])} onChange={e=>change(k,e.currentTarget.value===''?'':Number(e.currentTarget.value))}/>:
               <select style={field} value={String(params[k])} onChange={e=>change(k,typeof def[0]==='number'?Number(e.currentTarget.value):e.currentTarget.value)}>
                 {def.map(v=><option key={v} value={v}>{k==='cot'?label(String(v)):v}</option>)}</select>}
-          </label>:<label key={k} className="col-span-2 flex gap-2"><input type="checkbox" checked={params[k]===true} onChange={e=>change(k,e.currentTarget.checked)}/>{label(k)}</label>
+          </label>:<label key={k} className="col-span-2 flex gap-2"><input type="checkbox" checked={params[k]===true} onChange={e=>change(k,e.currentTarget.checked)}/>{model==='comfyui-h3-video-edit' && k==='enhance_prompt'?tr('优化提示词','Enhance prompt'):label(k)}</label>
         )}</div>
       </fieldset>
       {data.error ? <div role="alert" className="break-words">{String(data.error)}</div>:null}
@@ -179,7 +196,11 @@ export default function NzComfyAppNode({id,data,selected}:NodeProps) {
       </button>
       {data.status==='success' && <div className="max-h-96 overflow-auto">
         {spec.kind==='image' && (data.imageUrls as string[]||[]).map(src=><img key={src} alt="" src={src} className="w-full"/>)}
-        {spec.kind==='video' && <video controls preload="metadata" src={String(data.videoUrl||'')} className="w-full"/>}
+        {model==='drama-script' ? <>
+          <textarea readOnly rows={8} style={field} value={String(data.text||'')} aria-label={tr('剧本','Script')}/>
+          {(data.fileUrls as string[]||[]).filter(url=>url.startsWith('/files/output/')).map((url,index)=>
+            <a key={url} className="block underline" href={url} download>{tr('保存剧本文件','Save script file')} {index+1}</a>)}
+        </> : spec.kind==='video' && (data.videoUrls as string[]||[String(data.videoUrl||'')]).map(src=><video key={src} controls preload="metadata" src={src} className="w-full"/>)}
         {spec.kind==='audio' && <audio controls src={String(data.audioUrl||'')} className="w-full"/>}
       </div>}
     </div>

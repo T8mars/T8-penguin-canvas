@@ -7,7 +7,7 @@ import type { SeedreamNzSubmitRequest } from '../services/generation';
 
 export const kling45Models = [current.kling.text, current.kling.image, current.kling.draft];
 export const dec06ImageModels = [contract.image.rmbg, contract.image.kandinsky, contract.image.wonder, contract.image.flux, contract.image.recraft, ben.model, current.ideogram.model];
-export const dec06VideoModels = [contract.video.flash, ...contract.video.vivix, ...contract.video.pixverse, relay.model, contract.video.ltxSubtitle.model, contract.video.flux31.model, current.pixverse.model, current.segment.model, ...kling45Models, dec18.muse.video, dec18.erase.model, ...dec19VideoModels];
+export const dec06VideoModels = [contract.video.flash, ...contract.video.vivix, ...contract.video.pixverse, relay.model, contract.video.ltxSubtitle.model, contract.video.flux31.model, current.pixverse.model, current.segment.model, ...kling45Models, dec18.muse.video, dec18.erase.model, 'smart-erase', 'comfyui-astra-fi', ...dec19VideoModels];
 export const dec06ImageMaxRefs = (model: string) => model === current.ideogram.model ? current.ideogram.maxImages
   : model === contract.image.flux ? 10 : model === contract.image.recraft ? 0 : 1;
 
@@ -43,6 +43,7 @@ export function buildDec06ImageRequest(model: string, prompt: string, images: st
 export interface Dec06VideoRequest {
   model: string; prompt?: string; images: string[]; videos: string[]; audios: string[];
   referenceTask?: string; return_last_frame?: boolean;
+  frame_rate?: number; presets?: string[]; output_format?: string; output_encode_mode?: string; erase_hint_rules?: unknown;
   mode?: string; erase_type?: string; encode_mode?: string;
   detail?: number; seconds?: number; resolution?: string; ratio?: string; quality?: string;
   generation_type?: 'text' | 'frame' | 'reference'; peMode?: 'standard' | 'enhanced';
@@ -60,12 +61,19 @@ export function buildDec06VideoRequest(
   const { video: V } = contract;
   const { kling, pixverse, segment } = current;
   const request = { model, ...media };
+  if (model === 'comfyui-astra-fi') return {...request, frame_rate:Number(data.astraFps ?? 60)};
+  if (model === 'smart-erase') {
+    const mode = String(data.smartMode ?? 'auto');
+    return {...request, mode, presets:String(data.smartPresets ?? 'all').split('+'),
+      output_format:String(data.smartFormat ?? 'mp4'), output_encode_mode:String(data.smartEncode ?? 'Quality'),
+      ...(mode === 'manual' ? {erase_hint_rules:JSON.parse(String(data.smartRules || '[]'))} : {})};
+  }
   const p = sd26Profile(model);
   if (p) {
     const task = p.tasks.includes(String(data.sd26Task || '')) ? String(data.sd26Task) : 'auto';
     return { ...request, prompt, seconds: duration, ratio, resolution,
       ...(p.mode === 'multi' ? {referenceTask:task} : {}),
-      ...(!p.magi && !p.lowprice ? {generate_audio: data.generateAudio !== false} : {}),
+      ...(!p.magi && !p.lowprice && !p.discount ? {generate_audio: data.generateAudio !== false} : {}),
       ...(p.global ? {seed:Number.isInteger(data.seed) && Number(data.seed)>=0 ? Number(data.seed) : undefined,
         return_last_frame:data.returnLastFrame === true} : {}),
     };

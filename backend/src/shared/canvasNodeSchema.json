@@ -553,7 +553,7 @@
           "kinds": [
             "image",
             "audio",
-            "video"
+            "video", "text"
           ],
           "required": false,
           "minConnections": 0,
@@ -3828,6 +3828,18 @@
       "generatable": true,
       "generation": {
         "allowedDataFields": {
+          "mjNzThinking": {"type":"boolean"},
+          "mjNzHd": {"type":"boolean"},
+          "qwenRgba": {"type":"boolean"},
+          "qwenConsistent": {"type":"boolean"},
+          "qwenThinking": {"type":"boolean"},
+          "qwenExtendMode": {"type":"string","enum":["agent","direct"]},
+          "qwenPromptExtend": {"type":"boolean"},
+          "qwenImageCount": {"type":"integer"},
+          "qwenSeed": {"type":"integer"},
+          "qwenSizingMode": {"type":"string","enum":["auto","ratio","custom_size"]},
+          "qwenResolution": {"type":"string","enum":["1k","2k"]},
+          "qwenCustomSize": {"type":"string","maxLength":20},
           "dec06AspectRatio": {"type": "string", "enum": ["21:9", "2:1", "16:9", "3:2", "7:5", "4:3", "5:4", "1:1", "4:5", "3:4", "5:7", "2:3", "9:16", "1:2", "9:21"]},
           "dec06Resolution": {"type": "string", "enum": ["1k", "2k", "4k", "1K", "1.5K", "2K", "2.5K", "3.5K", "4K"]},
           "dec06Quality": {"type": "string", "enum": ["low", "high"]},
@@ -3855,7 +3867,8 @@
               "comfyui-ben3-background-removal",
               "comfyui-kandinsky-imagesr-2",
               "recraft-v2",
-              "zhenzhen-ideogram-4.6"
+              "zhenzhen-ideogram-4.6",
+              "qwen-image-3.0"
             ]
           },
           "providerSource": {
@@ -3926,12 +3939,23 @@
               "zhenzhen-image-nb-3",
               "zhenzhen-image-nb-3-lowprice",
               "zhenzhen-image-nb-3-layer-decomposition",
-              "zhenzhen-image-nb-3-layer-decomposition-lowprice"
+              "zhenzhen-image-nb-3-layer-decomposition-lowprice",
+              "qwen-image-3.5-i2i",
+              "qwen-image-3.5-t2i",
+              "qwen-image-3.0-global-pro-i2i",
+              "qwen-image-3.0-global-pro-t2i",
+              "qwen-image-3.0-global-i2i",
+              "qwen-image-3.0-global-t2i",
+              "qwen-image-3.0-pro-i2i",
+              "qwen-image-3.0-pro-t2i",
+              "qwen-image-3.0-i2i",
+              "qwen-image-3.0-t2i"
             ]
           },
           "mjNzVersion": {
             "type": "string",
-            "enum": ["unset", "5", "5.1", "5.2", "6", "6.1", "7", "8", "8.1", "8.2", "niji 6", "niji 7", "niji 8"]
+            "enum": ["unset", "5", "5.1", "5.2", "6", "6.1", "7", "8", "8.1", "8.2", "niji 6", "niji 7", "niji 8",
+              "9"]
           },
           "mjNzNiji": { "type": "boolean" },
           "mjNzAdvancedOpen": { "type": "boolean" },
@@ -4627,6 +4651,12 @@
       "generatable": true,
       "generation": {
         "allowedDataFields": {
+          "astraFps": {"type":"integer"},
+          "smartMode": {"type":"string","enum":["auto","manual"]},
+          "smartPresets": {"type":"string","enum":["all","subtitle","watermark","subtitle+watermark"]},
+          "smartFormat": {"type":"string","enum":["mp4","mov"]},
+          "smartEncode": {"type":"string","enum":["Quality","Size"]},
+          "smartRules": {"type":"string","maxLength":65536},
           "sd26Task":{"type":"string","enum":["auto","reference","extend","edit"]},
           "relayVsrDetail": { "type": "number", "minimum": 0.5, "maximum": 1 },
           "vivixMode": {"type": "string", "enum": ["auto", "text", "frame", "reference"]},
@@ -4732,7 +4762,12 @@
               "kling-v4.5-preview-t2v",
               "kling-v4.5-preview-i2v",
               "kling-v4.5-preview-draft-to-video",
-              "comfyui-miaoshou-segment-video"
+              "comfyui-miaoshou-segment-video",
+              "magi-2-5",
+              "smart-erase",
+              "comfyui-astra-fi",
+              "seedance-2.6-discount-i2v",
+              "seedance-2.6-discount-t2v"
             ]
           },
           "flux31Mode": {
@@ -5096,7 +5131,9 @@
               "seedance-2.6-global-standard-multi",
               "seedance-2.6-global-flash-t2v",
               "seedance-2.6-global-flash-i2v",
-              "seedance-2.6-global-flash-multi"
+              "seedance-2.6-global-flash-multi",
+              "seedance-2.6-discount-i2v",
+              "seedance-2.6-discount-t2v"
             ]
           },
           "sd26Task": {
@@ -5133,7 +5170,8 @@
               "1080p",
               "4k",
               "native1080p",
-              "native4k"
+              "native4k",
+              "2k"
             ]
           },
           "seed": {
@@ -5174,7 +5212,7 @@
         "outputs": [
           "image",
           "audio",
-          "video"
+          "video", "text"
         ]
       },
       "executable": true,
@@ -5204,7 +5242,13 @@
               "comfyui-wan-animate-dance",
               "comfyui-wan-animate-motion",
               "seedance-2.5-lowprice",
-              "comfyui-depthcrafter"
+              "comfyui-depthcrafter",
+              "comfyui-h3-dasiwa-avatar",
+              "comfyui-everworld-omni-1",
+              "comfyui-h3-dasiwa-v6",
+              "comfyui-h3-singularity-v3",
+              "comfyui-h3-video-edit",
+              "drama-script"
             ]
           },
           "prompt": {
@@ -5491,6 +5535,8 @@
       "generatable": true,
       "generation": {
         "allowedDataFields": {
+          "qwen4Speed": {"type":"number"},
+          "qwen4Format": {"type":"string","enum":["wav","mp3"]},
           "lyriaModel": {"type":"string","enum":["flowmusic","zhenzhen/lyria-4"]},
           "inworldModel":{"type":"string","enum":["inworld-tts-2","inworld-tts-2-flash","inworld-stt-1.5"]},
           "voxtralModel":{"type":"string","enum":["voxtral-mini-tts-3.1","voxtral-mini-transcribe-3.1","voxtral-small-transcribe-3.1"]},
@@ -5574,7 +5620,9 @@
               "qwen3-tts-instruct-flash",
               "qwen-audio-3.1-tts-flash",
               "qwen-audio-3.1-tts-next",
-              "qwen-audio-3.1-tts-plus"
+              "qwen-audio-3.1-tts-plus",
+              "qwen-audio-4-tts",
+              "qwen-audio-4-asr"
             ]
           },
           "qwenTtsVoice": {

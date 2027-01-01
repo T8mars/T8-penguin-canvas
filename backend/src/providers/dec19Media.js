@@ -1,9 +1,9 @@
 'use strict';
 const contract = require('../shared/dec19MediaContract.json');
 const {sd, magi, tts, decision} = contract;
-const sdModels = sd.tiers.flatMap(tier => sd.modes.map(mode => sd.family + '-' + tier + '-' + mode));
+const sdModels = sd.tiers.flatMap(tier => sd.modes.map(mode => sd.family + '-' + tier + '-' + mode)).concat(sd.discount);
 const lowpriceModels = [sd.lowprice, sd.flashLowprice];
-const videoModels = [...sdModels, ...lowpriceModels, magi];
+const videoModels = [...sdModels, ...lowpriceModels, magi, contract.magi25];
 const fail = (message, status = 400) => { throw Object.assign(new Error(message), { status, code: 'DEC19_MEDIA_CONTRACT' }); };
 const isRecord = v => !!v && typeof v === 'object' && !Array.isArray(v) && Object.getPrototypeOf(v) === Object.prototype;
 const choose = (value, allowed, defaultValue, key) => {
@@ -26,30 +26,31 @@ function buildVideo(r) {
   const model = r.model;
   if (!videoModels.includes(model)) fail('Unsupported video model');
   const lowprice = lowpriceModels.includes(model);
-  const isMagi = model === magi, flash = model.includes('-flash-'), global = model.includes('-global-');
+  const discount = sd.discount.includes(model), magi25 = model === contract.magi25;
+  const isMagi = model === magi || magi25, flash = model.includes('-flash-'), global = model.includes('-global-');
   const mode = isMagi || lowprice ? 'reference' : model.split('-').at(-1);
   const references = { image: list(r.images,'images'), video: list(r.videos,'videos'), audio: list(r.audios,'audios') };
-  const caps = isMagi ? [10,5,3] : mode === 't2v' ? [0,0,0] : mode === 'i2v' ? [2,0,0] : flash ? [10,5,5] : [30,10,10];
+  const caps = magi25 ? [50,10,10] : isMagi ? [10,5,3] : mode === 't2v' ? [0,0,0] : mode === 'i2v' ? [2,0,0] : flash ? [10,5,5] : [30,10,10];
   if (Object.values(references).some((items,i) => items.length > caps[i])) fail('Reference count exceeds the model limit');
   if (mode === 'i2v' && !references.image.length) fail('I2V requires its first frame');
   if (mode === 'multi' && !Object.values(references).some(items=>items.length)) fail('Multi requires a reference');
-  const resolution = choose(r.resolution, isMagi ? ['1080p'] : global && flash ? sd.globalFlashResolutions : flash || lowprice ? sd.resolutions.slice(0,2) : sd.resolutions, isMagi ? '1080p' : '720p', 'resolution');
+  const resolution = choose(r.resolution, discount ? sd.discountResolutions : isMagi ? ['1080p'] : global && flash ? sd.globalFlashResolutions : flash || lowprice ? sd.resolutions.slice(0,2) : sd.resolutions, isMagi ? '1080p' : '720p', 'resolution');
   const task = mode === 'multi' ? choose(r.referenceTask, global ? sd.tasks : sd.tasks.slice(0,3), 'auto', 'reference task') : undefined;
   if (['extend','edit'].includes(task) && !references.video.length) fail('Extend/Edit requires a source video');
-  const ratio = mode === 'i2v' || ['extend','edit'].includes(task) ? 'adaptive' : choose(r.ratio, isMagi || lowprice ? sd.ratios.slice(1) : sd.ratios, '16:9', 'ratio');
+  const ratio = mode === 'i2v' || ['extend','edit'].includes(task) ? 'adaptive' : choose(r.ratio, discount || isMagi || lowprice ? sd.ratios.slice(1) : sd.ratios, '16:9', 'ratio');
   const metadata = { resolution: global ? resolution : resolution.replace(/^native/,''),
     ratio, ...(task ? {omni_reference_task_type:task} : {}) };
-  const prompt = text(r.prompt,'prompt',lowprice ? sd.lowpriceMaxPrompt : isMagi ? 15000 : Infinity,true)
+  const prompt = text(r.prompt,'prompt',discount ? 7000 : lowprice ? sd.lowpriceMaxPrompt : isMagi ? 15000 : Infinity,true)
     .replace(/@(image|video|audio)\s*(\d+)/gi,(_,kind,n)=>'@'+kind[0].toUpperCase()+kind.slice(1).toLowerCase()+n);
   const payload = {model,prompt,metadata};
   const seconds = r.seconds ?? 5;
   if (global && (seconds === -1 || task === 'edit')) metadata.duration = -1;
-  else if (!lowprice && !isMagi && !global && !flash && seconds === -1) payload.seconds = '5';
+  else if (!discount && !lowprice && !isMagi && !global && !flash && seconds === -1) payload.seconds = '5';
   else {
     if (!Number.isInteger(seconds) || seconds < 4 || seconds > 30) fail('Duration must be 4–30 seconds');
     payload.seconds = String(seconds);
   }
-  if (!isMagi && !lowprice) {
+  if (!discount && !isMagi && !lowprice) {
     if (r.generate_audio != null && typeof r.generate_audio !== 'boolean') fail('Invalid generate_audio');
     metadata.generate_audio = r.generate_audio !== false;
   }

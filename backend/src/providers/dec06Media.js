@@ -9,7 +9,7 @@ const I = contract.image;
 const V = contract.video;
 const imageModels = [I.rmbg, I.kandinsky, I.wonder, I.flux, I.recraft, ben.model, current.ideogram.model];
 const kling45Models = [current.kling.text, current.kling.image, current.kling.draft];
-const videoModels = [V.flash, ...V.vivix, ...V.pixverse, relay.model, V.ltxSubtitle.model, V.flux31.model,
+const videoModels = ['comfyui-astra-fi', 'smart-erase', V.flash, ...V.vivix, ...V.pixverse, relay.model, V.ltxSubtitle.model, V.flux31.model,
   current.pixverse.model, current.segment.model, ...kling45Models, dec18.muse.video, dec18.erase.model, ...dec19.videoModels, ...require('./nzComfyApps').video];
 const fail = message => { throw Object.assign(new Error(message), { status: 400 }); };
 const list = (value, label) => {

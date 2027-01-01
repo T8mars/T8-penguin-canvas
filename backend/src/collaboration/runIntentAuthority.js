@@ -122,6 +122,7 @@ const IMAGE_RUNTIME_MODELS = Object.freeze({
     defaultModel: seedreamNzContract.layerModels[0],
     models: seedreamNzContract.layerModels,
   },
+  'qwen-image-3.0': {defaultModel:'qwen-image-3.0-t2i', models:["qwen-image-3.0-t2i","qwen-image-3.0-i2i","qwen-image-3.0-pro-t2i","qwen-image-3.0-pro-i2i","qwen-image-3.0-global-t2i","qwen-image-3.0-global-i2i","qwen-image-3.0-global-pro-t2i","qwen-image-3.0-global-pro-i2i","qwen-image-3.5-t2i","qwen-image-3.5-i2i"]},
   'qwen-image-global-2.1': {
     defaultModel: 'qwen-image-global-2.1',
     models: ['qwen-image-global-2.1'],
@@ -180,11 +181,12 @@ const VIDEO_RUNTIME_MODELS = Object.freeze({
   'zhenzhen-upscaler': ['zhenzhen-upscaler',dec24.upscale],
   'vosr2-video-upscale': ['vosr2-video-upscale'],
   [h3Turbo.video.model]: Object.values(h3Turbo).filter(spec => spec === h3Turbo.video || spec.video).map(spec => spec.model),
-  'magi-2': [...magi2.models, dec19.contract.magi],
+  'magi-2': [...magi2.models, dec19.contract.magi, dec19.contract.magi25],
   [dec19.contract.sd.family]: [...dec19.sdModels, ...dec19.lowpriceModels],
   [happyWan.family]: happyWan.models,
   [relay.family]: [relay.model],
-  [dec06.video.ltxSubtitle.family]: [dec06.video.ltxSubtitle.model, dec18.erase.model],
+  [dec06.video.ltxSubtitle.family]: [dec06.video.ltxSubtitle.model, dec18.erase.model, 'smart-erase'],
+  'comfyui-astra-fi': ['comfyui-astra-fi'],
   [dec16.segment.family]: [dec16.segment.model],
   'flux-3-video': [
     ...require('../shared/creativeModelCatalog.json').video.filter(entry => entry.family === 'flux-3-video' && entry.model !== dec06.video.flux31.model)
@@ -229,6 +231,7 @@ const SEEDANCE_NZ_IMAGE_RUNTIME_MODELS = new Set([
   'zhenzhen-image-nb-2',
   'zhenzhen-image-nb-pro',
   'vosr2-image-upscale',
+  ...IMAGE_RUNTIME_MODELS['qwen-image-3.0'].models,
   'qwen-image-global-2.1',
 ]);
 const SEEDANCE_NZ_VIDEO_RUNTIME_MODELS = new Set([

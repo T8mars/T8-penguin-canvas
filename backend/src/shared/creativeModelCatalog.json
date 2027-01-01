@@ -1,6 +1,6 @@
 {
   "schema": "t8-creative-runtime-catalog-v1",
-  "sourceDigest": "0fb2628efbd3072664da03dabb59d18fc8ecc57f46b5d057d1c39897f451d24c",
+  "sourceDigest": "efaf3b5c46feead74770a4e3d8f1e843b82590efc6e79f9bf2306d39ddb03c3e",
   "generatedFrom": [
     "backend/src/shared/grok15ImageEditContract.json",
     "backend/src/shared/relayBenContract.json",
@@ -2496,6 +2496,85 @@
         "supportsReference": false,
         "maxReferenceImages": 0,
         "description": "贞贞的平价AI小屋图像模型"
+      }
+    },
+    {
+      "id": "image:seedance-nz:qwen-image-3.5-i2i",
+      "provider": "seedance-nz",
+      "platformLabel": "贞贞的平价AI小屋",
+      "model": "qwen-image-3.5-i2i",
+      "label": "qwen-image-3.5-i2i",
+      "family": "qwen-image-3.0",
+      "available": true,
+      "parameters": {
+        "label": "qwen-image-3.5-i2i",
+        "platformLabel": "贞贞的平价AI小屋",
+        "family": "qwen-image-3.0",
+        "available": true,
+        "tabLabel": "Qwen Image",
+        "capabilities": [
+          "t2i",
+          "i2i",
+          "edit",
+          "text-render"
+        ],
+        "parameterKind": "qwen-image-3.0",
+        "aspectRatios": [
+          "1:1",
+          "2:3",
+          "3:2",
+          "3:4",
+          "4:3",
+          "4:5",
+          "5:4",
+          "9:16",
+          "16:9",
+          "21:9"
+        ],
+        "defaultAspectRatio": "1:1",
+        "sizes": [],
+        "defaultSize": "",
+        "supportsReference": true,
+        "maxReferenceImages": 10,
+        "description": "Qwen Image 3.5 / 3.0 / Pro · 国内与 Global 文生图、图像编辑"
+      }
+    },
+    {
+      "id": "image:seedance-nz:qwen-image-3.5-t2i",
+      "provider": "seedance-nz",
+      "platformLabel": "贞贞的平价AI小屋",
+      "model": "qwen-image-3.5-t2i",
+      "label": "qwen-image-3.5-t2i",
+      "family": "qwen-image-3.0",
+      "available": true,
+      "parameters": {
+        "label": "qwen-image-3.5-t2i",
+        "platformLabel": "贞贞的平价AI小屋",
+        "family": "qwen-image-3.0",
+        "available": true,
+        "tabLabel": "Qwen Image",
+        "capabilities": [
+          "t2i"
+        ],
+        "parameterKind": "qwen-image-3.0",
+        "aspectRatios": [
+          "1:1",
+          "2:3",
+          "3:2",
+          "3:4",
+          "4:3",
+          "4:5",
+          "5:4",
+          "9:16",
+          "16:9",
+          "21:9"
+        ],
+        "defaultAspectRatio": "1:1",
+        "sizes": [],
+        "defaultSize": "",
+        "supportsReference": false,
+        "maxReferenceImages": 0,
+        "description": "Qwen Image 3.5 / 3.0 / Pro · 国内与 Global 文生图、图像编辑"
       }
     },
     {
@@ -5257,6 +5336,34 @@
       }
     },
     {
+      "id": "video:seedance-nz:comfyui-astra-fi",
+      "provider": "seedance-nz",
+      "platformLabel": "贞贞的平价AI小屋",
+      "model": "comfyui-astra-fi",
+      "label": "comfyui-astra-fi",
+      "family": "comfyui-astra-fi",
+      "available": true,
+      "parameters": {
+        "label": "comfyui-astra-fi",
+        "platformLabel": "贞贞的平价AI小屋",
+        "family": "comfyui-astra-fi",
+        "available": true,
+        "nodeKind": "upscaler",
+        "ratios": [],
+        "defaultRatio": "",
+        "supportsImages": false,
+        "supportsVideos": true,
+        "supportsAudios": false,
+        "maxReferenceImages": 0,
+        "maxReferenceVideos": 1,
+        "maxReferenceAudios": 0,
+        "sharedParameterContract": "backend/src/shared/dec06MediaContract.json",
+        "endpoint": "/v1/video/generations",
+        "exactReferenceImages": 0,
+        "audioField": "pixverseGenerateAudio"
+      }
+    },
+    {
       "id": "video:seedance-nz:comfyui-depthcrafter",
       "provider": "seedance-nz",
       "platformLabel": "贞贞的平价AI小屋",
@@ -5274,6 +5381,30 @@
         "group": "video",
         "inputKinds": [
           "video"
+        ],
+        "outputCount": 1,
+        "sharedParameterContract": "backend/src/shared/nzComfyApps.json"
+      }
+    },
+    {
+      "id": "video:seedance-nz:comfyui-everworld-omni-1",
+      "provider": "seedance-nz",
+      "platformLabel": "贞贞的平价AI小屋",
+      "model": "comfyui-everworld-omni-1",
+      "label": "EverWorld Omni",
+      "family": "nzComfyApp",
+      "available": true,
+      "parameters": {
+        "label": "EverWorld Omni",
+        "platformLabel": "贞贞的平价AI小屋",
+        "family": "nzComfyApp",
+        "available": true,
+        "nodeType": "nzComfyApp",
+        "endpoint": "/v1/video/generations",
+        "group": "video",
+        "inputKinds": [
+          "text",
+          "image"
         ],
         "outputCount": 1,
         "sharedParameterContract": "backend/src/shared/nzComfyApps.json"
@@ -5387,6 +5518,55 @@
           "image",
           "audio",
           "video"
+        ],
+        "outputCount": 1,
+        "sharedParameterContract": "backend/src/shared/nzComfyApps.json"
+      }
+    },
+    {
+      "id": "video:seedance-nz:comfyui-h3-dasiwa-avatar",
+      "provider": "seedance-nz",
+      "platformLabel": "贞贞的平价AI小屋",
+      "model": "comfyui-h3-dasiwa-avatar",
+      "label": "Dasiwa Avatar",
+      "family": "nzComfyApp",
+      "available": true,
+      "parameters": {
+        "label": "Dasiwa Avatar",
+        "platformLabel": "贞贞的平价AI小屋",
+        "family": "nzComfyApp",
+        "available": true,
+        "nodeType": "nzComfyApp",
+        "endpoint": "/v1/video/generations",
+        "group": "h3",
+        "inputKinds": [
+          "text",
+          "image",
+          "audio"
+        ],
+        "outputCount": 1,
+        "sharedParameterContract": "backend/src/shared/nzComfyApps.json"
+      }
+    },
+    {
+      "id": "video:seedance-nz:comfyui-h3-dasiwa-v6",
+      "provider": "seedance-nz",
+      "platformLabel": "贞贞的平价AI小屋",
+      "model": "comfyui-h3-dasiwa-v6",
+      "label": "Dasiwa V6",
+      "family": "nzComfyApp",
+      "available": true,
+      "parameters": {
+        "label": "Dasiwa V6",
+        "platformLabel": "贞贞的平价AI小屋",
+        "family": "nzComfyApp",
+        "available": true,
+        "nodeType": "nzComfyApp",
+        "endpoint": "/v1/video/generations",
+        "group": "h3",
+        "inputKinds": [
+          "text",
+          "image"
         ],
         "outputCount": 1,
         "sharedParameterContract": "backend/src/shared/nzComfyApps.json"
@@ -5511,6 +5691,56 @@
           "text",
           "image",
           "audio"
+        ],
+        "outputCount": 1,
+        "sharedParameterContract": "backend/src/shared/nzComfyApps.json"
+      }
+    },
+    {
+      "id": "video:seedance-nz:comfyui-h3-singularity-v3",
+      "provider": "seedance-nz",
+      "platformLabel": "贞贞的平价AI小屋",
+      "model": "comfyui-h3-singularity-v3",
+      "label": "Singularity V3",
+      "family": "nzComfyApp",
+      "available": true,
+      "parameters": {
+        "label": "Singularity V3",
+        "platformLabel": "贞贞的平价AI小屋",
+        "family": "nzComfyApp",
+        "available": true,
+        "nodeType": "nzComfyApp",
+        "endpoint": "/v1/video/generations",
+        "group": "h3",
+        "inputKinds": [
+          "text",
+          "image",
+          "audio"
+        ],
+        "outputCount": 1,
+        "sharedParameterContract": "backend/src/shared/nzComfyApps.json"
+      }
+    },
+    {
+      "id": "video:seedance-nz:comfyui-h3-video-edit",
+      "provider": "seedance-nz",
+      "platformLabel": "贞贞的平价AI小屋",
+      "model": "comfyui-h3-video-edit",
+      "label": "H3 Video Edit",
+      "family": "nzComfyApp",
+      "available": true,
+      "parameters": {
+        "label": "H3 Video Edit",
+        "platformLabel": "贞贞的平价AI小屋",
+        "family": "nzComfyApp",
+        "available": true,
+        "nodeType": "nzComfyApp",
+        "endpoint": "/v1/video/generations",
+        "group": "h3",
+        "inputKinds": [
+          "text",
+          "image",
+          "video"
         ],
         "outputCount": 1,
         "sharedParameterContract": "backend/src/shared/nzComfyApps.json"
@@ -5644,6 +5874,29 @@
         "group": "motion",
         "inputKinds": [
           "image",
+          "video"
+        ],
+        "outputCount": 1,
+        "sharedParameterContract": "backend/src/shared/nzComfyApps.json"
+      }
+    },
+    {
+      "id": "video:seedance-nz:drama-script",
+      "provider": "seedance-nz",
+      "platformLabel": "贞贞的平价AI小屋",
+      "model": "drama-script",
+      "label": "Drama Script",
+      "family": "nzComfyApp",
+      "available": true,
+      "parameters": {
+        "label": "Drama Script",
+        "platformLabel": "贞贞的平价AI小屋",
+        "family": "nzComfyApp",
+        "available": true,
+        "nodeType": "nzComfyApp",
+        "endpoint": "/v1/video/generations",
+        "group": "video",
+        "inputKinds": [
           "video"
         ],
         "outputCount": 1,
@@ -9363,6 +9616,74 @@
       }
     },
     {
+      "id": "video:seedance-nz:magi-2-5",
+      "provider": "seedance-nz",
+      "platformLabel": "贞贞的平价AI小屋",
+      "model": "magi-2-5",
+      "label": "magi-2-5",
+      "family": "magi-2",
+      "available": true,
+      "parameters": {
+        "label": "magi-2-5",
+        "platformLabel": "贞贞的平价AI小屋",
+        "family": "magi-2",
+        "available": true,
+        "nodeKind": "magi",
+        "ratios": [
+          "16:9",
+          "9:16",
+          "1:1",
+          "4:3",
+          "3:4",
+          "21:9"
+        ],
+        "defaultRatio": "16:9",
+        "durations": [
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23,
+          24,
+          25,
+          26,
+          27,
+          28,
+          29,
+          30
+        ],
+        "defaultDuration": 5,
+        "resolutions": [
+          "1080p"
+        ],
+        "defaultResolution": "1080p",
+        "supportsImages": true,
+        "supportsVideos": true,
+        "supportsAudios": true,
+        "maxReferenceImages": 50,
+        "maxReferenceVideos": 10,
+        "maxReferenceAudios": 10,
+        "sharedParameterContract": "backend/src/shared/dec19MediaContract.json",
+        "endpoint": "/v1/video/generations",
+        "fixedResolution": "1080p"
+      }
+    },
+    {
       "id": "video:seedance-nz:magi-2-global",
       "provider": "seedance-nz",
       "platformLabel": "贞贞的平价AI小屋",
@@ -9510,26 +9831,9 @@
         "maxReferenceImages": 10,
         "maxReferenceVideos": 1,
         "maxReferenceAudios": 3,
-        "sharedParameterContract": "backend/src/shared/magi2Contract.mjs",
+        "sharedParameterContract": "backend/src/shared/dec19MediaContract.json",
         "endpoint": "/v1/video/generations",
-        "fixedResolution": "1080p",
-        "referenceOnly": true,
-        "promptMaxCharacters": 15000,
-        "modeField": "magi2Mode",
-        "modes": [
-          "auto",
-          "text",
-          "frame",
-          "reference"
-        ],
-        "audioField": "magi2GenerateAudio",
-        "defaultGenerateAudio": true,
-        "seedField": "magi2Seed",
-        "referenceDurationRange": {
-          "min": 2,
-          "max": 30
-        },
-        "maxReferenceSecondsPerKind": 30
+        "fixedResolution": "1080p"
       }
     },
     {
@@ -12620,6 +12924,143 @@
       }
     },
     {
+      "id": "video:seedance-nz:seedance-2.6-discount-i2v",
+      "provider": "seedance-nz",
+      "platformLabel": "贞贞的平价AI小屋",
+      "model": "seedance-2.6-discount-i2v",
+      "label": "seedance-2.6-discount-i2v",
+      "family": "seedance-2.6",
+      "available": true,
+      "parameters": {
+        "label": "seedance-2.6-discount-i2v",
+        "platformLabel": "贞贞的平价AI小屋",
+        "family": "seedance-2.6",
+        "available": true,
+        "nodeKind": "seedance26",
+        "ratios": [
+          "adaptive"
+        ],
+        "defaultRatio": "adaptive",
+        "durations": [
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23,
+          24,
+          25,
+          26,
+          27,
+          28,
+          29,
+          30
+        ],
+        "defaultDuration": 5,
+        "resolutions": [
+          "720p",
+          "1080p",
+          "2k",
+          "4k"
+        ],
+        "defaultResolution": "720p",
+        "supportsImages": true,
+        "supportsVideos": false,
+        "supportsAudios": false,
+        "maxReferenceImages": 2,
+        "maxReferenceVideos": 0,
+        "maxReferenceAudios": 0,
+        "sharedParameterContract": "backend/src/shared/dec19MediaContract.json",
+        "endpoint": "/v1/video/generations",
+        "promptMaxLength": 7000
+      }
+    },
+    {
+      "id": "video:seedance-nz:seedance-2.6-discount-t2v",
+      "provider": "seedance-nz",
+      "platformLabel": "贞贞的平价AI小屋",
+      "model": "seedance-2.6-discount-t2v",
+      "label": "seedance-2.6-discount-t2v",
+      "family": "seedance-2.6",
+      "available": true,
+      "parameters": {
+        "label": "seedance-2.6-discount-t2v",
+        "platformLabel": "贞贞的平价AI小屋",
+        "family": "seedance-2.6",
+        "available": true,
+        "nodeKind": "seedance26",
+        "ratios": [
+          "16:9",
+          "9:16",
+          "1:1",
+          "4:3",
+          "3:4",
+          "21:9"
+        ],
+        "defaultRatio": "16:9",
+        "durations": [
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23,
+          24,
+          25,
+          26,
+          27,
+          28,
+          29,
+          30
+        ],
+        "defaultDuration": 5,
+        "resolutions": [
+          "720p",
+          "1080p",
+          "2k",
+          "4k"
+        ],
+        "defaultResolution": "720p",
+        "supportsImages": false,
+        "supportsVideos": false,
+        "supportsAudios": false,
+        "maxReferenceImages": 0,
+        "maxReferenceVideos": 0,
+        "maxReferenceAudios": 0,
+        "sharedParameterContract": "backend/src/shared/dec19MediaContract.json",
+        "endpoint": "/v1/video/generations",
+        "promptMaxLength": 7000
+      }
+    },
+    {
       "id": "video:seedance-nz:seedance-2.6-flash-i2v",
       "provider": "seedance-nz",
       "platformLabel": "贞贞的平价AI小屋",
@@ -13624,6 +14065,34 @@
         "endpoint": "/v1/video/generations",
         "referenceTaskTypeField": "sd26Task",
         "globalLastFrame": false
+      }
+    },
+    {
+      "id": "video:seedance-nz:smart-erase",
+      "provider": "seedance-nz",
+      "platformLabel": "贞贞的平价AI小屋",
+      "model": "smart-erase",
+      "label": "smart-erase",
+      "family": "video-subtitle-removal",
+      "available": true,
+      "parameters": {
+        "label": "smart-erase",
+        "platformLabel": "贞贞的平价AI小屋",
+        "family": "video-subtitle-removal",
+        "available": true,
+        "nodeKind": "upscaler",
+        "ratios": [],
+        "defaultRatio": "",
+        "supportsImages": false,
+        "supportsVideos": true,
+        "supportsAudios": false,
+        "maxReferenceImages": 0,
+        "maxReferenceVideos": 1,
+        "maxReferenceAudios": 0,
+        "sharedParameterContract": "backend/src/shared/dec06MediaContract.json",
+        "endpoint": "/v1/video/generations",
+        "exactReferenceImages": 0,
+        "audioField": "pixverseGenerateAudio"
       }
     },
     {
@@ -18222,6 +18691,55 @@
       }
     },
     {
+      "id": "audio:seedance-nz:qwen-audio-4-asr",
+      "provider": "seedance-nz",
+      "platformLabel": "贞贞的平价AI小屋",
+      "model": "qwen-audio-4-asr",
+      "label": "Qwen 4 ASR",
+      "family": "qwen3-tts",
+      "available": true,
+      "parameters": {
+        "label": "Qwen 4 ASR",
+        "platformLabel": "贞贞的平价AI小屋",
+        "family": "qwen3-tts",
+        "available": true,
+        "inputKinds": [
+          "audio"
+        ],
+        "outputKinds": [
+          "text"
+        ],
+        "endpoint": "/v1/audio/transcriptions"
+      }
+    },
+    {
+      "id": "audio:seedance-nz:qwen-audio-4-tts",
+      "provider": "seedance-nz",
+      "platformLabel": "贞贞的平价AI小屋",
+      "model": "qwen-audio-4-tts",
+      "label": "Qwen 4 TTS",
+      "family": "qwen3-tts",
+      "available": true,
+      "parameters": {
+        "label": "Qwen 4 TTS",
+        "platformLabel": "贞贞的平价AI小屋",
+        "family": "qwen3-tts",
+        "available": true,
+        "inputKinds": [
+          "text"
+        ],
+        "outputKinds": [
+          "audio"
+        ],
+        "endpoint": "/v1/audio/speech",
+        "formats": [
+          "wav",
+          "mp3"
+        ],
+        "promptMaxLength": 2000
+      }
+    },
+    {
       "id": "audio:seedance-nz:qwen3-tts-flash",
       "provider": "seedance-nz",
       "platformLabel": "贞贞的平价AI小屋",
@@ -19530,6 +20048,7 @@
           "7",
           "8.1",
           "8.2",
+          "9",
           "niji 6",
           "niji 7",
           "niji 8"
@@ -21329,9 +21848,9 @@
   ],
   "counts": {
     "llm": 34,
-    "image": 121,
-    "video": 235,
-    "audio": 43,
+    "image": 123,
+    "video": 246,
+    "audio": 45,
     "actions": 108
   }
 }

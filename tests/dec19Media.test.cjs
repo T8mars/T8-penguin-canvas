@@ -4,9 +4,17 @@ const provider=require('../backend/src/providers/seedanceNz');
 const {contract,sdModels,buildVideo,buildTts,buildDecision,decisionResult}=require('../backend/src/providers/dec19Media');
 const {sd,magi,asr,tts,decision}=contract;
 const fixture = {prompt:'A cup',seconds:4};
-test('all twelve SD2.6 request profiles match the reference node independently',()=>{
- a.equal(new Set(sdModels).size,12);
+test('all fourteen SD2.6 request profiles match the reference node independently',()=>{
+ a.equal(new Set(sdModels).size,14);
  for(const model of sdModels) {
+   if(sd.discount.includes(model)){
+     const images=model.endsWith('i2v')?['a']:[];
+     for (const resolution of sd.discountResolutions) {
+       const {payload}=buildVideo({model,...fixture,images,resolution,generate_audio:true,seed:1});
+       a.deepEqual(payload.metadata,{resolution,ratio:images.length?'adaptive':'16:9'});
+     }
+     continue;
+   }
    const global=model.includes('-global-'), mode=model.split('-').at(-1), flash=model.includes('-flash-');
    const r=buildVideo({model,...fixture,generate_audio:false,seed:0,return_last_frame:true,
      resolution:flash&&global?'native1080p':flash?'1080p':global?'native4k':'native1080p',

@@ -7,10 +7,51 @@ const required = (valid, message) => { if (!valid) throw Object.assign(new Error
 const MiB = 1024 ** 2;
 const ranges = ['max_seconds','seconds','start_time','end_time','frame_load_cap','skip_first_frames'];
 
+const studio = new Set(['comfyui-h3-dasiwa-avatar','comfyui-h3-singularity-v3','comfyui-h3-dasiwa-v6','comfyui-everworld-omni-1']);
+const isSequence = model => ['drama-script','smart-erase'].includes(model);
+const isTool = model => model === 'comfyui-astra-fi' || model === 'smart-erase';
+
+function videoTool(request) {
+  const { model } = request;
+  const meta = {};
+  if (model === 'comfyui-astra-fi') {
+    meta.frame_rate = request.frame_rate ?? 60;
+    required(Number.isInteger(meta.frame_rate) && meta.frame_rate >= 2 && meta.frame_rate <= 120,'Expected 2–120 fps');
+  } else {
+    function option(k, values) {
+      const value = request[k] ?? values[0];
+      required(values.includes(value), 'Invalid ' + k);
+      meta[k] = value;
+    }
+    option('mode',['auto','manual']);
+    option('output_encode_mode',['Quality','Size']);
+    option('output_format',['mp4','mov']);
+    const presets = request.presets ?? ['all'];
+    required(Array.isArray(presets) && ['all','subtitle','watermark','subtitle+watermark','watermark+subtitle'].includes(presets.join('+'))
+      && presets.every(k => ['all','subtitle','watermark'].includes(k)), 'Invalid presets');
+    meta.presets = presets;
+    if (meta.mode === 'manual') {
+      const rules = request.erase_hint_rules;
+      required(Array.isArray(rules) && rules.length >= 1 && rules.length <= 400,'Expected 1–400 erase rules');
+      const time = ['startTime','endTime'], rect = ['topLeftX','topLeftY','bottomRightX','bottomRightY'];
+      for (const r of rules) {
+        required(r && typeof r === 'object' && !Array.isArray(r) && Object.keys(r).length &&
+          Object.keys(r).every(k => [...time,...rect].includes(k) && Number.isFinite(r[k]) && r[k]>=0 && (!rect.includes(k) || r[k]<=1)),
+          'Invalid rule (seconds ≥ 0; coordinates 0–1)');
+        if (time.some(k=>Object.hasOwn(r,k))) required(r.startTime < r.endTime,'Invalid time range');
+        if (rect.some(k=>Object.hasOwn(r,k))) required(r.topLeftX < r.bottomRightX && r.topLeftY < r.bottomRightY,'Invalid rectangle');
+      }
+      meta.erase_hint_rules = rules;
+    }
+  }
+  return meta;
+}
+
 function prepare(request) {
   const { model, images = [], audios = [], videos = [], params = {} } = request;
-  required(Object.hasOwn(apps, model), 'Unknown ComfyUI app');
-  const spec = apps[model], payload = { model }, meta = {};
+  required(isTool(model) || Object.hasOwn(apps, model), 'Unknown ComfyUI app');
+  const spec = isTool(model) ? {kind:'video',inputs:{videos:[1,1]},fields:{}} : apps[model];
+  const payload = { model }, meta = isTool(model) ? videoTool(request) : {};
   for (const [key, list] of Object.entries({ images, audios, videos })) {
     const [min, max] = spec.inputs[key] || [0,0];
     required(Array.isArray(list) && list.length >= min && list.length <= max &&
@@ -31,19 +72,23 @@ function prepare(request) {
     const v = Object.hasOwn(params,k) ? params[k] : Array.isArray(field) ? field[0] : field;
     if (typeof field === 'string') {
       required(typeof v === 'string', k);
+      if (model === 'drama-script') required([...v].length <= (k==='script_format_example' ? 16384 : 4096), 'Script formatting too long');
       if (v.trim()) meta[k] = v.trim();
       continue;
     }
     if (k === 'megapixels' || k === 'scale_by')
       required(Number.isFinite(v) && v >= field[1] && v <= field[2], k);
     else if (!Array.isArray(field)) required(typeof v === 'boolean', k);
-    else if (ranges.includes(k) || k === 'reference_resolution' && model === 'comfyui-h3-character-swap')
+    else if (ranges.includes(k) || k==='motion_strength' || k==='duration_seconds' && (studio.has(model) || model==='comfyui-h3-video-edit') || k === 'reference_resolution' && model === 'comfyui-h3-character-swap')
       required(Number.isInteger(v) && v >= field[1] && v <= field[2], k);
     else required(field.includes(v), k);
     if (k === 'seconds') { payload.seconds = String(v); meta.resolution = '720p'; }
-    else if (k === 'enhance_prompt') { if (v) payload.enhance_prompt = true; }
+    else if (k === 'enhance_prompt' && model !== 'comfyui-h3-video-edit') { if (v) payload.enhance_prompt = true; }
     else meta[k] = v;
   }
+  if (model === 'drama-script' && meta.voice_language === 'auto') delete meta.voice_language;
+  if (model === 'comfyui-h3-singularity-v3' && meta.resolution==='0.7MP')
+    required(meta.duration_seconds<=15,'0.7MP: 5–15s');
   if (model === 'comfyui-yue2-v2')
     required(!(meta.cot === 'off' && meta.abc), 'ABC score requires full or melody planning');
   if ('start_time' in meta) {
@@ -84,6 +129,8 @@ function pcm(buffer, tts, end) {
 }
 
 function limit(model,kind) {
+  if (studio.has(model)) return (kind==='audio'?50:30)*MiB;
+  if (model==='comfyui-h3-video-edit' && kind==='image') return 20000000;
   if (kind==='video') return ['comfyui-h3-continue','comfyui-h3-person-swap'].includes(model) ? 40*MiB : 50000000;
   if (model==='seedance-2.5-lowprice') return 30*MiB;
   if (model==='comfyui-h3-selflift-scene') return (kind==='audio' ? 50 : 30)*MiB;
@@ -96,6 +143,7 @@ async function checkImage(file, model, index) {
   const {format,width:w,height:h,pages,hasAlpha,channels}=await pic.metadata();
   required(['jpeg','png','webp'].includes(format) && !(pages>1),'Expected a static JPEG, PNG or WebP');
   file.mime='image/'+format;
+  if (studio.has(model) || model==='comfyui-h3-video-edit') return;
   const square=w===1024 && h===1024;
   const opaque=async()=>!hasAlpha || (await pic.stats()).isOpaque;
   if (model==='comfyui-qwen-2511-tryon')
@@ -115,10 +163,26 @@ async function checkImage(file, model, index) {
 
 async function checkVideo(file,model,meta,index,options,probe) {
   const depth=model==='comfyui-depthcrafter';
-  required(file.buffer.toString('ascii',4,8)==='ftyp' && (depth || file.buffer.toString('ascii',8,12)!=='qt  '),'MP4 required');
+  required(isSequence(model) || file.buffer.toString('ascii',4,8)==='ftyp' && (depth || model==='comfyui-astra-fi' || file.buffer.toString('ascii',8,12)!=='qt  '),'MP4 required');
   const {width:w,height:h,fps,frames,duration,hasAudio}=await probe(file.buffer,file,{...options,appProbe:true,readFrameRate:true});
+  if (isSequence(model)) {
+    required(Number.isFinite(duration) && duration>0 && w>0 && h>0,'Unreadable video');
+    if (file.buffer.toString('ascii',4,8)==='ftyp') file.mime=file.buffer.toString('ascii',8,12)==='qt  '?'video/quicktime':'video/mp4';
+    required(['video/mp4','video/quicktime','video/x-flv','video/mp2t','video/x-msvideo','video/x-ms-wmv','video/x-matroska'].includes(file.mime),'Unsupported video container');
+    if (model==='smart-erase') required(Math.max(w,h)<=3840,'Smart Erase: long edge ≤3840');
+    return {w,h,duration};
+  }
   // Local assets can arrive as application/octet-stream. Upload the probed container, not the generic MIME.
   file.mime=file.buffer.toString('ascii',8,12)==='qt  ' ? 'video/quicktime' : 'video/mp4';
+  if (model==='comfyui-astra-fi') {
+    required(duration>=5 && duration<=45 && Math.max(w,h)<=1920 && Math.min(w,h)>0 && Math.min(w,h)<=1080 &&
+      fps>0 && fps<=60 && fps<meta.frame_rate,'Astra FI: MP4/MOV 5–45s, ≤1920×1080, source ≤60 fps, target > source');
+    return;
+  }
+  if (model==='comfyui-h3-video-edit') {
+    required(duration>=meta.duration_seconds,'Video shorter than requested duration');
+    return;
+  }
   if ('frame_load_cap' in meta) {
     required(meta.skip_first_frames+meta.frame_load_cap<=Math.round(duration*24),'Insufficient video after skipped frames');
     return;
@@ -142,15 +206,24 @@ async function build(request,key,options,io) {
   for (const [name,list] of Object.entries(inputs)) {
     if (!list.length) continue;
     const kind=name.slice(0,-1), urls=[], maxBytes=limit(model,kind);
+    let dimensions, total=0;
     for (const [i,source] of list.entries()) {
       const file=await io.read(source,kind,maxBytes,options);
       if (kind==='image') await checkImage(file,model,i);
-      if (kind==='video') await checkVideo(file,model,meta,i,options,io.probe);
+      if (kind==='video') {
+        const info=await checkVideo(file,model,meta,i,options,io.probe);
+        if (model==='drama-script') {
+          dimensions ||= info;
+          total+=info.duration;
+          required(info.duration<=7200 && total<=18000 && info.w===dimensions.w && info.h===dimensions.h,
+            'Drama Script: equal dimensions, ≤120 min each and ≤300 min total');
+        }
+      }
       if (kind==='audio') {
-        if (model==='comfyui-h3-selflift-scene') {
+        if (studio.has(model) || model==='comfyui-h3-selflift-scene') {
           required(/^audio\/(mpeg|mp3|x-wav|wav|mp4|aac|flac|ogg|m4a|x-m4a)$/i.test(file.mime),'Unsupported audio format');
           const duration=await io.duration(file.buffer,file,kind,{...options,requiredReferenceStream:true,audioOnly:true});
-          required(duration>=meta.end_time,'Audio shorter than end time');
+          required(duration>=(meta.duration_seconds ?? meta.end_time),'Audio shorter than end time');
         } else if (model!=='seedance-2.5-lowprice') {
           pcm(file.buffer,tts,meta.end_time);file.mime='audio/wav';
         }

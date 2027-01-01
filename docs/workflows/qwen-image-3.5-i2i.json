@@ -1,0 +1,77 @@
+{
+  "schema": "t8-workflow-fragment",
+  "version": 1,
+  "title": "qwen-image-3.5-i2i",
+  "nodes": [
+    {
+      "id": "source-0",
+      "type": "upload",
+      "position": {
+        "x": 0,
+        "y": 60
+      },
+      "data": {
+        "label": "image",
+        "uploadType": "image",
+        "lockedUploadType": "image"
+      }
+    },
+    {
+      "id": "generation",
+      "type": "image",
+      "position": {
+        "x": 400,
+        "y": 60
+      },
+      "data": {
+        "label": "qwen-image-3.5-i2i",
+        "reuseResult": false,
+        "providerSource": "zhenzhen",
+        "imageBuiltinSource": "seedance-nz",
+        "imageOnlyOutput": true,
+        "model": "qwen-image-3.0",
+        "apiModel": "qwen-image-3.5-i2i",
+        "prompt": "Change the red sailboat to a yellow sailboat.",
+        "qwenSizingMode": "ratio",
+        "aspectRatio": "16:9",
+        "qwenResolution": "1k",
+        "qwenImageCount": 1,
+        "qwenPromptExtend": true,
+        "qwenExtendMode": "agent",
+        "qwenThinking": true,
+        "qwenConsistent": true
+      }
+    },
+    {
+      "id": "result",
+      "type": "output",
+      "position": {
+        "x": 850,
+        "y": 60
+      },
+      "data": {
+        "label": "输出素材",
+        "outputType": "image"
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "input-0",
+      "source": "source-0",
+      "target": "generation"
+    },
+    {
+      "id": "output",
+      "source": "generation",
+      "target": "result"
+    }
+  ],
+  "nodeCount": 3,
+  "edgeCount": 2,
+  "nodeTypes": [
+    "upload",
+    "image",
+    "output"
+  ]
+}

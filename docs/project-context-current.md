@@ -1,6 +1,6 @@
 # 当前项目上下文
 
-更新：2026-12-30。[v3.7.4](release-v3.7.4.md) Windows已发，Mac待核验；H3 视频预检 400 待查。
+更新：2027-01-01。[v3.7.5](release-v3.7.5.md) 待发布；H3 视频预检 400 待查。
 
 - 默认目录 `E:\PenguinPravite\T8-penguin-canvas`；branch `codex/release-v3.0.8-volcengine-assets-ux`，common dir `.git`。开工以 worktree 门为准。
 - [v3.7.2](release-v3.7.2.md)、[v3.7.1](release-v3.7.1.md)、[v3.7.0](release-v3.7.0.md)、[v3.6.9](release-v3.6.9.md) 双平台已发。
@@ -11,8 +11,8 @@
 
 | 事项 | 当前事实与下一步 |
 | --- | --- |
-| 待发布 | [MJ 2.5D、YuE2](nz-comfy-apps.md) 实网通过；[香蕉3透明 PNG](banana3-budget-h3-fast.md) 离线通过。 |
-| 平价小屋 | [12/18](dec18-media.md) 已发；v3.7.1 [SD2.6、Magi、Step、GM](dec19-media.md)及[人像、放大、特价版](portrait-wonder-lowprice.md)，共 29 份工作流。 |
+| 小屋 | [1/1 模型](jan01-house-models.md)、[MJ 2.5D、YuE2](nz-comfy-apps.md)、[香蕉3透明 PNG](banana3-budget-h3-fast.md)。 |
+| 平价小屋 | [12/18](dec18-media.md)、[SD2.6 等](dec19-media.md)、[人像/放大](portrait-wonder-lowprice.md) 已发。 |
 | ComfyUI 参数选项 | 按目标实例同步，兼容 ResolutionSelector 旧比例值；隔离 HTTP/控件已验，用户现场待验。见[专题](comfyui-live-options-20261210.md)。 |
 | FLUX 3.1 / 去字幕 | v3.6.7 接入；FLUX 三模式实网解码，LTX 两个样片的去字幕效果未通过。见[合同与工作流](flux31-ltx-video.md)。 |
 | Seedance 折扣／香蕉3低价分层 | 七模型实网解码、13份工作流，Windows已发。[专题](seedance-discount-20261211.md)。 |

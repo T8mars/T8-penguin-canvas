@@ -225,6 +225,14 @@ function normalizeRecoveryPayload(payload, descriptor) {
     if(data?.recoverable||state==='succeeded'&&!urls.length)state='pending';
     return {state,outputs:state==='succeeded'?urls.map((sourceUrl,index)=>({kind:'model3d',sourceUrl,filename:`recovered-model3d-${index+1}.glb` })):[],error:boundedText(data?.error,4000)||null,providerStatus:boundedText(data?.status,160)||null,usage:data?.usage||{}};
   }
+  if (descriptor.kind==='media-dec06' && descriptor.model==='drama-script') {
+    const script=typeof data?.resultText==='string' ? data.resultText : '';
+    const files=Array.isArray(data?.fileUrls) ? data.fileUrls.filter(url=>typeof url==='string' && url.startsWith('/files/output/')) : [];
+    const outputs=[...(script ? [{kind:'text',text:script,filename:'script.md'}] : []),
+      ...files.map(sourceUrl=>({kind:'file',sourceUrl,filename:sourceUrl.split('/').at(-1)}))];
+    if (state==='succeeded' && !outputs.length) state='pending';
+    return {state, outputs:state==='succeeded'?outputs:[], providerStatus:data?.status, usage:data?.usage||{}};
+  }
   if (descriptor.kind === 'kling' && klingV4.auxiliaryModels.includes(descriptor.model)) {
     let reference; try { reference = JSON.parse(data?.auxiliaryText); } catch { /* missing result remains pending */ }
     const usable = reference?.schema === klingV4.referenceSchema && reference.model === descriptor.model

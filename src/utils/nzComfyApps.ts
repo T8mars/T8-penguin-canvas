@@ -21,6 +21,7 @@ export function appInputKinds(spec:AppSpec): ('text'|Media)[] {
   return kinds;
 }
 export const isNumberRange = (model:string,key:string) =>
+  key==='motion_strength' || (key==='duration_seconds' && ['comfyui-h3-dasiwa-avatar','comfyui-everworld-omni-1','comfyui-h3-dasiwa-v6','comfyui-h3-singularity-v3','comfyui-h3-video-edit'].includes(model)) ||
   ['megapixels','scale_by','max_seconds','seconds','start_time','end_time','frame_load_cap','skip_first_frames'].includes(key) ||
   key==='reference_resolution' && model==='comfyui-h3-character-swap';
 
@@ -31,7 +32,7 @@ export interface ComfyAppRequest {
   model:string; params:AppParams; prompt?:string;
   images:string[]; videos:string[]; audios:string[];
 }
-export const emptyAppOutputs = {imageUrl:'',imageUrls:[],videoUrl:'',videoUrls:[],audioUrl:'',audioUrls:[]};
+export const emptyAppOutputs = {text:'',texts:[],fileUrls:[],imageUrl:'',imageUrls:[],videoUrl:'',videoUrls:[],audioUrl:'',audioUrls:[]};
 export function appOutput(kind:Media, urls:string[]) {
   return {...emptyAppOutputs,[kind+'Url']:urls[0],[kind+'Urls']:urls};
 }

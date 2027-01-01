@@ -1,5 +1,8 @@
 {
+  "magi25": "magi-2-5",
   "sd": {
+    "discount": ["seedance-2.6-discount-t2v", "seedance-2.6-discount-i2v"],
+    "discountResolutions": ["720p", "1080p", "2k", "4k"],
     "family": "seedance-2.6",
     "node": "seedance26",
     "lowprice": "seedance-2.6-lowprice",

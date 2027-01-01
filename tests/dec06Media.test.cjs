@@ -114,7 +114,9 @@ test('authoritative runtime identifiers map every media model to the budget-hous
     assert.deepEqual(providerDeclarationForNode(image(model === I.flux ? 'flux-3-image' : model, model)), { provider: 'seedance-nz', model });
   }
   for (const model of videoModels) {
-    assert.deepEqual(providerDeclarationForNode({ type: 'video', id: 'n', data: { model } }), { provider: 'seedance-nz', model });
+    // The video transport is shared; app models are launched by nzComfyApp, not Video.
+    const type = require('../backend/src/providers/nzComfyApps').video.includes(model) ? 'nzComfyApp' : 'video';
+    assert.deepEqual(providerDeclarationForNode({ type, id: 'n', data: { model } }), { provider: 'seedance-nz', model });
   }
   assert.deepEqual(providerDeclarationForNode({ type: 'audio', id: 'n', data: { audioProviderMode: 'mai-transcribe' } }), { provider: 'seedance-nz', model: transcribe });
 });

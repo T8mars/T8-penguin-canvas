@@ -316,6 +316,8 @@ export const QWEN_IMAGE_30_MODELS = [
   'qwen-image-3.0-global-pro-t2i',
   'qwen-image-3.0-global-pro-i2i',
 ] as const;
+export const QWEN35_MODELS = ['qwen-image-3.5-t2i','qwen-image-3.5-i2i'] as const;
+export const QWEN_ALL_MODELS = [...QWEN_IMAGE_30_MODELS,...QWEN35_MODELS];
 export type QwenImage30Model = typeof QWEN_IMAGE_30_MODELS[number];
 export const QWEN_IMAGE_30_RATIOS = ['1:1', '2:3', '3:2', '3:4', '4:3', '4:5', '5:4', '9:16', '16:9', '21:9'];
 export const QWEN_IMAGE_GLOBAL_21_MODEL = 'qwen-image-global-2.1';
@@ -599,19 +601,19 @@ export const IMAGE_MODELS: ImageModelDef[] = [
   {
     id: 'qwen-image-3.0',
     apiModel: 'qwen-image-3.0-t2i',
-    label: 'Qwen Image 3.0',
+    label: 'Qwen Image 3.0 / 3.5',
     tabLabel: 'Qwen Image',
     provider: 'zhenzhen',
     paramKind: 'qwen-image-3.0',
     capabilities: ['t2i', 'i2i', 'edit', 'text-render'],
-    apiModelOptions: QWEN_IMAGE_30_MODELS.map((value) => ({ value, label: value })),
+    apiModelOptions: QWEN_ALL_MODELS.map((value) => ({ value, label: value })),
     aspectRatios: QWEN_IMAGE_30_RATIOS,
     defaultAspectRatio: '1:1',
     sizes: [],
     defaultSize: '',
     supportsReference: true,
-    maxReferenceImages: 3,
-    description: 'Qwen Image 3.0 / Pro · 国内与 Global 文生图、图像编辑',
+    maxReferenceImages: 10,
+    description: 'Qwen Image 3.5 / 3.0 / Pro · 国内与 Global 文生图、图像编辑',
   },
   {
     id: QWEN_IMAGE_GLOBAL_21_MODEL,
@@ -1763,6 +1765,11 @@ export const VIDEO_MODELS: VideoModelDef[] = [
     ratios: [], defaultRatio: '', supportImages: false, supportVideos: true, maxRefImages: 0,
   },
   {
+    id: 'comfyui-astra-fi', label: '插帧模型', kind: 'upscaler', provider: 'zhenzhen', builtinSource: 'seedance-nz',
+    apiModelOptions: [{ value: 'comfyui-astra-fi', label: 'comfyui-astra-fi', supportVideos: true, maxRefVideos: 1 }],
+    ratios: [], defaultRatio: '', supportImages: false, supportVideos: true, maxRefImages: 0,
+  },
+  {
     id: DEC16.segment.family, label: '视频分割', kind: 'upscaler', provider: 'zhenzhen', builtinSource: 'seedance-nz',
     apiModelOptions: [{ value: DEC16.segment.model, label: DEC16.segment.model, supportVideos: true, maxRefVideos: 1 }],
     ratios: [], defaultRatio: '', supportImages: false, supportVideos: true, maxRefImages: 0,
@@ -1770,7 +1777,8 @@ export const VIDEO_MODELS: VideoModelDef[] = [
   {
     id: DEC06.video.ltxSubtitle.family, label: '视频去字幕', kind: 'upscaler', provider: 'zhenzhen', builtinSource: 'seedance-nz',
     apiModelOptions: [{ value: DEC06.video.ltxSubtitle.model, label: DEC06.video.ltxSubtitle.model, supportVideos: true, maxRefVideos: 1 },
-      { value: DEC18.erase.model, label: DEC18.erase.model, supportVideos: true, maxRefVideos: 1 }],
+      { value: DEC18.erase.model, label: DEC18.erase.model, supportVideos: true, maxRefVideos: 1 },
+      { value: 'smart-erase', label: 'smart-erase', supportVideos: true, maxRefVideos: 1 }],
     ratios: [], defaultRatio: '', supportImages: false, supportVideos: true, maxRefImages: 0,
   },
   {
@@ -1914,7 +1922,9 @@ export const VIDEO_MODELS: VideoModelDef[] = [
     apiModelOptions: [...MAGI2.models.map(value => ({
       value, label: value, supportAudios: true,
       maxRefAudios: MAGI2.reference.audios, maxRefVideos: MAGI2.reference.videos,
-    })), {value:DEC19.magi,label:DEC19.magi, defaultRatio:'16:9', ratios:DEC19.sd.ratios.slice(1), maxRefAudios:3}],
+    })), {value:DEC19.magi,label:DEC19.magi, defaultRatio:'16:9', ratios:DEC19.sd.ratios.slice(1), maxRefAudios:3},
+      {value:DEC19.magi25,label:DEC19.magi25,defaultRatio:'16:9',ratios:DEC19.sd.ratios.slice(1),durations:sd26Profile(DEC19.magi25)!.durations,
+       supportAudios:true,supportVideos:true,supportImages:true,maxRefImages:50,maxRefVideos:10,maxRefAudios:10}],
     ratios: MAGI2.ratios, defaultRatio: 'api_default',
     durations: Array.from({ length: MAGI2.duration.max - MAGI2.duration.min + 1 }, (_, index) => index + MAGI2.duration.min),
     defaultDuration: MAGI2.duration.default, resolutions: [MAGI2.resolution], defaultResolution: MAGI2.resolution,
@@ -2238,7 +2248,7 @@ export const LLM_MODELS: LlmModelDef[] = [
 export const QWEN3_TTS_FLASH_MODEL = 'qwen3-tts-flash';
 export const QWEN3_TTS_INSTRUCT_FLASH_MODEL = 'qwen3-tts-instruct-flash';
 export const QWEN3_TTS_MODELS = [QWEN3_TTS_FLASH_MODEL, QWEN3_TTS_INSTRUCT_FLASH_MODEL] as const;
-export const QWEN_TTS_MODELS = [...QWEN3_TTS_MODELS,...QWEN_AUDIO31_MODELS];
+export const QWEN_TTS_MODELS = [...QWEN3_TTS_MODELS,...QWEN_AUDIO31_MODELS,'qwen-audio-4-tts','qwen-audio-4-asr'];
 export const QWEN3_TTS_LANGUAGE_TYPES = [
   'Chinese', 'English', 'Japanese', 'Korean', 'German',
   'French', 'Russian', 'Portuguese', 'Spanish', 'Italian',

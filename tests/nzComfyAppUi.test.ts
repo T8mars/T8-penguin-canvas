@@ -37,7 +37,7 @@ function setup(model:string, language='zh-CN'){
     '../../services/generation':{
       submitSeedreamNz:submit,submitDec06Video:submit,submitSeedanceNzAudio:submit,
       querySeedreamNz:async()=>({status:'completed',urls:Array.from({length:catalog.apps[data.model].outputs},(_,i)=>'img'+i)}),
-      queryDec06Video:async()=>({status:'succeeded',videoUrls:['clip']}),
+      queryDec06Video:async()=>({status:'succeeded',videoUrls:data.model==='comfyui-h3-video-edit'?['clip','compare']:['clip'],...(data.model==='drama-script'?{resultText:'scene one'}:{})}),
       querySeedanceNzAudio:async()=>data.unavailable?{status:'failed',failReason:'provider_unavailable'}:({status:'succeeded',audioUrl:'voice',audioUrls:['voice']}),
     }
   };
@@ -70,7 +70,7 @@ test('both languages render 6 categories and 21 real controls, with the selected
         const tree=x.render();
         assert.equal(find(tree,'select')[1].value,opt.value);
         assert.ok(renderToStaticMarkup(tree).includes(opt.value));
-        assert.equal(find(tree,'textarea').length,Number(!!catalog.apps[opt.value].prompt)+(opt.value==='comfyui-yue2-v2'?2:0));
+        assert.equal(find(tree,'textarea').length,Number(!!catalog.apps[opt.value].prompt)+(['drama-script','comfyui-yue2-v2'].includes(opt.value)?2:0));
         seen.add(opt.value);
       }
     }
@@ -103,15 +103,23 @@ test('swap reordering, MP4 error and switching applications never submit a secon
   assert.equal(x.requests.length,1);
 });
 
-test('all 21 run handlers emit the expected media, including 3/7 images and both speech apps',async()=>{
+test('all 27 run handlers emit the expected media, including 3/7 images and both speech apps',async()=>{
   for(const [model,spec] of Object.entries(catalog.apps)){
     const x=setup(model);
     for(const [key,range] of Object.entries(spec.inputs))x.media[key]=Array.from({length:range[0]},(_,i)=>({id:key+i,url:key+i}));
     x.render();await x.run();
     assert.equal(x.requests.length,1);
     assert.equal(x.submitted[0].recovery.kind,catalog.recoveryKinds[spec.kind]);
-    assert.equal(x.outputs[0].assets.length,spec.outputs);
-    assert.equal(x.data[spec.kind+'Urls'].length,spec.outputs);
+    const count=model==='comfyui-h3-video-edit'?2:spec.outputs;
+    assert.equal(x.outputs[0].assets.length,count);
+    if(model==='drama-script'){
+      assert.equal(x.data.text,'scene one');
+      assert.equal(x.outputs[0].assets[0].kind,'text');
+      assert.equal(shouldCollectNodeTextOutput('nzComfyApp',x.data),true);
+      assert.match(renderToStaticMarkup(x.render()),/scene one/);
+      continue;
+    }
+    assert.equal(x.data[spec.kind+'Urls'].length,count);
     assert.equal(x.data.status,'success');
     assert.equal(shouldCollectNodeTextOutput('nzComfyApp',x.data),false);
     assert.ok(renderToStaticMarkup(x.render()).includes(x.data[spec.kind+'Url']));

@@ -1,0 +1,57 @@
+{
+  "schema": "t8-workflow-fragment",
+  "version": 1,
+  "title": "qwen-image-3.5-t2i",
+  "nodes": [
+    {
+      "id": "generation",
+      "type": "image",
+      "position": {
+        "x": 400,
+        "y": 60
+      },
+      "data": {
+        "label": "qwen-image-3.5-t2i",
+        "reuseResult": false,
+        "providerSource": "zhenzhen",
+        "imageBuiltinSource": "seedance-nz",
+        "imageOnlyOutput": true,
+        "model": "qwen-image-3.0",
+        "apiModel": "qwen-image-3.5-t2i",
+        "prompt": "A small red sailboat crosses a calm blue lake at sunrise.",
+        "qwenSizingMode": "ratio",
+        "aspectRatio": "16:9",
+        "qwenResolution": "1k",
+        "qwenImageCount": 1,
+        "qwenPromptExtend": true,
+        "qwenExtendMode": "agent",
+        "qwenThinking": true
+      }
+    },
+    {
+      "id": "result",
+      "type": "output",
+      "position": {
+        "x": 850,
+        "y": 60
+      },
+      "data": {
+        "label": "输出素材",
+        "outputType": "image"
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "output",
+      "source": "generation",
+      "target": "result"
+    }
+  ],
+  "nodeCount": 2,
+  "edgeCount": 1,
+  "nodeTypes": [
+    "image",
+    "output"
+  ]
+}

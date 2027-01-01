@@ -103,7 +103,7 @@ import {
   ZHENZHEN_IMAGE_NB_PRO_MODEL,
   ZHENZHEN_IMAGE_NB_EXTREME_RATIOS,
   ZHENZHEN_IMAGE_NB_STANDARD_RATIOS,
-  QWEN_IMAGE_30_MODELS,
+  QWEN_ALL_MODELS,
   QWEN_IMAGE_30_RATIOS,
   QWEN_IMAGE_GLOBAL_21_MODEL,
   QWEN_IMAGE_GLOBAL_21_RATIOS,
@@ -273,7 +273,7 @@ const comfyImageSourceIndex = (source: string) => {
 };
 
 const ImageNode = ({ id, data, selected }: NodeProps) => {
-  const { t: translate } = useTranslation(['nodes', 'common']);
+  const { t: translate, i18n:imageI18n } = useTranslation(['nodes', 'common']);
   const canvasRenderMode = useCanvasNodeRenderMode();
   const update = useUpdateNodeData(id);
   const hasAutoOutput = useHasAutoOutput(id);
@@ -588,7 +588,9 @@ const ImageNode = ({ id, data, selected }: NodeProps) => {
   const isZhenzhenNb = isZhenzhenNb2Lite || isZhenzhenNb2 || isZhenzhenNb21 || isZhenzhenNbPro || isNbLowprice;
   const fluxImageGrounding = d?.fluxImageGrounding !== false;
   const fluxImageSafetyTolerance = [0, 1, 2, 3, 4].includes(d?.fluxImageSafetyTolerance) ? d.fluxImageSafetyTolerance : 2;
-  const isQwenImageI2I = isQwenImageTab && isQwenImage30I2IModel(apiModel);
+  const imageEn = imageI18n?.language?.startsWith('en');
+  const isQwen35 = isQwenImageTab && apiModel.startsWith('qwen-image-3.5-');
+  const isQwenImageI2I = isQwenImageTab && (isQwenImage30I2IModel(apiModel) || apiModel==='qwen-image-3.5-i2i');
   const isWanImageI2I = isWanImageTab && isWan27GlobalI2IModel(apiModel);
   const zhenzhenNbImageCount = isZhenzhenNb2Lite
     ? Math.min(4, Math.max(1, Number(d?.apimartImageCount) || 1))
@@ -806,7 +808,7 @@ const ImageNode = ({ id, data, selected }: NodeProps) => {
     : isBanana3Layers || isSeedreamLayerTab || isVosr2ImageTab
       ? 1
     : isQwenImageTab
-      ? isQwenImageI2I ? 3 : 0
+      ? isQwenImageI2I ? isQwen35 ? 10 : 3 : 0
     : isQwenImage21Tab
       ? QWEN_IMAGE_GLOBAL_21_MAX_REFERENCE_IMAGES
     : isWanImageTab
@@ -885,7 +887,7 @@ const ImageNode = ({ id, data, selected }: NodeProps) => {
   const materialOrder: string[] = Array.isArray(d?.materialOrder) ? d.materialOrder : [];
   const orderedImages = useOrderedMaterials(allImagesUnordered, materialOrder);
   const orderedTexts = useOrderedMaterials(visibleUpstreamTexts, materialOrder);
-  const effectiveAspectRatios = isMossKrea ? MOSS_IMAGE_CONTRACT.krea.ratios : banana3Tier && orderedImages.some(({ url }) => !!url)
+  const effectiveAspectRatios = isQwen35 ? ['adaptive','1:1','2:3','3:2','3:4','4:3','9:16','16:9'] : isMossKrea ? MOSS_IMAGE_CONTRACT.krea.ratios : banana3Tier && orderedImages.some(({ url }) => !!url)
     ? [...baseEffectiveAspectRatios, ...BANANA3_WORKSHOP.nativeExtraRatios]
     : baseEffectiveAspectRatios;
   const effectiveAspectRatio = isAnima ? newImageSettings(apiModel, d || {}).animaRatio : effectiveAspectRatios.includes(aspectRatio)
@@ -1122,7 +1124,7 @@ const ImageNode = ({ id, data, selected }: NodeProps) => {
         aspectRatio: '', sizeLevel: '',...(NOV19.isMai(nextApiModel)?{maiSize:d?.maiSize==='auto'?'1:1':d?.maiSize??'1:1',maiAutoAspectRatio:false,maiBackground:d?.maiBackground??'auto',maiNsfw:d?.maiNsfw??false}:{}) });
       return;
     }
-    if ((QWEN_IMAGE_30_MODELS as readonly string[]).includes(nextApiModel)) {
+    if ((QWEN_ALL_MODELS as readonly string[]).includes(nextApiModel)) {
       update({
         model: 'qwen-image-3.0',
         apiModel: nextApiModel,
@@ -1485,7 +1487,13 @@ const ImageNode = ({ id, data, selected }: NodeProps) => {
         return;
       }
     }
-    if (isQwenImageTab && (finalPrompt.length < 5 || finalPrompt.length > 2000)) {
+    if (isQwen35 && (!finalPrompt.trim() || [...finalPrompt.trim()].length>3000)) {
+      setError(imageEn?'Qwen 3.5: 1–3000 characters':'Qwen 3.5：提示词需 1–3000 字符'); return;
+    }
+    if (isQwen35 && isQwenImageI2I && (upstreamImages.length>10 || !upstreamImages.length)) {
+      setError(imageEn?'Qwen 3.5: 1–10 images':'Qwen 3.5：请提供 1–10 张参考图'); return;
+    }
+    if (isQwenImageTab && !isQwen35 && (finalPrompt.length < 5 || finalPrompt.length > 2000)) {
       setError('Qwen Image 3.0 提示词必须为 5-2000 字符');
       logBus.error(`生成中止: Qwen Image 3.0 提示词长度 ${finalPrompt.length}`, src);
       return;
@@ -1528,9 +1536,12 @@ const ImageNode = ({ id, data, selected }: NodeProps) => {
       logBus.error(`生成中止: Vosr2 图片输入数量 ${orderedImages.length}，要求恰好 1 张`, src);
       return;
     }
+    if (isQwen35 && qwenSizingMode==='custom_size' && qwenCustomSize.split('*').some(x=>Number(x)<512 || Number(x)>2048)) {
+      setError(imageEn?'Each side must be 512–2048 px':'宽、高均需在 512–2048 像素之间'); return;
+    }
     if (isQwenImageTab && qwenSizingMode === 'custom_size' && !/^\d+\*\d+$/.test(qwenCustomSize)) {
-      setError('Qwen Image 3.0 自定义尺寸必须为 W*H，例如 1024*1024');
-      logBus.error(`生成中止: Qwen Image 3.0 自定义尺寸无效 ${qwenCustomSize || '(空)'}`, src);
+      setError(imageEn?'Use W*H, e.g. 1024*1024':'Qwen Image 自定义尺寸必须为 W*H，例如 1024*1024');
+      logBus.error(`生成中止: Qwen Image 自定义尺寸无效 ${qwenCustomSize || '(空)'}`, src);
       return;
     }
     if (isSeedream && !isSeedreamNz && !/^\d+x\d+$/.test(seedreamResolvedSize)) {
@@ -2212,7 +2223,7 @@ const ImageNode = ({ id, data, selected }: NodeProps) => {
           : isWanImageTab
           ? (isWanImageI2I ? allRefs.slice(0, 9) : [])
           : isQwenImageTab
-          ? (isQwenImageI2I ? allRefs.slice(0, 3) : [])
+          ? (isQwenImageI2I ? allRefs.slice(0, isQwen35 ? 10 : 3) : [])
           : isQwenImage21Tab
           ? allRefs.slice(0, QWEN_IMAGE_GLOBAL_21_MAX_REFERENCE_IMAGES)
           : isZhenzhenImageG2 && !isZhenzhenImageG2I2I
@@ -2244,7 +2255,7 @@ const ImageNode = ({ id, data, selected }: NodeProps) => {
           : isWanImageTab
           ? 'Wan Image 2.7 Global'
           : isQwenImageTab
-          ? 'Qwen Image 3.0'
+          ? isQwen35 ? 'Qwen Image 3.5' : 'Qwen Image 3.0'
           : isQwenImage21Tab
           ? 'Qwen Image Global 2.1'
           : isZhenzhenImageG2
@@ -2313,6 +2324,7 @@ const ImageNode = ({ id, data, selected }: NodeProps) => {
               | 'wan-2.7-global-i2i-pro'
             : isQwenImageTab
             ? apiModel as
+              | 'qwen-image-3.5-t2i' | 'qwen-image-3.5-i2i'
               | 'qwen-image-3.0-t2i'
               | 'qwen-image-3.0-i2i'
               | 'qwen-image-3.0-pro-t2i'
@@ -2399,7 +2411,9 @@ const ImageNode = ({ id, data, selected }: NodeProps) => {
           custom_size: isZhenzhenImageG25Official && zhenzhenImageG25Size === 'custom'
             ? zhenzhenImageG25CustomSize
             : undefined,
-          negative_prompt: isQwenImageTab ? qwenNegativePrompt.trim() || undefined : undefined,
+          ...(isQwen35 ? {prompt_extend_mode:d.qwenExtendMode || 'agent',enable_thinking:d.qwenThinking!==false,
+            force_rgba:d.qwenRgba===true,consistent_edit:isQwenImageI2I && d.qwenConsistent===true} : {}),
+          negative_prompt: isQwenImageTab && !isQwen35 ? qwenNegativePrompt.trim() || undefined : undefined,
           prompt_extend: isQwenImageTab ? qwenPromptExtend : undefined,
           sizing_mode: isQwenImageTab ? qwenSizingMode : undefined,
           seed: isQwenImageTab ? qwenSeed : isQwenImage21Tab ? qwen21Seed : undefined,
@@ -2759,7 +2773,7 @@ const ImageNode = ({ id, data, selected }: NodeProps) => {
             ...(isKlingImage ? NOV21.isImage(apiModel)?longImageSettings(d || {}):klingImageSettings(d || {}) : {}),
           } : {}),
           ...(!isExternalSelected && isQwenImageTab ? { qwenSizingMode, qwenResolution, qwenCustomSize,
-            qwenImageCount, qwenSeed, qwenNegativePrompt, qwenPromptExtend } : {}),
+            qwenImageCount, qwenSeed, qwenNegativePrompt, qwenPromptExtend, ...(isQwen35 ? {qwenExtendMode:d.qwenExtendMode,qwenThinking:d.qwenThinking,qwenRgba:d.qwenRgba,qwenConsistent:d.qwenConsistent} : {}) } : {}),
           ...(!isExternalSelected && isQwenImage21Tab ? { qwen21Resolution, qwen21Seed } : {}),
           ...(!isExternalSelected && isWanImageTab && !isWanImageI2I ? { wanImageWidth, wanImageHeight, wanImageThinkingMode } : {}),
           ...(!isExternalSelected && isSeedreamLayerTab ? { seedreamLayerResolution, seedreamOutputFormat } : {}),
@@ -3787,10 +3801,10 @@ const ImageNode = ({ id, data, selected }: NodeProps) => {
             <div>贞贞的平价AI小屋 · {apiModel}</div>
             <div>
               {isQwenImageI2I
-                ? '图像编辑模式：必须按顺序提供 1–3 张参考图。'
+                ? isQwen35 ? (imageEn ? 'Edit: 1–10 images' : '图像编辑：1–10 张参考图') : '图像编辑模式：必须按顺序提供 1–3 张参考图。'
                 : '文生图模式：只发送 Prompt，不发送已连接的参考图。'}
             </div>
-            <div>提示词 5–2000 字符；单次可请求 1–6 张图。</div>
+            <div>{isQwen35 ? (imageEn ? '1–3000 characters · 1–6 outputs' : '提示词 1–3000 字符 · 输出 1–6 张图') : '提示词 5–2000 字符；单次可请求 1–6 张图。'}</div>
             {!zhenzhenSd2ApiKey && <div className="text-amber-300">{translate('nodes:generation.missingBudgetKey')}</div>}
           </div>
         )}
@@ -4164,7 +4178,7 @@ const ImageNode = ({ id, data, selected }: NodeProps) => {
                     style={{ background: '#18181b', color: '#ffffff' }}
                     className="w-full rounded border border-white/10 px-2 py-1 text-xs outline-none focus:border-cyan-400/60"
                   >
-                    {QWEN_IMAGE_30_RATIOS.map((item) => (
+                    {effectiveAspectRatios.map((item) => (
                       <option key={item} value={item} style={{ background: '#18181b', color: '#ffffff' }}>{item}</option>
                     ))}
                   </select>
@@ -4219,7 +4233,13 @@ const ImageNode = ({ id, data, selected }: NodeProps) => {
                 启用提示词扩写
               </label>
             </div>
-            <div>
+            {isQwen35 ? <div className="nodrag nowheel space-y-1 text-xs">
+              {qwenPromptExtend && <label>{imageEn?'Expansion':'扩写模式'}<select className="ml-2 bg-zinc-900" value={d.qwenExtendMode || 'agent'} onChange={e=>update({qwenExtendMode:e.currentTarget.value})}>
+                <option value="agent">agent</option><option value="direct">direct</option></select></label>}
+              <label className="block"><input type="checkbox" checked={d.qwenThinking!==false} onChange={e=>update({qwenThinking:e.currentTarget.checked})}/> {imageEn?'Thinking':'深度思考'}</label>
+              <label className="block"><input type="checkbox" checked={!!d.qwenRgba} onChange={e=>update({qwenRgba:e.currentTarget.checked,qwenConsistent:false})}/> {imageEn?'Transparent RGBA':'透明背景 RGBA'}</label>
+              {isQwenImageI2I && <label className="block"><input type="checkbox" checked={!!d.qwenConsistent} onChange={e=>update({qwenConsistent:e.currentTarget.checked,qwenRgba:false})}/> {imageEn?'Consistent edit':'一致性编辑'}</label>}
+            </div> : <div>
               <label className="text-[10px] text-white/50 block mb-1">{translate('nodes:generation.negativePromptOptional')}</label>
               <textarea
                 value={qwenNegativePrompt}
@@ -4227,7 +4247,7 @@ const ImageNode = ({ id, data, selected }: NodeProps) => {
                 placeholder="不希望出现在图像中的内容"
                 className="h-12 w-full resize-none rounded border border-white/10 bg-black/20 px-2 py-1 text-[11px] text-white outline-none focus:border-cyan-400/60 placeholder:text-white/25"
               />
-            </div>
+            </div>}
           </div>
         )}
         {isQwenImage21Tab && !isExternalSelected && (

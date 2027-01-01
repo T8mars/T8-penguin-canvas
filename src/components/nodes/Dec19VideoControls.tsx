@@ -4,7 +4,10 @@ export function Dec19VideoControls({ profile, data, task, update }: {
   profile: NonNullable<ReturnType<typeof sd26Profile>>; data: Record<string, unknown>;
   task: string; update: (patch: Record<string, unknown>) => void;
 }) {
-  const { t } = useTranslation('nodes');
+  const { t, i18n } = useTranslation('nodes');
+  const en = i18n?.language?.startsWith('en');
+  if (profile.discount) return <p className="text-xs">{en ? 'Discount · 4–30 s · up to 7000 characters' : '折扣版 · 4–30 秒 · 提示词上限 7000 字符'}{profile.mode === 'i2v' && (en ? ' · 1–2 images of the same ratio' : ' · 1–2 张同比例图')}</p>;
+  if (profile.magi25) return <p className="text-xs">{en ? 'Up to 50 images, 10 videos and 10 audio clips' : '最多 50 张图、10 段视频、10 段音频'}</p>;
   if (profile.lowprice) return <p className="text-xs">{t(profile.flash ? 'generation.dec19.flashLowpriceHint' : 'generation.dec19.lowpriceHint')}</p>;
   if (profile.magi) return <p className="text-xs">{t('generation.dec19.magiHint')}</p>;
   return (

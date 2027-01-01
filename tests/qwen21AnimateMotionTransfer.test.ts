@@ -194,10 +194,10 @@ test('routes, restart recovery and four credential-free workflows are complete',
   assert.match(videoNode, /submitAnimateMotionTransfer/);
   assert.match(videoNode, /animatePoseMethod/);
   assert.match(videoNode, /animateChestMotionStrength/);
-  assert.match(videoNode, /!isUpscaler && !isAnimate && <div>/);
+  assert.match(videoNode, /!isUpscaler && !isAnimate && !\(isKlingV4 && klingV4Model === 'kling-v4-custom-voice'\) && <div>/);
   assert.match(videoNode, /isAnimate \? \['image', 'video'\]/);
-  assert.match(videoNode, /payload\.kind === 'video'.*\(isAnimate \|\|/);
-  assert.match(videoNode, /const cap = isAnimate\s+\? 1\s+: isWan/);
+  assert.match(videoNode, /payload\.kind === 'video'.*\|\| isAnimate \|\|/);
+  assert.match(videoNode, /const cap = [^;]*: isAnimate\s+\? 1\s+: isWan/);
   assert.match(visibleCatalog, /Animate Motion Transfer · 必须恰好一图一视频/);
   assert.equal(inferRunRecoveryDescriptor({ provider: 'seedance-nz', model: ANIMATE_MOTION_TRANSFER_MODEL, taskId: 'task/id' })?.kind, 'animate');
 

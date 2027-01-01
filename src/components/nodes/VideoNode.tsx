@@ -218,7 +218,7 @@ const normalizeJimengSeedanceMode = (value: unknown): JimengSeedanceMode => {
 };
 
 const VideoNode = ({ id, data, selected, type }: NodeProps) => {
-  const { t: translate } = useTranslation(['nodes', 'common']);
+  const { t: translate, i18n: videoI18n } = useTranslation(['nodes', 'common']);
   const canvasRenderMode = useCanvasNodeRenderMode();
   const update = useUpdateNodeData(id);
   const hasAutoOutput = useHasAutoOutput(id);
@@ -371,7 +371,10 @@ const VideoNode = ({ id, data, selected, type }: NodeProps) => {
   } as Record<string, string>)[value] || value;
   const isLtxSubtitle = !isExternalSelected && apiModel === dec06.video.ltxSubtitle.model;
   const isVolcErase = !isExternalSelected && apiModel === dec18.erase.model;
-  const isSubtitleRemoval = isLtxSubtitle || isVolcErase;
+  const videoEn = videoI18n?.language?.startsWith('en');
+  const isAstra = !isExternalSelected && apiModel === 'comfyui-astra-fi';
+  const isSmart = !isExternalSelected && apiModel === 'smart-erase';
+  const isSubtitleRemoval = isLtxSubtitle || isVolcErase || isSmart;
   const isMuse2 = !isExternalSelected && apiModel === dec18.muse.video;
   const muse2Mode = dec18.muse.videoModes.includes(d.muse2Mode) ? d.muse2Mode : 'auto';
   const volcEraseMode = d.volcEraseMode === 'high_precision' ? 'high_precision' : 'standard';
@@ -379,7 +382,7 @@ const VideoNode = ({ id, data, selected, type }: NodeProps) => {
   const volcEraseEncode = d.volcEraseEncode === 'quality' ? 'quality' : 'size';
   const isFlux31 = !isExternalSelected && apiModel === dec06.video.flux31.model;
   const flux31Mode = d.flux31Mode === 'text' || d.flux31Mode === 'frame' || d.flux31Mode === 'reference' ? d.flux31Mode : 'auto';
-  const isDec06Video = !!spec26 || isVivix || isPixverse || isFlashPlus || isRelayVsr || isSubtitleRemoval || isMuse2 || isFlux31 || isKling45 || isSegmentation;
+  const isDec06Video = !!spec26 || isAstra || isVivix || isPixverse || isFlashPlus || isRelayVsr || isSubtitleRemoval || isMuse2 || isFlux31 || isKling45 || isSegmentation;
   const relayVsrDetail = typeof d.relayVsrDetail === 'number' ? d.relayVsrDetail : relay.detail.default;
   const isMagi2 = !isExternalSelected && modelDef.kind === 'magi' && !spec26;
   const isHeygen=!isExternalSelected && modelDef.kind==='heygen';
@@ -614,7 +617,7 @@ const VideoNode = ({ id, data, selected, type }: NodeProps) => {
   const isSoraZhenzhen = !isExternalSelected && modelDef.kind === 'sora' && !isFal;
   const isVeoOmni = !isExternalSelected && apiModel === 'veo-omni-10s';
   const showBuiltinFalControls = !isExternalSelected && isFal && !!falReg;
-  const showGenericVideoControls = !isHeygen && !isSubtitleRemoval && !isSegmentation && !isKling45Draft && (isExternalSelected || !isFal) && !isSeedance25Draft;
+  const showGenericVideoControls = !isHeygen && !isSubtitleRemoval && !isAstra && !isSegmentation && !isKling45Draft && (isExternalSelected || !isFal) && !isSeedance25Draft;
   const ratioOptions = isKlingReference ? dec16.kling.ratios : spec26 && ['edit','extend'].includes(sd26Task) ? ['adaptive'] : isPixverseV7 && pv7Mode === 'frame' ? [] : isPixverseV7 && pv7Mode === 'text' ? dec16.pixverse.ratios
     : happyWanAdaptiveOnly ? ['adaptive'] : h3Spec ? H3_TURBO.ratios(h3Spec, resolution) : isSeedance25Flash && seedance25Mode === 'i2v' ? ['adaptive'] : isJimengSeedanceSelected
     ? ['16:9', '9:16', '1:1', '4:3', '3:4', '21:9']
@@ -920,7 +923,7 @@ const VideoNode = ({ id, data, selected, type }: NodeProps) => {
     return {
       prompt: prompts.join('\n').trim(),
       imageUrls: spec26 || isFlux31 || isKling45 || happyWan || isVivix || isPixverse || isMagi2 || isSeedance25Flash || discount || isH3Lowprice || isFlashVideo || isMuse || isKlingV4 || isViduQ4 || isAgnesExternalSelected ? [...upImageUrls, ...localRefImages] : dedupe([...upImageUrls, ...localRefImages]),
-      videoUrls: spec26 || isFlux31 || isSegmentation || isSubtitleRemoval || happyWan || isRelayVsr || isVivix || isPixverse || isMagi2 || isSeedance25Flash || discount || isH3Lowprice || isFlashVideo || isKlingV4 || isAgnesExternalSelected ? [...upVideoUrls, ...localRefVideos] : isTopaz ? [...upVideoUrls, ...localRefVideos, ...(topazVideoUrl ? [topazVideoUrl] : [])] : dedupe([...upVideoUrls, ...localRefVideos]),
+      videoUrls: spec26 || isFlux31 || isSegmentation || isAstra || isSubtitleRemoval || happyWan || isRelayVsr || isVivix || isPixverse || isMagi2 || isSeedance25Flash || discount || isH3Lowprice || isFlashVideo || isKlingV4 || isAgnesExternalSelected ? [...upVideoUrls, ...localRefVideos] : isTopaz ? [...upVideoUrls, ...localRefVideos, ...(topazVideoUrl ? [topazVideoUrl] : [])] : dedupe([...upVideoUrls, ...localRefVideos]),
       audioUrls: spec26 || isFlux31 || happyWan || isVivix || isPixverse || isMagi2 || isSeedance25Flash || discount || isH3Lowprice || isKlingV4 || isViduQ4 || isAgnesExternalSelected ? [...upAudioUrls, ...localRefAudios] : dedupe([...upAudioUrls, ...localRefAudios]),
     };
   };
@@ -1397,6 +1400,15 @@ const VideoNode = ({ id, data, selected, type }: NodeProps) => {
       return;
     }
     const pv7Frame = isPixverseV7 && (pv7Mode === 'frame' || pv7Mode === 'auto' && imageUrls.length === 1 && !videoUrls.length && !audioUrls.length);
+    if ((isAstra || isSmart) && (videoUrls.length !== 1 || imageUrls.length || audioUrls.length || orderedTexts.length)) {
+      setError(videoEn ? 'Connect exactly one video.' : '请只连接一段视频。'); return;
+    }
+    if (isSmart && d.smartMode === 'manual') {
+      try {
+        const rules = JSON.parse(String(d.smartRules || '[]'));
+        if (!Array.isArray(rules) || !rules.length) throw new Error();
+      } catch { setError(videoEn ? 'Enter a non-empty JSON array of erase rules.' : '请填写非空的擦除规则 JSON 数组。'); return; }
+    }
     if (isSubtitleRemoval && (videoUrls.length !== 1 || imageUrls.length || audioUrls.length || orderedTexts.length)) {
       setError(translate('nodes:generation.dec06.ltxHint'));
       return;
@@ -1693,6 +1705,9 @@ const VideoNode = ({ id, data, selected, type }: NodeProps) => {
         setError(translate('nodes:generation.dec06.flux31Invalid'));
         return;
       }
+    }
+    if (spec26?.discount && [...finalPrompt].length > 7000) {
+      setError(videoEn ? 'Discount: 7000 characters maximum.' : '折扣版提示词不能超过 7000 字符。'); return;
     }
     if (spec26?.lowprice && [...finalPrompt].length > DEC19.sd.lowpriceMaxPrompt) {
       setError(translate('nodes:generation.dec19.lowpricePrompt')); return;
@@ -2447,7 +2462,7 @@ const VideoNode = ({ id, data, selected, type }: NodeProps) => {
         await reporter?.providerSubmitted({provider:traceProvider,model:apiModel,upstreamTaskId:result.taskId,requestId:result.requestId,transportHttpStatus:result.transportHttpStatus,upstreamHttpStatus:result.upstreamHttpStatus,usage:result.usage,httpStatusSource:'local-backend'});
         if (!isCurrentGenerationRun(runId) || reporter?.signal?.aborted) return;
         update({status:'polling',taskId:result.taskId,progress:'0%',provider:'seedance-nz',apiModel});
-        return await startPolling(result.taskId,runId,reporter,isSubtitleRemoval || isSegmentation || isKling45Draft ? '' : finalPrompt);
+        return await startPolling(result.taskId,runId,reporter,isAstra || isSubtitleRemoval || isSegmentation || isKling45Draft ? '' : finalPrompt);
       }
       if (isMuse) {
         const result = await submitMuseVideo({ model: 'zhenzhen-video-muse', prompt: finalPrompt, images: imageUrls, size: ratio }, {submissionKey: reporter?.providerSubmissionKey, signal: reporter?.signal});
@@ -2899,8 +2914,12 @@ const VideoNode = ({ id, data, selected, type }: NodeProps) => {
           providerId: isExternalSelected ? providerSelection.providerId : '',
           providerModel: isExternalSelected ? externalProviderModel : '',
           ...(isRelayVsr ? { relayVsrDetail } : {}),
-          ...(spec26 && !spec26.magi && !spec26.lowprice ? { sd26Task, generateAudio, ...(spec26.global ? {returnLastFrame} : {}) } : {}),
+          ...(spec26 && !spec26.magi && !spec26.lowprice && !spec26.discount ? { sd26Task, generateAudio, ...(spec26.global ? {returnLastFrame} : {}) } : {}),
           ...(isMuse2 ? { muse2Mode } : {}),
+          ...(isAstra ? {astraFps:d.astraFps ?? 60} : {}),
+          ...(isSmart ? {smartMode:d.smartMode ?? 'auto',smartPresets:d.smartPresets ?? 'all',
+            smartFormat:d.smartFormat ?? 'mp4',smartEncode:d.smartEncode ?? 'Quality',
+            ...(d.smartMode==='manual'?{smartRules:d.smartRules}:{})} : {}),
           ...(isVolcErase ? { volcEraseMode, ...(volcEraseMode === 'high_precision' ? { volcEraseType, volcEraseEncode } : {}) } : {}),
           ...(isFlux31 ? { flux31Mode, flux31Quality: d.flux31Quality === 'low' ? 'low' : 'high' } : {}),
           ...(isVivix ? { vivixMode: d.vivixMode || 'auto', vivixPeMode: d.vivixPeMode || 'auto', vivixSeed: d.vivixSeed ?? undefined } : {}),
@@ -2991,7 +3010,7 @@ const VideoNode = ({ id, data, selected, type }: NodeProps) => {
       update({ localRefImages: [...cur, payload.url] });
     } else if (payload.kind === 'video' && payload.url && (((spec26 || happyWan || isFlux31 || isPixverseV7) && maxMentionVideos > 0) || isVivix || isMagi2 || isFlashVideo || isKlingV4 && maxMentionVideos > 0 || isAgnesExternalSelected || isAnimate || isJimengSeedanceSelected || isApimartOmni || (isApimartOmniLowprice && apimartOmniLowpriceMode === 'reference_video') || isUpscaler || (isFlux3 && flux3Mode === 'v2v') || (isKling && klingMode === 'edit'))) {
       const cur = Array.isArray(d?.localRefVideos) ? d.localRefVideos : [];
-      const cap = spec26 || isVolcErase || isFlux31 || happyWan || isPixverseV7 || isSegmentation ? maxMentionVideos - orderedVideos.length : isVivix || isMagi2 || isFlashVideo || isKlingV4 || isAgnesExternalSelected ? maxMentionVideos : isAnimate || isUpscaler || isApimartOmni || isApimartOmniLowprice || (isFlux3 && flux3Mode === 'v2v') || (isKling && klingMode === 'edit') ? 1 : jimengSeedanceLimits.videos;
+      const cap = spec26 || isSubtitleRemoval || isAstra || isFlux31 || happyWan || isPixverseV7 || isSegmentation ? maxMentionVideos - orderedVideos.length : isVivix || isMagi2 || isFlashVideo || isKlingV4 || isAgnesExternalSelected ? maxMentionVideos : isAnimate || isUpscaler || isApimartOmni || isApimartOmniLowprice || (isFlux3 && flux3Mode === 'v2v') || (isKling && klingMode === 'edit') ? 1 : jimengSeedanceLimits.videos;
       if (cur.indexOf(payload.url) !== -1 || cur.length >= cap) return;
       update({ localRefVideos: [...cur, payload.url] });
     } else if (payload.kind === 'audio' && payload.url && (((spec26 || isFlux31 || happyWan || isPixverseV7) && maxMentionAudios > 0) || isVivix || isMagi2 || isKlingV4 && maxMentionAudios > 0 || isAgnesExternalSelected || isJimengSeedanceSelected)) {
@@ -3231,7 +3250,7 @@ const VideoNode = ({ id, data, selected, type }: NodeProps) => {
             className="w-full rounded bg-white/5 border border-white/10 px-2 py-1 text-xs text-white outline-none focus:border-white/30"
           >
             {builtinVideoModels.map((m) => (
-              <option key={m.id} value={m.id} className="bg-zinc-900">{m.id === dec06.video.ltxSubtitle.family ? translate('nodes:generation.dec06.ltxTab') : m.id === dec16.segment.family ? translate('nodes:generation.dec16.segmentTab') : m.label}</option>
+              <option key={m.id} value={m.id} className="bg-zinc-900">{m.id === 'comfyui-astra-fi' && videoEn ? 'Frame interpolation' : m.id === dec06.video.ltxSubtitle.family ? translate('nodes:generation.dec06.ltxTab') : m.id === dec16.segment.family ? translate('nodes:generation.dec16.segmentTab') : m.label}</option>
             ))}
           </select>
         </div>
@@ -3785,6 +3804,23 @@ const VideoNode = ({ id, data, selected, type }: NodeProps) => {
           </label>
         </div>}
         {isFlux31 && <Flux31VideoControls data={d} update={update} />}
+        {isAstra && <label className="block text-xs">{videoEn ? 'Target FPS (above source)' : '目标帧率（高于源视频）'} · 2–120
+          <input type="number" className="nodrag nowheel w-full rounded bg-zinc-900 p-1" min={2} max={120} value={d.astraFps ?? 60} onChange={e=>update({astraFps:e.currentTarget.valueAsNumber || 0})}/>
+          MP4 / MOV · 5–45 s · ≤1080p · ≤60 FPS
+        </label>}
+        {isSmart && <div className="nodrag nowheel space-y-2 text-xs">
+          {([
+            ['smartMode',videoEn?'Mode':'模式',['auto','manual']],
+            ['smartPresets',videoEn?'Targets':'擦除目标',['all','subtitle','watermark','subtitle+watermark']],
+            ['smartFormat',videoEn?'Format':'格式',['mp4','mov']],
+            ['smartEncode',videoEn?'Encoding':'编码偏好',['Quality','Size']],
+          ] as const).map(([key,label,options])=><label className="block" key={key}>{label}
+            <select className="w-full rounded bg-zinc-900 p-1" value={d[key] ?? options[0]} onChange={e=>update({[key]:e.currentTarget.value})}>
+              {options.map(x=><option key={x} value={x}>{videoEn?x:({auto:'自动',manual:'手动',all:'全部',subtitle:'字幕',watermark:'水印','subtitle+watermark':'字幕和水印',Quality:'画质',Size:'体积'} as Record<string,string>)[x] || x}</option>)}
+            </select></label>)}
+          {d.smartMode === 'manual' && <label>{videoEn?'Erase rules (JSON, seconds / coordinates 0–1)':'擦除规则（JSON，秒 / 坐标 0–1）'}
+            <textarea className="nodrag nowheel w-full bg-zinc-900 p-1" value={d.smartRules || ''} placeholder='[{"startTime":0,"endTime":2}]' onChange={e=>update({smartRules:e.currentTarget.value})}/></label>}
+        </div>}
         {isVolcErase && <div className="space-y-2 text-xs">
           <div className="text-white/60">{translate('nodes:generation.dec18.volcHint')}</div>
           <label className="block">{translate('nodes:generation.dec18.mode')}
@@ -3817,7 +3853,7 @@ const VideoNode = ({ id, data, selected, type }: NodeProps) => {
           <select className="block w-full rounded border p-1" style={{background:'var(--t8-bg-panel)'}} value={d.aliyunBitrate ?? 10}
             onChange={e=>update({aliyunBitrate:Number(e.target.value)})}>{Array.from({length:20},(_,i)=><option key={i} value={i+1}>{i+1} Mbps</option>)}</select>
         </label>}
-        {isUpscaler && !isAliyunUpscale && !isFlashPlus && !isRelayVsr && !isSubtitleRemoval && !isSegmentation && (
+        {isUpscaler && !isAliyunUpscale && !isFlashPlus && !isRelayVsr && !isSubtitleRemoval && !isAstra && !isSegmentation && (
           <div className="rounded border border-emerald-300/20 bg-emerald-400/[0.06] px-2 py-1.5 text-[10px] leading-relaxed text-white/55">
             {isTopaz ? translate('nodes:generation.topaz.description') : isVosr2
               ? translate('nodes:generation.vosr2.videoDescription')
@@ -4761,7 +4797,7 @@ const VideoNode = ({ id, data, selected, type }: NodeProps) => {
             onClick={() => requestCanvasNodeRun(id)}
             className="w-full flex items-center justify-center gap-1.5 py-1.5 rounded bg-rose-500/20 hover:bg-rose-500/30 text-rose-200 text-xs font-medium transition-colors"
           >
-            <Sparkles size={12} /> {isKlingV4 ? translate(d.klingV4Pending ? 'klingV4:resume' : klingV4Aux ? 'klingV4:create' : 'klingV4:generate') : translate(isSegmentation ? 'nodes:generation.dec16.segmentRun' : isSubtitleRemoval ? 'nodes:generation.dec06.ltxRun' : isUpscaler ? 'nodes:video.startUpscale' : 'nodes:video.generateVideo')}
+            <Sparkles size={12} /> {isAstra ? (videoEn?'Interpolate frames':'开始插帧') : isSmart ? (videoEn?'Smart erase':'智能擦除') : isKlingV4 ? translate(d.klingV4Pending ? 'klingV4:resume' : klingV4Aux ? 'klingV4:create' : 'klingV4:generate') : translate(isSegmentation ? 'nodes:generation.dec16.segmentRun' : isSubtitleRemoval ? 'nodes:generation.dec06.ltxRun' : isUpscaler ? 'nodes:video.startUpscale' : 'nodes:video.generateVideo')}
           </button>
         ) : (
           <button

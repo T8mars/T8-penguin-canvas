@@ -240,7 +240,7 @@ test('UI and backend routes wire the new tabs and materialize ordered audio outp
   const audioNode = readFileSync(join(process.cwd(), 'src/components/nodes/AudioNode.tsx'), 'utf8');
   const imageNode = readFileSync(join(process.cwd(), 'src/components/nodes/ImageNode.tsx'), 'utf8');
   const proxy = readFileSync(join(process.cwd(), 'backend/src/routes/proxy.js'), 'utf8');
-  for (const label of ['Qwen3-TTS', 'MiniMax', 'Mureka']) assert.match(audioNode, new RegExp(label));
+  for (const label of ['Qwen-TTS', 'MiniMax', 'Mureka']) assert.match(audioNode, new RegExp(label));
   assert.match(imageNode, /Wan Image 2\.7 Global/);
   assert.match(proxy, /materializeSeedanceNzAudioResults/);
   assert.match(proxy, /audioUrls/);

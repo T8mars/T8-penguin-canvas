@@ -315,7 +315,7 @@ export function resolveNodeConnectionPorts(node: Node | null | undefined): NodeC
     const spec = appSpec(data.model);
     if (!spec) return unresolvedConnectionPorts('unknown ComfyUI app');
     return { ...authority, inputs: authority.inputs.map(port=>portWithKinds(port,appInputKinds(spec))),
-      outputs: authority.outputs.map(port=>portWithKinds(port,[spec.kind])) };
+      outputs: authority.outputs.map(port=>portWithKinds(port,[data.model === 'drama-script' ? 'text' : spec.kind])) };
   }
   if (node.type === 'image' && isBuiltIn && data.model === moss.model && (data.apiModel === moss.krea.model || data.apiModel === moss.portrait.model)) {
     return { ...authority, inputs: authority.inputs.map(port => portWithKinds(port, ['text'])) };
@@ -332,8 +332,9 @@ export function resolveNodeConnectionPorts(node: Node | null | undefined): NodeC
       outputs: authority.outputs.filter(port => port.id === 'audio-0').map(port => portWithKinds(port, ['audio'])),
     };
   }
-  if (node.type === 'audio' && (data.audioProviderMode === 'stepfun-asr' || data.audioProviderMode === 'step-audio-tts' || data.audioProviderMode === 'inworld' || data.audioProviderMode === 'voxtral')) {
-    const asr = data.audioProviderMode === 'stepfun-asr' || (data.audioProviderMode === 'inworld' && data.inworldModel === 'inworld-stt-1.5')
+  const qwen4 = data.audioProviderMode === 'qwen3-tts' && ['qwen-audio-4-asr','qwen-audio-4-tts'].includes(String(data.qwenTtsModel));
+  if (node.type === 'audio' && (qwen4 || data.audioProviderMode === 'stepfun-asr' || data.audioProviderMode === 'step-audio-tts' || data.audioProviderMode === 'inworld' || data.audioProviderMode === 'voxtral')) {
+    const asr = (qwen4 && data.qwenTtsModel === 'qwen-audio-4-asr') || data.audioProviderMode === 'stepfun-asr' || (data.audioProviderMode === 'inworld' && data.inworldModel === 'inworld-stt-1.5')
       || (data.audioProviderMode === 'voxtral' && ['voxtral-mini-transcribe-3.1','voxtral-small-transcribe-3.1'].includes(String(data.voxtralModel)));
     return { ...authority, inputs:authority.inputs.filter(port=>port.id==null).map(port=>({...portWithKinds(port,asr?['audio']:['text']),...(asr?{maxConnections:1}:{})})),
       outputs:authority.outputs.filter(port=>asr ? port.id === 'text' : port.id === 'audio-0').map(port=>portWithKinds(port,asr?['text']:['audio'])) };
@@ -351,7 +352,7 @@ export function resolveNodeConnectionPorts(node: Node | null | undefined): NodeC
       return { ...authority, inputs:authority.inputs.map(port=>portWithKinds(port,['text','image','audio'])),
         outputs:authority.outputs.map(port=>portWithKinds(port,['video'])) };
     }
-    if (isBuiltIn && (model === 'aliyun-video-superres' || model === relayBen.relay.model || model === dec16.segment.model || model === dec18.erase.model)) {
+    if (isBuiltIn && (model === 'smart-erase' || model === 'comfyui-astra-fi' || model === 'aliyun-video-superres' || model === relayBen.relay.model || model === dec16.segment.model || model === dec18.erase.model)) {
       return { ...authority, inputs: authority.inputs.map(port => ({ ...portWithKinds(port, ['video']), maxConnections: 1 })), outputs: authority.outputs.map(port => portWithKinds(port, ['video'])) };
     }
     if (isBuiltIn && [dec16.kling.text, dec16.kling.image, dec16.kling.draft, dec16.pixverse.model].includes(model)) {

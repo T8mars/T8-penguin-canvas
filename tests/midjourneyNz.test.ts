@@ -373,3 +373,12 @@ test('frontend Midjourney builder keeps the budget platform action contract sepa
   assert.match(proxy, /router\.post\('\/image\/seedance-nz\/midjourney\/submit'/);
   assert.match(proxy, /router\.post\('\/mj\/imagine'/);
 });
+
+test('Imagine V9 offers Thinking while Edits does not expose V9',()=>{
+  const render=(operation:string)=>renderToStaticMarkup(React.createElement(MidjourneyNzPanel,{
+    data:{mjNzVersion:'9',mjNzAdvancedOpen:true,mjNzOperation:operation},update(){},imageCount:0,hasApiKey:true}));
+  const html=render('midjourney-imagine');
+  assert.match(html,/<option value="9" selected="">9/);
+  assert.match(html,/Thinking/);
+  assert.doesNotMatch(render('midjourney-edits'),/<option value="9">9/);
+});

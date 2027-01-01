@@ -4643,6 +4643,28 @@ router.get(`/video/${family}/status/:tid`, async (req, res) => {
   if (!apiKey) return res.status(400).json({ success: false, error: '缺少贞贞的平价AI小屋 API Key' });
   try {
     const result = await query(req.params.tid, apiKey, { signal: req.t8AbortSignal, model: remembered?.model || req.query.model });
+    if (result.model==='drama-script') {
+      const files=[];
+      let text=result.resultText || '';
+      for (const [index,url] of result.fileUrls.entries()) {
+        const {buffer}=await safeRemoteMediaFetch(url,proxySafeRemoteOptions({
+          trustedProviderOutput:true,signal:req.t8AbortSignal,maxBytes:32*1024*1024,
+          accept:'text/markdown,application/json,application/gzip,application/octet-stream',
+          deadlineMs:PROXY_REMOTE_DEADLINE_MS,idleTimeoutMs:PROXY_REMOTE_IDLE_TIMEOUT_MS,
+        }));
+        const compressed=buffer[0]===31 && buffer[1]===139;
+        const ext=compressed?'gz':new URL(url).pathname.endsWith('.json')?'json':'md';
+        if (!compressed) {
+          const value=new TextDecoder('utf-8',{fatal:true}).decode(buffer).trim();
+          if (!value || /^\s*<(?:!doctype|html)/i.test(value)) throw new Error('Invalid script document');
+          if (!text || ext==='md') text=value;
+        }
+        files.push(storeMaterializedOutputBuffer(buffer,'script',ext,provider+':'+req.params.tid+':script:'+index));
+      }
+      return res.json({success:true,data:{status:result.status,progress:result.progress,
+        resultText:text,fileUrls:files,...seedanceNzTrace(result)}});
+    }
+
     const videoUrls = [];
     // An empty successful response must also pass through the shared failure boundary.
     const sources = result.videoUrls?.length ? result.videoUrls : [result.videoUrl];
@@ -5296,6 +5318,11 @@ router.post('/audio/seed-audio/submit', async (req, res) => {
     return res.status(400).json({ success: false, error: '请先在 API 设置中填写“贞贞的平价AI小屋 API Key”' });
   }
   try {
+    if (req.body?.model==='qwen-audio-4-tts') {
+      const speech=await seedanceNz.qwen4Speech(req.body,apiKey,{signal:req.t8AbortSignal});
+      const audioUrl=storeMaterializedOutputBuffer(speech.buffer,'audio',speech.format);
+      return res.json({success:true,data:{model:speech.model,audioUrl,...seedanceNzTrace(speech)}});
+    }
     const result = await seedanceNz.submitAudioTask(req.body || {}, apiKey, { signal: req.t8AbortSignal });
     rememberTaskKey(result.taskId, apiKey, {
       provider: 'seed-audio-nz',

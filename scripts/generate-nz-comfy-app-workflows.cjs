@@ -18,7 +18,7 @@ for (const [model,spec] of Object.entries(apps)) {
     : model==='comfyui-mj-25d' ? 'A small ceramic lighthouse on a grassy cliff at sunset, stylized 2.5D illustration, warm colors.'
     : spec.kind==='audio' ? '清晨的阳光洒在湖面上。' : model==='comfyui-flux-2-klein-inpaint' ? 'A small wooden boat.'
     : model==='comfyui-moss-guanlan' ? 'A watercolor of a tiny sailboat at sunrise.' : 'The subject moves gently. Soft daylight, steady camera.';
-  const flow = fragment([model,'nzComfyApp',{model,appParams,...(spec.prompt>0?{prompt}:{})},media,spec.kind]);
+  const flow = fragment([model,'nzComfyApp',{model,appParams,...(spec.prompt>0?{prompt}:{})},media,model==='drama-script'?'text':spec.kind]);
   flow.nodes.forEach((node,i)=>{
     if(node.type!=='upload') return;
     const labels={

@@ -296,7 +296,7 @@ const IMAGE_MODELS = new Set([
   ...Object.values(IMAGE_MODEL_PAIRS).flat(),
   ...ZHENZHEN_IMAGE_G2_MODELS,
   ...ZHENZHEN_APIMART_IMAGE_MODELS,
-  ...QWEN_IMAGE_30_MODELS,
+  ...QWEN_IMAGE_30_MODELS, 'qwen-image-3.5-t2i', 'qwen-image-3.5-i2i',
   QWEN_IMAGE_GLOBAL_21_MODEL,
   ...WAN27_GLOBAL_IMAGE_MODELS,
   ...SEEDREAM_LAYER_DECOMPOSITION_MODELS,
@@ -734,7 +734,7 @@ const MIDJOURNEY_ACTION_SPECS = Object.freeze({
     'async',
     ['prompt'],
     [],
-    ['prompt', 'image_urls', 'speed', 'metadata', ...MIDJOURNEY_STRUCTURED_FIELDS],
+    ['prompt', 'image_urls', 'speed', 'metadata', 'thinking', ...MIDJOURNEY_STRUCTURED_FIELDS],
     'image',
   ),
   'midjourney-blend': midjourneyActionSpec(
@@ -2045,6 +2045,22 @@ function validateMidjourneyStructuredCompatibility(payload, request, operation) 
   const niji8 = effective === MIDJOURNEY_VERSION_CONTRACT.nijiDefault;
   const flags = `${payload.prompt || ''} ${payload.extra || ''}`;
   const hasFlag = (key) => new RegExp(`(?:^|\\s)--${key}(?=\\s|$)`, 'i').test(flags);
+  if (effective === '9') {
+    if (operation !== 'midjourney-imagine' || payload.speed === 'relax' || hasFlag('relax'))
+      throw new Error('Midjourney V9: Imagine / Fast only');
+    for (const field of ['draft','quality','cref','cw','dref','dw','niji','stop']) {
+      if (payload[field] !== undefined || hasFlag(field) || (field==='quality' && hasFlag('q')))
+        throw new Error('Midjourney V9: unsupported ' + field);
+    }
+    payload.speed = 'fast';
+    if (payload.hd || hasFlag('hd')) {
+      const size = payload.size || flags.match(/--(?:ar|aspect)\s+([\d.:]+)/i)?.[1];
+      if (size) {
+        const [w,h] = size.split(':').map(Number);
+        if (!(w>0 && h>0 && w<=4*h && h<=4*w)) throw new Error('V9 HD: 1:4 – 4:1');
+      }
+    }
+  } else if (request.thinking === true || hasFlag('thinking')) throw new Error('Thinking requires Midjourney V9');
   if (niji8) {
     for (const field of MIDJOURNEY_VERSION_CONTRACT.niji8Unsupported) {
       if (payload[field] !== undefined || hasFlag(field === 'quality' ? '(?:q|quality)' : field)) {
@@ -2068,8 +2084,8 @@ function validateMidjourneyStructuredCompatibility(payload, request, operation) 
   if (payload.draft && version && !niji8 && (niji || !new Set(['7', '8.1', '8.2']).has(version))) {
     throw new Error('Midjourney draft 只支持 version 7、8.1 或 8.2');
   }
-  if (payload.hd && version && !niji8 && (niji || !new Set(['8.1', '8.2']).has(version))) {
-    throw new Error('Midjourney hd 只支持 version 8.1 或 8.2');
+  if (payload.hd && version && !niji8 && (niji || !new Set(['8.1', '8.2', '9']).has(version))) {
+    throw new Error('Midjourney hd 只支持 version 8.1、8.2 或 9');
   }
   if (payload.stop !== undefined && version) {
     const supported = niji
@@ -2225,7 +2241,7 @@ async function buildMidjourneyPayload(request, apiKey, options = {}) {
     const value = midjourneyNumber(request[field], -1);
     if (value >= 0) payload[field] = value;
   }
-  for (const field of ['tile', 'niji', 'raw', 'draft', 'hd']) {
+  for (const field of ['tile', 'niji', 'raw', 'draft', 'hd', 'thinking']) {
     if (allowed.has(field) && request[field] === true) payload[field] = true;
   }
   const niji8 = allowed.has('version') && validateMidjourneyStructuredCompatibility(payload, request, operation);
@@ -3689,6 +3705,9 @@ async function buildImagePayload(request, apiKey, options = {}) {
   if (SEEDREAM_LAYER_DECOMPOSITION_MODELS.has(requestedModel)) {
     return buildSeedreamLayerDecompositionPayload(request, apiKey, options);
   }
+  if (['qwen-image-3.5-t2i','qwen-image-3.5-i2i'].includes(requestedModel)) {
+    return buildQwenImage30Payload(request,apiKey,options);
+  }
   if (QWEN_IMAGE_30_MODELS.has(requestedModel)) {
     return buildQwenImage30Payload(request, apiKey, options);
   }
@@ -3784,11 +3803,13 @@ function normalizeQwenImage30CustomSize(value) {
 
 async function buildQwenImage30Payload(request, apiKey, options = {}) {
   const model = String(request.model || '').trim().toLowerCase();
-  if (!QWEN_IMAGE_30_MODELS.has(model)) {
+  const v35 = model==='qwen-image-3.5-i2i' || model==='qwen-image-3.5-t2i';
+  if (!v35 && !QWEN_IMAGE_30_MODELS.has(model)) {
     throw new Error(`未知 Qwen Image 3.0 模型：${model || '(空)'}`);
   }
   const prompt = String(request.prompt || '').trim();
-  if (prompt.length < QWEN_IMAGE_30_PROMPT_MIN_LENGTH || prompt.length > QWEN_IMAGE_30_PROMPT_MAX_LENGTH) {
+  if (v35 && (!prompt || [...prompt].length>3000)) throw boundaryError('Qwen 3.5: 1–3000 characters','QWEN_PROMPT',400);
+  if (!v35 && (prompt.length < QWEN_IMAGE_30_PROMPT_MIN_LENGTH || prompt.length > QWEN_IMAGE_30_PROMPT_MAX_LENGTH)) {
     throw new Error(`Qwen Image 3.0 提示词必须为 ${QWEN_IMAGE_30_PROMPT_MIN_LENGTH}-${QWEN_IMAGE_30_PROMPT_MAX_LENGTH} 字符`);
   }
   const sizingMode = String(request.sizingMode || request.sizing_mode || 'auto').trim().toLowerCase();
@@ -3816,7 +3837,7 @@ async function buildQwenImage30Payload(request, apiKey, options = {}) {
   if (sizingMode === 'ratio') {
     const ratio = String(request.ratio || '1:1').trim();
     const resolution = String(request.resolution || '1k').trim().toLowerCase();
-    if (!QWEN_IMAGE_30_RATIOS.has(ratio)) throw new Error(`Qwen Image 3.0 不支持比例 ${ratio}`);
+    if (v35 ? !['adaptive','1:1','2:3','3:2','3:4','4:3','9:16','16:9'].includes(ratio) : !QWEN_IMAGE_30_RATIOS.has(ratio)) throw new Error(`Qwen Image 不支持比例 ${ratio}`);
     if (!QWEN_IMAGE_30_RESOLUTIONS.has(resolution)) throw new Error('Qwen Image 3.0 分辨率只支持 1k 或 2k');
     metadata.ratio = ratio;
     metadata.resolution = resolution;
@@ -3830,18 +3851,37 @@ async function buildQwenImage30Payload(request, apiKey, options = {}) {
   if (Object.keys(metadata).length > 0) payload.metadata = metadata;
 
   const refs = normalizeList(request.images || request.refImages);
-  const taskType = QWEN_IMAGE_30_I2I_MODELS.has(model) ? 'i2i' : 't2i';
+  const taskType = QWEN_IMAGE_30_I2I_MODELS.has(model) || model==='qwen-image-3.5-i2i' ? 'i2i' : 't2i';
+  if (v35) {
+    const invalid = msg => { throw boundaryError('Qwen 3.5: '+msg,'QWEN_35',400); };
+    if (taskType==='t2i' && refs.length || taskType==='i2i' && (refs.length<1 || refs.length>10)) invalid('check image count');
+    if (payload.size && payload.size.split('*').some(x=>Number(x)<512 || Number(x)>2048)) invalid('512–2048px');
+    for (const field of ['prompt_extend','force_rgba','enable_thinking','consistent_edit'])
+      if (request[field]!=null && typeof request[field]!=='boolean') invalid(field);
+    metadata.prompt_extend=payload.prompt_extend;
+    delete payload.prompt_extend;
+    delete payload.negative_prompt;
+    if (metadata.prompt_extend) {
+      metadata.prompt_extend_mode=request.prompt_extend_mode ?? 'agent';
+      if (!['agent','direct'].includes(metadata.prompt_extend_mode)) invalid('prompt_extend_mode');
+    }
+    metadata.enable_thinking=request.enable_thinking!==false;
+    metadata.force_rgba=request.force_rgba===true;
+    if (taskType==='i2i') metadata.consistent_edit=request.consistent_edit===true;
+    if (metadata.consistent_edit && metadata.force_rgba) invalid('consistent_edit / force_rgba');
+    payload.metadata=metadata;
+  }
   if (taskType === 'i2i') {
-    if (refs.length < 1 || refs.length > QWEN_IMAGE_30_MAX_REFERENCE_IMAGES) {
+    if (!v35 && (refs.length < 1 || refs.length > QWEN_IMAGE_30_MAX_REFERENCE_IMAGES)) {
       throw new Error(`Qwen Image 3.0 图像编辑需要 1-${QWEN_IMAGE_30_MAX_REFERENCE_IMAGES} 张参考图`);
     }
     payload.images = [];
     for (const source of refs) {
       payload.images.push(await uploadMedia(source, 'image', apiKey, {
         ...options,
-        maxBytes: IMAGE_REFERENCE_MAX_BYTES,
+        maxBytes: v35 ? 10_000_000 : IMAGE_REFERENCE_MAX_BYTES,
         allowedMimes: ['image/jpeg', 'image/png', 'image/webp'],
-        cacheVariant: 'qwen-image-3.0-i2i-v1',
+        cacheVariant: v35 ? 'qwen35' : 'qwen-image-3.0-i2i-v1',
       }));
     }
   }
@@ -6366,6 +6406,35 @@ async function buildAudioPayload(request, apiKey, options = {}) {
   return { payload, model };
 }
 
+async function qwen4Speech(request,apiKey,options={}) {
+  const model='qwen-audio-4-tts', input=typeof request.input==='string' ? request.input.trim() : '';
+  const speed=request.speed ?? 1, response_format=request.response_format ?? 'wav';
+  if (!apiKey || request.model!==model || !input || [...input].length>2000 || !Number.isFinite(speed) || speed<=0 ||
+      !['wav','mp3'].includes(response_format) || request.audioUrls?.length || request.videoUrls?.length)
+    throw boundaryError('Qwen 4: 1–2000 characters, positive speed, WAV/MP3','QWEN4_SETTINGS',400);
+  const label='Qwen 4 TTS';
+  const response=await fetchProviderResponse(getFetchImpl(options),cleanBaseUrl(options.baseUrl)+'/v1/audio/speech',{
+    method:'POST',redirect:'error',headers:{Authorization:'Bearer '+apiKey,'Content-Type':'application/json'},
+    body:JSON.stringify({model,input,speed,response_format}),
+  },options,label);
+  if (!response.ok) throw createUpstreamError(await responseJson(response,label),response);
+  const buffer=await readBoundedResponse(response,label,50*1024*1024);
+  const wav=buffer.toString('ascii',0,4)==='RIFF' && buffer.toString('ascii',8,12)==='WAVE';
+  const mp3=buffer.toString('ascii',0,3)==='ID3' || buffer[0]===255 && (buffer[1]&224)===224;
+  if (buffer.length<44 || !(response_format==='wav'?wav:mp3)) throw invalidResponseError(label,response);
+  // This endpoint streams PCM16 with sentinel RIFF lengths. Correct only that
+  // exact header after the entire bounded response has arrived, never the samples.
+  if (wav && buffer.readUInt32LE(4)===0x7fffffbf && buffer.readUInt32LE(40)===0x7fffff9b &&
+      buffer.toString('ascii',12,16)==='fmt ' && buffer.readUInt32LE(16)===16 &&
+      buffer.readUInt16LE(20)===1 && buffer.readUInt16LE(34)===16 && buffer.toString('ascii',36,40)==='data') {
+    if (!buffer.readUInt16LE(32) || (buffer.length-44)%buffer.readUInt16LE(32)) throw invalidResponseError(label,response);
+    buffer.writeUInt32LE(buffer.length-8,4);
+    buffer.writeUInt32LE(buffer.length-44,40);
+  }
+  if (wav && (buffer.length===44 || buffer.readUInt32LE(4)+8!==buffer.length)) throw invalidResponseError(label,response);
+  return {buffer,model,format:response_format,...safeProviderTrace(response,{})};
+}
+
 async function submitAudioTask(request, apiKey, options = {}) {
   if (!String(apiKey || '').trim()) throw new Error('请先在 API 设置中填写“贞贞的平价AI小屋 API Key”');
   const fetchImpl = getFetchImpl(options);
@@ -6548,14 +6617,14 @@ async function transcribeAudio(request, apiKey, options = {}) {
   if (!source) throw new Error('Whisper 必须连接或上传 1 个音频/视频素材');
   const model = String(request.model || WHISPER_MODEL).trim().toLowerCase();
   const mai = model === dec06.contract.transcribe;
-  const step = model === dec19.contract.asr;
+  const step = model === dec19.contract.asr || model === 'qwen-audio-4-asr';
   const speech = dec24.contract.asr.includes(model);
   if (model !== WHISPER_MODEL && !mai && !step && !speech) throw new Error(`Unknown transcription model: ${model}`);
   const responseFormat = String(request.response_format || request.responseFormat || 'json').trim().toLowerCase();
   if (!WHISPER_RESPONSE_FORMATS.has(responseFormat)) {
     throw new Error('Whisper response_format 只支持 json、verbose_json、srt、text 或 vtt');
   }
-  if (step && responseFormat !== 'json') throw boundaryError('Stepfun ASR only supports JSON', 'STEP_ASR_FORMAT', 400);
+  if (step && responseFormat !== 'json') throw boundaryError('ASR only supports JSON', 'STEP_ASR_FORMAT', 400);
   if (speech && (!['json','verbose_json'].includes(responseFormat) || request.diarize || request.timestamp_granularities
     || (request.language && !/^[a-zA-Z-]{2,16}$/.test(request.language)))) throw boundaryError('Invalid speech transcription settings','ASR_SETTINGS',400);
   const maiSettings = mai ? dec06.transcriptionOptions(request, responseFormat) : null;
@@ -6565,7 +6634,7 @@ async function transcribeAudio(request, apiKey, options = {}) {
   const extension = webm ? '.webm' : whisperExtension(file);
   if (speech && (!webm && String(file.mime).startsWith('video/') || model === dec24.contract.asr[0] &&
       !['.wav','.mp3','.m4a','.flac','.ogg','.webm'].includes(extension))) throw boundaryError('Expected audio file','ASR_MEDIA',400);
-  if (step && String(file.mime || '').startsWith('video/')) throw boundaryError('Stepfun requires audio', 'STEP_ASR_MEDIA', 400);
+  if (step && String(file.mime || '').startsWith('video/')) throw boundaryError('ASR requires audio', 'STEP_ASR_MEDIA', 400);
   if (!extension) {
     throw new Error('Whisper 不支持该文件格式；仅支持 mp3、wav、flac、m4a、mp4、ogg、opus、aac、aiff，不支持 webm');
   }
@@ -6949,10 +7018,23 @@ async function decideStructured(request, apiKey, options = {}) {
 async function buildDec19VideoPayload(request, apiKey, options) {
   const {payload, model, taskType, references} = dec19.buildVideo(request);
   const prepared = [], totals = {video:0,audio:0};
-  const isMagi = model === dec19.contract.magi;
+  const magi25 = model === dec19.contract.magi25;
+  const isMagi = model === dec19.contract.magi || magi25;
+  const discount = dec19.contract.sd.discount.includes(model);
+  let firstFrame;
   for (const [kind, sources] of Object.entries(references)) for (const source of sources) {
     const maxBytes = kind === 'image' ? SEEDANCE25_IMAGE_MAX_BYTES : SEEDANCE25_MEDIA_MAX_BYTES;
     const file = await mediaBuffer(source, kind, maxBytes, options);
+    if (discount) {
+      const info = await sharp(file.buffer).metadata();
+      if (firstFrame && info.width*firstFrame.height !== info.height*firstFrame.width)
+        throw boundaryError('Discount first and last frames must have equal aspect ratio','SD26_FRAME_RATIO',400);
+      firstFrame = info;
+    }
+    if (magi25 && kind!=='image') {
+      const duration = await probeSeedance25ReferenceDuration(file.buffer,file,kind,{...options,requiredReferenceStream:true});
+      if (!(duration>=2)) throw boundaryError('Magi 2.5: references must be at least 2s','MAGI25_DURATION',400);
+    }
     if (!isMagi && model !== dec19.contract.sd.flashLowprice && kind !== 'image') {
       const duration = await probeSeedance25ReferenceDuration(file.buffer,file,kind,{...options, requiredReferenceStream:true});
       totals[kind] += duration;
@@ -6978,7 +7060,7 @@ async function buildDec19VideoPayload(request, apiKey, options) {
 }
 
 async function buildDec06VideoPayload(request, apiKey, options = {}) {
-  if (comfyApps.video.includes(request.model)) return buildComfyApp(request,apiKey,options);
+  if (comfyApps.video.includes(request.model) || ['smart-erase','comfyui-astra-fi'].includes(request.model)) return buildComfyApp(request,apiKey,options);
   if (dec19.videoModels.includes(request.model)) return buildDec19VideoPayload(request, apiKey, options);
   const { images, videos, audios, ...built } = dec06.buildVideo(request);
   const { payload } = built;
@@ -7688,6 +7770,14 @@ async function queryLegacyVideoTask(taskId, apiKey, options = {}, label = 'Vosr2
     throw boundaryError('Provider returned a different video model', 'DEC06_VIDEO_MODEL_MISMATCH', 502);
   }
   const status = normalizeStatus(body?.status || body?.data?.status);
+  if (options.expectedModel==='drama-script') {
+    const content=body?.data?.content || body?.content || {};
+    const text=body?.result_text ?? body?.data?.result_text ?? content.result_text;
+    const urls=[body?.result_url,content.file_url,...(Array.isArray(content.file_urls)?content.file_urls:[])];
+    return {status,progress:safeProgress(body?.progress), ...safeProviderTrace(response,data),
+      resultText:status==='succeeded' && typeof text==='string' ? text.trim() : '',
+      fileUrls:status==='succeeded' ? [...new Set(urls.filter(u=>typeof u==='string' && /^https:\/\//.test(u) && !/\/v1\/videos\/[^/]+\/content(?:\?|$)/.test(u)))] : []};
+  }
   const videoUrl = String(
     body?.result_url
     || body?.resultUrl
@@ -7701,6 +7791,10 @@ async function queryLegacyVideoTask(taskId, apiKey, options = {}, label = 'Vosr2
   const listed = body?.data?.content?.video_urls || body?.content?.video_urls || body?.metadata?.video_urls;
   const listComplete = Array.isArray(listed) && listed.length > 0 && listed.every(value => typeof value === 'string' && value.trim());
   const videoUrls = Array.isArray(listed) ? listed.filter((value) => typeof value === 'string' && value.trim()).map((value) => value.trim()) : [];
+  // A complete edit list already contains the primary clip first; a freshly
+  // signed result_url may point at the same file with a different query.
+  if (options.expectedModel==='comfyui-h3-video-edit' && videoUrl && videoUrls.length===1 &&
+      videoUrls[0].split('?')[0]!==videoUrl.split('?')[0]) videoUrls.unshift(videoUrl);
   const draftMetadata = [body?.metadata, body?.data?.metadata, body?.data?.content?.metadata, body?.content?.metadata, body?.data?.content, body?.content, data?.metadata];
   const lastFrameUrl = options.readLastFrame && status === 'succeeded'
     ? draftMetadata.map(meta => meta?.last_frame_url || meta?.last_frame_image?.url || meta?.lastFrameUrl).find(url => typeof url === 'string' && /^https?:\/\//i.test(url))
@@ -8101,7 +8195,7 @@ module.exports = {
   resetCachesForTests,
   resolveModel,
   seedancePublicDnsLookup,
-  submitAudioTask,
+  submitAudioTask, qwen4Speech,
   submitFlowMusicTask,
   submitSunoMusicTask,
   submitHailuoTask,

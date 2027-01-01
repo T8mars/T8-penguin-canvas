@@ -181,6 +181,7 @@ export function buildMidjourneyNzRequest(
       if (value >= 0) (request as any)[key] = value;
     }
     request.tile = data?.mjNzTile === true || undefined;
+    if (version === '9' && data?.mjNzThinking === true) request.thinking = true;
     request.niji = data?.mjNzNiji === true || undefined;
     request.raw = data?.mjNzRaw === true || undefined;
     request.draft = data?.mjNzDraft === true || undefined;
